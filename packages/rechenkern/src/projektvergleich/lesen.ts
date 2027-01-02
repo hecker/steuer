@@ -7,14 +7,14 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT, HOLDING_RECHTSFORMEN } from "../holding/format.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  type Projektfirmenangaben, GMBH_INHABER, type NeueFirma, PROJEKTARTEN, PROJEKTVERGLEICH_FORMAT, PROJEKT_AUSSCHLUESSE, type Projektvergleichsdatei, VERSICHERUNGEN, VORHANDENE_AUSSCHLUESSE, type VorhandeneGmbh,
+  type Holdingannahmen, type Krankenkasse, type Projektfirmenangaben, GMBH_INHABER, type NeueFirma, PROJEKTARTEN, PROJEKTVERGLEICH_FORMAT, PROJEKT_AUSSCHLUESSE, type Projektvergleichsdatei, VERSICHERUNGEN, VORHANDENE_AUSSCHLUESSE, type VorhandeneGmbh,
 } from "./format.ts";
 
-const HOECHSTENS = 1_000_000_000;
+export const HOECHSTENS = 1_000_000_000;
 const HOECHSTENS_JAHRE = 10;
 
 /** Je Jahr ein Betrag, der erste für das Startjahr */
-function jahresbetraege(l: HoldingLeser, feld: string, jahre: number | null, negativErlaubt: boolean): Cent[] {
+export function jahresbetraege(l: HoldingLeser, feld: string, jahre: number | null, negativErlaubt: boolean): Cent[] {
   const roh = l.roh(feld);
   if (!Array.isArray(roh) || roh.length === 0) {
     l.melde(`Die Liste „${feld}“ fehlt. Sie braucht je Jahr einen Betrag, z. B. ["0,00", "20000,00"].`);
@@ -40,7 +40,7 @@ function leseFirma(l: HoldingLeser, jahr: number): Projektfirmenangaben {
 }
 
 /** null muss ausdrücklich dastehen. Ein vergessener Weg fiele sonst nicht auf. */
-function oderNull<T>(l: HoldingLeser, feld: string, lies: (a: HoldingLeser) => T, sonst = "Soll dieser Weg nicht gerechnet werden, null eintragen."): T | null {
+export function oderNull<T>(l: HoldingLeser, feld: string, lies: (a: HoldingLeser) => T, sonst = "Soll dieser Weg nicht gerechnet werden, null eintragen."): T | null {
   if (!l.hat(feld)) l.melde(`„${feld}“ fehlt. ${sonst}`);
   if ((l.roh(feld) ?? null) === null) return null;
   const a = l.abschnitt(feld);
@@ -49,7 +49,7 @@ function oderNull<T>(l: HoldingLeser, feld: string, lies: (a: HoldingLeser) => T
   return wert;
 }
 
-const neueFirma = (jahr: number) => (a: HoldingLeser): NeueFirma => ({ ...leseFirma(a, jahr), gruendungskosten: a.positiv("gruendungskosten"), laufendeKosten: a.positiv("laufendeKosten") });
+export const neueFirma = (jahr: number) => (a: HoldingLeser): NeueFirma => ({ ...leseFirma(a, jahr), gruendungskosten: a.positiv("gruendungskosten"), laufendeKosten: a.positiv("laufendeKosten") });
 
 function leseVorhandene(a: HoldingLeser, jahr: number, jahre: number): VorhandeneGmbh {
   const g = {
@@ -72,7 +72,7 @@ function leseVorhandene(a: HoldingLeser, jahr: number, jahre: number): Vorhanden
 }
 
 /** Nur ein Gewerbe hat einen Hebesatz. */
-function leseHebesatz(l: HoldingLeser, jahr: number): number | null {
+export function leseHebesatz(l: HoldingLeser, jahr: number): number | null {
   const frei = l.roh("art") === "freier-beruf";
   if (!l.hat("hebesatz")) l.melde("„hebesatz“ fehlt. Bei einem freien Beruf null eintragen.");
   if ((l.roh("hebesatz") ?? null) === null) {
@@ -82,6 +82,41 @@ function leseHebesatz(l: HoldingLeser, jahr: number): number | null {
   if (frei) l.melde("Ein freier Beruf zahlt keine Gewerbesteuer. Dann gehört unter „hebesatz“ null.");
   return l.ganzeZahl("hebesatz", ladeWissen("gewerbesteuer", jahr).wert("mindesthebesatz"), 1000);
 }
+
+/** `einkuenfte`: So heißt in der Datei das Einkommen ohne Projekt oder Betrieb */
+export function lesePerson(l: HoldingLeser, startjahr: number, einkuenfte: string): Projektvergleichsdatei["person"] {
+  const m = l.abschnitt("person");
+  const person = {
+    zusammenveranlagung: m.antwort("zusammenveranlagung"), einkuenfte: m.positiv(einkuenfte), abzuege: m.positiv("abzuege"), eigenerLohn: m.antwort("eigenerLohn"),
+    kinder: m.liste("kinder", (k) => ({ freibetraege: k.auswahl("freibetraege", ["voll", "halb"] as const) })), freierPauschbetrag: m.positiv("freierPauschbetrag"), teileinkuenfte: m.antwort("teileinkuenfte"),
+    krankenversicherung: m.auswahl("krankenversicherung", VERSICHERUNGEN),
+  };
+  m.unbekannteFelder();
+  const pauschbetrag = ladeWissen("ausschuettung", startjahr).wert(person.zusammenveranlagung ? "pauschbetragZusammen" : "pauschbetrag");
+  if (person.freierPauschbetrag > pauschbetrag) m.melde(`„freierPauschbetrag“ darf höchstens ${alsText(pauschbetrag)} sein.`);
+  if (person.einkuenfte > HOECHSTENS) m.melde(`„${einkuenfte}“ darf höchstens ${alsText(HOECHSTENS)} sein.`);
+  return person;
+}
+
+/** `einnahmen`: So heißt in der Datei, was ohne Projekt oder Betrieb für den Beitrag zählt */
+export function leseKrankenkasse(l: HoldingLeser, person: Projektvergleichsdatei["person"], startjahr: number, einnahmen: string): Krankenkasse | null {
+  const krankenkasse = oderNull(l, "krankenkasse", (k) => {
+    if (person.zusammenveranlagung) k.nur("ehepartnerPrivatVersichert", false, "Nicht unterstützt: Dein Ehepartner ist nicht gesetzlich versichert. Dann kann auch sein Einkommen für deinen Beitrag zählen (§ 240 Abs. 5 SGB V). Trag bei „krankenkasse“ null ein, dann steht nur beim Ergebnis, dass die Beiträge fehlen.");
+    return {
+      beitragssatzKranken: k.prozent("beitragssatzKranken", 30), mitKrankengeld: k.antwort("mitKrankengeld"), beitragssatzPflege: k.prozent("beitragssatzPflege", 10), grenze: k.groesserNull("grenzeImJahr"),
+      ausschuettungenZaehlen: k.antwort("ausschuettungenZaehlen"), einnahmenOhneProjekt: k.positiv(einnahmen),
+    };
+  }, "Ohne Schätzung der Beiträge null eintragen.");
+  if (krankenkasse && person.krankenversicherung !== "freiwillig") l.melde("„krankenkasse“ gilt nur für freiwillig gesetzlich Versicherte. Sonst null eintragen.");
+  if (krankenkasse && krankenkasse.grenze < ladeWissen("projektvergleich", startjahr).wert("beitragMindestens")) l.melde("„krankenkasse“: „grenzeImJahr“ ist niedriger als das Einkommen, das die Kasse mindestens ansetzt. Nötig ist der Betrag für ein ganzes Jahr.");
+  return krankenkasse;
+}
+
+export const leseHolding = (jahr: number) => (h: HoldingLeser): Holdingannahmen => {
+  const holding = { ...leseFirma(h, jahr), gibtEsSchon: h.antwort("gibtEsSchon"), gruendungskosten: h.positiv("gruendungskosten"), mehrkosten: h.positiv("mehrkosten") };
+  if (holding.gibtEsSchon && holding.gruendungskosten > 0) h.melde("Die Holding gibt es schon. Dann ist „gruendungskosten“ dort 0,00.");
+  return holding;
+};
 
 export function leseProjektvergleich(inhalt: string): Projektvergleichsdatei {
   const daten = leseJson(inhalt);
@@ -113,27 +148,9 @@ export function leseProjektvergleich(inhalt: string): Projektvergleichsdatei {
   }
   p.unbekannteFelder();
 
-  const m = l.abschnitt("person");
-  const person = {
-    zusammenveranlagung: m.antwort("zusammenveranlagung"), einkuenfte: m.positiv("einkuenfte"), abzuege: m.positiv("abzuege"), eigenerLohn: m.antwort("eigenerLohn"),
-    kinder: m.liste("kinder", (k) => ({ freibetraege: k.auswahl("freibetraege", ["voll", "halb"] as const) })), freierPauschbetrag: m.positiv("freierPauschbetrag"), teileinkuenfte: m.antwort("teileinkuenfte"),
-    krankenversicherung: m.auswahl("krankenversicherung", VERSICHERUNGEN),
-  };
-  m.unbekannteFelder();
-  const pauschbetrag = ladeWissen("ausschuettung", startjahr).wert(person.zusammenveranlagung ? "pauschbetragZusammen" : "pauschbetrag");
-  if (person.freierPauschbetrag > pauschbetrag) m.melde(`„freierPauschbetrag“ darf höchstens ${alsText(pauschbetrag)} sein.`);
-  if (person.einkuenfte > HOECHSTENS) m.melde(`„einkuenfte“ darf höchstens ${alsText(HOECHSTENS)} sein.`);
-  if (person.abzuege > person.einkuenfte) m.melde("„abzuege“ ist höher als „einkuenfte“. Trag höchstens so viel ein, wie heute wirklich abgezogen wird.");
-
-  const krankenkasse = oderNull(l, "krankenkasse", (k) => {
-    if (person.zusammenveranlagung) k.nur("ehepartnerPrivatVersichert", false, "Nicht unterstützt: Dein Ehepartner ist nicht gesetzlich versichert. Dann kann auch sein Einkommen für deinen Beitrag zählen (§ 240 Abs. 5 SGB V). Trag bei „krankenkasse“ null ein, dann steht nur beim Ergebnis, dass die Beiträge fehlen.");
-    return {
-      beitragssatzKranken: k.prozent("beitragssatzKranken", 30), mitKrankengeld: k.antwort("mitKrankengeld"), beitragssatzPflege: k.prozent("beitragssatzPflege", 10), grenze: k.groesserNull("grenzeImJahr"),
-      ausschuettungenZaehlen: k.antwort("ausschuettungenZaehlen"), einnahmenOhneProjekt: k.positiv("einnahmenOhneProjekt"),
-    };
-  }, "Ohne Schätzung der Beiträge null eintragen.");
-  if (krankenkasse && person.krankenversicherung !== "freiwillig") l.melde("„krankenkasse“ gilt nur für freiwillig gesetzlich Versicherte. Sonst null eintragen.");
-  if (krankenkasse && krankenkasse.grenze < ladeWissen("projektvergleich", startjahr).wert("beitragMindestens")) l.melde("„krankenkasse“: „grenzeImJahr“ ist niedriger als das Einkommen, das die Kasse mindestens ansetzt. Nötig ist der Betrag für ein ganzes Jahr.");
+  const person = lesePerson(l, startjahr, "einkuenfte");
+  if (person.abzuege > person.einkuenfte) l.melde("person: „abzuege“ ist höher als „einkuenfte“. Trag höchstens so viel ein, wie heute wirklich abgezogen wird.");
+  const krankenkasse = leseKrankenkasse(l, person, startjahr, "einnahmenOhneProjekt");
 
   const vorhandenerBetrieb = oderNull(l, "vorhandenerBetrieb", (b) => {
     const x = { art: b.auswahl("art", PROJEKTARTEN), hebesatz: leseHebesatz(b, startjahr), gewinn: b.positiv("gewinn"), mitProjektEinBetrieb: b.antwort("mitProjektEinBetrieb") };
@@ -158,12 +175,11 @@ export function leseProjektvergleich(inhalt: string): Projektvergleichsdatei {
 
   const eigeneFirma = oderNull(l, "eigeneFirma", neueFirma(startjahr));
   const tochter = oderNull(l, "tochter", neueFirma(startjahr));
-  const holding = oderNull(l, "holding", (h) => ({ ...leseFirma(h, startjahr), gibtEsSchon: h.antwort("gibtEsSchon"), gruendungskosten: h.positiv("gruendungskosten"), mehrkosten: h.positiv("mehrkosten") }));
+  const holding = oderNull(l, "holding", leseHolding(startjahr));
   const vorhandeneGmbh = oderNull(l, "vorhandeneGmbh", (v) => leseVorhandene(v, startjahr, gewinne.length));
   if (!eigeneFirma && !tochter && !vorhandeneGmbh) l.melde("Zum Vergleichen fehlt ein Weg mit Firma: „eigeneFirma“, „tochter“ oder „vorhandeneGmbh“.");
   if (person.teileinkuenfte && vorhandeneGmbh?.inhaber === "ich" && !teileinkuenfteMoeglich(vorhandeneGmbh.anteil, 100 * EIN_PROZENT, false, startjahr)) l.melde("Nicht unterstützt: Teileinkünfteverfahren bei unter 25 % Anteil an der vorhandenen GmbH. Das geht nur, wenn du dort beruflich tätig bist und maßgeblichen Einfluss hast. Setz „teileinkuenfte“ auf false oder lass die vorhandene GmbH weg.");
   if (vorhandeneGmbh && vorhandeneGmbh.anteil < 50 * EIN_PROZENT && gehaelter.some((x) => x > 0)) l.melde("Nicht unterstützt: Gehalt aus der vorhandenen GmbH bei unter 50 % Anteil. Darauf fällt meist Sozialversicherung an. Trag beim Gehalt 0,00 ein oder lass die vorhandene GmbH weg.");
-  if (holding?.gibtEsSchon && holding.gruendungskosten > 0) l.melde("Die Holding gibt es schon. Dann ist „gruendungskosten“ dort 0,00.");
   if (tochter && !holding) l.melde("Für „tochter“ braucht es den Abschnitt „holding“.");
   if (vorhandeneGmbh?.inhaber === "meine-holding" && !holding?.gibtEsSchon) l.melde("Die vorhandene GmbH gehört deiner Holding. Dann braucht es den Abschnitt „holding“ mit „gibtEsSchon“ true.");
   if (holding && !tochter && vorhandeneGmbh?.inhaber !== "meine-holding") l.melde("„holding“ wird für keinen Weg gebraucht. Trag dort null ein, oder füll „tochter“ aus.");

@@ -83,10 +83,10 @@ const GEWINNBEREICH: Kippbereich = { von: 0, bis: 50_000_000, schritt: 10_000, a
 const PRIVATBEREICH: Kippbereich = { von: 0, bis: 100, schritt: 1, abstand: 1 };
 const GANZ = 100 * EIN_PROZENT;
 const NAMEN = Object.keys(PROJEKTWEGE) as Projektwegname[];
-const alsProzent = (p: Prozent): string => `${alsEingabe(anteil(p, 100, EIN_PROZENT)).replace(/,00$/, "")} %`;
+export const alsProzent = (p: Prozent): string => `${alsEingabe(anteil(p, 100, EIN_PROZENT)).replace(/,00$/, "")} %`;
 
-type Werte = { weg: Projektwegname; lauf: Projektlauf; alles: Projektlauf; bleibtCent: Cent; allesPrivatCent: Cent };
-function rechneWege(d: Projektvergleichsdatei, person: Person): Werte[] {
+export type Werte = { weg: Projektwegname; lauf: Projektlauf; alles: Projektlauf; bleibtCent: Cent; allesPrivatCent: Cent };
+export function rechneWege(d: Projektvergleichsdatei, person: Person): Werte[] {
   return NAMEN.flatMap((weg) => {
     const lauf = laufe(d, weg, person, { allesPrivat: false });
     const alles = laufe(d, weg, person, { allesPrivat: true });
@@ -106,7 +106,7 @@ export function mitGewinn(d: Projektvergleichsdatei, ziel: Cent): Projektverglei
   return { ...d, projekt: { ...d.projekt, gewinne: d.projekt.gewinne.map((g) => (g > 0 ? Number((2n * BigInt(g) * BigInt(ziel) * BigInt(positive.length) + BigInt(gesamt)) / (2n * BigInt(gesamt))) : g)) } };
 }
 
-const MASSE: Record<Projektmass, string> = { bleibtCent: "Privat und in den Firmen zusammen", allesPrivatCent: "Alles privat ausgezahlt" };
+export const MASSE: Record<Projektmass, string> = { bleibtCent: "Privat und in den Firmen zusammen", allesPrivatCent: "Alles privat ausgezahlt" };
 
 function kippgrenzen(d: Projektvergleichsdatei, person: Person): Projektkippgrenze[] {
   const positive = gewinnjahre(d);
@@ -128,13 +128,20 @@ function kippgrenzen(d: Projektvergleichsdatei, person: Person): Projektkippgren
   ];
 }
 
-function raenge(wege: readonly Projektweg[]): Projektrang[] {
+/** Aus den gerechneten Läufen wird ein Weg mit beiden Maßen. */
+export const baueWeg = (x: Werte, titel: string, nichtInEuro: string[]): Projektweg => ({
+  weg: x.weg, titel, ...x.lauf, anteilsverlust: x.alles.anteilsverlust, bleibtCent: x.bleibtCent, spaetereKrankenkasseCent: x.alles.summe.krankenkasseCent - x.lauf.summe.krankenkasseCent,
+  spaetereSteuerCent: x.bleibtCent - x.allesPrivatCent - (x.alles.summe.krankenkasseCent - x.lauf.summe.krankenkasseCent), allesPrivatCent: x.allesPrivatCent, nichtInEuro,
+});
+
+/** `dazu`: weitere Gründe für den Unterschied */
+export function raenge<W extends Projektweg>(wege: readonly W[], dazu: readonly [string, (w: W) => Cent][] = []): Projektrang[] {
   return (["bleibtCent", "allesPrivatCent"] as const).map((mass) => {
     const sortiert = [...wege].sort((a, b) => b[mass] - a[mass]);
     const erster = sortiert[0]!;
-    const posten: [string, (w: Projektweg) => Cent][] = [
-      ["Kosten", (w) => w.summe.kostenCent], ["Steuern von Betrieb, Firma und Holding", (w) => w.summe.betriebssteuernCent],
-      ["deine Steuer", (w) => w.summe.privateSteuerCent], ["Krankenkasse", (w) => w.summe.krankenkasseCent + (mass === "allesPrivatCent" ? w.spaetereKrankenkasseCent : 0)], ...(mass === "allesPrivatCent" ? [["Steuer auf die Auszahlung am Ende", (w: Projektweg) => w.spaetereSteuerCent] as [string, (w: Projektweg) => Cent]] : []),
+    const posten: [string, (w: W) => Cent][] = [
+      ...dazu, ["Kosten", (w) => w.summe.kostenCent], ["Steuern von Betrieb, Firma und Holding", (w) => w.summe.betriebssteuernCent],
+      ["deine Steuer", (w) => w.summe.privateSteuerCent], ["Krankenkasse", (w) => w.summe.krankenkasseCent + (mass === "allesPrivatCent" ? w.spaetereKrankenkasseCent : 0)], ...(mass === "allesPrivatCent" ? [["Steuer auf die Auszahlung am Ende", (w: W) => w.spaetereSteuerCent] as [string, (w: W) => Cent]] : []),
       ["Teil der Gläubiger", (w) => w.summe.glaeubigerCent], ["Teil der anderen Gesellschafter", (w) => w.summe.andereCent],
     ];
     return {
@@ -330,10 +337,7 @@ export function berechneProjektvergleich(inhalt: string): Projektvergleich {
     const f = weg === "eigene-firma" ? d.eigeneFirma : weg === "tochter" ? d.tochter : null;
     return f ? `${weg === "eigene-firma" ? "Eigene " : ""}${f.rechtsform === "ug" ? "UG" : "GmbH"}${weg === "tochter" ? " unter der Holding" : ""}` : weg === "vorhandene-gmbh" && d.vorhandeneGmbh?.rechtsform === "ug" ? "Vorhandene UG" : PROJEKTWEGE[weg];
   };
-  const wege = werte.map((x): Projektweg => ({
-    weg: x.weg, titel: titel(x.weg), ...x.lauf, anteilsverlust: x.alles.anteilsverlust, bleibtCent: x.bleibtCent, spaetereKrankenkasseCent: x.alles.summe.krankenkasseCent - x.lauf.summe.krankenkasseCent,
-    spaetereSteuerCent: x.bleibtCent - x.allesPrivatCent - (x.alles.summe.krankenkasseCent - x.lauf.summe.krankenkasseCent), allesPrivatCent: x.allesPrivatCent, nichtInEuro: nichtInEuro(d, x.weg),
-  }));
+  const wege = werte.map((x) => baueWeg(x, titel(x.weg), nichtInEuro(d, x.weg)));
   return {
     art: "projektvergleich", name: d.name, startjahr: d.startjahr, jahre: d.projekt.gewinne.length, privatAnteil: d.privatAnteil,
     ergebnis: ergebnis(d, wege), wege, raenge: raenge(wege), kippgrenzen: kippgrenzen(d, person),

@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import {
   EROEFFNUNGSTAG, E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, anlageVMappe, berechneAnlageV, berechneAnlagenV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
   berechneFirmenwagen, bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleEroeffnungsbilanz, erstelleGmbhEBilanz, erstelleGmbhEroeffnungsbilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, istVermietungen, leseVermietung, leseVermietungen, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
-  berechneAktienvergleich, berechneFinanzierungsvergleich, berechneAuszahlungsvergleich, berechneFerienwohnungsvergleich, berechneImmobilienvergleich, berechneHausuebertragung, berechneProjektvergleich, berechneAltersvorsorgedepot, berechneKrypto,
+  berechneAktienvergleich, berechneFinanzierungsvergleich, berechneAuszahlungsvergleich, berechneFerienwohnungsvergleich, berechneImmobilienvergleich, berechneHausuebertragung, berechneProjektvergleich, berechneBetriebsvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, berechneFeststellung, leseFeststellung, leseGrundlage, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
   berechneAnlageAv, berechneAnlageKap, berechneAnlageN, berechneAnlageR, leseAnlageAv, leseAnlageKap, leseAnlageN, leseAnlageR,
   berechneAufgabe, leseAufgabe,
@@ -31,6 +31,7 @@ import { aktienvergleichText } from "./ausgabe-aktienvergleich.ts";
 import { ferienwohnungsvergleichText } from "./ausgabe-ferienwohnungsvergleich.ts";
 import { immobilienvergleichText } from "./ausgabe-immobilienvergleich.ts";
 import { hausuebertragungText } from "./ausgabe-hausuebertragung.ts";
+import { betriebsvergleichText } from "./ausgabe-betriebsvergleich.ts";
 import { projektvergleichText } from "./ausgabe-projektvergleich.ts";
 import { altersvorsorgedepotText } from "./ausgabe-altersvorsorgedepot.ts";
 import { anlageKapText } from "./ausgabe-anlage-kap.ts";
@@ -125,6 +126,7 @@ const HILFE = `Aufruf:
   pnpm steuern immobilienvergleich <datei> [--json]
   pnpm steuern ferienwohnungsvergleich <datei> [--json]
   pnpm steuern projektvergleich <datei> [--json]
+  pnpm steuern betriebsvergleich <datei> [--anlage <einbringungsdatei>] [--json]
   pnpm steuern altersvorsorgedepot <datei> [--json]
   pnpm steuern auszahlungsvergleich <datei> [--json]
   pnpm steuern anlage-n <datei> [--json]
@@ -215,6 +217,7 @@ depotimport: Käufe, Verkäufe und Erträge aus der CSV von Bank, Broker oder B�
 anlage-v: Überschuss aus der Vermietung von Wohnungen und Häusern, aus einer Vermietungsdatei. Mehrere Objekte gehen zusammen.
 krypto: private Gewinne mit Kryptowerten, Haltefrist, Staking und Freigrenzen für ein Jahr.
 projektvergleich: neues Projekt selbstständig, in einer eigenen Firma, unter der Holding oder in einer vorhandenen GmbH, mit deinen Annahmen und der Grenze, ab der es kippt.
+betriebsvergleich: Du bist schon selbstständig. So bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr, mit den Kosten des Wechsels (nur bei einer GmbH, nicht bei einer UG) und der Grenze, ab der es kippt.
 immobilienvergleich: vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH, bis zum Verkauf und mit deinen Annahmen.
 ferienwohnungsvergleich: Ferienwohnung privat, in einer GbR, einer UG oder GmbH, mit der Grenze, ab der ein anderer Weg mehr übrig lässt.
 aktienvergleich: Aktien, Fonds oder Bitcoin privat oder in der Holding, über mehrere Jahre und mit deinen Annahmen.
@@ -274,7 +277,7 @@ das der Vermietungsdatei in docs/vermietungsdatei.md, das der Auslandsdatei in d
 das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs/aktienvergleichsdatei.md, das für das Altersvorsorgedepot in docs/altersvorsorgedatei.md,
 das für den Auszahlungsvergleich in docs/auszahlungsvergleichsdatei.md, das für den Immobilienvergleich in docs/immobilienvergleichsdatei.md,
 das für den Vergleich der Ferienwohnung in docs/ferienwohnungsvergleichsdatei.md,
-das für den Projektvergleich in docs/projektvergleichsdatei.md.
+das für den Projektvergleich in docs/projektvergleichsdatei.md, das für den laufenden Betrieb in docs/betriebsvergleichsdatei.md.
 das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
 das der Dateien für die Anlagen N, R, KAP und AV in docs/anlage-n-datei.md, docs/anlage-r-datei.md, docs/anlage-kap-datei.md und docs/anlage-av-datei.md, das der Depotangaben in docs/depotimport.md,
 das der Schenkungsdatei in docs/schenkungsdatei.md, das der Gewerbesteuerdatei in docs/gewerbesteuerdatei.md, das der Auskunftsdatei in docs/auskunftsdatei.md, das der Liquidationsdatei in docs/liquidationsdatei.md, das der Offenlegungsdatei in docs/offenlegungsdatei.md,
@@ -655,9 +658,9 @@ function starte(args: string[]): string {
     return `${themen ? themenText() : umfangText(thema)}\n${FUSS}`;
   }
   if (values.themen) throw new Aufruffehler("--themen gibt es nur bei „umfang“.");
-  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "datev", "datev-lesen", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "verluste", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "hausuebertragung", "auszahlungsvergleich", "immobilienvergleich", "ferienwohnungsvergleich", "projektvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "einbringung", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "darlehenskrise", "wandeldarlehen", "verspaetet", "uebersicht", "gesamtbild", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "datev", "datev-lesen", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "verluste", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "hausuebertragung", "auszahlungsvergleich", "immobilienvergleich", "ferienwohnungsvergleich", "projektvergleich", "betriebsvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "einbringung", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "darlehenskrise", "wandeldarlehen", "verspaetet", "uebersicht", "gesamtbild", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (befehl !== "eignung" && (values.thema || values.ja || values.paket)) throw new Aufruffehler("--ja und --paket gibt es nur bei „eignung“, --thema auch bei „umfang“.");
-  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" || befehl === "gesamtbild" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "datev-lesen" ? "Der Buchungsstapel der Kanzlei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "hausuebertragung", "auszahlungsvergleich", "immobilienvergleich", "ferienwohnungsvergleich", "projektvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "einbringung", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "darlehenskrise", "wandeldarlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "verluste", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" || befehl === "gesamtbild" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "datev-lesen" ? "Der Buchungsstapel der Kanzlei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "hausuebertragung", "auszahlungsvergleich", "immobilienvergleich", "ferienwohnungsvergleich", "projektvergleich", "betriebsvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "einbringung", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "darlehenskrise", "wandeldarlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "verluste", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -713,9 +716,10 @@ function starte(args: string[]): string {
   if (values.auszug && values["ohne-auszug"] !== undefined) throw new Aufruffehler("Bitte nur --auszug oder nur --ohne-auszug angeben.");
   if (values.kontoangaben !== undefined && !values.auszug) throw new Aufruffehler("--kontoangaben gibt es nur zusammen mit --auszug.");
   if (values["ohne-auszug"]?.trim() === "") throw new Aufruffehler("--ohne-auszug braucht einen Grund, z. B. --ohne-auszug \"Konto von Hand verglichen\".");
-  if (!["est", "gewerbesteuer", "feststellung", "offenlegung", "vorauszahlungen", "firmenverkauf", "verluste", "vorjahr", "datev-lesen", "abgabe"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „gewerbesteuer“, „feststellung“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“, „verluste“, „vorjahr“, „datev-lesen“ und „abgabe“.");
+  if (!["est", "gewerbesteuer", "feststellung", "offenlegung", "vorauszahlungen", "firmenverkauf", "betriebsvergleich", "verluste", "vorjahr", "datev-lesen", "abgabe"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „gewerbesteuer“, „feststellung“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“, „betriebsvergleich“, „verluste“, „vorjahr“, „datev-lesen“ und „abgabe“.");
   if (befehl === "gewerbesteuer" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „gewerbesteuer“ geht nur eine Anlage: die Feststellungsdatei der GbR.");
   if (befehl === "vorauszahlungen" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „vorauszahlungen“ bitte nur eine Buchungsdatei mit --anlage angeben.");
+  if (befehl === "betriebsvergleich" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „betriebsvergleich“ geht nur eine Anlage: die Einbringungsdatei.");
   if (befehl === "firmenverkauf" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „firmenverkauf“ geht nur eine Anlage: die Anteilstauschdatei.");
   if (befehl === "vorjahr" && (values.anlage ?? []).length > 1) throw new Aufruffehler("Bei „vorjahr“ bitte nur eine Datei mit --anlage angeben.");
   if (befehl === "feststellung" && values.anlage?.length !== 1) throw new Aufruffehler("Bitte genau eine Datei mit den gemeinsamen Zahlen angeben, z. B. --anlage gbr-2026.json. Das Format steht in docs/feststellungsdatei.md.");
@@ -776,6 +780,11 @@ function starte(args: string[]): string {
   if (befehl === "hausuebertragung") {
     const ergebnis = berechneHausuebertragung(lies(datei), heute());
     return values.json ? alsJson(ergebnis) : hausuebertragungText(ergebnis) + FUSS;
+  }
+  if (befehl === "betriebsvergleich") {
+    const [einbringung] = values.anlage ?? [];
+    const ergebnis = berechneBetriebsvergleich(lies(datei), einbringung === undefined ? null : lies(einbringung), heute());
+    return values.json ? alsJson(ergebnis) : betriebsvergleichText(ergebnis) + FUSS;
   }
   if (befehl === "projektvergleich") {
     const ergebnis = berechneProjektvergleich(lies(datei));

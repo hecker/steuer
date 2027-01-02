@@ -29,6 +29,8 @@ export interface Buchwertweg {
   /** Was im Jahr des Stichtags sofort zählt. null: Ein Wert fehlt */
   sofort: Betragszeile[];
   sofortCent: Cent | null;
+  /** Davon der Übergang von der EÜR zur Bilanz: laufender Gewinn, bei einem Gewerbe auch für die Gewerbesteuer */
+  laufendCent: Cent;
   anschaffungskostenCent: Cent;
   steuer: Mehrsteuer | null;
 }
@@ -240,7 +242,7 @@ function rechneEinbringung(d: Einbringungsdatei, e: Betriebseinbringung, heute: 
     fehlt,
     rechnung: {
       weg: e.weg, stichtag: e.stichtag, vertragAm: e.vertragAm, uebergangAm: e.uebergangAm, kostenCent: e.kosten,
-      buchwert: { ...buchwert, sofort, sofortCent, anschaffungskostenCent: buchwert.ansatzCent - e.sonstigeGegenleistung - e.entnahmen + e.einlagen + e.bareinlage, steuer: vorher },
+      buchwert: { ...buchwert, sofort, sofortCent, laufendCent, anschaffungskostenCent: buchwert.ansatzCent - e.sonstigeGegenleistung - e.entnahmen + e.einlagen + e.bareinlage, steuer: vorher },
       voll, reservenCent, sperrfrist: frist, alteAnteileCent: e.alteAnteile,
       jahre: Array.from({ length: dauer }, (_, i) => {
         const gewinnCent = reservenCent === null ? null : anteil(reservenCent, dauer - i, dauer);

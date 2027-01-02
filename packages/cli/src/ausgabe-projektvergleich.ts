@@ -1,7 +1,7 @@
 import { type Projektkippgrenze, type Projektvergleich, type Projektweg, alsText } from "@steuern/rechenkern";
 import { KURZE_STUECKE, SCHLUSS, kippzeilen, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
-const ZEILEN: [string, (w: Projektweg) => number, immer?: boolean][] = [
+export const ZEILEN: [string, (w: Projektweg) => number, immer?: boolean][] = [
   ["Ergebnis des Projekts, mit Verkauf", (w) => w.summe.projektCent, true],
   ["Kosten", (w) => -w.summe.kostenCent, true],
   ["Steuern von Betrieb, Firma und Holding", (w) => -w.summe.betriebssteuernCent, true],

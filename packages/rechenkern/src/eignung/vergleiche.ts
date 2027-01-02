@@ -107,7 +107,7 @@ export const VERGLEICHE: readonly Vergleich[] = [
   {
     thema: "projektvergleich", skill: "neues-projekt", titel: "Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder in einer vorhandenen GmbH",
     fragen: ["Lohnt sich eine UG neben meinem Job?", "Neues Projekt als Einzelunternehmen oder mit einer Firma starten?", "Nebenprojekt in die Holding oder in meine GmbH?"],
-    passtWenn: "Das Projekt fängt erst an, und es gehört dir allein. Nur an einer GmbH, die es schon gibt, dürfen andere beteiligt sein.",
+    passtWenn: "Das Projekt fängt erst an, und es gehört dir allein. Läuft der Betrieb schon, passt „betriebsvergleich“. Nur an einer GmbH, die es schon gibt, dürfen andere beteiligt sein.",
     entscheidend: [
       a("Welcher Gewinn oder Verlust in jedem Jahr?", "projekt.gewinne.0", "projekt.gewinne.3"),
       a("Wie viel davon brauchst du privat?", "privatAnteil"),
@@ -116,9 +116,20 @@ export const VERGLEICHE: readonly Vergleich[] = [
     ],
   },
   {
+    thema: "betriebsvergleich", skill: "betriebsvergleich", titel: "Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder eine Firma unter der Holding",
+    fragen: ["Ich bin schon selbstständig, lohnt sich eine GmbH?", "Ab welchem Gewinn lässt eine GmbH mehr übrig als mein Einzelunternehmen?", "Selbstständig bleiben oder eine GmbH oder UG gründen?"],
+    passtWenn: "Du bist schon selbstständig, machst Gewinn, der Betrieb gehört dir allein, und die Firma würde ihn ganz übernehmen. Kosten und Steuer des Wechsels rechnet er nur für eine GmbH, nicht für eine UG. Fängt das Projekt erst an, passt „projektvergleich“.",
+    entscheidend: [
+      a("Welcher Gewinn in jedem Jahr?", "betrieb.gewinne.0", "betrieb.gewinne.4"),
+      a("Wie viel davon kann in der Firma bleiben?", "bleibtInFirma"),
+      a("Welches Gehalt würdest du dir zahlen, und was kostet die Firma im Jahr?", "gehalt.imJahr", "firma.laufendeKosten"),
+      a("Wie bist du krankenversichert, und was zahlst du dafür?", "krankenkasse.beitragssatzKranken"),
+    ],
+  },
+  {
     thema: "einbringung", skill: "einbringung", titel: "Laufender Betrieb wird eine GmbH oder UG: ganz einbringen, einzelne Dinge verkaufen oder neu anfangen",
     fragen: ["Was kostet es, mein Einzelunternehmen in eine GmbH umzuwandeln?", "Betrieb einbringen oder mit der GmbH neu anfangen?", "Software und Kunden an die eigene GmbH verkaufen oder übertragen?"],
-    passtWenn: "Den Betrieb gibt es schon, er gehört dir allein, und es geht um den Wechsel selbst. Ob danach jedes Jahr mehr übrig bleibt, rechnet das nicht.",
+    passtWenn: "Den Betrieb gibt es schon, er gehört dir allein, und es geht um den Wechsel selbst. Ob danach jedes Jahr mehr übrig bleibt, rechnet „betriebsvergleich“.",
     entscheidend: [
       a("Was gehört zum Betrieb, was steht dafür in den Büchern, und was ist es wirklich wert, auch Software und Kunden?", "dinge.1.wert", "dinge.0.buchwert"),
       a("Was soll einzeln in die GmbH, und zu welchem Preis?", "einzeln.uebertragungen.1.preis"),
@@ -156,7 +167,6 @@ export interface OhneVergleich {
 
 /** Häufige Fragen, die das Programm nicht beantwortet. Das muss der Mensch gleich erfahren. */
 export const OHNE_VERGLEICH: readonly OhneVergleich[] = [
-  { frage: "Laufender Betrieb: selbstständig bleiben oder eine GmbH oder UG gründen, was lässt jedes Jahr mehr übrig?", stattdessen: "Was der Wechsel kostet, rechnet „einbringung“. „projektvergleich“ passt nur, wenn das Projekt neu ist. Sonst gibt es die laufenden Steuern als Selbstständiger, ohne die GmbH daneben.", themen: ["euer", "est"] },
   { frage: "Vermietete Wohnung, die dir schon gehört, in eine GmbH bringen?", stattdessen: "Die private Vermietung im einzelnen Jahr. Nur für eine Ferienwohnung gibt es den Vergleich auch dann, wenn sie dir schon gehört.", themen: ["anlage-v"] },
   { frage: "Selbst wohnen: mieten oder kaufen?", stattdessen: "Nebenkosten und Kreditplan eines Kaufs, ohne Vergleich mit der Miete.", themen: ["immobilienkauf"] },
   { frage: "Firmenwagen oder privates Auto, Auto leasen oder kaufen?", stattdessen: "Die Werte für einen Firmenwagen der GmbH oder UG und das Auto im eigenen Betrieb.", themen: ["firmenwagen", "euer"] },

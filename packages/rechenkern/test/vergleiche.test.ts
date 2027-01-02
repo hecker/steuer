@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { berechneAktienvergleich, berechneAltersvorsorgedepot, berechneAuszahlungsvergleich, berechneDarlehenskrise, berechneEinbringung, berechneFerienwohnungsvergleich, berechneFinanzierungsvergleich, berechneHausuebertragung, berechneImmobilienvergleich, berechneProjektvergleich, berechneVerluste, erstelleFragebogen, umfang } from "@steuern/rechenkern";
+import { berechneAktienvergleich, berechneAltersvorsorgedepot, berechneAuszahlungsvergleich, berechneBetriebsvergleich, berechneDarlehenskrise, berechneEinbringung, berechneFerienwohnungsvergleich, berechneFinanzierungsvergleich, berechneHausuebertragung, berechneImmobilienvergleich, berechneProjektvergleich, berechneVerluste, erstelleFragebogen, umfang } from "@steuern/rechenkern";
 import { VERGLEICHE } from "../src/eignung/vergleiche.ts";
 
 const WURZEL = resolve(import.meta.dirname, "../../..");
@@ -39,7 +39,7 @@ const FRAGEN: readonly [string, string | RegExp][] = [
   ["Spart es Schenkungsteuer, wenn das Elternhaus in die UG kommt?", "hausuebertragung"],
   ["Sollen wir das Haus jetzt verschenken oder erst vererben?", /^keiner: Haus oder Vermögen/],
   ["Lohnt sich das neue Altersvorsorgedepot für mich?", "altersvorsorgedepot"],
-  ["Ich bin selbstständig. Lohnt es sich, eine GmbH zu gründen?", /^keiner: Laufender Betrieb/],
+  ["Ich bin selbstständig. Lohnt es sich, eine GmbH zu gründen?", "betriebsvergleich"],
   ["Ich will neben dem Job ein neues Projekt starten. Selbstständig oder UG?", "projektvergleich"],
   ["Ich will mein Einzelunternehmen in eine GmbH einbringen. Was kostet das?", "einbringung"],
   ["Ich habe Verlust gemacht. Hole ich Steuern aus den Vorjahren zurück oder verzichte ich?", "verluste"],
@@ -77,7 +77,7 @@ test("Jeder Vergleich des Programms steht in der Liste, mit Thema und Skill", ()
 const RECHNE: Record<string, (inhalt: string) => unknown> = {
   ferienwohnungsvergleich: berechneFerienwohnungsvergleich, immobilienvergleich: berechneImmobilienvergleich, aktienvergleich: berechneAktienvergleich,
   auszahlungsvergleich: berechneAuszahlungsvergleich, finanzierungsvergleich: (x) => berechneFinanzierungsvergleich(x, "2027-01-02"), hausuebertragung: (x) => berechneHausuebertragung(x, "2027-01-02"), altersvorsorgedepot: berechneAltersvorsorgedepot,
-  projektvergleich: berechneProjektvergleich, einbringung: (x) => berechneEinbringung(x, "2027-01-02"), verluste: (x) => berechneVerluste(x, []), darlehenskrise: (x) => berechneDarlehenskrise(x, "2027-01-02"),
+  projektvergleich: berechneProjektvergleich, betriebsvergleich: (x) => berechneBetriebsvergleich(x, null, "2027-01-02"), einbringung: (x) => berechneEinbringung(x, "2027-01-02"), verluste: (x) => berechneVerluste(x, []), darlehenskrise: (x) => berechneDarlehenskrise(x, "2027-01-02"),
 };
 /** Heißt das Beispiel anders als Thema und 2027 */
 const BEISPIEL: Record<string, string> = { verluste: "verluste-2026", darlehenskrise: "darlehenskrise-verzicht-2026" };

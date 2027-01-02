@@ -112,7 +112,7 @@ Auch eine neue Firma kann mehr verlieren als ihr Stammkapital. Dann ist ebenso g
 
 ## Nicht gerechnet
 
-Rentenversicherung, Krankenversicherung ohne den Abschnitt `krankenkasse`, Umsatzsteuer, Verlustrücktrag (gerechnet ist, dass du und die Firma darauf verzichten, den Rücktrag rechnet `pnpm steuern verluste`), der spätere Wechsel in eine GmbH (dafür gibt es `pnpm steuern einbringung`) und alles, was `pnpm steuern umfang --thema projektvergleich` nennt. Haftung, Aufwand, Mitgesellschafter und Arbeitgeber stehen als kurze Hinweise neben den Zahlen.
+Rentenversicherung, Krankenversicherung ohne den Abschnitt `krankenkasse`, Umsatzsteuer, Verlustrücktrag (gerechnet ist, dass du und die Firma darauf verzichten, den Rücktrag rechnet `pnpm steuern verluste`), der spätere Wechsel in eine GmbH (dafür gibt es `pnpm steuern einbringung`, und für einen Betrieb, der schon läuft, den [Betriebsvergleich](betriebsvergleichsdatei.md)) und alles, was `pnpm steuern umfang --thema projektvergleich` nennt. Haftung, Aufwand, Mitgesellschafter und Arbeitgeber stehen als kurze Hinweise neben den Zahlen.
 
 <!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
 
