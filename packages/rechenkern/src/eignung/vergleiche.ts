@@ -83,6 +83,17 @@ export const VERGLEICHE: readonly Vergleich[] = [
     ],
   },
   {
+    thema: "hausuebertragung", skill: "haus-der-eltern", titel: "Haus oder Wohnung der Eltern an das Kind oder in dessen GmbH oder UG geben, geschenkt oder verkauft",
+    fragen: ["Haus der Eltern in die GmbH übertragen: Spart das Schenkungsteuer?", "Elternhaus überschreiben oder abkaufen?", "Haus mit Nießbrauch schenken oder verkaufen?"],
+    passtWenn: "Das Haus ist noch nicht übertragen. Das Kind ist erwachsen, und die Firma gehört ihm allein.",
+    entscheidend: [
+      a("Was ist das Haus wert, und mit welchem Wert rechnet das Finanzamt?", "haus.marktwert", "haus.grundbesitzwert"),
+      a("Wann und für wie viel haben die Eltern gekauft, und wie viel ist abgeschrieben?", "kauf.kosten", "kauf.abgeschrieben"),
+      a("Zu welchem Preis, falls das Kind oder die Firma kauft?", "kaufpreis"),
+      a("Steuersätze von Eltern und Kind", "eltern.0.steuersatz", "kind.steuersatz"),
+    ],
+  },
+  {
     thema: "altersvorsorgedepot", skill: "geldanlage", titel: "Gefördertes Altersvorsorgedepot oder normales Depot",
     fragen: ["Lohnt sich das Altersvorsorgedepot?", "Altersvorsorge mit Zulagen oder normaler ETF-Sparplan?"],
     passtWenn: "Es geht um einen neuen Vertrag ab 2027, nicht um einen alten Riester-Vertrag.",
@@ -151,7 +162,7 @@ export const OHNE_VERGLEICH: readonly OhneVergleich[] = [
   { frage: "Firmenwagen oder privates Auto, Auto leasen oder kaufen?", stattdessen: "Die Werte für einen Firmenwagen der GmbH oder UG und das Auto im eigenen Betrieb.", themen: ["firmenwagen", "euer"] },
   { frage: "Kleinunternehmer bleiben oder mit Umsatzsteuer abrechnen?", stattdessen: "Die Voranmeldung für beides, aber nicht, was mehr übrig lässt.", themen: ["ustva"] },
   { frage: "Als Ehepaar zusammen oder getrennt abgeben, welche Steuerklasse?", stattdessen: "Die gemeinsame Erklärung, ohne Vergleich mit zwei einzelnen.", themen: ["est"] },
-  { frage: "Haus oder Vermögen jetzt verschenken oder später vererben?", stattdessen: "Die Steuer für eine Schenkung oder ein Erbe, je Fall eine Datei. Was später gilt, weiß niemand.", themen: ["schenkung"] },
+  { frage: "Haus oder Vermögen jetzt verschenken oder später vererben?", stattdessen: "Die Steuer für eine Schenkung oder ein Erbe, je Fall eine Datei. Die Wege zu Lebzeiten für ein Haus, auch in die Firma des Kindes, rechnet „hausuebertragung“. Was später gilt, weiß niemand.", themen: ["schenkung"] },
   { frage: "Firmenanteile privat oder über eine Holding verkaufen?", stattdessen: "Was bei einem Verkauf übrig bleibt, für den, dem die Anteile gehören, mit Prüfung der Sperrfrist.", themen: ["firmenverkauf"] },
   { frage: "Alten Riester-Vertrag behalten, kündigen oder umstellen?", stattdessen: "Zulagen und Abzug für das einzelne Jahr.", themen: ["anlage-av"] },
 ];
