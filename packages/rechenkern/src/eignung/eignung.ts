@@ -127,7 +127,7 @@ export function pruefeEignung(datei: Eignungsdatei, heute: Tag, rechne: (thema: 
   const ergebnisse = staende.map((s): Themenergebnis => {
     const { id } = s.umfang;
     const { fragen, belege, rechnung: r } = s.eingabe;
-    const vorsicht = vorsichtBei(id);
+    const vorsicht = vorsichtBei(id, jahr);
     const schlecht = schlechte(s);
     const stufe: Stufe = gesperrt(s) ? "pruefen" : vorsicht.length > 0 ? "vorsicht" : "geht";
     const weil = ohneFrist(id, jahr, fristpunkte);

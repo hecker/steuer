@@ -74,7 +74,7 @@ Der Befehl rechnet zuerst wie sonst auch. Bricht die Rechnung ab, gibt es auch h
 | Jahresabschluss einer Holding | `pnpm steuern abgabe holding-2026.json` |
 | Hinterlegen oder Veröffentlichen | `pnpm steuern abgabe offenlegung-2026.json --anlage holding-2026.json` |
 | Einkommensteuer | `pnpm steuern abgabe einkommensteuer-2025.json --anlage buchungen-2025.json` |
-| Anlage N, AV, KAP oder V, Immobilienverkauf, Schenkung, Anteilstausch, Auskunft | `pnpm steuern abgabe <datei>` |
+| Anlage N, R, AV, KAP oder V, Immobilienverkauf, Schenkung, Anteilstausch, Auskunft | `pnpm steuern abgabe <datei>` |
 | Krypto | `pnpm steuern abgabe krypto-2026.json --jahr 2026` |
 
 **Das Geschäftskonto gehört dazu.** Gib zu einer Buchungsdatei die Auszüge mit `--auszug` an und deine Entscheidungen mit `--kontoangaben`. Beides erklärt [Kontoauszug abgleichen](kontoabgleich.md). Der Auszug muss den ganzen Zeitraum abdecken, und du musst jede Zuordnung bestätigt haben.
@@ -124,7 +124,7 @@ Das Programm entscheidet nicht, ob du trotzdem abgeben darfst. Was belegt ist:
 - Der Befehl sieht nur, was in den Dateien steht. Eine Einnahme, die niemand eingetragen und nach der niemand gefragt hat, findet er nur über den Kontoauszug.
 - Steht „geschätzt“ nur in einem Text und nicht unter `schaetzungen`, ist das nur ein Hinweis.
 - Alle Hinweise und offenen Punkte aus der Rechnung stehen auch hier, bei jeder Datei, die der Befehl prüft. Offene Punkte halten die Abgabe auf, z. B. eine ungeklärte Auslandsrechnung der Holding, die Frage zur Berichtigung der Vorsteuer bei Kleinunternehmern oder eine USt-IdNr. mit falschem Aufbau. Hinweise halten nicht auf. Beginnt einer mit „Offen“, ist meist eine Regel nicht amtlich geklärt. Auch „Bitte klären“ kann dort stehen. Lies die Hinweise vor der Abgabe.
-- Die Werte und Hinweise der Anlagen N, KAP und V, von Krypto und vom privaten Immobilienverkauf zeigt bei der Einkommensteuer nur ihr eigener Befehl. Prüf auch diese Dateien einzeln mit `abgabe`.
+- Die Werte und Hinweise der Anlagen N, R, KAP und V, von Krypto und vom privaten Immobilienverkauf zeigt bei der Einkommensteuer nur ihr eigener Befehl. Prüf auch diese Dateien einzeln mit `abgabe`.
 - Lässt sich die EÜR aus einer Buchungsdatei nicht rechnen, kommt für das ganze Jahr ein Nein. Fehlt nur die Umsatzsteuer-Jahreserklärung oder die Zusammenfassende Meldung, steht der Grund bei den Hinweisen. Ein Ja gilt dann nicht für sie. Bei einer GmbH oder UG ohne Abschlussdatei zählt nur die Jahreserklärung, dort hält ihr Abbruch auf.
 - Trägst du Zahlen von Hand in „Mein ELSTER“ ein, hält dich niemand auf. Gesperrt sind nur die Dateien dieses Programms.
 - Bei einer Liquidation rechnet das Programm nur Zahlen. Eine Prüfung vor der Abgabe gibt es dafür nicht.

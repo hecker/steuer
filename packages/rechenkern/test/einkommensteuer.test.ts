@@ -674,6 +674,92 @@ test("Kirche, Kapital im Tarif und Abzug für Riester zusammen: Die Zulage gehö
   assert.doesNotMatch(allein.hinweise.join(), /Zulage zählt hier auch/);
 });
 
+/** Bo, geboren 1950, hat Rente, Pension, eine kleine Praxis und die Kapitalerträge (6.090 − 2.000 = 4.090). Ada arbeitet und zahlt in Riester ein. */
+const ruhestand = (ada: string, mehr: Felder, adaKirche: boolean, ...weitere: string[]): Einkommensteuer => {
+  const rente = { ...JSON.parse(lies("anlage-r-2025.json")), jahr: 2026, name: "Bo", renten: [{ name: "Altersrente", art: "gesetzlich", beginn: "2015-07-01", rentenbetrag: "12000,00", anpassungsbetrag: "3000,00", vorhergehende: null }], vorsorge: { kranken: "900,00", pflege: "300,00", erstattet: "0,00", zuschuss: "0,00" } };
+  const pension = lohn(2026, "4800,00", { versorgung: { betrag: "4800,00", bemessungsgrundlage: "4800,00", jahr: 2015 } }, "Bo");
+  return rechne(2026, {
+    veranlagung: "zusammen", personen: [person({ anlagen: mitBetrieb, kirchensteuerpflichtig: adaKirche }), person({
+      name: "Bo", geboren: "1950-03-10", kirchensteuerpflichtig: true, krankheitskostenAnspruch: true, krankenversicherung: { ...KRANKEN, art: "gesetzlich", krankengeld: false },
+      anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)", lohn: true, rente: true, kapital: true },
+    })], ...mehr,
+  }, betrieb(2026, ada), betrieb(2026, "1000,00", FREI, "Bo (erfunden)"), JSON.stringify(rente), pension, kapital("Bo", { ...KIRCHE, veranlagung: "zusammen" }, "6090,00"), ...weitere);
+};
+test("Rente, Pension, Altersentlastung, Riester, Kapital, Kirche und Denkmal zusammen", () => {
+  // Rente: 9.000 × 70 % + 3.000 - 102 = 9.198. Pension: 4.800 - 24 % (1.152) - 540 - 102 = 3.006. Einkünfte: 24.000 + 1.000 + 9.198 + 3.006 = 37.204
+  // Altersentlastung (§ 24a EStG), nur für Bo: 24 % von 1.000 = 240. Im Tarif 24 % von 5.090 = 1.222, höchstens 1.140. Rente und Pension zählen nicht.
+  // Fest: 37.204 - 240 - 1.200 Vorsorge - 72 - 6.750 Haus = 28.942, Steuer 676. Mit Riester 26.842: 320 + 175 = 495
+  // Tarif: 41.294 - 1.140 - 1.200 - 72 - 6.750 = 32.132, Steuer 1.292. Mit Riester 30.032: 876 + 175 = 1.051
+  const e = ruhestand("24000,00", HAUS, false, riester(2026));
+  assert.deepEqual([e.personen[1]?.renteCent, e.personen[1]?.versorgungCent, e.summeEinkuenfteCent, e.altersentlastung.map((x) => [x.name, x.grundlageCent, x.betragCent]), e.gesamtbetragCent], [919800, 300600, 4129400, [["Bo", 509000, 114000]], 4015400]);
+  assert.deepEqual([e.zuVersteuernCent, e.tariflicheSteuerCent, e.einkommensteuerCent, e.solidaritaetszuschlagCent], [3003200, 87600, 105100, 0]);
+  // Riester: 1.292 - 876 = 416 gespart, 175 Zulage
+  assert.deepEqual([e.anlageAv?.guenstiger, e.anlageAv?.ersparnisCent, e.anlageAv?.zusaetzlichCent], ["abzug", 41600, 24100]);
+  // Kirche in Nordrhein-Westfalen nach der Summe der Einkünfte, ohne Altersentlastung: Ada 24.000, Bo 13.204 und 17.294
+  // 1.051 × 916 / (916 + 2.587) - 495 × 126 / (126 + 2.587) = 274,83 - 22,99. 9 % = 22,67
+  // Fest kostet das Kapital 1.000 + 55 + 90. 495 + 1.145 - 1.051 - 22,67 = 566,33
+  assert.deepEqual([e.kapital?.besteuerung, e.kapital?.ersparnisCent, e.kirchensteuerKapital?.betragCent], ["tarif", 56633, 2267]);
+  // Ohne Riester: 676 + 1.145 - 1.292 - 9 % × (1.292 × 916 / 3.503 - 676 × 126 / 2.713) = 501,42
+  const ohne = ruhestand("24000,00", HAUS, false);
+  assert.deepEqual([ohne.zuVersteuernCent, ohne.einkommensteuerCent, ohne.kapital?.ersparnisCent, ohne.kirchensteuerKapital?.betragCent], [3213200, 129200, 50142, 2758]);
+  // Beide in der Kirche: 9 % × (1.051 - 495) = 50,04. 589 - 50,04 = 538,96
+  const beide = ruhestand("24000,00", HAUS, true, riester(2026));
+  assert.deepEqual([beide.kapital?.ersparnisCent, beide.kirchensteuerKapital?.betragCent], [53896, 5004]);
+});
+
+test("Altersentlastung und Kapitalerträge: Jeder Weg hat seinen eigenen Betrag, das kann die Günstigerprüfung drehen", () => {
+  // Beide in der Kirche, 70.000: fest 83.204 - 240 - 1.272 = 81.692, Steuer 14.956. Tarif 87.294 - 1.140 - 1.272 = 84.882, Steuer 15.984
+  // 14.956 + 1.145 - 15.984 - 9 % × 1.028 = 24,48. Mit nur 240 € Altersentlastung im Tarif wäre der feste Satz um 295,98 günstiger.
+  const tarif = ruhestand("70000,00", {}, true);
+  assert.deepEqual([tarif.altersentlastungCent, tarif.zuVersteuernCent, tarif.kapital?.besteuerung, tarif.kapital?.ersparnisCent], [114000, 8488200, "tarif", 2448]);
+  // 78.000: 17.568 + 1.145 - 18.640 - 96,48 ist unter null. Der feste Satz gilt, und die Altersentlastung zählt nur die Praxis (§ 2 Abs. 5b EStG).
+  const fest = ruhestand("78000,00", {}, true);
+  assert.deepEqual([fest.altersentlastungCent, fest.zuVersteuernCent, fest.kapital?.besteuerung, fest.einkommensteuerCent, fest.kirchensteuerKapital?.betragCent], [24000, 8969200, "abgeltung", 1756800 + 100000, 9000]);
+});
+
+test("Altersentlastung, Kapitalerträge und Ausgleich für kleine Nebeneinkünfte: über 410 € zählt nur der Teil auf die Nebeneinkünfte", () => {
+  // Pension seit 2015: 20.000 - 1.800 - 540 - 102 = 17.558. Kapital 5.000 - 1.000 = 4.000, im Tarif. Pauschbetrag 36
+  const mit = (gewinn: string): Einkommensteuer => rechne(2026, { personen: [person({ geboren: "1950-06-15", anlagen: { ...mitBetrieb, lohn: true, kapital: true } })] },
+    betrieb(2026, gewinn), lohn(2026, "20000,00", { versorgung: { betrag: "20000,00", bemessungsgrundlage: "20000,00", jahr: 2015 } }), kapital("Ada", {}, "5000,00"));
+  const werte = (gewinn: string) => { const e = mit(gewinn); return [e.kapital?.besteuerung, e.altersentlastungCent, e.haerteausgleichCent, e.zuVersteuernCent, e.einkommensteuerCent]; };
+  // 700: Entlastung 24 % von 4.700 = 1.128, davon auf die 700 € 168 (§ 70 EStDV). 700 - 168 = 532, 820 - 532 = 288. 22.258 - 1.128 - 36 - 288 = 20.806
+  assert.deepEqual(werte("700,00"), ["tarif", 112800, 28800, 2080600, 177100]);
+  // 1.200: höchstens 1.140, davon 288. 1.200 - 288 = 912, mehr als 820, also nichts. 22.758 - 1.140 - 36 = 21.582
+  assert.deepEqual(werte("1200,00"), ["tarif", 114000, 0, 2158200, 196600]);
+  // 400: Hier mindert nach dem Wortlaut der ganze Betrag (§ 46 Abs. 3 Satz 2 EStG), 24 % von 4.400 = 1.056. 21.958 - 1.056 - 36 = 20.866
+  assert.deepEqual(werte("400,00"), ["tarif", 105600, 0, 2086600, 178600]);
+});
+
+test("Rente ohne Lohn: Kapitalerträge im Tarif machen keine Pflicht zur Erklärung", () => {
+  const mit = (rentenbetrag: string): Einkommensteuer => rechne(2026, { personen: [person({ geboren: "1950-06-15", anlagen: { ...ANLAGEN, rente: true, kapital: true } })] }, JSON.stringify({
+    ...JSON.parse(lies("anlage-r-2025.json")), jahr: 2026, name: "Ada", renten: [{ name: "Altersrente", art: "gesetzlich", beginn: "2015-07-01", rentenbetrag, anpassungsbetrag: "2000,00", vorhergehende: null }],
+    vorsorge: { kranken: "0,00", pflege: "0,00", erstattet: "0,00", zuschuss: "0,00" },
+  }), kapital("Ada", {}, "7000,00"));
+  // 13.000 × 70 % + 2.000 - 102 = 10.998, unter 12.348. Mit 6.000 € Kapital und 1.140 € Altersentlastung wären es 15.858.
+  const keine = mit("15000,00");
+  assert.deepEqual([keine.kapital?.besteuerung, keine.gesamtbetragCent], ["tarif", 1585800]);
+  assert.match(keine.hinweise[0] ?? "", /^Der Gesamtbetrag der Einkünfte ohne Kapitalerträge liegt mit 10\.998,00 € nicht über 12\.348,00 €.*keine Pflicht/);
+  // 15.000 × 70 % + 2.000 - 102 = 12.398
+  const pflicht = mit("17000,00");
+  assert.equal(pflicht.kapital?.besteuerung, "tarif");
+  assert.match(pflicht.hinweise[0] ?? "", /^Die Erklärung ist Pflicht: .* ohne Kapitalerträge liegt mit 12\.398,00 € über 12\.348,00 €/);
+});
+
+test("Altersentlastung, Kirchgeld und Aufteilung der Kirchensteuer", () => {
+  // Kirchgeld ab 50.000 € zu versteuern: 59.094 - 1.140 - 1.200 - 72 - 6.750 = 49.932. Mit 100 € mehr sind es 50.032, dann ist offen, was günstiger ist.
+  const unter = ruhestand("41800,00", HAUS, false);
+  assert.deepEqual([unter.zuVersteuernCent, unter.kapital?.besteuerung, unter.kapital?.ersparnisCent], [4993200, "tarif", 26411]);
+  bricht(() => ruhestand("41900,00", HAUS, false), /Günstigerprüfung.*euer Land/);
+  // Ada ist in der Kirche und hat das Kapital, Bo ist 76. Einkünfte 20.000 und 16.090, Bo 24 %, höchstens 1.140. Steuer 1.878 und 2.864
+  const paar = (land: string): Einkommensteuer => rechne(2026, {
+    veranlagung: "zusammen", personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: true }), person({ name: "Bo", geboren: "1950-03-10", anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" } })],
+  }, betrieb(2026, "20000,00"), betrieb(2026, "16000,00", FREI, "Bo (erfunden)"), kapital("Ada", { veranlagung: "zusammen", kirchensteuer: { land, ganzesJahr: true } }, "6090,00"));
+  // Nach der Summe der Einkünfte (Nordrhein-Westfalen, Sachsen): 87,01. 1.878 + 1.145 - 2.864 - 87,01 = 71,99
+  for (const land of ["NW", "SN"]) assert.deepEqual([paar(land).kapital?.ersparnisCent, paar(land).kirchensteuerKapital?.betragCent], [7199, 8701]);
+  // Anderswo kann der Gesamtbetrag der Einkünfte zählen, also nach der Altersentlastung: 88,76. Dann spart es mindestens 70,24.
+  assert.deepEqual([paar("RP").kapital?.ersparnisCent, paar("RP").kapital?.ersparnisMindestens, paar("RP").kirchensteuerKapital?.betragCent], [7024, true, null]);
+});
+
 test("Kirche und Riester: Ein Weg, dessen Kirchensteuer offen ist, hält nur auf, wenn er zählt", () => {
   const unklar = /Günstigerprüfung.*euer Land/;
   // Ohne Abzug 50.018 €, also Kirchgeld möglich. Mit Abzug 47.918: 5.177 + 49,61 + 81,18 fest, im Tarif 5.229 + 85,64. Der feste Satz ist besser.

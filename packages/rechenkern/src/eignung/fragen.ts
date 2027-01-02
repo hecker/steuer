@@ -3,6 +3,7 @@
  * Ein Fall wird über den Anfang seines Satzes gefunden. Passt keine Frage zu ihm, fragt das Programm mit dem Satz aus `umfang`.
  * Ein neues Thema braucht hier also keinen Eintrag.
  */
+import { unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 
 /** Thema und Satzanfänge der Fälle, die ein Punkt abdeckt */
 export type Deckt = Readonly<Record<string, readonly string[]>>;
@@ -19,7 +20,11 @@ const nur = (thema: string, titel: string, punkte: readonly (readonly [string, .
 
 /** Schritt 1: Was brauchst du? Themen, die hier fehlen, hängt das Programm mit ihrem Titel an die letzte Frage. */
 export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: string; themen: readonly string[] }[] }[] = [
-  { frage: "Bist du angestellt?", auswahl: [{ text: "Ja", themen: ["anlage-n", "est"] }] },
+  { frage: "Bist du angestellt, oder bekommst du Rente oder Pension?", auswahl: [
+    { text: "Ich bin angestellt", themen: ["anlage-n", "est"] },
+    { text: "Ich bekomme gesetzliche Rente, Rente aus einem Versorgungswerk oder Basisrente (Rürup)", themen: ["anlage-r", "est"] },
+    { text: "Ich bekomme eine Pension oder Betriebsrente mit Lohnsteuerbescheinigung", themen: ["anlage-n", "est"] },
+  ] },
   { frage: "Bist du selbstständig, ohne GmbH oder UG?", auswahl: [
     { text: "Ja, allein", themen: ["euer", "ustva", "ust-jahr", "est"] },
     { text: "Ja, und ich habe ein Gewerbe angemeldet", themen: ["gewerbesteuer"] },
@@ -86,11 +91,11 @@ export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: strin
 ];
 
 /** Jahreserklärungen: Mit Steuerberatung gibt es eine längere Frist (§ 149 Abs. 3 AO). */
-export const JAHRESFRIST: readonly string[] = ["ust-jahr", "euer", "est", "gewerbesteuer", "feststellung", "holding", "gmbh", "anlage-v", "immobilienverkauf", "krypto", "anlage-n", "anlage-av", "anlage-kap"];
+export const JAHRESFRIST: readonly string[] = ["ust-jahr", "euer", "est", "gewerbesteuer", "feststellung", "holding", "gmbh", "anlage-v", "immobilienverkauf", "krypto", "anlage-n", "anlage-r", "anlage-av", "anlage-kap"];
 
 /** Diese Themen liefern Zahlen. Geht dort etwas nicht, stimmt auch das Ergebnis hier nicht. Ein Test vergleicht die Liste mit dem Code. */
 export const BAUT_AUF: Readonly<Record<string, readonly string[]>> = {
-  est: ["euer", "gewerbesteuer", "feststellung", "anlage-v", "immobilienverkauf", "krypto", "anlage-n", "anlage-av", "anlage-kap"],
+  est: ["euer", "gewerbesteuer", "feststellung", "anlage-v", "immobilienverkauf", "krypto", "anlage-n", "anlage-r", "anlage-av", "anlage-kap"],
   gewerbesteuer: ["euer", "feststellung"],
   feststellung: ["euer", "anlage-v"],
   "ust-jahr": ["ustva"],
@@ -128,7 +133,10 @@ const VORSICHT: Readonly<Record<string, readonly string[]>> = {
   aktienvergleich: [UNGEPRUEFT, ANNAHMEN], altersvorsorgedepot: [UNGEPRUEFT, ANNAHMEN], auszahlungsvergleich: [UNGEPRUEFT, ANNAHMEN],
   immobilienvergleich: [UNGEPRUEFT, ANNAHMEN], finanzierungsvergleich: [UNGEPRUEFT, ANNAHMEN], vorauszahlungen: [UNGEPRUEFT, ANNAHMEN], immobilienkauf: [UNGEPRUEFT, ANNAHMEN],
 };
-export const vorsichtBei = (thema: string): readonly string[] => VORSICHT[thema] ?? [UNGEPRUEFT];
+/** Die CSV geht auch für Jahre, in denen das Programm die Anlage KAP noch nicht rechnet. Dann bricht der Import nur für sie ab. */
+const nurOhneAnlageKap = (thema: string, jahr: number): string[] =>
+  thema === "depotimport" && !unterstuetzteJahre("anlage-kap").includes(jahr) ? [`Für ${jahr} geht die CSV nur für Krypto und das Depot der Holding. Für die Anlage KAP, also dein privates Depot mit Aktien, ETFs und Fonds, bricht das Programm ab.`] : [];
+export const vorsichtBei = (thema: string, jahr: number): readonly string[] => [...(VORSICHT[thema] ?? [UNGEPRUEFT]), ...nurOhneAnlageKap(thema, jahr)];
 
 /** Sätze, die nur sagen, was das Programm nicht ausrechnet oder worauf man achten muss. Das Ergebnis stimmt trotzdem. Danach wird nicht gefragt. Bricht der Befehl ab oder liefert er nichts Brauchbares, gehört der Satz nicht hierher, außer niemand kann den Fall vorher erkennen. */
 export const NUR_HINWEIS: Deckt = {
@@ -164,6 +172,7 @@ export const NUR_HINWEIS: Deckt = {
   immobilienvergleich: ["Kauf im Lauf", "Verkauf der GmbH", "Ausschüttungen, Gehalt", "Ausschüttung voll", "Gewinn aus dem Verkauf", "Zinsen auf", "Arbeiten an der", "Kosten für das", "Erbschaft- und"],
   altersvorsorgedepot: ["Vorabpauschale", "Abschlusskosten", "Kranken- und Pflegeversicherung", "Günstigerprüfung", "Beiträge über", "Lebenslange Rente", "Wechselnde Beiträge"],
   "anlage-n": ["Wie viel Einkommensteuer"],
+  "anlage-r": ["Wie viel Einkommensteuer", "Ob "],
   "anlage-av": ["Ob ", "Der Zulageantrag", "Steuer auf die", "Basisrente"],
   zugewinn: ["Ob ein Wechsel", "Werte prüfen", "Die Einkommensteuer selbst", "Die Schenkungsteuer auf", "Versorgungsausgleich", "Kosten für Notar"],
   "anlage-kap": ["Günstigerprüfung", "Ob die ausländische Steuer", "Kryptowährungen"],
@@ -188,8 +197,8 @@ export const NUR_HINWEIS: Deckt = {
 
 export const BLOECKE: readonly Block[] = [
   { id: "ausland", titel: "Ausland", punkte: [
-    p("Jemand von euch wohnte nicht das ganze Jahr oder nicht nur in Deutschland", { est: ["Jemand von euch oder", "Jemand von euch ist", "Ein Jahr, in dem"], "anlage-kap": ["Du hattest im Jahr deinen Wohnsitz"], krypto: ["Wohnsitz in den Jahren"], "anlage-n": ["Arbeit im Ausland"], "anlage-v": ["Du wohnst im Ausland"], immobilienverkauf: ["Das Objekt liegt im Ausland"], vorauszahlungen: ["Es gibt Einkünfte aus dem Ausland"] }),
-    p("Arbeit, Lohn oder Rente aus dem Ausland, oder Kunden in einem Land mit Steuerabkommen haben dir Steuer abgezogen", { est: ["Jemand von euch oder", "Jemand hat im Ausland als", "Jemand bekommt eine Rente", "Kunden oder Plattformen", "Lohn für Arbeit", "Honorare und Lizenzen"], "anlage-n": ["Arbeit im Ausland"] }),
+    p("Jemand von euch wohnte nicht das ganze Jahr oder nicht nur in Deutschland", { est: ["Jemand von euch oder", "Jemand von euch ist", "Ein Jahr, in dem"], "anlage-kap": ["Du hattest im Jahr deinen Wohnsitz"], krypto: ["Wohnsitz in den Jahren"], "anlage-n": ["Arbeit im Ausland"], "anlage-r": ["Rente aus dem Ausland"], "anlage-v": ["Du wohnst im Ausland"], immobilienverkauf: ["Das Objekt liegt im Ausland"], vorauszahlungen: ["Es gibt Einkünfte aus dem Ausland"] }),
+    p("Arbeit, Lohn oder Rente aus dem Ausland, oder Kunden in einem Land mit Steuerabkommen haben dir Steuer abgezogen", { est: ["Jemand von euch oder", "Jemand hat im Ausland als", "Jemand bekommt eine Rente", "Kunden oder Plattformen", "Lohn für Arbeit", "Honorare und Lizenzen"], "anlage-n": ["Arbeit im Ausland"], "anlage-r": ["Rente aus dem Ausland"] }),
     p("Dein Betrieb hat seinen Sitz, ein Büro oder einen anderen festen Ort im Ausland", { est: ["Jemand hat im Ausland ein Gewerbe", "Lohn für Arbeit"], "ust-jahr": ["Organschaft, Anlage UN", "Trifft mindestens eins"], gewerbesteuer: ["Der Betrieb hat einen festen Ort im Ausland"] }),
     p("An einer Firma im Ausland beteiligt (Aktien unter 1 % zählen nicht), oder Stifter oder Begünstigter einer Stiftung oder eines Trusts dort", { est: ["Jemand hat im Ausland ein Gewerbe", "Jemand ist Stifter", "Lohn für Arbeit"] }),
     p("Immobilie im Ausland verkauft, mit anderen zusammen vermietet oder nicht das ganze Jahr nur zum Wohnen vermietet", { est: ["Jemand hat eine Immobilie", "Gemeinsame Vermietung im Ausland"] }),
@@ -203,8 +212,6 @@ export const BLOECKE: readonly Block[] = [
     p("Das Haus oder die Wohnung liegt im Ausland", { immobilienvergleich: ["Immobilie, Wohnsitz"], immobilienkauf: ["Das Haus liegt im Ausland"], immobilienverkauf: ["Das Objekt liegt im Ausland"] }),
   ] },
   { id: "einkuenfte", titel: "Weitere Einkünfte", punkte: [
-    p("Du bekommst Rente, Pension, Betriebsrente oder Geld aus Riester oder Basisrente", { est: ["Renten, Pensionen", "Du hast eine Rente"], "anlage-n": ["Betriebsrente"] }),
-    p("Jemand von euch war schon vor dem 1. Januar des Jahres 64", { est: ["Renten, Pensionen", "Eine Person ist vor"] }),
     p("Abfindung, Entschädigung oder Lohn für mehrere Jahre", { est: ["Abfindungen", "Du willst eine Sonderregel"], "anlage-n": ["Abfindung"] }),
     p("Lohn, der in keiner Lohnsteuerbescheinigung steht und von dem keine Lohnsteuer abgezogen wurde, z. B. aus dem Ausland. Ein pauschal versteuerter Minijob zählt nicht", { "anlage-n": ["Lohn, von dem keine"] }),
     p("GmbH-Anteile oder anderes privat mit Gewinn oder Verlust verkauft. Krypto und Immobilien zählen nicht", { est: ["Private Verkäufe", "Du hast privat"] }),
@@ -221,12 +228,19 @@ export const BLOECKE: readonly Block[] = [
     p("Enkel, Pflegekinder oder Kinder, die nicht das ganze Jahr in Deutschland lebten", { est: ["Kinder:", "Es geht um Enkel", "Jemand von euch oder"] }),
     p("Ein Freibetrag für ein Kind wurde übertragen oder anders als je zur Hälfte geteilt", { est: ["Kinder:", "Es geht um Enkel"] }),
   ] },
-  { id: "vorsorge", titel: "Beruf und Vorsorge", punkte: [
-    p("Beamter, Richter, Soldat, Vorstand einer AG, beherrschender Geschäftsführer einer GmbH oder aus anderem Grund frei von der Rentenversicherung. Ein Minijob zählt nicht", { est: ["Beamte und andere", "Du bist Beamter"] }),
-    p("Versichert über die Künstlersozialkasse", { est: ["Beamte und andere", "Du bist über die Künstler"] }),
+  { id: "vorsorge", titel: "Beruf, Rente und Vorsorge", punkte: [
+    p("Im Dienst als Beamter, Richter oder Soldat, oder Vorstand einer AG, beherrschender Geschäftsführer einer GmbH oder aus anderem Grund frei von der Rentenversicherung. Ein Minijob und der Ruhestand zählen nicht", { est: ["Aktive Beamte", "Du bist Beamter"] }),
+    p("Versichert über die Künstlersozialkasse", { est: ["Aktive Beamte", "Du bist über die Künstler"] }),
     p("Jemand von euch zahlt in Riester oder ein Altersvorsorgedepot ein, und du machst dafür keine Anlage AV", { est: ["Jemand von euch zahlt"] }),
     p("Beiträge zu einer Lebens- oder Rentenversicherung aus der Zeit vor 2005", { est: ["Beiträge zu Kapital"] }),
     p("Kranken- oder Pflegeversicherung für spätere Jahre vorausgezahlt", { est: ["Du hast Beiträge zur Kranken"] }),
+    p("Jemand von euch war schon vor dem 1. Januar des Jahres 64, und du willst den Geburtstag nicht angeben", { est: ["Eine Person hatte spätestens"] }),
+    p("Rente aus einer privaten Versicherung, private Berufsunfähigkeitsrente, Zusatzrente wie VBL oder ZVK, oder Geld aus Riester, Pensionskasse, Pensionsfonds oder Direktversicherung", { est: ["Renten aus privaten", "Du hast eine Rente"], "anlage-r": ["Rente aus einer privaten", "Leistungen aus Riester"] }),
+    p("Nachzahlung für mehrere Jahre, Auszahlung auf einmal, Abfindung oder Sterbegeld, oder du musstest Rente aus einem früheren Jahr zurückzahlen", { est: ["Renten aus privaten"], "anlage-r": ["Nachzahlung für", "Du musstest"], "anlage-n": ["Versorgungsbezüge mit"] }),
+    p("Pension oder Betriebsrente mit mehreren Werten bei Nr. 29 bis 31 der Lohnsteuerbescheinigung, oder der Freibetrag wurde im Jahr neu berechnet", { "anlage-n": ["Versorgungsbezüge mit"] }),
+    p("Rente nach einer Scheidung geteilt, als sie schon lief, Witwenrente nach einer neuen Ehe wieder gezahlt, mehr als eine frühere Rente aus derselben Versicherung oder eine Bescheinigung zur Öffnungsklausel", { "anlage-r": ["Dein Versorgungsträger", "Witwen-", "Einer Rente", "Die Rente wurde"] }),
+    p("Gesetzlich krankenversichert, und im selben Jahr erst ein Job, dann volle Rente oder Pension mit einem Job daneben", { est: ["Beiträge zur gesetzlichen Krankenversicherung"] }),
+    p("Ab 2026: Ein Teil des Lohns ist steuerfrei, weil du nach der Regelaltersgrenze weiterarbeitest", { est: ["Steuerfreier Lohn"] }),
   ] },
   { id: "absetzen", titel: "Willst du das absetzen?", punkte: [
     p("Kosten der eigenen ersten Ausbildung oder des ersten Studiums, ohne Arbeitsvertrag dafür", { est: ["Unterhalt an Angehörige", "Du willst Kosten"], "anlage-n": ["Kosten für die erste"] }),
@@ -252,7 +266,7 @@ export const BLOECKE: readonly Block[] = [
     p("Auto in einer GbR, UG oder GmbH, oder Angestellte nutzen es. Bist du allein selbstständig, geht ein Auto im Betrieb hier", { ustva: ["Autos in einer GbR"], "ust-jahr": ["Autos in einer GbR"], euer: ["Autos in einer GbR"] }),
     p("Lastwagen, Werkstattwagen, Motorrad, Fahrrad, E-Bike oder Anhänger im Betrieb, gekauft, geleast oder auf Dauer gemietet", { ustva: ["Autos in einer GbR"], "ust-jahr": ["Autos in einer GbR"], euer: ["Lastwagen"], gewerbesteuer: ["Der Betrieb hat ein Fahrrad"] }),
     p("Elektroauto oder Hybrid im Betrieb, gekauft vor 2019, oder Hybrid mit zu wenig Reichweite, gekauft bis Ende 2022", { euer: ["Elektroautos und Hybride"] }),
-    p("Privates Auto in den Betrieb übernommen, Auto im Ausland gekauft oder in der Umsatzsteuer nur zum Teil dem Betrieb zugeordnet", { ustva: ["Bei Autos"], "ust-jahr": ["Bei Autos"], euer: ["Ein privates Auto"] }),
+    p("Privates Auto in den Betrieb übernommen, oder du fährst damit mehr als die Hälfte für den Betrieb. Auch: Auto im Ausland gekauft oder in der Umsatzsteuer nur zum Teil dem Betrieb zugeordnet", { ustva: ["Bei Autos"], "ust-jahr": ["Bei Autos"], euer: ["Ein privates Auto"] }),
     p("Auto degressiv abschreiben, oder ein Elektroauto im ersten Jahr zu 75 %", { euer: ["Degressive Abschreibung und"] }),
     p("Auto mit Sonderzahlung geleast, und du rechnest mit Fahrtenbuch oder nach Kilometern. Mit Vorsteuerabzug auch, wenn die 1-%-Regel mehr ergibt als die echten Kosten", { ustva: ["Bei Autos"], "ust-jahr": ["Bei Autos"], euer: ["Sonderzahlung beim Leasing"] }),
     p("1-%-Regel beim Auto, aber in ganzen Monaten waren private Fahrten ausgeschlossen", { ustva: ["Bei Autos"], "ust-jahr": ["Bei Autos"], euer: ["Volle Monate"] }),

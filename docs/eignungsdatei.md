@@ -12,6 +12,8 @@ Die Fälle stehen in [Was geht nicht](was-geht-nicht.md). Verwandte Fälle sind 
 
 Zinsen, Dividenden und Kursgewinne, von denen die Bank Steuer und bei Mitgliedern einer Kirche auch Kirchensteuer abgezogen hat, gehören in der Regel nicht in die Erklärung (§ 43 Abs. 5, § 51a Abs. 3 EStG). Dafür brauchst du `anlage-kap` nicht. Anders ist es ohne Abzug (§ 32d Abs. 3, § 51a Abs. 2d und 2e EStG) oder wenn du zu viel abgezogene Steuer zurückwillst (§ 32d Abs. 4 EStG). Dann rechnet `anlage-kap` auch die Kirchensteuer und Fonds oder ETFs im Depot im Ausland. Für Beiträge zu Riester oder Altersvorsorgedepot nimm `anlage-av` zusammen mit `est`.
 
+Für gesetzliche Rente, Versorgungswerk und Basisrente nimm `anlage-r` zusammen mit `est`, für Pension und Betriebsrente mit Lohnsteuerbescheinigung `anlage-n` zusammen mit `est`. Private Renten und Geld aus Riester, Pensionskasse oder Direktversicherung gehen nicht. Ein Auto im eigenen Betrieb gehört zu `euer`, mit Umsatzsteuer auch zu `ustva` und `ust-jahr`. Die CSV von Depot, Broker oder Börse liest `depotimport`, die Steuer rechnen danach `anlage-kap`, `krypto` oder `holding`.
+
 ## Vorlage holen
 
 ```sh

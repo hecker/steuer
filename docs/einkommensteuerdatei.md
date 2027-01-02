@@ -9,6 +9,8 @@ Die Datei enthält alles Private: Personen, Kinder, Vorsorge, Spenden, Krankheit
 | eigener Betrieb | [Buchungsdatei](buchungsdatei.md) | `name` der Firma |
 | Gewerbesteuer, nur mit `ausDatei` | [Gewerbesteuerdatei](gewerbesteuerdatei.md) | `betrieb`, gleich wie der Name der Firma |
 | Lohn | [Datei für die Anlage N](anlage-n-datei.md), je Person eine | `name` der Person |
+| Pension oder Betriebsrente mit Lohnsteuerbescheinigung | [Datei für die Anlage N](anlage-n-datei.md), zusammen mit dem Lohn | `name` der Person |
+| Gesetzliche Rente, Versorgungswerk, Basisrente | [Datei für die Anlage R](anlage-r-datei.md), je Person eine | `name` der Person |
 | Vermietung | [Vermietungsdatei](vermietungsdatei.md), je Wohnung eine oder eine für alle | `objekt`, bei mehreren auch die Namen der Personen |
 | Anteil an einer GbR oder gemeinsamen Vermietung | [Feststellungsdatei](feststellungsdatei.md) und dazu die Buchungs- oder Vermietungsdatei der Gemeinschaft | `name` der Gemeinschaft und `name` der Person |
 | Miete oder freiberufliche Arbeit im Ausland | [Auslandsdatei](auslandsdatei.md), eine für alle, dazu die Vermietungsdatei oder Buchungsdatei | `person`, `objekt` und `staat` |
@@ -29,6 +31,7 @@ Für 2027 bricht das Programm ab. Eine Reform der Einkommensteuer für 2027 ist 
 Fertige Beispiele, der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md):
 
 - [`familie-einkommensteuer-2025.json`](../beispiel/familie-einkommensteuer-2025.json): Paar mit zwei Kindern, Lohn, Betrieb und Vermietung
+- [`rente-einkommensteuer-2025.json`](../beispiel/rente-einkommensteuer-2025.json): Paar, eine Person mit Rente, Betriebsrente und Miete, die andere mit Lohn
 - [`maklerin-einkommensteuer-2025.json`](../beispiel/maklerin-einkommensteuer-2025.json): alleinstehend mit Gewerbe
 - [`ausland-einkommensteuer-2025.json`](../beispiel/ausland-einkommensteuer-2025.json): dieselbe Person mit vermieteten Wohnungen in Spanien und Großbritannien
 - [`gbr-einkommensteuer-2025.json`](../beispiel/gbr-einkommensteuer-2025.json): alleinstehend, Anteil an einer GbR und an einer gemeinsamen Wohnung
@@ -60,13 +63,15 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | Feld | Bedeutung |
 | --- | --- |
 | `name` | genau wie in den Dateien zu Lohn, Kapital, Krypto und Immobilienverkauf |
+| `geboren` | Geburtstag. Pflicht mit Rente oder Pension und für alle, die vor diesem Jahr 64 wurden. Davon hängt der Altersentlastungsbetrag ab. Sonst darf das Feld fehlen |
 | `kirchensteuerpflichtig` | `true`, wenn die Person in der Kirche ist. Das Programm rechnet nur die Kirchensteuer auf Kapitalerträge. Dafür muss in der Datei zur Anlage KAP dasselbe stehen: mit Kirche ein Bundesland, ohne Kirche `null`. Ist bei Paaren nur eine Person in der Kirche und hängt die Günstigerprüfung vom Recht des Landes ab, bricht es ab |
-| `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn`, `kapital`, `krypto` (`true` oder `false`), `immobilienverkauf` (`true` oder `false`, darf fehlen), `vermietung` (Liste der `objekt`-Namen), `beteiligungen` (Liste der `name` aus den Feststellungsdateien, darf fehlen). Gehört ein Objekt beiden, steht es bei beiden, jeder versteuert seinen Anteil |
+| `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn` (auch Pension und Betriebsrente), `kapital`, `krypto` (`true` oder `false`), `rente` (Anlage R) und `immobilienverkauf` (`true` oder `false`, dürfen fehlen), `vermietung` (Liste der `objekt`-Namen), `beteiligungen` (Liste der `name` aus den Feststellungsdateien, darf fehlen). Gehört ein Objekt beiden, steht es bei beiden, jeder versteuert seinen Anteil |
+| `aktivrente` | nur, wenn das Programm danach fragt: ab 2026 bei Lohn aus einem Job im Jahr des 66. Geburtstags oder später. Nur mit Pension oder Betriebsrente fragt es nicht. `true`, wenn ein Teil des Lohns deshalb steuerfrei ist ([§ 3 Nr. 21 EStG](https://www.gesetze-im-internet.de/estg/__3.html)). Das bricht ab |
 | `lohnersatz` | Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, laut Bescheinigung. Was auf der Lohnsteuerbescheinigung steht, gehört nur in die Datei für die Anlage N |
 | `altersvorsorge` | `arbeitnehmeranteil` (Nr. 23 der Lohnsteuerbescheinigung), `arbeitgeberanteil` (Nr. 22). Selbst gezahlt: `gesetzlicheRente`, `versorgungswerk`, `basisrente` (Rürup) |
 | `krankenversicherung` | siehe unten |
 | `pflegeversicherung` | `beitraege` (Nr. 26), `erstattet`, `zuschuss` des Arbeitgebers (Nr. 24 c) |
-| `krankheitskostenAnspruch` | `true`, wenn andere Krankheitskosten oder Beiträge steuerfrei mittragen: bei Angestellten, mit Beihilfe, oder wenn du über den angestellten Partner familienversichert bist. Dann ist der Höchstbetrag niedriger |
+| `krankheitskostenAnspruch` | `true`, wenn andere Krankheitskosten oder Beiträge steuerfrei mittragen: bei Angestellten, mit gesetzlicher Rente, wenn die Rentenversicherung zur Krankenversicherung dazuzahlt (nur Rente von der Alterskasse oder einem Versorgungswerk, ohne Zuschuss und Beihilfe: `false`), mit Beihilfe, oder wenn du über den angestellten Partner familienversichert bist. Dann ist der Höchstbetrag niedriger |
 | `weitereVorsorge` | `arbeitslosigkeit` (Nr. 27), `erwerbsunfaehigkeit` (nur eigenständige Verträge), `unfallHaftpflichtRisikoleben`. Keine Sachversicherungen wie Hausrat |
 | `behinderung` | `null` oder `grad`, `merkzeichen` (`nein`, `G`, `aG`) und `hilflosOderBlind` (Merkzeichen H, Bl, TBl oder Pflegegrad 4 oder 5) |
 | `hinterbliebenenPauschbetrag` | `true`, wenn Hinterbliebenenbezüge bewilligt sind, z. B. aus der Unfallversicherung |
@@ -80,8 +85,18 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | `beitraege` | Angestellte: Nr. 25 der Lohnsteuerbescheinigung. Sonst laut Bescheinigung der Kasse. Privat: **nur der Basisschutz** |
 | `erstattet` | zurückgezahlte Beiträge, bei gesetzlich auch Prämien der Kasse laut Bescheinigung |
 | `zuschuss` | steuerfreier Zuschuss des Arbeitgebers, Nr. 24 a oder b. Freiwillig gesetzlich versicherte Angestellte tragen den vollen Beitrag und hier den Zuschuss ein |
-| `krankengeld` | nicht bei privat: `true`, wenn der Beitrag einen Anspruch auf Krankengeld einschließt, wie bei fast allen Angestellten. Dann zählen 4 % nicht zum Basisschutz, sondern zu den weiteren Versicherungen |
+| `krankengeld` | nicht bei privat: `true`, wenn der Beitrag einen Anspruch auf Krankengeld einschließt, wie bei fast allen Angestellten. **Für Beiträge aus Monaten mit voller Alters- oder Erwerbsminderungsrente oder Pension `false`, auch mit Job. Für Beiträge aus einem Job davor bleibt es `true`** ([BMF-Schreiben](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-01a/II/inhalt.html), Rz. 103, 104 und 108). Bei `true` zählen 4 % nicht zum Basisschutz, sondern zu den weiteren Versicherungen |
 | `wahlleistungen` | alles darüber hinaus: Chefarzt, Zahnzusatz, Krankentagegeld, abzüglich Erstattungen |
+
+**Mit Rente:** Was die Rentenversicherung einbehält oder dazuzahlt, steht nur in der Datei für die Anlage R unter `vorsorge`. Hierher kommt der Rest:
+
+| Fall | `art` und `beitraege` |
+| --- | --- |
+| Alle Beiträge gehen von der gesetzlichen Rente ab | `gesetzlich`, `"0,00"`, `krankengeld` ist `false` |
+| Auch von Betriebsrente oder Lohn gehen Beiträge ab, Nr. 25 und 26 der Lohnsteuerbescheinigung | `arbeitnehmer`, diese Beträge. `krankengeld` ist `false`, wenn sie aus Monaten mit voller Rente oder Pension stammen, auch mit Job. Es ist `true`, wenn sie aus einem Job vor der Rente stammen, und meist auch bei einer Teilrente mit Job |
+| Du zahlst selbst an die Kasse oder private Versicherung und bekommst einen Zuschuss zur Rente | `gesetzlich` oder `privat`, der volle eigene Beitrag. Der Zuschuss steht in der Datei für die Anlage R |
+
+**Das geht nicht:** Hattest du im selben Jahr einen Job vor der vollen Rente und einen Job daneben, gilt für die einen Beiträge `true` und für die anderen `false`. Das eine Feld kann das nicht trennen, und das Ergebnis ist mit beiden Werten ungenau. Wähl nicht einfach einen davon, sondern wende dich an eine Steuerberatung oder einen Lohnsteuerhilfeverein. Im Jahr, in dem Rente oder Pension beginnt, erinnert das Programm daran.
 
 ### `kinder`
 
@@ -155,7 +170,8 @@ Die Zeilen stehen in der Anlage FW, je Haus eine. Beispiel: [`denkmal-einkommens
 
 - **Kindergeld oder Freibetrag**, für jedes Kind einzeln, das älteste zuerst ([§ 31 EStG](https://www.gesetze-im-internet.de/estg/__31.html)).
 - **Kapitalerträge mit festem Satz oder im normalen Tarif** ([§ 32d Abs. 6 EStG](https://www.gesetze-im-internet.de/estg/__32d.html)). Ist der Tarif besser, steht der Antrag in der Liste der Einträge.
-- **Werbungskosten oder Pauschbetrag** bei Lohn, **Sonderausgaben oder Pauschbetrag**.
+- **Altersentlastungsbetrag** für alle, die vor dem Steuerjahr 64 wurden, bei Paaren für jede Person einzeln ([§ 24a EStG](https://www.gesetze-im-internet.de/estg/__24a.html)). Renten und Pensionen zählen dafür nicht mit, Lohn und andere Einkünfte schon.
+- **Werbungskosten oder Pauschbetrag** bei Lohn und Rente, **Sonderausgaben oder Pauschbetrag**.
 - **Lohnersatz** ist steuerfrei, erhöht aber den Steuersatz ([§ 32b EStG](https://www.gesetze-im-internet.de/estg/__32b.html)).
 
 Ob für ein Paar zwei einzelne Erklärungen besser wären, rechnet es nicht.
@@ -167,5 +183,6 @@ Jeder Betrag wird zu deinen Gunsten auf volle Euro gerundet, so wie es die amtli
 ## Was geprüft ist
 
 - **Tarif und Soli:** je 15 Einkommen im Grundtarif und je 8 im Splittingtarif für 2025 und 2026 mit dem [Rechner des Bundesfinanzministeriums](https://www.bmf-steuerrechner.de) verglichen, alle gleich. Den Steuersatz bei Lohnersatz vergleicht ein Test mit dem Beispiel im amtlichen Handbuch (H 32b EStH). Alles davor ist von Hand nachgerechnet.
+- **Rente, Pension und Altersentlastungsbetrag:** sieben erfundene Fälle für 2025 und 2026 mit dem [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerberechnung/alterseinkuenfte-rechner) des Bayerischen Landesamts für Steuern verglichen, darunter drei Paare. Steuer und Einkommen sind in den sieben gleich. In einem achten, einer Pension nur für einen Teil des Jahres mit krummem Ergebnis, weicht der Freibetrag um weniger als 1 € ab, siehe [offene Punkte](../packages/rechenkern/wissen/README.md).
 - **Zeilen und Kennzahlen:** für 2025 an den amtlichen Vordrucken. Alle Zeilen für 2026 sind „offen“.
 - Noch keine Steuerberatung hat diesen Teil gegengelesen.

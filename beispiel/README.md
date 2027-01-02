@@ -66,6 +66,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `gbr-2025.json`, `gbr-feststellung-2025.json`, `gbr-gewerbesteuer-2025.json`, `gbr-einkommensteuer-2025.json` | GbR mit drei Beteiligten: EÜR, Aufteilung für die Feststellungserklärung, Gewerbesteuererklärung, Einkommensteuer einer Beteiligten |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
 | `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
+| `rente-einkommensteuer-2025.json`, `anlage-r-2025.json`, `rente-betriebsrente-2025.json`, `rente-lohn-2025.json` | Paar: Helga mit gesetzlicher Rente, Betriebsrente und der vermieteten Wohnung aus `vermietung-2025.json`, Klaus mit Lohn |
 | `eignung-2025.json` | Antworten auf den Fragebogen „Kann ich das selbst machen?“ für das Atelier, mit einer geerbten Wohnung, die hier nicht geht |
 | `ausland-einkommensteuer-2025.json`, `ausland-vermietungen-2025.json`, `ausland-2025.json` | die Maklerin mit vermieteten Wohnungen in Spanien und Großbritannien, zusammen mit `maklerin-2025.json` |
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
@@ -166,6 +167,18 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Zu versteuern:** 72.358 − 5.394 − 10.546,64 − 3.400 = 53.017 €. Splitting: Steuer auf die Hälfte 26.508 € ist 3.333 €, mal zwei 6.666 €.
 - **Kinder:** Der Freibetrag von 9.600 € spart 2 × (3.333 − 2.069) = 2.528 €, das Kindergeld beträgt 12 × 255 = 3.060 €. Das Kindergeld ist besser, bei beiden.
 - **Rest:** 6.666 − 200 (20 % von 1.000 € Handwerkerlohn) = 6.466 €. Minus 8.000 € Lohnsteuer: **1.534 €** Erstattung.
+
+**Paar mit einer Rente, Einkommensteuer 2025:** Helga, geboren am 12.04.1953, hat Rente, Betriebsrente und die Wohnung aus `vermietung-2025.json`. Klaus arbeitet noch.
+
+- **Rente:** Beginn 2018, also 76 %. 19.200 − 3.600 Erhöhungen = 15.600 €. Davon 76 % = 11.856 €, dazu die Erhöhungen voll: 15.456 €. Minus 102 € Pauschbetrag: **15.354 €**.
+- **Betriebsrente:** Beginn 2018: 19,2 % von 4.800 = 921,60, aufgerundet 922 € (höchstens 1.440 €), Zuschlag 432 €, Pauschbetrag 102 €. 4.800 − 922 − 432 − 102 = **3.344 €**.
+- **Einkünfte:** 15.354 + 3.344 + 609 Vermietung + Lohn 42.000 − 1.230 = 40.770 €. Zusammen 60.077 €.
+- **Altersentlastungsbetrag:** Helga wurde 2017 64 Jahre alt, es gilt die Stufe 2018: 19,2 %, höchstens 912 €. Rente und Betriebsrente zählen nicht mit: 19,2 % von 609 = 116,93, aufgerundet **117 €**.
+- **Altersvorsorge:** der eigene Anteil von Klaus, 3.906 €.
+- **Kranken und Pflege:** Helga 1.642 + 692 von der Rente, 478 + 173 von der Betriebsrente. Klaus 3.591 − 4 % (143,64) + 756. Zusammen 7.188,36 €.
+- **Zu versteuern:** 60.077 − 117 − 3.906 − 7.188,36 − 72 = 48.793 €. Splitting: Steuer auf die Hälfte 24.396 € ist 2.767 €, mal zwei 5.534 €. Minus 4.900 € Lohnsteuer: **634 €** Nachzahlung.
+
+Der [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerberechnung/alterseinkuenfte-rechner) des Bayerischen Landesamts für Steuern nennt mit 11.095 € Vorsorge (3.906 + 7.188,36, aufgerundet) dieselben Einkünfte, 48.793 € zu versteuern und 5.534 € Steuer.
 
 **Familie mit Riester 2025:** Mara ist angestellt und verdiente 2024 54.000 €, Jonas ist nur über Mara gefördert.
 

@@ -22,7 +22,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 | **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH | 2025, 2026, 2027 |
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen, Freiberufler und GbR | 2025, 2026 |
-| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto, dem privaten Verkauf einer Immobilie und Miete aus einigen anderen Staaten | 2025, 2026 |
+| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige, Vermieter und Menschen mit Rente oder Pension, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto, dem privaten Verkauf einer Immobilie und Miete aus einigen anderen Staaten | 2025, 2026 |
 | **Gewerbesteuererklärung für Einzelunternehmen und GbR, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen und GbR mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
 | **Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen** | Freiberufler, Einzelunternehmen, kleine GmbH und UG | 2026, 2027 |
 | **GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten** | GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland | 2025, 2026 |
@@ -49,7 +49,8 @@ Keine Steuerberatung. Website: <https://steuer.so>
 | **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
-| **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
+| **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung, auch mit Pension oder Betriebsrente vom früheren Arbeitgeber | 2025, 2026 |
+| **Anlage R: steuerpflichtiger Teil der Rente, nach Jahr des Beginns und mit Rentenerhöhungen** | Menschen mit gesetzlicher Rente, Rente aus einem Versorgungswerk oder Basisrente (Rürup) in Deutschland | 2025, 2026 |
 | **Anlage AV: Riester und Altersvorsorgedepot, Zulagen und Abzug bei der Steuer, mit Vergleich** | Privatpersonen und Paare mit eigenem oder mittelbarem Anspruch auf die Zulage, auch mit Kindern | 2025, 2026, 2027 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer, 25 % Steuer und Kirchensteuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot** | Privatpersonen mit und ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
@@ -73,12 +74,12 @@ Keine Steuerberatung. Website: <https://steuer.so>
 
 ## Was geht nicht?
 
-- Einkommensteuer mit Rente, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte
+- Einkommensteuer mit Rente aus privater Versicherung, Riester, Pensionskasse oder Direktversicherung, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 1148 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 1162 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
@@ -226,7 +227,7 @@ Nein. Der Agent ordnet Belege zu und erklärt. Jede Zahl im Ergebnis kommt aus C
 
 ### Kann ich damit meine Einkommensteuererklärung machen?
 
-Ja, in vielen Fällen: allein oder als Paar, mit Kindern, mit Lohn, eigenem Betrieb, vermieteter Wohnung, Kapitalerträgen, Krypto und dem privaten Verkauf einer Immobilie. `pnpm steuern est` rechnet alles zusammen, prüft, ob Kindergeld oder Freibetrag besser ist, und vergleicht mit Lohnsteuer und Vorauszahlungen. Miete aus dem Ausland geht für [einige Staaten](docs/auslandsdatei.md). Bei Rente, Lohn aus dem Ausland, Umzug über die Grenze, Abfindungen oder Verlusten aus anderen Jahren bricht es ab. Kirchensteuer rechnet es nur auf Kapitalerträge. Abgeben musst du selbst in „Mein ELSTER“.
+Ja, in vielen Fällen: allein oder als Paar, mit Kindern, mit Lohn, gesetzlicher Rente, Pension oder Betriebsrente, eigenem Betrieb, vermieteter Wohnung, Kapitalerträgen, Krypto und dem privaten Verkauf einer Immobilie. `pnpm steuern est` rechnet alles zusammen, prüft, ob Kindergeld oder Freibetrag besser ist, und vergleicht mit Lohnsteuer und Vorauszahlungen. Miete aus dem Ausland geht für [einige Staaten](docs/auslandsdatei.md). Bei Rente aus privater Versicherung, Riester, Pensionskasse oder Direktversicherung, Lohn aus dem Ausland, Umzug über die Grenze, Abfindungen oder Verlusten aus anderen Jahren bricht es ab. Kirchensteuer rechnet es nur auf Kapitalerträge. Abgeben musst du selbst in „Mein ELSTER“.
 
 ### Bis wann kann ich gegen einen Steuerbescheid Einspruch einlegen?
 

@@ -7,8 +7,8 @@ import { tariflicheEinkommensteuer } from "./tarif.ts";
 /** Einkünfte und Steuer einmal ohne und einmal mit den Kapitalerträgen im normalen Tarif */
 export interface Kirchenvergleich {
   jahr: number;
-  /** Summe der Einkünfte je Person */
-  personen: { mitglied: boolean; ohneCent: Cent; mitCent: Cent }[];
+  /** Summe der Einkünfte je Person und ihr Altersentlastungsbetrag */
+  personen: { mitglied: boolean; ohneCent: Cent; mitCent: Cent; entlastungOhneCent: Cent; entlastungMitCent: Cent }[];
   /** Einkommensteuer nach § 51a Abs. 2 EStG: immer mit Kinderfreibeträgen, ohne Anrechnung der Gewerbesteuer */
   basisOhneCent: Cent;
   basisMitCent: Cent;
@@ -24,6 +24,9 @@ export interface Kirchenvergleich {
 
 /** Länder, deren Gesetz gelesen ist (Wissen „anlage-kap“, kirchensteuerAufteilungTarif und kirchensteuerAufteilungBayern). In den übrigen gelten beide Regeln als möglich. */
 const AUFTEILUNG: Partial<Record<Bundesland, "grundtarif" | "einkuenfte">> = { NW: "grundtarif", SN: "grundtarif", HE: "grundtarif", BY: "einkuenfte" };
+
+/** Hier zählt nach dem Gesetz die Summe der Einkünfte, also vor dem Altersentlastungsbetrag (§ 2 Abs. 3 EStG). Anderswo kann es der Gesamtbetrag der Einkünfte sein. */
+const NACH_SUMME: readonly (Bundesland | null)[] = ["NW", "SN", "BY"];
 
 /** Was bei der Aufteilung auf das Mitglied entfallen kann: nach dem Grundtarif (z. B. NRW) und nach den Einkünften (Bayern) */
 function teile(basis: Cent, mitglied: Cent, andere: Cent, { jahr, land }: Kirchenvergleich): Cent[][] {
@@ -49,9 +52,15 @@ export function kirchensteuerAnstieg(v: Kirchenvergleich): { vonCent: Cent; bisC
   const unterschiede = ((): Cent[] => {
     if (mitglieder.length === v.personen.length) return [v.basisMitCent - v.basisOhneCent];
     const andere = v.personen.filter((p) => !p.mitglied);
-    const von = (wer: typeof andere, was: "ohneCent" | "mitCent"): Cent => summe(wer.map((p) => p[was]));
-    const ohne = teile(v.basisOhneCent, von(mitglieder, "ohneCent"), von(andere, "ohneCent"), v);
-    const mit = teile(v.basisMitCent, von(mitglieder, "mitCent"), von(andere, "mitCent"), v);
+    const abzuege = NACH_SUMME.includes(v.land) ? [0] : [0, 1];
+    const ohne = abzuege.flatMap((e) => {
+      const von = (wer: typeof andere): Cent => summe(wer.map((p) => p.ohneCent - e * p.entlastungOhneCent));
+      return teile(v.basisOhneCent, von(mitglieder), von(andere), v);
+    });
+    const mit = abzuege.flatMap((e) => {
+      const von = (wer: typeof andere): Cent => summe(wer.map((p) => p.mitCent - e * p.entlastungMitCent));
+      return teile(v.basisMitCent, von(mitglieder), von(andere), v);
+    });
     return mit.flatMap((werte, i) => werte.flatMap((x) => (ohne[i] ?? []).map((y) => x - y)));
   })();
   const betraege = saetze.flatMap((s) => unterschiede.map((u) => prozent(u, s)));

@@ -2,12 +2,14 @@ import { DENKMAL_NICHT_UNTERSTUETZT } from "../denkmal/rechnen.ts";
 import { AUSLAND_NICHT_UNTERSTUETZT } from "../ausland/umfang.ts";
 
 export const EST_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Renten, Pensionen und alle, die vor dem Steuerjahr 64 wurden (Altersentlastungsbetrag)",
+  "Renten aus privaten Versicherungen, Riester, Pensionskasse, Pensionsfonds und Direktversicherung (Anlage R-AV/bAV), Renten aus dem Ausland und Nachzahlungen für mehrere Jahre",
+  "Beiträge zur gesetzlichen Krankenversicherung aus einem Job vor der vollen Rente oder Pension und aus einem Job daneben im selben Jahr: Nur die aus der Zeit davor werden um 4 % für das Krankengeld gekürzt, die Datei kann sie nicht trennen",
+  "Steuerfreier Lohn nach der Regelaltersgrenze ab 2026 (§ 3 Nr. 21 EStG)",
   "Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)",
   "Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs",
   ...AUSLAND_NICHT_UNTERSTUETZT,
   "Private Verkäufe außer Krypto und Immobilien, Land- und Forstwirtschaft, Anteile an KG, OHG, Fonds und anderen Gesellschaften ohne Feststellungsdatei",
-  "Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse",
+  "Aktive Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse",
   "Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)",
   "Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln",
   "Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)",

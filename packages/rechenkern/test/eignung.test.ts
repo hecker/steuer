@@ -123,7 +123,7 @@ test("Was nicht geht, zieht alles mit, was darauf aufbaut", () => {
   const e = pruefe(2025, ["est", "gewerbesteuer", "euer", "anlage-n"], { ja: [/^Privates Gut|^Private Sachen/] });
   assert.deepEqual(e.themen.map((t) => t.stufe), ["pruefen", "pruefen", "pruefen", "vorsicht"]);
   assert.match(e.themen[1]!.gruende[0]!, /braucht Zahlen aus „EÜR/);
-  assert.equal(pruefe(2026, ["est"]).themen[0]!.auchKlaeren.length, 9);
+  assert.equal(pruefe(2026, ["est"]).themen[0]!.auchKlaeren.length, 10);
   assert.deepEqual(pruefe(2025, ["ust-jahr", "ustva"]).themen[0]!.auchKlaeren, []);
 });
 
@@ -143,7 +143,7 @@ test("Abgabetage von Hand gerechnet, mit Wochenende", () => {
 
 test("Die längere Frist gilt nur für Jahreserklärungen und nicht in Sonderfällen", () => {
   const ids = themen().filter((u) => pruefe(u.jahre[0]!, [u.id]).themen[0]!.frist !== null).map((u) => u.id);
-  assert.deepEqual(ids, ["ust-jahr", "euer", "est", "gewerbesteuer", "feststellung", "holding", "gmbh", "anlage-v", "krypto", "immobilienverkauf", "anlage-n", "anlage-av", "anlage-kap"]);
+  assert.deepEqual(ids, ["ust-jahr", "euer", "est", "gewerbesteuer", "feststellung", "holding", "gmbh", "anlage-v", "krypto", "immobilienverkauf", "anlage-n", "anlage-r", "anlage-av", "anlage-kap"]);
 
   const TAG = /einen eigenen Tag genannt/, LAND = /^Land- und Forst/, ENDE = /^Betrieb im Lauf des Jahres beendet/;
   const hat = (a: Angaben) => pruefe(2026, ["ust-jahr", "est"], a).themen.map((t) => t.frist !== null);
@@ -250,8 +250,24 @@ test("Kurze Fragen behalten die Bedingung des vollen Satzes", () => {
 test("Auto im Betrieb: Gefragt wird nur noch nach dem, was nicht geht", () => {
   const texte = fragenZu(["euer", "ustva", "ust-jahr", "gewerbesteuer"]).flatMap((f) => f.punkte.map((p) => p.text));
   assert.deepEqual(texte.filter((t) => /Firmenfahrzeug privat|^Fahrzeug oder Fahrrad im Betrieb/.test(t)), []);
-  for (const muster of [/GbR, UG oder GmbH/, /Lastwagen.*Fahrrad/, /gekauft vor 2019/, /^Privates Auto in den Betrieb/, /^1-%-Regel/, /Wege zum Betrieb ohne Auto/]) assert.equal(texte.filter((t) => muster.test(t)).length, 1, String(muster));
+  for (const muster of [/GbR, UG oder GmbH/, /Lastwagen.*Fahrrad/, /gekauft vor 2019/, /^Privates Auto in den Betrieb übernommen, oder du fährst damit mehr als die Hälfte für den Betrieb/, /^1-%-Regel/, /Wege zum Betrieb ohne Auto/]) assert.equal(texte.filter((t) => muster.test(t)).length, 1, String(muster));
   assert.deepEqual(stufen(2026, ["euer"], { ja: [/^Lastwagen/] }), ["pruefen"]);
+  for (const id of ["euer", "ustva", "ust-jahr"]) assert.deepEqual(stufen(2026, [id], { ja: [/^Privates Auto/] }), ["pruefen"], id);
+});
+
+test("CSV vom Depot: In einem Jahr ohne Anlage KAP gilt Vorsicht", () => {
+  const [ohne] = pruefe(2027, ["depotimport"]).themen;
+  assert.equal(ohne!.stufe, "vorsicht");
+  assert.match(ohne!.gruende.join(), /^Für 2027 geht die CSV nur für Krypto und das Depot der Holding\. Für die Anlage KAP.*bricht das Programm ab\.$/);
+  for (const jahr of [2025, 2026]) assert.deepEqual(stufen(jahr, ["depotimport"]), ["geht"]);
+});
+
+test("Rente und Pension: Gefragt wird nur noch nach dem, was nicht geht", () => {
+  const texte = fragenZu(["est", "anlage-n", "anlage-r"]).flatMap((f) => f.punkte.map((p) => p.text));
+  assert.deepEqual(texte.filter((t) => /^Du bekommst Rente|war schon vor dem 1\. Januar des Jahres 64$/.test(t)), []);
+  for (const muster of [/^Rente aus einer privaten/, /^Nachzahlung für mehrere Jahre/, /^Pension oder Betriebsrente mit mehreren/, /Öffnungsklausel/, /^Gesetzlich krankenversichert/, /^Ab 2026: Ein Teil des Lohns/]) assert.equal(texte.filter((t) => muster.test(t)).length, 1, String(muster));
+  assert.deepEqual(stufen(2026, ["anlage-r"], { ja: [/^Rente aus einer privaten/] }), ["pruefen"]);
+  for (const id of ["anlage-r", "anlage-n", "euer", "depotimport"]) assert.ok(EINSTIEG.some((e) => e.auswahl.some((a) => a.themen.includes(id))), id);
 });
 
 test("Wer Zahlen aus einem anderen Thema rechnet, steht in BAUT_AUF", () => {

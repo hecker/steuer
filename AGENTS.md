@@ -17,7 +17,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | GbR oder gemeinsame Vermietung: Gewinn aufteilen, Feststellungserklärung | `.agents/skills/feststellung/SKILL.md` |
 | Gewerbesteuererklärung eines Einzelunternehmens oder einer GbR | `.agents/skills/gewerbesteuer/SKILL.md` |
 | Vorauszahlungen senken, Steuern schätzen, Geld für Steuern zurücklegen | `.agents/skills/vorauszahlungen/SKILL.md` |
-| Einkommensteuer, allein oder als Paar, mit Kindern, Lohn, Betrieb, Vermietung, Kapital, Miete aus dem Ausland (Anlage AUS) | `.agents/skills/einkommensteuer/SKILL.md` |
+| Einkommensteuer, allein oder als Paar, mit Kindern, Lohn, Rente, Betrieb, Vermietung, Kapital, Miete aus dem Ausland (Anlage AUS) | `.agents/skills/einkommensteuer/SKILL.md` |
 | Jahresabschluss einer kleinen Holding (GmbH, UG), auch mit Aktien, Fonds oder Bitcoin | `.agents/skills/jahresabschluss-holding/SKILL.md` |
 | Jahresabschluss einer GmbH oder UG mit laufendem Geschäft | `.agents/skills/jahresabschluss-gmbh/SKILL.md` |
 | Woher eine Zahl der GmbH, UG oder Holding kommt: Journal, Konten, Belege, Zwischenstand | `.agents/skills/buecher/SKILL.md` |
@@ -26,7 +26,8 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Steuerbescheid mit der Erklärung vergleichen, Einspruchsfrist | `.agents/skills/steuerbescheid/SKILL.md` |
 | Jemanden anstellen, Minijob, Gehalt als Geschäftsführer der eigenen GmbH, Lohnsteuer-Anmeldung | `.agents/skills/lohn/SKILL.md` |
 | Geld aus der eigenen GmbH oder UG privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding vergleichen | `.agents/skills/auszahlungsvergleich/SKILL.md` |
-| Anlage N: Lohn und Werbungskosten von Angestellten | `.agents/skills/anlage-n/SKILL.md` |
+| Anlage N: Lohn und Werbungskosten von Angestellten, Pension und Betriebsrente vom früheren Arbeitgeber | `.agents/skills/anlage-n/SKILL.md` |
+| Anlage R: gesetzliche Rente, Versorgungswerk, Basisrente | `.agents/skills/anlage-r/SKILL.md` |
 | Anlage AV: Riester und Altersvorsorgedepot, Zulagen und Abzug bei der Steuer | `.agents/skills/anlage-av/SKILL.md` |
 | Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot, dort auch ETFs und Fonds (Anlage KAP-INV) | `.agents/skills/anlage-kap/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
@@ -109,6 +110,7 @@ pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern euer beispiel/auto-2026.json                         # Auto im Betrieb, auch --json
 pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json  # --anlage mehrmals möglich, auch --json
 pnpm steuern est beispiel/ausland-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json --anlage beispiel/ausland-vermietungen-2025.json --anlage beispiel/ausland-2025.json  # Ausland, auch --json
+pnpm steuern est beispiel/rente-einkommensteuer-2025.json --anlage beispiel/anlage-r-2025.json --anlage beispiel/rente-betriebsrente-2025.json --anlage beispiel/rente-lohn-2025.json --anlage beispiel/vermietung-2025.json  # Paar mit Rente und Betriebsrente
 pnpm steuern est beispiel/denkmal-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json  # selbst bewohntes Denkmal
 pnpm steuern gewerbesteuer beispiel/maklerin-2025.json --angaben beispiel/gewerbesteuer-2025.json  # auch --json
 pnpm steuern gewerbesteuer beispiel/gbr-2025.json --angaben beispiel/gbr-gewerbesteuer-2025.json --anlage beispiel/gbr-feststellung-2025.json  # GbR
@@ -142,6 +144,7 @@ pnpm steuern immobilienvergleich beispiel/immobilienvergleich-2027.json  # auch 
 pnpm steuern aktienvergleich beispiel/aktienvergleich-etf-2027.json  # auch ausländische Aktien, Bitcoin und Geld, das schon in der Holding liegt
 pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json  # auch --json
 pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
+pnpm steuern anlage-r beispiel/anlage-r-2025.json                 # Rente, auch --json
 pnpm steuern anlage-av beispiel/anlage-av-2025.json               # Riester und Altersvorsorgedepot, auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-inv-2025.json         # ETFs und Fonds im ausländischen Depot

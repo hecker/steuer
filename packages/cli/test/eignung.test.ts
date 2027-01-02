@@ -128,6 +128,7 @@ test("Eignung: Jede Beispieldatei läuft über „rechnung“", () => {
     ["aktienvergleich", 2027, { datei: b("aktienvergleich-2027.json") }],
     ["altersvorsorgedepot", 2027, { datei: b("altersvorsorgedepot-2027.json") }],
     ["anlage-n", 2026, { datei: b("anlage-n-2026.json") }],
+    ["anlage-r", 2025, { datei: b("anlage-r-2025.json") }],
     ["anlage-av", 2025, { datei: b("anlage-av-2025.json") }],
     ["zugewinn", 2027, { datei: b("zugewinn-2027.json") }],
     ["anlage-kap", 2026, { datei: b("anlage-kap-2026.json") }],

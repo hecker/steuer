@@ -12,6 +12,8 @@ import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
 import { ANLAGE_AV_AUSSCHLUESSE, ANLAGE_AV_NICHT_UNTERSTUETZT } from "./anlage-av/format.ts";
 import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
+import { ANLAGE_R_NICHT_UNTERSTUETZT } from "./anlage-r/anlage-r.ts";
+import { ANLAGE_R_AUSSCHLUESSE } from "./anlage-r/format.ts";
 import { ANMELDUNG_AUSSCHLUESSE, ANMELDUNG_NICHT_UNTERSTUETZT } from "./anmeldung/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { AUFGABE_AUSSCHLUESSE, AUFGABE_NICHT_UNTERSTUETZT } from "./aufgabe/format.ts";
@@ -132,7 +134,7 @@ export const umfang = (): readonly Umfang[] => [
   {
     id: "est",
     titel: "Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien",
-    fuerWen: "Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto, dem privaten Verkauf einer Immobilie und Miete aus einigen anderen Staaten",
+    fuerWen: "Angestellte, Selbstständige, Vermieter und Menschen mit Rente oder Pension, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto, dem privaten Verkauf einer Immobilie und Miete aus einigen anderen Staaten",
     jahre: unterstuetzteJahre("einkommensteuer"),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
     ausschluesse: [...Object.values(EST_AUSSCHLUESSE), ...Object.values(AUSLAND_AUSSCHLUESSE), ...Object.values(EIGENHEIM_AUSSCHLUESSE).map((t) => `Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: ${t}`)],
@@ -363,10 +365,18 @@ export const umfang = (): readonly Umfang[] => [
   {
     id: "anlage-n",
     titel: "Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag",
-    fuerWen: "Angestellte mit Lohnsteuerbescheinigung",
+    fuerWen: "Angestellte mit Lohnsteuerbescheinigung, auch mit Pension oder Betriebsrente vom früheren Arbeitgeber",
     jahre: unterstuetzteJahre("anlage-n"),
     nichtUnterstuetzt: ANLAGE_N_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(ANLAGE_N_AUSSCHLUESSE),
+  },
+  {
+    id: "anlage-r",
+    titel: "Anlage R: steuerpflichtiger Teil der Rente, nach Jahr des Beginns und mit Rentenerhöhungen",
+    fuerWen: "Menschen mit gesetzlicher Rente, Rente aus einem Versorgungswerk oder Basisrente (Rürup) in Deutschland",
+    jahre: unterstuetzteJahre("rente"),
+    nichtUnterstuetzt: ANLAGE_R_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ANLAGE_R_AUSSCHLUESSE),
   },
   {
     id: "anlage-av",
@@ -532,7 +542,7 @@ export const umfang = (): readonly Umfang[] => [
 
 /** Ganze Fälle, für die es keinen Befehl gibt */
 export const OHNE_BEFEHL: readonly string[] = [
-  "Einkommensteuer mit Rente, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte",
+  "Einkommensteuer mit Rente aus privater Versicherung, Riester, Pensionskasse oder Direktversicherung, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
   "KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft",
 ];

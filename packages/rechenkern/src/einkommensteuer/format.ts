@@ -9,14 +9,14 @@ export const EST_AUSSCHLUESSE = {
   partnerGestorben: "Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben.",
   ehepaarGetrenntVeranlagt: "Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben.",
   ausland: "Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, die weder in der Auslandsdatei noch in der Datei zur Anlage KAP stehen.",
-  rente: "Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.",
+  rente: "Du hast eine Rente, Pension oder Leistung aus Riester oder betrieblicher Altersversorgung bekommen, die weder in einer Datei zur Anlage R noch in einer Datei zur Anlage N steht. Steuerfreie Renten der gesetzlichen Unfallversicherung zählen nicht.",
   kapitalOhneDatei: "Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.",
   weitereEinkuenfte: "Du hast privat GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte und Immobilien stehen in ihren eigenen Dateien.",
   weitererBetrieb: "Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer GbR, KG oder anderen Gemeinschaft beteiligt, für die es keine Feststellungsdatei gibt, oder betreibt Land- und Forstwirtschaft.",
   betriebsende: "Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.",
   verluste: "Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.",
-  alter: "Eine Person ist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).",
-  ohneRentenversicherung: "Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht.",
+  alter: "Eine Person hatte spätestens am 1. Januar dieses Jahres ihren 64. Geburtstag, und bei ihr fehlt „geboren“ (Altersentlastungsbetrag). Steht „geboren“ dort, ist die Antwort false.",
+  ohneRentenversicherung: "Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht, und auch nicht, wer das ganze Jahr im Ruhestand war oder nur wegen einer vollen Altersrente keine Beiträge mehr zahlt.",
   parteispenden: "Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig.",
   riester: "Jemand von euch zahlt in einen Riester-Vertrag oder ein Altersvorsorgedepot ein, und es gibt dafür keine Datei zur Anlage AV.",
   kuenstlersozialkasse: "Du bist über die Künstlersozialkasse versichert.",
@@ -62,7 +62,11 @@ export interface Behinderung {
 
 export interface EstPerson {
   name: string;
+  /** Für den Altersentlastungsbetrag. Pflicht mit Rente oder Pension und für alle, die vor dem Steuerjahr 64 wurden */
+  geboren: Tag | null;
   kirchensteuerpflichtig: boolean;
+  /** Alter und Jahr passen zur Aktivrente, die Antwort fehlt aber. Nur bei Lohn aus einem Job ist sie nötig. */
+  aktivrenteUnbeantwortet: boolean;
   /** Welche Dateien mit --anlage dazugehören */
   anlagen: {
     /** Name der Firma in der Buchungsdatei */
@@ -72,6 +76,8 @@ export interface EstPerson {
     krypto: boolean;
     /** Fehlt das Feld, gibt es keine Immobilienverkaufsdatei. */
     immobilienverkauf: boolean;
+    /** Fehlt das Feld, gibt es keine Datei zur Anlage R. */
+    rente: boolean;
     /** „objekt“ aus jeder Vermietungsdatei. Gehört es beiden, steht es bei beiden. */
     vermietung: string[];
     /** „name“ aus jeder Feststellungsdatei, z. B. einer GbR. Fehlt das Feld, gibt es keine. */

@@ -257,7 +257,8 @@ ${auftrag(wurzel)}
 - [Holdingdatei](${REPO}/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
 - [Abschlussdatei](${REPO}/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
 - [Bücher](${REPO}/docs/buecher.md): Journal, Konten, Belege und Zwischenstand einer GmbH, UG oder Holding
-- [Datei für die Anlage N](${REPO}/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten
+- [Datei für die Anlage N](${REPO}/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten, auch für Pensionen und Betriebsrenten
+- [Datei für die Anlage R](${REPO}/docs/anlage-r-datei.md): Format der Eingabedatei für gesetzliche Rente, Versorgungswerk und Basisrente
 - [Datei für die Anlage AV](${REPO}/docs/anlage-av-datei.md): Format der Eingabedatei für Riester und Altersvorsorgedepot, mit Zulagen und Abzug bei der Steuer
 - [Datei für die Anlage KAP](${REPO}/docs/anlage-kap-datei.md): Format der Eingabedatei für Zinsen, Dividenden, Aktien und Fonds im ausländischen Depot
 - [Anteilstauschdatei](${REPO}/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding

@@ -66,16 +66,17 @@ function leseBehinderung(l: HoldingLeser): Behinderung {
   return b;
 }
 
-function lesePerson(l: HoldingLeser, mindesthebesatz: number): EstPerson {
+function lesePerson(l: HoldingLeser, jahr: number, mindesthebesatz: number): EstPerson {
   const p: EstPerson = {
     name: l.text("name"),
-    kirchensteuerpflichtig: l.antwort("kirchensteuerpflichtig"),
+    geboren: l.hat("geboren") ? l.tag("geboren") : null,
+    kirchensteuerpflichtig: l.antwort("kirchensteuerpflichtig"), aktivrenteUnbeantwortet: false,
     anlagen: abschnitt(l, "anlagen", (a) => {
       if (!a.hat("betrieb")) a.melde("„betrieb“ fehlt: der Name der Firma aus der Buchungsdatei, oder null.");
       const vermietung = namen(a, "vermietung", "„vermietung“ muss eine Liste mit „objekt“ aus jeder Vermietungsdatei sein. Ohne Vermietung [] schreiben.");
       const beteiligungen = a.hat("beteiligungen") ? namen(a, "beteiligungen", "„beteiligungen“ muss eine Liste mit „name“ aus jeder Feststellungsdatei sein. Ohne Beteiligung [] schreiben.") : [];
       if (new Set(beteiligungen).size !== beteiligungen.length) a.melde("„beteiligungen“: Ein Name steht mehrfach da.");
-      return { betrieb: a.roh("betrieb") === null ? null : a.text("betrieb"), lohn: a.antwort("lohn"), kapital: a.antwort("kapital"), krypto: a.antwort("krypto"), immobilienverkauf: a.jaNein("immobilienverkauf", false), vermietung, beteiligungen };
+      return { betrieb: a.roh("betrieb") === null ? null : a.text("betrieb"), lohn: a.antwort("lohn"), kapital: a.antwort("kapital"), krypto: a.antwort("krypto"), immobilienverkauf: a.jaNein("immobilienverkauf", false), rente: a.jaNein("rente", false), vermietung, beteiligungen };
     }),
     lohnersatz: l.positiv("lohnersatz"),
     altersvorsorge: abschnitt(l, "altersvorsorge", (a) => ({
@@ -93,11 +94,23 @@ function lesePerson(l: HoldingLeser, mindesthebesatz: number): EstPerson {
     hinterbliebenenPauschbetrag: l.antwort("hinterbliebenenPauschbetrag"),
     gewerbesteuer: oderNull(l, "gewerbesteuer", (g) => leseGewerbesteuer(g, mindesthebesatz)),
   };
+  if (p.geboren !== null && jahrVon(p.geboren) > jahr) l.melde(`„geboren“ liegt nach ${jahr}.`);
+  if (p.anlagen.rente && p.geboren === null) l.melde("Mit einer Rente fehlt „geboren“, der Geburtstag. Davon hängt der Altersentlastungsbetrag ab (§ 24a EStG).");
+  leseAktivrente(l, p, jahr);
   const { altersvorsorge: a, krankenversicherung: k } = p;
   if (!p.anlagen.lohn && a.arbeitnehmeranteil + a.arbeitgeberanteil > 0) l.melde("Anteile aus der Lohnsteuerbescheinigung sind eingetragen, aber „lohn“ ist false. Selbst gezahlte Beiträge gehören zu „gesetzlicheRente“.");
   if (!p.anlagen.lohn && k.art === "arbeitnehmer") l.melde("Krankenversicherung „arbeitnehmer“ passt nicht zu „lohn“: false. Wer selbst zahlt oder familienversichert ist, trägt „gesetzlich“ ein.");
   if (!p.krankheitskostenAnspruch && (k.art === "arbeitnehmer" || k.zuschuss + p.pflegeversicherung.zuschuss > 0)) l.melde("Dein Arbeitgeber zahlt steuerfrei mit. Dann ist „krankheitskostenAnspruch“ true (§ 10 Abs. 4 Satz 2 EStG).");
   return p;
+}
+
+/** Ab 2026 bleibt Lohn nach der Regelaltersgrenze zum Teil steuerfrei. Ob die Antwort nötig ist, zeigt erst die Datei zur Anlage N, siehe ruhestand.ts. */
+function leseAktivrente(l: HoldingLeser, p: EstPerson, jahr: number): void {
+  const grenze = ladeWissen("rente", jahr).datei.werte["aktivrenteAlter"]?.wert ?? null;
+  const moeglich = grenze !== null && p.anlagen.lohn && p.geboren !== null && jahrVon(p.geboren) + grenze <= jahr;
+  if (moeglich && !l.hat("aktivrente")) p.aktivrenteUnbeantwortet = true;
+  else if (moeglich) l.nur("aktivrente", false, "„aktivrente“: Ein Teil des Lohns ist steuerfrei, weil du nach der Regelaltersgrenze weitergearbeitet hast (§ 3 Nr. 21 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.");
+  else if (l.hat("aktivrente")) l.nur("aktivrente", false, "„aktivrente“ passt nicht. Steuerfreier Lohn nach der Regelaltersgrenze setzt Lohn ab 2026 und einen passenden Geburtstag voraus.");
 }
 
 const geburtstag = (geboren: Tag, alter: number): string => `${jahrVon(geboren) + alter}${geboren.slice(4)}`;
@@ -157,7 +170,7 @@ export function leseEinkommensteuer(json: string): Einkommensteuerangaben {
   const veranlagung = kopf.auswahl("veranlagung", ["einzeln", "zusammen"] as const);
   const angaben: Einkommensteuerangaben = {
     jahr, veranlagung,
-    personen: kopf.liste("personen", (l) => lesePerson(l, mindesthebesatz)),
+    personen: kopf.liste("personen", (l) => lesePerson(l, jahr, mindesthebesatz)),
     verschiedeneWohnungen: kopf.hat("verschiedeneWohnungen") ? namen(kopf, "verschiedeneWohnungen", "„verschiedeneWohnungen“ muss eine Liste mit Namen aus Vermietungs- und Feststellungsdatei sein.") : [],
     kinder: kopf.liste("kinder", (l) => leseKind(l, jahr, veranlagung === "zusammen")),
     spenden: kopf.positiv("spenden"),

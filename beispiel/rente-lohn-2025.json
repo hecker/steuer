@@ -1,0 +1,46 @@
+{
+  "format": "steuern-anlage-n/1",
+  "jahr": 2025,
+  "name": "Klaus Beispiel (erfunden)",
+  "ausschluss": {
+    "versorgungsbezuege": false,
+    "abfindung": false,
+    "lohnOhneSteuerabzug": false,
+    "ausland": false,
+    "behinderung": false,
+    "doppelteHaushaltsfuehrung": false,
+    "arbeitszimmer": false,
+    "homeofficeAndereTaetigkeit": false,
+    "einzelneWege": false,
+    "mehrereStaettenOhneRueckkehr": false,
+    "faehreFlugSammelbefoerderung": false,
+    "ersteAusbildung": false,
+    "auslandsreisen": false,
+    "langeAuswaertstaetigkeit": false
+  },
+  "lohnsteuerbescheinigungen": [
+    {
+      "arbeitgeber": "Erfundene Druckerei GmbH",
+      "steuerklasse": 4,
+      "bruttoarbeitslohn": "42000,00",
+      "lohnsteuer": "4900,00",
+      "solidaritaetszuschlag": "0,00",
+      "kirchensteuer": "0,00",
+      "lohnersatz": "0,00",
+      "fahrtkostenSteuerfrei": "0,00",
+      "fahrtkostenPauschal": "0,00"
+    }
+  ],
+  "arbeitswege": [],
+  "homeoffice": {
+    "tageOhneBetrieb": 0,
+    "tageOhneAnderenArbeitsplatz": 0
+  },
+  "arbeitsmittel": [],
+  "telefon": [],
+  "fortbildungen": [],
+  "gewerkschaft": "0,00",
+  "berufsverbaende": [],
+  "reisen": [],
+  "weitere": []
+}
