@@ -139,7 +139,7 @@ pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern depotimport beispiel/depotimport/auslandsdepot-2026.json --auszug beispiel/depotimport/auslandsdepot-2026.csv  # CSV vom Broker als Vorschau und zum Einfügen, auch --json
 pnpm steuern depotimport beispiel/depotimport/kraken.json --auszug beispiel/depotimport/kraken-trades.csv  # Krypto
-pnpm steuern depotimport beispiel/depotimport/holdingdepot-2026.json --auszug beispiel/depotimport/holdingdepot-2026.csv  # Holding, eigene Zuordnung der Spalten
+pnpm steuern depotimport beispiel/depotimport/depot-holding-2026.json --auszug beispiel/depotimport/depot-holding-2026.csv  # Holding, eigene Zuordnung der Spalten
 pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern schenkung beispiel/schenkung-firmenanteil-2026.json  # Anteil an einer GmbH oder UG
 pnpm steuern schenkung beispiel/schenkung-nachsteuer-2025.json    # GmbH-Anteil in der Behaltensfrist verkauft

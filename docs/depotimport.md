@@ -24,7 +24,7 @@ PDF und Excel gehen nicht. Excel-Dateien kannst du als CSV speichern.
 
 ## Die Depotangaben
 
-Eine JSON-Datei je Depot, Beispiele liegen in [`beispiel/depotimport`](../beispiel/depotimport). Leg sie zu deinen Steuerunterlagen, außerhalb dieses Projekts. Im nächsten Jahr reicht es meist, das Jahr und neue Wertpapiere zu ergänzen.
+Eine JSON-Datei je Depot, Beispiele liegen in [`beispiel/depotimport`](../beispiel/depotimport). Leg sie zu deinen Steuerunterlagen, außerhalb dieses Projekts. Im nächsten Jahr reicht es meist, das Jahr und neue Wertpapiere zu ergänzen. Fang den Dateinamen nicht mit `buchungen`, `holding` oder `anteilstausch` an, sonst hält die App sie für eine andere Datei und meldet einen Fehler.
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -98,7 +98,7 @@ Ein Unterschied heißt nicht, dass die Bescheinigung falsch ist. Oft fehlt eine 
 
 ## Eigene Zuordnung (`"quelle": "spalten"`)
 
-Das fertige Beispiel ist [`holdingdepot-2026.json`](../beispiel/depotimport/holdingdepot-2026.json). Öffne die CSV in einem Texteditor und beschreib sie unter `csv`:
+Das fertige Beispiel ist [`depot-holding-2026.json`](../beispiel/depotimport/depot-holding-2026.json). Öffne die CSV in einem Texteditor und beschreib sie unter `csv`:
 
 | Feld | Bedeutung |
 | --- | --- |

@@ -44,7 +44,7 @@ test("Krypto: Handelsverlauf von Kraken geht in die Kryptodatei", () => {
 });
 
 test("Holding: eigene Zuordnung, gleiche Bilanz wie mit abgetippten Bewegungen", () => {
-  const d = importiere("holdingdepot-2026.json", "holdingdepot-2026.csv");
+  const d = importiere("depot-holding-2026.json", "depot-holding-2026.csv");
   assert.deepEqual(d.zaehlung, { zeilen: 8, uebernommen: 7, nichtNoetig: 1, vonHand: 0 });
   assert.equal(d.abgleich?.passt, true);
   const datei = json("holding-depot-2026.json");
@@ -72,7 +72,7 @@ test("Bescheinigung: Summe der Steuer verglichen, eine Abweichung bleibt offen",
 });
 
 test("Jede Zeile der Beispiele steht genau einmal im Ergebnis", () => {
-  for (const [a, c] of [["auslandsdepot-2026.json", "auslandsdepot-2026.csv"], ["kraken.json", "kraken-trades.csv"], ["holdingdepot-2026.json", "holdingdepot-2026.csv"], ["inlandsdepot-2026.json", "inlandsdepot-2026.csv"]] as const) {
+  for (const [a, c] of [["auslandsdepot-2026.json", "auslandsdepot-2026.csv"], ["kraken.json", "kraken-trades.csv"], ["depot-holding-2026.json", "depot-holding-2026.csv"], ["inlandsdepot-2026.json", "inlandsdepot-2026.csv"]] as const) {
     const d = importiere(a, c);
     const kopf = a.startsWith("holding") ? 2 : 1;
     const daten = lies(`depotimport/${c}`).trimEnd().split("\n").length - kopf;
