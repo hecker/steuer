@@ -285,7 +285,7 @@ export const BLOECKE: readonly Block[] = [
     p("1-%-Regel beim Auto, aber in ganzen Monaten waren private Fahrten ausgeschlossen", { ustva: ["Bei Autos"], "ust-jahr": ["Bei Autos"], euer: ["Volle Monate"] }),
     p("Fahrten zu mehreren eigenen Betriebsstätten, Wege zum Betrieb ohne Auto oder mit Behinderung, oder mit dem Auto des Betriebs für andere Einkünfte", { euer: ["Fahrten zu mehreren"] }),
     p("Arbeitszimmer bei einer Anstellung, mit echten Kosten oder Jahrespauschale", { "anlage-n": ["Häusliches"] }),
-    p("Arbeitszimmer im Betrieb, das nicht einfach ist: von mehreren genutzt, im Keller, mehrere Räume, für mehrere Tätigkeiten aufgeteilt, im eigenen Haus über 30 m² oder im Betriebsvermögen, mit Möbeln über 800 € netto oder Kosten vor dem Start", { euer: ["Häusliches"] }),
+    p("Arbeitszimmer im Betrieb, das nicht einfach ist: von mehreren genutzt, im Keller, mehrere Räume, für mehrere Tätigkeiten aufgeteilt, Miete in einer Wohngemeinschaft, mit Vertrag ohne dich oder ohne Ehe mit weniger als der Hälfte, Kosten im Haus, das dir nicht allein gehört, oder ab 2026 im eigenen Haus, dort über 30 m² oder im Betriebsvermögen, mit Möbeln über 800 € netto oder Kosten vor dem Start", { euer: ["Häusliches"] }),
     p("Zweite Wohnung am Arbeitsort", { euer: ["Fahrten zu mehreren"], "anlage-n": ["Zweite Wohnung"] }),
     p("Im Betrieb: Verpflegungspauschalen auf Reisen", { euer: ["Verpflegungspauschalen"] }),
   ] },

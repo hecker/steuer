@@ -5,7 +5,7 @@ import { jahrVon, monatVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { jahresabschreibung, linearerSatz } from "../vermietung/anlagev.ts";
-import { type Raumausgabe, dasJahr, qm, schnitt, tageIn, zimmermonate } from "./anteil.ts";
+import { type Raumausgabe, dasJahr, nurHaelfte, qm, schnitt, tageIn, zimmermonate } from "./anteil.ts";
 import type { Arbeitsraum, Arbeitszimmer, Raumkosten } from "./format.ts";
 
 export interface Arbeitszimmereintrag {
@@ -66,6 +66,6 @@ function beschreibe(firma: Firma, x: Raumausgabe, kostenCent: Cent, zimmer: Arbe
   const vorsteuer = abziehbareVorsteuer(firma, x);
   const z = x.arbeitszimmer.zeitraum;
   const gemeinsam = z && r ? schnitt(z, r) : null;
-  const wie = !z || !r || gemeinsam === null ? "nur für das Zimmer, ganz" : `${qm(r.flaeche ?? 0)} von ${qm(r.wohnflaeche ?? 0)}${tageIn(gemeinsam) === tageIn(z) ? "" : ` und ${tageIn(gemeinsam)} von ${tageIn(z)} Tagen (${tagAlsText(gemeinsam.von)} bis ${tagAlsText(gemeinsam.bis)})`}`;
+  const wie = !z || !r || gemeinsam === null ? "nur für das Zimmer, ganz" : `${qm(r.flaeche ?? 0)} von ${qm(r.wohnflaeche ?? 0)}${nurHaelfte(r, x.arbeitszimmer) ? ", bei zwei Mietern höchstens die Hälfte" : ""}${tageIn(gemeinsam) === tageIn(z) ? "" : ` und ${tageIn(gemeinsam)} von ${tageIn(z)} Tagen (${tagAlsText(gemeinsam.von)} bis ${tagAlsText(gemeinsam.bis)})`}`;
   return `${x.text}: ${alsText(x.netto + x.steuer)}, ${wie} = ${alsText(kostenCent + vorsteuer)}${vorsteuer === 0 ? "" : `, davon ${alsText(vorsteuer)} Vorsteuer`}`;
 }

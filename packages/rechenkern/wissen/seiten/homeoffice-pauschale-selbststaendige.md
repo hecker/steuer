@@ -2,14 +2,14 @@
 titel: Wie hoch ist die Homeoffice-Pauschale {{jahr}} für Selbstständige?
 beschreibung: Tagespauschale für Arbeit zu Hause {{jahr}}, Höchstbetrag, Bedingungen und Zeile in der EÜR.
 thema: euer
-quellen: estg4 (Abs. 5 Satz 1 Nr. 6b und 6c), bmfzimmer, estdv8
+quellen: estg4 (Abs. 5 Satz 1 Nr. 6b und 6c), bmfzimmer, estdv8, bfhmiete, fgmiete
 ---
 Die Homeoffice-Pauschale beträgt {{jahr}} {{homeofficeProTag}} je Tag und höchstens {{homeofficeMax}} im Jahr. Ein eigenes Arbeitszimmer brauchst du dafür nicht.
 
 ## Welche Tage zählen?
 
 - Tage, an denen du überwiegend zu Hause gearbeitet hast und nicht in deinen Betriebsräumen warst.
-- Hast du dauerhaft keinen anderen Arbeitsplatz, zählt der Tag auch, wenn du zusätzlich unterwegs gearbeitet hast.
+- Hast du dauerhaft keinen anderen Arbeitsplatz, zählt jeder Tag, an dem du auch zu Hause gearbeitet hast, selbst wenn es weniger als die Hälfte war. Beispiel: freie Musiker, die nur zu Hause üben können.
 
 Schreib die Tage in einen Kalender, damit du sie belegen kannst.
 
@@ -30,6 +30,11 @@ Dann wählst du für das ganze Jahr:
 Beides gehört in {{zeile:arbeitszimmer}}. Für dieselbe Zeit gibt es daneben keine Tagespauschale.
 
 **Im eigenen Haus** ist Vorsicht nötig: Gehört das Zimmer zum Betriebsvermögen, ist ein Gewinn beim Verkauf zu versteuern.
+{{ab:2026}}
+Bleibt es privat, zählen ab 2026 nur noch Strom, Heizung, Wasser und Reinigung, nicht mehr Zinsen, Grundsteuer, Reparaturen und Abschreibung. Ob die Jahrespauschale dann noch geht, ist ungeklärt. Sicher ist die Tagespauschale, wenn du weder Kosten noch Jahrespauschale abziehst.
+{{/ab}}
+
+**In einer Mietwohnung zu zweit** zählt die Miete für dein Zimmer ganz, wenn nur du es nutzt, höchstens aber die Hälfte der Miete. Bei unverheirateten Paaren hat der Bundesfinanzhof das noch nicht entschieden.
 
 ## Ich bin auch angestellt. Gibt es die Pauschale zweimal?
 

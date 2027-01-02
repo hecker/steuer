@@ -399,8 +399,8 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
   }
 
   const arbeitszimmer = berechneArbeitszimmer(buchhaltung, raumkosten, wissen);
+  hinweise.push(...zimmerhinweise(buchhaltung));
   if (arbeitszimmer) {
-    hinweise.push(...zimmerhinweise(buchhaltung));
     for (const a of arbeitszimmer.anteile) buche("arbeitszimmer", a.betragCent, a.id);
     if (arbeitszimmer.abzug === "jahrespauschale") for (const k of raumkosten) buche("arbeitszimmerNichtAbziehbar", k.kostenCent, k.buchung.id);
     if (arbeitszimmer.privatCent !== 0) hinweise.push(`Arbeitszimmer: ${alsText(arbeitszimmer.privatCent)} der gebuchten Kosten gehören zum privaten Teil der Wohnung und sind nicht abgezogen. Was davon vom Geschäftskonto bezahlt wurde, gehört als „privatentnahme“ in die Datei. Was du vom Privatkonto für das Zimmer bezahlt hast, gehört als „privateinlage“ hinein.`);

@@ -65,7 +65,10 @@ test("Tagespauschale: Höchstbetrag und Zahl der Tage", () => {
   assert.equal(felder(undefined, [tage(211)])["163"], "1260,00");
   assert.equal(felder(undefined, [tage(31, "2026-01-01", "2026-01-31")])["163"], "186,00");
   bricht(() => lies(undefined, [tage(32, "2026-01-01", "2026-01-31")]), /32 Tage passen nicht in den Zeitraum mit 31 Tagen/);
-  bricht(() => lies(undefined, [tage(200), { ...tage(166), id: "h2" }]), /zusammen 366 Tage, 2026 hat nur 365/);
+  bricht(() => lies(undefined, [tage(200), { ...tage(166), id: "h2" }]), /zusammen 366 Tage eingetragen, möglich sind nur 365/);
+  assert.equal(felder(undefined, [tage(20, "2026-01-01", "2026-01-31"), { ...tage(11, "2026-01-01", "2026-01-31"), id: "h2" }])["163"], "186,00");
+  bricht(() => lies(undefined, [tage(20, "2026-01-01", "2026-01-31"), { ...tage(12, "2026-01-01", "2026-01-31"), id: "h2" }]), /Vom 01\.01\.2026 bis 31\.01\.2026 sind zusammen 32 Tage/);
+  bricht(() => lies(undefined, [tage(366)]), /möglich sind nur 365/);
   bricht(() => lies(undefined, [tage(5, "2025-12-20", "2026-01-31")]), /muss in 2026 liegen/);
 });
 
@@ -149,7 +152,14 @@ test("Eigenes Haus ab 2026: nur Verbrauch, Pauschale mit offener Frage", () => {
   bricht(() => lies(echt([{ ...HAUS, gebaeude: { kosten: "240000,00", fertigstellungsjahr: 1995, uebergang: "2015-05-01" } }]), []), /Ab 2026 zählt die Abschreibung nicht mehr/);
   const e = rechne(pauschale([HAUS]), []);
   assert.equal(kzEuer(e)["172"], "1260,00");
-  assert.ok(e.hinweise.some((h) => /Offen ist, ob die Jahrespauschale/.test(h)));
+  assert.ok(e.hinweise.some((h) => /Offen ist, ob die Jahrespauschale.*Sicher ist die Tagespauschale/.test(h)));
+  const offen = /Jahrespauschale ginge, hier 1\.260,00 €, ist im eigenen Haus ab 2026 ungeklärt.*Sicher ist die Tagespauschale: 6,00 €/;
+  assert.ok(rechne(echt([HAUS]), []).hinweise.some((h) => offen.test(h)));
+  for (const h of [...rechne(echt(), []).hinweise, ...rechne(echt([HAUS]), [], IST, 2025).hinweise]) assert.doesNotMatch(h, /ungeklärt/);
+  // Neben der Pauschale zählt nur die Vorsteuer: 15 % von 190 = 28,50. Der Rest von 150 steht bei „nicht abziehbar“.
+  const dach = beleg("dach", "reparatur", "1000,00", JAHR, { steuerfall: "inland-19", steuer: "190,00" });
+  const f = felder(pauschale([HAUS]), [dach]);
+  assert.deepEqual([f["172"], f["185"], f["162"]], ["1260,00", "28,50", "150,00"]);
 });
 
 test("Eigenes Haus: 30 m² oder 40.000 €", () => {
@@ -163,10 +173,59 @@ test("Eigenes Haus: 30 m² oder 40.000 €", () => {
   bricht(() => lies(pauschale([{ ...HAUS, nieBetriebsvermoegen: false }]), []), /gehörte schon zum Betriebsvermögen/);
 });
 
-test("Gemeinsame Wohnung: Verbrauch ja, Miete nein, Jahrespauschale ja", () => {
-  const paar = { ...RAUM, allein: false };
-  assert.equal(felder(echt([paar]), [beleg("s", "energie", "1200,00")])["172"], "240,00");
-  bricht(() => lies(echt([paar]), [beleg("m", "miete", "1200,00")]), /nur, soweit du es selbst schuldest/);
+test("Mietvertrag zu zweit: Teil für das Zimmer ganz, höchstens die halbe Miete", () => {
+  const miete = [beleg("m", "miete", "12000,00")];
+  const mit = (rest: Felder) => echt([{ ...RAUM, allein: false, ...rest }]);
+  // 20 % von 12.000, weniger als die eigene Hälfte von 6.000
+  assert.equal(felder(mit({ mitmieter: "ehepartner" }), miete)["172"], "2400,00");
+  // Genau die halbe Wohnung, dann 40 von 62,50 m² = 64 %: Es bleibt bei 6.000
+  assert.equal(felder(mit({ mitmieter: "ehepartner", flaeche: "31,25" }), miete)["172"], "6000,00");
+  const gross = { mitmieter: "ehepartner", flaeche: "40,00" };
+  const e = rechne(mit(gross), miete);
+  assert.equal(kzEuer(e)["172"], "6000,00");
+  assert.match(e.arbeitszimmer?.rechenweg.join() ?? "", /höchstens die Hälfte/);
+  assert.equal(felder(echt([{ ...RAUM, flaeche: "40,00" }]), miete)["172"], "7680,00");
+  // Ab 1. Juli: 10.950 × 1/2 × 184/365 = 2.760
+  assert.equal(felder(mit({ ...gross, von: "2026-07-01" }), [beleg("m", "miete", "10950,00")])["172"], "2760,00");
+  // Strom hängt am Verbrauch, nicht am Vertrag: 64 % von 1.000
+  assert.equal(felder(mit(gross), [beleg("s", "energie", "1000,00")])["172"], "640,00");
+  const partner = rechne(mit({ mitmieter: "partner", mieteZurHaelfte: true }), miete);
+  assert.equal(kzEuer(partner)["172"], "2400,00");
+  assert.ok(partner.hinweise.some((h) => /unverheirateten Paaren.*noch nicht entschieden/.test(h)));
+  assert.ok(!e.hinweise.some((h) => /unverheiratet/.test(h)));
+  bricht(() => lies(mit({ mitmieter: "partner", mieteZurHaelfte: false }), miete), /weniger als die Hälfte der Miete/);
+  bricht(() => lies(mit({ mitmieter: "partner" }), miete), /„mieteZurHaelfte“ fehlt/);
+  bricht(() => lies(mit({ mitmieter: "andere" }), miete), /Wohngemeinschaft/);
+  bricht(() => lies(mit({}), miete), /fehlt „mitmieter“/);
+  bricht(() => lies(echt([{ ...RAUM, mitmieter: "ehepartner" }]), miete), /nur mit „allein“: false/);
+  bricht(() => lies(mit(gross), [beleg("r", "reparatur", "100,00")]), /buchst du als „miete“/);
+  bricht(() => lies(mit(gross), [beleg("m", "miete", "1000,00", JAHR, { steuerfall: "inland-19", steuer: "190,00" })]), /„vorsteuerabzug“: false/);
+});
+
+test("Nach dem Auszug: Die Abrechnung für die alte Wohnung zählt noch", () => {
+  const alt = { ...RAUM, bis: "2025-12-31" };
+  const abrechnung = [beleg("heizung", "energie", "300,00", { von: "2025-01-01", bis: "2025-12-31" })];
+  const e = rechne(echt([alt], { vorjahrMitKosten: true }), [...abrechnung, tage(100)]);
+  // 20 % von 300, dazu 100 Tage
+  assert.deepEqual([kzEuer(e)["172"], kzEuer(e)["163"]], ["60,00", "600,00"]);
+  assert.ok(!e.hinweise.some((h) => /Jahrespauschale, hier/.test(h)));
+  bricht(() => lies(echt([alt]), abrechnung), /vorjahrMitKosten/);
+  bricht(() => lies(echt([alt]), []), /Kein Raum gilt in 2026.*Abrechnung der Heizung/);
+});
+
+test("Welche Tage zählen: Der Hinweis nennt auch den Fall ohne anderen Arbeitsplatz", () => {
+  const platz = /dauerhaft keinen anderen Platz/;
+  const fahrt: Felder = { id: "k", text: "Kunde", art: "kilometer", kilometer: 100 };
+  assert.equal(rechne(undefined, [tage(10)]).hinweise.filter((h) => platz.test(h)).length, 1);
+  assert.equal(rechne(undefined, [tage(10), fahrt]).hinweise.filter((h) => platz.test(h) && /Kundentermin/.test(h)).length, 1);
+  assert.ok(!rechne(undefined, []).hinweise.some((h) => platz.test(h)));
+});
+
+test("Gemeinsame Wohnung: Verbrauch und Jahrespauschale gehen immer", () => {
+  const paar = { ...HAUS, allein: false };
+  assert.equal(felder(echt([paar]), [beleg("s", "energie", "1200,00")])["172"], "180,00");
+  assert.equal(felder(echt([{ ...RAUM, allein: false }]), [beleg("s", "energie", "1200,00")])["172"], "240,00");
+  bricht(() => lies(echt([paar]), [beleg("z", "zinsen", "1200,00", { von: "2025-01-01", bis: "2025-12-31" }, am("2025-06-15"))], IST, 2025), /nur, soweit du es selbst schuldest/);
   bricht(() => lies(echt([{ ...RAUM, allein: undefined }]), [beleg("m", "miete", "1200,00")]), /fehlt „allein“/);
   assert.equal(felder(pauschale([paar]), [])["172"], "1260,00");
 });

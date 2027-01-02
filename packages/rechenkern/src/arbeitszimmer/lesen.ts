@@ -1,6 +1,6 @@
 import { type Leser, istObjekt } from "../buchungen/lesen.ts";
 import { type Tag } from "../gemeinsam/datum.ts";
-import { ZIMMER_ABZUG, ARBEITSZIMMER_AUSSCHLUESSE, ARBEITSZIMMER_KOSTEN_AUSSCHLUESSE, type Arbeitsraum, type Arbeitszimmer, type Gebaeude, NUR_ZIMMER, RAUMKOSTEN, type Raumkosten, type Zeitspanne } from "./format.ts";
+import { MITMIETER, ZIMMER_ABZUG, ARBEITSZIMMER_AUSSCHLUESSE, ARBEITSZIMMER_KOSTEN_AUSSCHLUESSE, type Arbeitsraum, type Arbeitszimmer, type Gebaeude, NUR_ZIMMER, RAUMKOSTEN, type Raumkosten, type Zeitspanne } from "./format.ts";
 
 const NUR_PAUSCHALE = "Für die Arbeit zu Hause gibt es dann die Tagespauschale: Art „homeoffice“ mit der Zahl der Tage.";
 
@@ -54,9 +54,14 @@ function leseRaum(l: Leser, id: string): Arbeitsraum {
   const bis: Tag | null = (l.roh("bis") ?? null) === null ? null : l.tag("bis");
   if (bis !== null && bis < von) l.melde("„bis“ liegt vor „von“.");
   const wohnen = l.auswahl("wohnen", ["miete", "eigentum"]);
-  const raum = { id, text, von, bis, wohnen, flaeche: flaeche(l, "flaeche"), wohnflaeche: flaeche(l, "wohnflaeche"), allein: l.hat("allein") ? l.jaNein("allein", false) : null };
+  const raum = { id, text, von, bis, wohnen, flaeche: flaeche(l, "flaeche"), wohnflaeche: flaeche(l, "wohnflaeche"), allein: l.hat("allein") ? l.jaNein("allein", false) : null, mitmieter: null, mieteZurHaelfte: null };
   if (raum.flaeche !== null && raum.wohnflaeche !== null && raum.flaeche >= raum.wohnflaeche) l.melde("„flaeche“ muss kleiner sein als „wohnflaeche“. „wohnflaeche“ ist die ganze Wohnung mit dem Arbeitszimmer.");
-  if (wohnen === "miete") return { ...raum, wert: null, nieBetriebsvermoegen: null, gebaeude: null };
+  if (wohnen === "miete") {
+    const mitmieter = l.hat("mitmieter") ? l.auswahl("mitmieter", MITMIETER) : null;
+    if (mitmieter !== null && raum.allein !== false) l.melde("„mitmieter“ gibt es nur mit „allein“: false.");
+    const mieteZurHaelfte = mitmieter === "partner" ? pflicht(l, "mieteZurHaelfte", "Trägst du mindestens die Hälfte der Miete, selbst oder über ein gemeinsames Konto?") : null;
+    return { ...raum, mitmieter, mieteZurHaelfte, wert: null, nieBetriebsvermoegen: null, gebaeude: null };
+  }
   return { ...raum, wert: l.betragOderNull("wert"), nieBetriebsvermoegen: pflicht(l, "nieBetriebsvermoegen", "Stand das Zimmer noch nie im Anlageverzeichnis deines Betriebs, und hast du es auch nie als Betriebsvermögen behandelt?"), gebaeude: leseGebaeude(l) };
 }
 

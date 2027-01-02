@@ -1040,6 +1040,16 @@ test("Homeoffice und Arbeitszimmer in Betrieb und Lohn: ein Höchstbetrag, nicht
   bricht(() => est({ tageOhneBetrieb: 50 }, zimmer("2025-06-15")), /„zeitraum“ ohne Arbeitszimmer/);
   assert.ok(est({ tageOhneBetrieb: 50, zeitraum: { von: "2025-01-01", bis: "2025-05-31" } }, zimmer("2025-06-15")));
   bricht(() => est({ tageOhneBetrieb: 50, zeitraum: { von: "2025-01-01", bis: "2025-06-01" } }, zimmer("2025-06-15")), /überschneidet sich mit dem Arbeitszimmer.*01\.06\.2025/);
+  // Zimmer ab April: Januar bis März haben 90 Tage für Betrieb und Anstellung zusammen
+  const ersteDrei = { von: "2025-01-01", bis: "2025-03-31" };
+  const beides = (n: number) => est({ tageOhneBetrieb: n, tageAndereTaetigkeit: 60, zeitraum: ersteDrei },
+    JSON.stringify({ ...JSON.parse(zimmer("2025-04-01")), buchungen: [...JSON.parse(zimmer("2025-04-01")).buchungen, { id: "H1", art: "homeoffice", text: "Homeoffice", tage: 60, zeitraum: ersteDrei }] }));
+  // 9 × 105 + 60 × 6 = 1.305
+  assert.equal(beides(30).summeEinkuenfteCent, ohne - 130500);
+  bricht(() => beides(31), /zusammen 91 Tage im Homeoffice, möglich sind neben dem Arbeitszimmer nur 90/);
+  // Beide nur im Januar: 31 Tage, auch wenn bis März noch Platz wäre
+  bricht(() => est({ tageOhneBetrieb: 20, tageAndereTaetigkeit: 20, zeitraum: { von: "2025-01-01", bis: "2025-01-31" } },
+    JSON.stringify({ ...JSON.parse(zimmer("2025-04-01")), buchungen: [...JSON.parse(zimmer("2025-04-01")).buchungen, { id: "H1", art: "homeoffice", text: "Homeoffice", tage: 20, zeitraum: { von: "2025-01-01", bis: "2025-01-31" } }] })), /zusammen 40 Tage.*nur 31/);
 });
 
 test("§ 35a: Hinweis auf den gemeinsamen Haushalt nur bei Alleinstehenden", () => {

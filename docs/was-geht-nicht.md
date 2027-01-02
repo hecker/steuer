@@ -157,6 +157,9 @@
 - Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
 - Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
 - Häusliches Arbeitszimmer, das sich mehrere Personen teilen, im Keller oder in mehreren Räumen zugleich: nur die Jahrespauschale, nicht die tatsächlichen Kosten
+- Häusliches Arbeitszimmer, die Miete: Wohngemeinschaft, Mietvertrag ohne dich oder noch mit anderen als deinem Partner, oder ihr seid nicht verheiratet und du trägst weniger als die Hälfte
+- Häusliches Arbeitszimmer in einem Haus oder einer Wohnung, die dir nicht allein gehört: Zinsen, Grundsteuer, Reparaturen und Abschreibung
+- Häusliches Arbeitszimmer im eigenen Haus, ab 2026: alle Kosten außer Strom, Heizung, Wasser und Reinigung
 - Häusliches Arbeitszimmer im eigenen Haus, das zum Betriebsvermögen gehört oder größer als 30 m² und mehr als 40.000 € wert ist
 - Häusliches Arbeitszimmer: Möbel, Lampen und andere Ausstattung des Zimmers über 800 € netto, Kosten vor dem Beginn der Tätigkeit, Aufteilung auf mehrere Tätigkeiten
 - Verpflegungspauschalen

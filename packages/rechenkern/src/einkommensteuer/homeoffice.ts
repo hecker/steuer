@@ -1,4 +1,4 @@
-import { gesperrteZeiten, schnitt } from "../arbeitszimmer/anteil.ts";
+import { gesperrteZeiten, schnitt, zuVieleTage } from "../arbeitszimmer/anteil.ts";
 import { tagAlsText } from "../gemeinsam/datum.ts";
 import type { Personenanlagen } from "./anlagen.ts";
 
@@ -20,7 +20,14 @@ export function pruefeHomeoffice({ name, lohn, betrieb, beteiligungen }: Pick<Pe
       : `${name}: In der Datei zur Anlage N steht bei „tageAndereTaetigkeit“ ${lohn.homeofficeAndere}, in den anderen Dateien gibt es aber keine Tage im Homeoffice. Was stimmt?`);
   }
   const zimmer = betrieb?.buchhaltung.arbeitszimmer;
-  if (!betrieb || !zimmer) return;
+  const jahr = betrieb?.buchhaltung.jahr;
+  const gesperrt = zimmer && jahr ? gesperrteZeiten(zimmer, jahr) : [];
+  if (jahr && tage > 0 && lohn && lohn.homeofficeTage > 0) {
+    const imBetriebJeZeit = betrieb.buchhaltung.buchungen.flatMap((b) => (b.art === "homeoffice" ? [{ tage: b.tage, zeitraum: b.zeitraum ?? null }] : []));
+    const zuViel = zuVieleTage([...imBetriebJeZeit, { tage: lohn.homeofficeTage, zeitraum: lohn.homeofficeZeitraum }], gesperrt, jahr);
+    if (zuViel) fehler.push(`${name}: In Buchungsdatei und Anlage N stehen vom ${tagAlsText(zuViel.zeit.von)} bis ${tagAlsText(zuViel.zeit.bis)} zusammen ${zuViel.tage} Tage im Homeoffice, möglich sind${gesperrt.length > 0 ? " neben dem Arbeitszimmer" : ""} nur ${zuViel.moeglich}. Zähl jeden Kalendertag nur bei einer Tätigkeit.`);
+  }
+  if (!zimmer || gesperrt.length === 0) return;
   const gesellschaften = beteiligungen.filter((b) => b.anteil.homeofficeTage > 0);
   if (gesellschaften.length > 0) fehler.push(`${name}: In der Buchungsdatei steht ein Arbeitszimmer, in der Feststellungsdatei „${gesellschaften[0]?.feststellung.name ?? ""}“ stehen Tage im Homeoffice. Beides zusammen wird nicht unterstützt, weil dort der Zeitraum der Tage fehlt. Bitte an eine Steuerberatung wenden.`);
   if (!lohn || lohn.homeofficeTage === 0) return;
@@ -29,6 +36,6 @@ export function pruefeHomeoffice({ name, lohn, betrieb, beteiligungen }: Pick<Pe
     fehler.push(`${name}: In der Buchungsdatei steht ein Arbeitszimmer. Für dieselbe Zeit gibt es daneben keine Tagespauschale, auch nicht bei einer Anstellung (§ 4 Abs. 5 Satz 1 Nr. 6c Satz 3 EStG). Galt das Arbeitszimmer das ganze Jahr, trag in der Datei zur Anlage N bei den Tagen 0 ein. Sonst trag dort unter „homeoffice“ den „zeitraum“ ohne Arbeitszimmer ein.`);
     return;
   }
-  const doppelt = gesperrteZeiten(zimmer, betrieb.buchhaltung.jahr).map((g) => schnitt(zeitraum, g)).find((g) => g !== null);
+  const doppelt = gesperrt.map((g) => schnitt(zeitraum, g)).find((g) => g !== null);
   if (doppelt) fehler.push(`${name}: Der „zeitraum“ der Tage im Homeoffice in der Datei zur Anlage N überschneidet sich mit dem Arbeitszimmer in der Buchungsdatei (ab ${tagAlsText(doppelt.von)}). Für dieselbe Zeit gibt es nur eines von beiden.`);
 }

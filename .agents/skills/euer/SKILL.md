@@ -80,10 +80,10 @@ Darauf achten und im Zweifel fragen:
 - **Beleg fehlt ganz?** Zuerst eine Kopie anfordern. Geht das nicht, hilf bei einem Eigenbeleg: <https://steuer.so/vorlagen/eigenbeleg.md>. Vorsteuer gibt es damit nicht.
 - **Private Zahlungen** vom Geschäftskonto (Einkommensteuer, Krankenkasse) sind `privatentnahme`.
 - **Homeoffice und Arbeitszimmer?** Frag immer, ob zu Hause gearbeitet wird. Lies dann „Häusliches Arbeitszimmer“ in `docs/buchungsdatei.md` und frag der Reihe nach:
-  1. **Eigener Raum oder Platz in einem anderen Raum?** Schreibtisch im Schlafzimmer, Arbeitsecke oder Zimmer mit Gästebett sind kein Arbeitszimmer. Dann gibt es nur die Tagespauschale (`homeoffice`): Tage, an denen überwiegend zu Hause gearbeitet wurde.
+  1. **Eigener Raum oder Platz in einem anderen Raum?** Schreibtisch im Schlafzimmer, Arbeitsecke oder Zimmer mit Gästebett sind kein Arbeitszimmer. Dann gibt es nur die Tagespauschale (`homeoffice`): Tage, an denen überwiegend zu Hause gearbeitet wurde. Frag auch: „Hast du für diese Arbeit dauerhaft keinen anderen Platz, z. B. als freie Musikerin oder freier Lehrer?“ Dann zählt jeder Tag, an dem auch zu Hause gearbeitet wurde.
   2. **Ist das Zimmer der Mittelpunkt der ganzen Arbeit,** auch mit Anstellung, und seit wann? Lass beschreiben, was die Arbeit im Kern ausmacht und wo sie passiert. Entscheide das nicht selbst. Galt es nur einen Teil des Jahres, trag genau diese Zeit ein.
   3. **Jahrespauschale oder echte Kosten?** Erkläre beide Wege ohne Empfehlung. Echte Kosten brauchen Belege, Flächen und getrennte Aufzeichnung.
-  4. **Miete oder Eigentum, allein oder mit anderen?** Im eigenen Haus sag dazu: Gehört das Zimmer zum Betriebsvermögen, ist ein Gewinn beim Verkauf zu versteuern.
+  4. **Miete oder Eigentum, allein oder mit anderen?** Im eigenen Haus sag dazu: Gehört das Zimmer zum Betriebsvermögen, ist ein Gewinn beim Verkauf zu versteuern. Ab 2026 ist dort die Jahrespauschale ungeklärt, sicher ist die Tagespauschale. In einer Mietwohnung zu zweit frag, wer im Vertrag steht, ob ihr verheiratet seid und ohne Ehe, ob die Person mindestens die Hälfte der Miete trägt (`mitmieter`, `mieteZurHaelfte`).
   - **Auch angestellt?** Jeder Tag im Homeoffice zählt nur bei einer Tätigkeit, der Höchstbetrag gilt für alles zusammen. Die Tage aus der EÜR kommen in der Datei zur Anlage N in `tageAndereTaetigkeit`.
   - Bricht das Programm ab, weich nicht auf `miete`, `grundstueck` oder `uebrige` aus.
 

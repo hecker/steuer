@@ -540,7 +540,9 @@ Für einen eigenen Raum in deiner Wohnung, der fast nur der Arbeit dient und der
 | Dein Fall | Weg |
 | --- | --- |
 | Platz in einem anderen Raum, oder die Arbeit spielt sich im Kern woanders ab | Tagespauschale: Buchung `homeoffice`, 6 € am Tag, höchstens 1.260 € |
-| eigenes Zimmer, Mittelpunkt der ganzen Arbeit | du wählst: `"abzug": "jahrespauschale"` (1.260 €, ohne Belege) oder `"abzug": "kosten"` |
+| eigenes Zimmer, Mittelpunkt der ganzen Arbeit | du wählst: `"abzug": "jahrespauschale"` (1.260 €, ohne Belege) oder `"abzug": "kosten"`. Statt beidem geht auch die Tagespauschale, dann ohne diesen Abschnitt |
+
+**Welche Tage zählen für die Tagespauschale?** Tage, an denen du mehr als die Hälfte der Arbeitszeit zu Hause gearbeitet und deine Räume außerhalb der Wohnung nicht aufgesucht hast. Hast du für die Arbeit dauerhaft keinen anderen Platz, z. B. als freier Musiker, zählt jeder Tag, an dem du auch zu Hause gearbeitet hast (BMF-Schreiben, Rn. 27, 31 und 36).
 
 ```json
 "arbeitszimmer": {
@@ -559,6 +561,8 @@ Für einen eigenen Raum in deiner Wohnung, der fast nur der Arbeit dient und der
 | `wohnen` | `miete` oder `eigentum` |
 | `flaeche`, `wohnflaeche` | Zimmer und ganze Wohnung mit dem Zimmer, in m² nach Mietvertrag oder Grundriss. Nötig bei `kosten`, bei `eigentum` die `flaeche` immer |
 | `allein` | `true`, wenn nur du im Mietvertrag stehst oder die Wohnung und der Kredit nur deine sind. Nötig für Miete, Zinsen, Hauskosten und Reparaturen |
+| `mitmieter` | nur bei `miete` und `"allein": false`: `ehepartner` (auch eingetragene Lebenspartnerschaft) oder `partner` (unverheiratet), wenn der Vertrag nur auf euch zwei läuft, sonst `andere` |
+| `mieteZurHaelfte` | nur bei `partner`: `true`, wenn du mindestens die Hälfte der Miete trägst, selbst oder über ein gemeinsames Konto |
 | `auchAndereTaetigkeit` | Du arbeitest dort auch für etwas anderes, z. B. eine Anstellung. Das Programm zieht dann alles hier ab, bei der anderen Tätigkeit nichts |
 | `vorjahrMitKosten` | freiwillig: `true`, wenn du auch im Vorjahr die tatsächlichen Kosten abgezogen hast. Nur dann zählt z. B. die Nachzahlung für das Vorjahr |
 | `ausschluss` | Fragen, jede mit `true` oder `false`. Bei `true` bricht das Programm ab. Alle stehen unten bei den [Ausschlussfragen](#ausschlussfragen), das Beispiel zeigt nur eine |
@@ -588,9 +592,11 @@ Für einen eigenen Raum in deiner Wohnung, der fast nur der Arbeit dient und der
 
 - **Schreibtisch, Stuhl, Regal, Computer** sind Arbeitsmittel. Sie gehören als `anlage` in die Datei und zählen auch neben einer Pauschale. Telefon und Internet bleiben bei `telekommunikation`.
 - **Nur ein Teil des Jahres:** Die Jahrespauschale sinkt um 105 € für jeden vollen Monat ohne Mittelpunkt. Für diese Monate geht die Tagespauschale, mit `zeitraum`.
-- **Eigenes Haus ab 2026:** Bleibt das Zimmer privat, zählen nur noch `energie` und `reinigung`. Zinsen, Grundsteuer, Reparaturen und Abschreibung nicht mehr (§ 8 Satz 2 EStDV). Ob die Jahrespauschale dann noch geht, ist offen. Das Programm zieht sie ab und weist darauf hin.
-- **Umsatzsteuer:** Die Vorsteuer hängt nicht am Weg in der Einkommensteuer. Auch neben der Jahrespauschale rechnen `ustva` und `ust-jahr` sie aus den Buchungen, nach Fläche und Tagen. Die Miete einer Wohnung hat meist keine.
-- **Gemeinsame Wohnung:** Steht noch jemand im Mietvertrag oder gehört das Haus zweien, rechnet das Programm nur `energie` und `reinigung` oder die Jahrespauschale. Die gilt je Person.
+- **Eigenes Haus ab 2026:** Bleibt das Zimmer privat, zählen nur noch `energie` und `reinigung`. Zinsen, Grundsteuer, Reparaturen und Abschreibung nicht mehr (§ 8 Satz 2 EStDV). Ob die Jahrespauschale dann noch geht, ist offen. Das Programm zieht sie ab und weist darauf hin. Sicher ist die Tagespauschale, ab 210 Tagen ist sie gleich hoch.
+- **Umsatzsteuer:** Die Vorsteuer hängt nicht am Weg in der Einkommensteuer. Auch neben der Jahrespauschale rechnen `ustva` und `ust-jahr` sie aus den Buchungen, nach Fläche und Tagen. Die Miete einer Wohnung hat meist keine. Im eigenen Haus geht das neben der Jahrespauschale auch für Reparaturen, obwohl sie ab 2026 den Gewinn nicht mindern.
+- **Ausgezogen, Abrechnung kommt später:** Lass den Raum mit seinem `bis` stehen und buch die Nachzahlung mit `"abzug": "kosten"` und `vorjahrMitKosten`.
+- **Mietwohnung zu zweit:** Nutzt du das Zimmer allein, zählt sein Teil der Miete ganz, höchstens aber die halbe Miete. Buch die volle Miete, auch wenn ihr sie teilt. Bei unverheirateten Paaren ist das nicht höchstrichterlich entschieden, das Programm weist darauf hin.
+- **Wohngemeinschaft oder Haus, das dir nicht allein gehört:** nur `energie` und `reinigung` oder die Jahrespauschale. Die gilt je Person.
 
 Die Regeln stehen in [§ 4 Abs. 5 Satz 1 Nr. 6b und 6c EStG](https://www.gesetze-im-internet.de/estg/__4.html) und im [BMF-Schreiben vom 15.08.2023](https://lsth.bundesfinanzministerium.de/lsth/2025/B-Anhaenge/Anhang-19/I/inhalt.html).
 
