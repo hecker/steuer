@@ -9,6 +9,8 @@ import type { Holdingabschluss, Posten } from "../holding/abschluss.ts";
 import type { Herkunft } from "../holding/konten.ts";
 import type { Exportinhalt } from "../steuerordner/export.ts";
 import type { Voranmeldung } from "../umsatzsteuer/voranmeldung.ts";
+import type { AnlageV } from "../vermietung/anlagev.ts";
+import type { AnlagenV, AnlagenVObjekt } from "../vermietung/objekte.ts";
 import type { Mappe, Tabelle, Umstaende, Zelle } from "./format.ts";
 
 const euro = (cent: Cent): Zelle => ({ cent });
@@ -213,6 +215,69 @@ export function abschlussMappe(a: Gmbhabschluss | Holdingabschluss, u: Umstaende
       journal(titel, a.buchungen),
       { name: "Ausfüllhilfe", titel: `${titel}: Ausfüllhilfe. „offen“ heißt: nicht am amtlichen Vordruck geprüft`, kopf: ["Vordruck", "Zeile", "Was", "Betrag"], zeilen: a.ausfuellhilfe.map((e) => [e.vordruck, e.zeile ?? "offen", e.was, euro(e.betragCent)]) },
       hinweisblatt(titel, umstaende, a),
+    ],
+  };
+}
+
+/** Ein Objekt oder mehrere, mit denselben Blättern. Jede Zeile nennt das Objekt, damit sich filtern lässt. */
+export function anlageVMappe(a: AnlageV | AnlagenV, u: Umstaende): Mappe {
+  const mehrere = a.art === "anlagen-v" ? a : null;
+  const objekte: readonly AnlagenVObjekt[] = a.art === "anlagen-v" ? a.objekte : [{ ...a, nummer: null, anteile: [], vorjahr: null }];
+  const frei = (o: AnlagenVObjekt): boolean => o.ausland !== null && o.ausland.folge !== "steuerpflichtig";
+  const nr = (o: AnlagenVObjekt): Zelle => (frei(o) ? "steuerfrei" : o.nummer === null ? null : zahl(o.nummer));
+  const je = (zeilen: (o: AnlagenVObjekt) => Zelle[][]): Zelle[][] => objekte.flatMap((o) => zeilen(o).map((z) => [nr(o), o.objekt, ...z]));
+  const [erstes] = objekte;
+  const name = mehrere ? `${objekte.length} ${objekte.length === 1 ? "Objekt" : "Objekte"}` : erstes?.objekt ?? "";
+  const titel = `${!mehrere && erstes && frei(erstes) ? "Steuerfrei, keine Anlage V" : "Anlage V"} ${a.jahr}, Vermietung: ${name}`;
+  const betraege = (x: Pick<AnlageV, "einnahmenCent" | "werbungskostenCent" | "kuerzungCent" | "ueberschussCent">): Zelle[] => [euro(x.einnahmenCent), euro(x.werbungskostenCent - x.kuerzungCent), euro(x.ueberschussCent)];
+  const personen = mehrere && mehrere.summe.personen.length > 1 ? mehrere.summe.personen : [];
+  return {
+    titel, vorlaeufig: vorlaeufigWeil(u, `${a.jahr}-12-31`), programm: u.programm,
+    tabellen: [
+      {
+        name: "Objekte", titel: `${titel}: Ergebnis, Verlust mit Minus`, kopf: ["Nr", "Objekt", "Einnahmen", "Kosten", "Ergebnis"],
+        zeilen: [
+          ...je((o) => [betraege(o)]),
+          ...(mehrere ? [[null, objekte.some(frei) ? "Zusammen, ohne steuerfreie Objekte" : "Zusammen", ...betraege(mehrere.summe)]] : []),
+          ...personen.map((p) => [null, `Davon ${p.name}`, null, null, euro(p.ueberschussCent)]),
+        ],
+        summen: mehrere ? [objekte.length] : [],
+      },
+      {
+        name: "Zeilen", titel: `${titel}: Zeilen. „offen“ heißt: nicht am amtlichen Vordruck geprüft`, kopf: ["Nr", "Objekt", "Zeile", "Kennzahl", "Bezeichnung", "Genau", "Eintragen in Euro"],
+        zeilen: je((o) => [
+          ...o.positionen.map((p) => ({ ...p, genau: euro(p.betragCent) })),
+          ...o.anteile.map((t) => ({ ...t, text: `Anteil ${t.name} (${t.anteil})`, genau: null })),
+        ].map((p) => [p.zeile === null ? (frei(o) ? null : "offen") : zahl(p.zeile), p.kennzahl, p.text, p.genau, p.eintragenEuro === null ? null : zahl(p.eintragenEuro)])),
+      },
+      ...wennDa({
+        name: "Ferienwohnung", titel: `${titel}: dazu zur Ferienwohnung eintragen`, kopf: ["Nr", "Objekt", "Formular", "Zeile", "Kennzahl", "Bezeichnung", "Eintrag"],
+        zeilen: je((o) => (o.ferienwohnung?.eintragungen ?? []).map((e) => [e.formular, e.zeile === null ? "offen" : zahl(e.zeile), e.kennzahl, e.text, e.eingabe])),
+      }),
+      ...wennDa({
+        name: "Rechenweg", titel: `${titel}: Rechenweg`, kopf: ["Nr", "Objekt", "Rechenweg"],
+        zeilen: [...(mehrere?.darlehen ?? []).map((d) => [null, "Darlehen, aufgeteilt", d.rechenweg]), ...je((o) => o.rechenweg.map((z) => [z]))],
+      }),
+      ...wennDa({
+        name: "Erhöhte Abschreibung", titel: `${titel}: erhöhte Abschreibung, so geht es weiter`, kopf: ["Nr", "Objekt", "Maßnahme", "Jahr", "Betrag"],
+        zeilen: je((o) => o.denkmal.flatMap((d): Zelle[][] => (d.plan.length > 0 ? d.plan.map((p) => [d.text, zahl(p.jahr), euro(p.betragCent)]) : [[d.text, "damit fertig", null]]))),
+      }),
+      ...wennDa({
+        name: "Verteilte Reparaturen", titel: `${titel}: verteilte Reparaturen, so geht es weiter`, kopf: ["Nr", "Objekt", "Aus", "Betrag", "Jahre", "In diesem Jahr", "Danach noch", "Letztes Jahr"],
+        zeilen: je((o) => o.verteilung.map((v) => [zahl(v.ausJahr), euro(v.betragCent), zahl(v.jahre), euro(v.diesesJahrCent), euro(v.restCent), zahl(v.letztesJahr)])),
+      }),
+      ...wennDa({
+        name: "Mieten", titel: `${titel}: Miete im Vergleich zur ortsüblichen Miete`, kopf: ["Nr", "Objekt", "Wohnung", "Prozent"],
+        zeilen: je((o) => o.mieten.map((m) => [m.name, m.prozent])),
+      }),
+      ...wennDa({
+        name: "Vorjahr", titel: `${titel}: Vergleich mit ${a.jahr - 1}. „Auffällig“ folgt einer eigenen Schwelle des Programms, keiner des Finanzamts`, kopf: ["Nr", "Objekt", "Bezeichnung", String(a.jahr - 1), String(a.jahr), "Auffällig"],
+        zeilen: je((o) => (o.vorjahr?.zeilen ?? []).map((z) => [z.text, oder(z.vorjahrCent, "nicht genannt"), euro(z.jahrCent), z.auffaellig ? "ja" : null])),
+      }),
+      hinweisblatt(titel, u, a, mehrere ? objekte.flatMap((o) => [
+        ...(o.vorjahr?.hinweise ?? []).map((t) => [`Auffällig zum Vorjahr, ${o.objekt}`, t] as const),
+        ...o.hinweise.map((t) => [`Hinweis zu ${o.objekt}`, t] as const),
+      ]) : []),
     ],
   };
 }

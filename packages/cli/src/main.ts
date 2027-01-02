@@ -2,7 +2,7 @@ import { accessSync, constants, readFileSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
 import {
-  EROEFFNUNGSTAG, E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnlagenV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
+  EROEFFNUNGSTAG, E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, anlageVMappe, berechneAnlageV, berechneAnlagenV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
   berechneFirmenwagen, bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleEroeffnungsbilanz, erstelleGmbhEBilanz, erstelleGmbhEroeffnungsbilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, istVermietungen, leseVermietung, leseVermietungen, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
   berechneAktienvergleich, berechneFinanzierungsvergleich, berechneAuszahlungsvergleich, berechneImmobilienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, berechneFeststellung, leseFeststellung, leseGrundlage, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
@@ -106,7 +106,7 @@ const HILFE = `Aufruf:
   pnpm steuern anteilstausch <datei> [--json | --schreiben]
   pnpm steuern firmenverkauf <datei> [--anlage <anteilstauschdatei>] [--json]
   pnpm steuern beteiligungswechsel <datei> [--json]
-  pnpm steuern anlage-v <datei> [--json]
+  pnpm steuern anlage-v <datei> [--json | --tabelle <datei.xlsx>]
   pnpm steuern krypto  <datei> --jahr 2026 [--json]
   pnpm steuern aktienvergleich <datei> [--json]
   pnpm steuern finanzierungsvergleich <datei> [--json]
@@ -153,7 +153,7 @@ Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal, nur bei „lohnste
 fristen: Meldung je Monat oder Quartal, mit allen Abgabetagen des Jahres.
 sondervorauszahlung: Betrag für die Dauerfristverlängerung ab 2027.
 zm: Zusammenfassende Meldung für Umsätze in andere EU-Länder, mit eigener Frist.
---tabelle: Ergebnis als Excel-Datei oder CSV, z. B. --tabelle ~/Steuerunterlagen/2026/euer.xlsx. Bei „ustva“, „euer“, „holding“, „gmbh“, „buecher“, „belege“ und „export“, siehe docs/tabellen.md.
+--tabelle: Ergebnis als Excel-Datei oder CSV, z. B. --tabelle ~/Steuerunterlagen/2026/euer.xlsx. Bei „ustva“, „euer“, „holding“, „gmbh“, „buecher“, „belege“, „export“ und „anlage-v“, siehe docs/tabellen.md.
   Überschreibt nichts. Bei .csv entsteht je Tabelle eine Datei. Vorläufige Ergebnisse sind in der Datei so gekennzeichnet.
 --csv: die Zeilen dieser Meldung für die Importfunktion in „Mein ELSTER“. Speichern mit > zm.csv. Es wird nichts versendet.
 ust-jahr: Umsatzsteuer-Jahreserklärung, verglichen mit den Voranmeldungen.
@@ -468,15 +468,12 @@ function anteilstausch(inhalt: string, { json, schreiben }: { json: boolean; sch
   return (schreiben ? schreibenText(ergebnis) : anteilstauschText(ergebnis)) + FUSS;
 }
 
-function anlageV(inhalt: string, { json }: { json: boolean }): string {
-  if (istVermietungen(inhalt)) {
-    const alle = berechneAnlagenV(leseVermietungen(inhalt));
-    if (heute() <= `${alle.jahr}-12-31`) alle.hinweise.unshift(VORLAEUFIG);
-    return json ? alsJson(alle) : anlagenVText(alle) + FUSS;
-  }
-  const ergebnis = berechneAnlageV(leseVermietung(inhalt));
+function anlageV(datei: string, { json, tabelle }: { json: boolean; tabelle?: string }): string {
+  const inhalt = lies(datei);
+  const ergebnis = istVermietungen(inhalt) ? berechneAnlagenV(leseVermietungen(inhalt)) : berechneAnlageV(leseVermietung(inhalt));
   if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG);
-  return json ? alsJson(ergebnis) : anlageVText(ergebnis) + FUSS;
+  if (tabelle !== undefined) return alsTabelle(tabelle, (u) => anlageVMappe(ergebnis, u), [datei]);
+  return json ? alsJson(ergebnis) : (ergebnis.art === "anlagen-v" ? anlagenVText(ergebnis) : anlageVText(ergebnis)) + FUSS;
 }
 
 function anlageN(inhalt: string, json: boolean): string {
@@ -643,7 +640,7 @@ function starte(args: string[]): string {
   if (befehl === "gewerbesteuer" && values.angaben === undefined) throw new Aufruffehler("Bitte die Gewerbesteuerdatei angeben, z. B. --angaben gewerbesteuer-2026.json. Das Format steht in docs/gewerbesteuerdatei.md.");
   if (befehl === "aufgabe" && values.angaben === undefined) throw new Aufruffehler("Bitte die Aufgabedatei angeben, z. B. --angaben aufgabe-2026.json. Das Format steht in docs/aufgabedatei.md.");
   if (values.tabelle !== undefined) {
-    if (!["ustva", "euer", "holding", "gmbh", "buecher", "belege", "export"].includes(befehl ?? "")) throw new Aufruffehler("--tabelle gibt es nur bei „ustva“, „euer“, „holding“, „gmbh“, „buecher“, „belege“ und „export“.");
+    if (!["ustva", "euer", "holding", "gmbh", "buecher", "belege", "export", "anlage-v"].includes(befehl ?? "")) throw new Aufruffehler("--tabelle gibt es nur bei „ustva“, „euer“, „holding“, „gmbh“, „buecher“, „belege“, „export“ und „anlage-v“.");
     if (!istTabellenname(values.tabelle)) throw new Aufruffehler("--tabelle braucht einen Dateinamen mit .xlsx oder .csv am Ende, z. B. --tabelle ~/Steuerunterlagen/2026/euer.xlsx.");
     if (values.json || values.xml || values.ebilanz || values.saldenliste) throw new Aufruffehler("Bitte nur --tabelle oder nur --json, --xml, --ebilanz oder --saldenliste angeben.");
     if (values.zeige !== undefined || values.konto !== undefined || values.teil !== undefined) throw new Aufruffehler("In die Tabelle kommt immer alles. Bitte --zeige, --konto und --teil weglassen.");
@@ -702,7 +699,7 @@ function starte(args: string[]): string {
     const ergebnis = berechneBeteiligungswechsel(lies(datei), heute());
     return values.json ? alsJson(ergebnis) : beteiligungswechselText(ergebnis) + FUSS;
   }
-  if (befehl === "anlage-v") return anlageV(lies(datei), values);
+  if (befehl === "anlage-v") return anlageV(datei, values);
   if (befehl === "krypto") {
     const ergebnis = berechneKrypto(lies(datei), Number(values.jahr), heute());
     if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG_JAHR);

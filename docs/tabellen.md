@@ -13,6 +13,7 @@ pnpm steuern euer ~/Steuerunterlagen/2026/buchungen-2026.json --tabelle ~/Steuer
 | `gmbh`, `holding` | Bilanz, Gewinn und Verlust, Journal, Ausfüllhilfe |
 | `buecher` | Bilanz, Gewinn und Verlust, Saldenliste, Kontoblätter, Journal, Belege und Prüfungen, auch als Zwischenstand mit `--stand` |
 | `belege` | jede Buchung mit Beleg und Stand |
+| `anlage-v` | Objekte mit Einnahmen, Kosten, Ergebnis und Summe, auch je Person, die Zeilen der Anlage V je Objekt und der Rechenweg. Dazu, wenn vorhanden: Angaben zur Ferienwohnung, erhöhte Abschreibung, verteilte Reparaturen, Mieten im Vergleich und das Vorjahr |
 | `export` | alle Buchungen mit jeder Angabe, nur als `.xlsx`. Die CSV dafür gibt es ohne `--tabelle`, siehe [Steuerordner](steuerordner.md#export-buchungen-für-eine-außenprüfung) |
 
 Hinweise, Schätzungen und nicht unterstützte Fälle stehen auf einem eigenen Blatt.
