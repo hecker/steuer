@@ -74,7 +74,7 @@
 - Firmenwagen mit Fahrtenbuch, Zuzahlungen, Gehaltsverzicht, doppelter Haushaltsführung, Fahrer oder einzeln gerechneten Fahrten zur Arbeit
 - Firmenwagen ohne vereinbarte private Nutzung, für mehrere Personen, für Angehörige von Gesellschaftern, im Minijob oder im Ausland
 - Firmenwagen bei Einzelunternehmen, GbR und Kleinunternehmern, Autos der UG oder GmbH ohne private Nutzung
-- Elektroautos und Hybride als Firmenwagen, wenn für den Tag des Kaufs und den Tag der ersten Überlassung verschiedene Kürzungen gelten
+- Elektroautos und Hybride als Firmenwagen, für die noch der Batterieabzug gilt, und nach dem Leasing gekaufte Elektroautos, wenn Leasing und Kauf zu verschiedenen Kürzungen führen
 - Bei Autos: Einlage, auch weil ein privates Auto mehr als zur Hälfte für den Betrieb fährt, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel
 - Vorsteuer aus Kosten des privaten Autos bei einer Sonderzahlung für das Leasing, bei Gutschriften und wenn Leistung oder Lieferung in einem anderen Jahr liegen
 - Kurz gemietetes Auto, das du auch privat fährst
@@ -119,7 +119,7 @@
 - Firmenwagen mit Fahrtenbuch, Zuzahlungen, Gehaltsverzicht, doppelter Haushaltsführung, Fahrer oder einzeln gerechneten Fahrten zur Arbeit
 - Firmenwagen ohne vereinbarte private Nutzung, für mehrere Personen, für Angehörige von Gesellschaftern, im Minijob oder im Ausland
 - Firmenwagen bei Einzelunternehmen, GbR und Kleinunternehmern, Autos der UG oder GmbH ohne private Nutzung
-- Elektroautos und Hybride als Firmenwagen, wenn für den Tag des Kaufs und den Tag der ersten Überlassung verschiedene Kürzungen gelten
+- Elektroautos und Hybride als Firmenwagen, für die noch der Batterieabzug gilt, und nach dem Leasing gekaufte Elektroautos, wenn Leasing und Kauf zu verschiedenen Kürzungen führen
 - Bei Autos: Einlage, auch weil ein privates Auto mehr als zur Hälfte für den Betrieb fährt, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel
 - Vorsteuer aus Kosten des privaten Autos bei einer Sonderzahlung für das Leasing, bei Gutschriften und wenn Leistung oder Lieferung in einem anderen Jahr liegen
 - Kurz gemietetes Auto, das du auch privat fährst
@@ -1419,7 +1419,7 @@
 - Firmenwagen mit Fahrtenbuch, Zuzahlungen, Gehaltsverzicht, doppelter Haushaltsführung, Fahrer oder einzeln gerechneten Fahrten zur Arbeit
 - Firmenwagen ohne vereinbarte private Nutzung, für mehrere Personen, für Angehörige von Gesellschaftern, im Minijob oder im Ausland
 - Firmenwagen bei Einzelunternehmen, GbR und Kleinunternehmern, Autos der UG oder GmbH ohne private Nutzung
-- Elektroautos und Hybride als Firmenwagen, wenn für den Tag des Kaufs und den Tag der ersten Überlassung verschiedene Kürzungen gelten
+- Elektroautos und Hybride als Firmenwagen, für die noch der Batterieabzug gilt, und nach dem Leasing gekaufte Elektroautos, wenn Leasing und Kauf zu verschiedenen Kürzungen führen
 - Jahresabschluss, Zwischenstand und Offenlegung einer UG oder GmbH mit Auto
 - Der geringere Wert, wenn die echten Kosten des Autos im Jahr kleiner sind als die Werte nach der 1-%-Regel (Kostendeckelung)
 - Lohnabrechnung, Lohnsteuer, Pauschalsteuer von 15 % für Wege zur Arbeit und Beiträge zur Sozialversicherung. Das macht dein Lohnprogramm
@@ -1432,7 +1432,7 @@
 - Die private Nutzung soll mit einem Fahrtenbuch und den echten Kosten gerechnet werden.
 - Die Person zahlt etwas für das Auto: ein Entgelt an die Firma, einen Teil des Kaufpreises oder der Raten, oder Tanken, Strom und andere Kosten ohne Erstattung.
 - Im Vertrag steht ein fester Geldwert für die private Nutzung, oder die Person verzichtet dafür auf einen Teil ihres Gehalts.
-- Auch eine andere Person nutzt das Auto privat oder hat es früher als Firmenwagen genutzt, oder es gehört zu einem Pool.
+- Im Jahr der Datei darf auch eine andere Person das Auto privat fahren, zugleich oder nacheinander, oder es gehört zu einem Pool.
 - Die Person darf zur selben Zeit noch ein anderes Auto der Firma privat fahren.
 - Das Auto wird nur für einzelne Anlässe überlassen, an höchstens fünf Tagen im Monat.
 - Zwischen Beginn und Ende der Überlassung gibt es einen vollen Kalendermonat, in dem die Person das Auto nicht privat fahren durfte.

@@ -488,7 +488,7 @@ Du trägst das Auto einmal ein. `ustva` und `ust-jahr` rechnen daraus die Umsatz
 ```json
 "fahrzeuge": [
   {"id": "wagen", "text": "Elektro-Kombi", "zuordnung": "ueberlassen", "antrieb": "elektro", "listenpreis": "45990,00",
-    "ueberlassung": {"person": "R. Milan", "gesellschafter": true, "vereinbartAm": "2026-02-20", "von": "2026-03-16", "bis": null, "imLohn": true, "wege": {"entfernung": 12}, "ausschluss": {"fahrtenbuch": false}}}
+    "ueberlassung": {"person": "R. Milan", "gesellschafter": true, "vereinbartAm": "2026-02-20", "von": "2026-03-16", "bis": null, "ersteUeberlassung": "2026-03-16", "imLohn": true, "wege": {"entfernung": 12}, "ausschluss": {"fahrtenbuch": false}}}
 ]
 ```
 
@@ -500,6 +500,7 @@ Du trägst das Auto einmal ein. `ustva` und `ust-jahr` rechnen daraus die Umsatz
 | `gesellschafter` | `true`, wenn die Person an der Gesellschaft beteiligt ist, auch über eine Holding |
 | `vereinbartAm` | Tag, an dem die private Nutzung im Vertrag vereinbart wurde, spätestens an `von`. Ohne Vereinbarung `null` |
 | `von`, `bis` | erster und letzter Tag, an dem die Person das Auto privat fahren darf. Läuft es weiter, ist `bis` `null` |
+| `ersteUeberlassung` | Nur bei Elektroautos und Hybriden nötig: Tag, an dem die Gesellschaft dieses Auto zum ersten Mal jemandem zur privaten Nutzung überlassen hat. Auch eine andere Person oder die Zeit eines Leasings zählt. Sonst derselbe Tag wie `von` |
 | `imLohn` | `true`, wenn die private Nutzung jeden Monat in der Lohnabrechnung steht und der Vertrag auch sonst eingehalten wird |
 | `wege` | `entfernung` zwischen Wohnung und erster Tätigkeitsstätte: volle Kilometer, kürzeste Strecke. Gibt es keine solchen Wege oder sind sie kürzer als 1 km: `null`. Auch wer selten fährt, trägt sie ein |
 | `ausschluss` | Fragen, jede mit `true` oder `false`. Bei `true` bricht das Programm ab. Alle stehen unten bei den [Ausschlussfragen](#ausschlussfragen), das Beispiel zeigt nur eine |
@@ -511,9 +512,10 @@ Was das Programm daraus macht:
 - **Lohn:** 1 % vom Listenpreis je Monat, dazu 0,03 % je Kilometer zur Arbeit. Jeder angefangene Monat zählt ganz, auch bei Beginn am 16. Bei Elektroautos zählt ein Viertel oder die Hälfte des Listenpreises ([R 8.1 Abs. 9 LStR](https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/II-Einkommen-2-24b/4-Ueberschuss-d-Einnahmen-ueber-die-Werbungsk-8-9a/Paragraf-8/inhalt.html), [BMF-Schreiben vom 03.03.2022](https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-24/IV/IV-1/inhalt.html)).
 - **Umsatzsteuer:** Die Überlassung ist ein Umsatz gegen Arbeit. Es zählen dieselben Prozentsätze, aber immer vom vollen Listenpreis. Die 19 % sind in diesem Wert schon enthalten. Der Umsatz steht am Monatsende in Kennzahl 81, auch wenn es beim Kauf keine Vorsteuer gab. Die Vorsteuer aus Kauf und Kosten zählt ganz ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 15.23 Abs. 8 bis 11).
 - **Autowechsel im Monat:** Der Monat zählt nur für das Auto, das die Person an mehr Tagen hatte. Bei gleich vielen Tagen bricht das Programm ab.
-- **Kauf und Überlassung:** Fallen sie bei einem Elektroauto in Zeiten mit verschiedenen Preisgrenzen und ändert das die Kürzung, bricht das Programm ab. Welcher Tag zählt, ist dort nicht eindeutig.
+- **Erst geleast, dann gekauft:** Trag `leasing` und den Kauf als `anlage` beim selben Fahrzeug ein. Der Kauf muss am letzten Tag des Leasings oder am Tag danach sein. Lass `leasing` auch in den Jahren danach stehen.
+- **Kürzung bei Elektroautos:** Es zählt der Tag der ersten Überlassung ([BMF-Schreiben vom 05.11.2021](https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-24/IV/IV-6/inhalt.html), Rn. 22). Die Grenze von 100.000 € gilt nur, wenn auch der Kauf oder der Beginn des Leasings nach dem 30.06.2025 liegt, die von 70.000 € nur nach dem 31.12.2023. Ergeben Beginn des Leasings und späterer Kauf etwas anderes, bricht das Programm ab.
 
-**Nicht gerechnet:** Kostendeckelung, Pauschalsteuer von 15 %, Lohnsteuer und Beiträge. Alles andere, was nicht geht, zeigt `pnpm steuern umfang --thema firmenwagen`.
+**Nicht gerechnet:** Kostendeckelung (sind die echten Kosten kleiner, ist der Lohn hier zu hoch), Pauschalsteuer von 15 %, Lohnsteuer und Beiträge. Alles andere, was nicht geht, zeigt `pnpm steuern umfang --thema firmenwagen`.
 
 ## Weitere Arten
 
@@ -555,7 +557,7 @@ Je Firmenwagen unter `ueberlassung`, im Abschnitt `ausschluss`:
 | `fahrtenbuch` | Die private Nutzung soll mit einem Fahrtenbuch und den echten Kosten gerechnet werden. |
 | `zuzahlung` | Die Person zahlt etwas für das Auto: ein Entgelt an die Firma, einen Teil des Kaufpreises oder der Raten, oder Tanken, Strom und andere Kosten ohne Erstattung. |
 | `festerWert` | Im Vertrag steht ein fester Geldwert für die private Nutzung, oder die Person verzichtet dafür auf einen Teil ihres Gehalts. |
-| `mehrerePersonen` | Auch eine andere Person nutzt das Auto privat oder hat es früher als Firmenwagen genutzt, oder es gehört zu einem Pool. |
+| `mehrerePersonen` | Im Jahr der Datei darf auch eine andere Person das Auto privat fahren, zugleich oder nacheinander, oder es gehört zu einem Pool. |
 | `weitererFirmenwagen` | Die Person darf zur selben Zeit noch ein anderes Auto der Firma privat fahren. |
 | `nurGelegentlich` | Das Auto wird nur für einzelne Anlässe überlassen, an höchstens fünf Tagen im Monat. |
 | `monateOhneAuto` | Zwischen Beginn und Ende der Überlassung gibt es einen vollen Kalendermonat, in dem die Person das Auto nicht privat fahren durfte. |

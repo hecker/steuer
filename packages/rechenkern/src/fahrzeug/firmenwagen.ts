@@ -42,7 +42,7 @@ export interface Firmenwagenrechnung {
   nichtUnterstuetzt: readonly string[];
 }
 
-const QUELLEN: ReadonlySet<string> = new Set(["estg8", "kfzLohn", "ekfz", "ustae", "vga"]);
+const QUELLEN: ReadonlySet<string> = new Set(["estg8", "kfzLohn", "ekfz", "ekfz2025", "ustae", "vga"]);
 
 const euro = (c: Cent): string => alsText(c);
 
@@ -83,7 +83,7 @@ export function berechneFirmenwagen(b: Buchhaltung): Firmenwagenrechnung {
       "Die Umsatzsteuer trägt die Gesellschaft. Sie steht schon in „ustva“ und „ust-jahr“, buch sie nicht noch einmal. Dort wird auf volle Euro abgerundet, deshalb können Cent abweichen.",
       "Auch ein angefangener Monat zählt ganz (R 8.1 Abs. 9 Nr. 1 Satz 4 LStR).",
       ...(alle.some((f) => f.ueberlassung.entfernung !== null) ? ["Die Firma kann den Lohn für Wege zur Arbeit zum Teil pauschal mit 15 % versteuern (§ 40 Abs. 2 Satz 2 EStG). Das rechnet das Lohnprogramm."] : []),
-      "Waren die echten Kosten des Autos im Jahr kleiner als diese Werte, darf der Lohn auf die Kosten begrenzt werden, wenn sie nachgewiesen sind (BMF-Schreiben vom 03.03.2022, Rn. 8). Das rechnet das Programm nicht.",
+      "Waren die echten Kosten des Autos im Jahr kleiner als der Lohn hier, ist er zu hoch. Dann zählen nur die Kosten, wenn sie nachgewiesen sind (BMF-Schreiben vom 03.03.2022, Rn. 8). Das rechnet das Programm nicht.",
       ...(beteiligt ? ["Bei Gesellschaftern prüft das Finanzamt, ob auch eine fremde Person das Auto zu diesen Bedingungen bekommen hätte. Heb den Vertrag, den Beschluss und die Lohnabrechnungen auf. Sonst droht eine verdeckte Gewinnausschüttung (BMF-Schreiben vom 03.04.2012)."] : []),
       "Den Jahresabschluss mit Auto rechnet das Programm noch nicht, „gmbh“ bricht damit ab.",
     ],

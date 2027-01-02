@@ -20,10 +20,10 @@ export const SCHLUSS = ["", "Eigene Berechnung, keine Steuerberatung. Bitte vor 
 
 const jahre = (j: readonly number[]): string => j.join(", ").replace(/, (\d+)$/, " und $1");
 
-/** Kurze Liste der Themen. Die Fälle, die nicht gehen, stehen nur beim einzelnen Thema. */
 /** Die Ausgabe lesen auch Menschen, und im Terminal gibt es keine Fettschrift. */
 const FUER_KI = `Für KI-Programme: ${KEIN_EIGENER_BETRAG.replaceAll("**", "")}`;
 
+/** Kurze Liste der Themen. Die Fälle, die nicht gehen, stehen nur beim einzelnen Thema. */
 export function themenText(): string {
   return [
     "Themen des Programms", "",

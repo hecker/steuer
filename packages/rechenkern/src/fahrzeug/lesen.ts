@@ -51,7 +51,7 @@ function leseLeasing(l: Leser): Leasing | null {
 
 const VGA = "Ohne klare Vereinbarung vor Beginn, die auch so gelebt wird, ist die private Nutzung durch Gesellschafter in der Regel eine verdeckte Gewinnausschüttung: Sie mindert den Gewinn nicht, und der Gesellschafter versteuert sie wie eine Ausschüttung (§ 8 Abs. 3 Satz 2 KStG, BMF-Schreiben vom 03.04.2012). Das rechnet das Programm nicht. Bitte an eine Steuerberatung wenden.";
 
-function leseUeberlassung(l: Leser): Ueberlassung | null {
+function leseUeberlassung(l: Leser, antrieb: Firmenwagen["antrieb"]): Ueberlassung | null {
   const feld = "ueberlassung";
   if (l.hat(feld) && l.roh(feld) === null) {
     l.melde(`„${feld}“ ist null, es gibt also keine Vereinbarung. ${VGA}`);
@@ -68,6 +68,11 @@ function leseUeberlassung(l: Leser): Ueberlassung | null {
     if (!u.hat("bis")) u.melde("„bis“ fehlt. Darf die Person das Auto weiter privat fahren, trag null ein, sonst den letzten Tag.");
     const bis = (u.roh("bis") ?? null) === null ? null : u.tag("bis");
     if (bis !== null && bis < von) u.melde("„bis“ liegt vor „von“.");
+    let ersteUeberlassung: string | null = null;
+    if (u.hat("ersteUeberlassung")) {
+      ersteUeberlassung = u.tag("ersteUeberlassung");
+      if (ersteUeberlassung > von) u.melde("„ersteUeberlassung“ liegt nach „von“.");
+    } else if (antrieb !== "verbrenner") u.melde("„ersteUeberlassung“ fehlt. An welchem Tag durfte zum ersten Mal jemand dieses Auto der Gesellschaft privat fahren? Auch eine andere Person oder die Zeit eines Leasings zählt. Davon hängt die Kürzung für Elektroautos und Hybride ab. War es niemand vorher, ist es derselbe Tag wie „von“.");
     let vereinbartAm = von;
     if (!u.hat("vereinbartAm")) u.melde(`„vereinbartAm“ fehlt. An welchem Tag wurde die private Nutzung im Arbeitsvertrag oder Vertrag der Geschäftsführung vereinbart? Gibt es keine Vereinbarung, trag null ein.`);
     else if (u.roh("vereinbartAm") === null) u.melde(`Die private Nutzung ist nicht vereinbart. ${VGA}`);
@@ -85,7 +90,7 @@ function leseUeberlassung(l: Leser): Ueberlassung | null {
       else if (a.jaNein(name, false)) a.melde(`„${name}“: ${text} Das wird nicht unterstützt. ${name === "ohneBeschluss" ? VGA : "Bitte an eine Steuerberatung oder ein Lohnbüro wenden."}`);
     }
     a.unbekannteFelder();
-    return { person, gesellschafter, vereinbartAm, von, bis, entfernung };
+    return { person, gesellschafter, vereinbartAm, von, bis, ersteUeberlassung, entfernung };
   });
 }
 
@@ -105,8 +110,9 @@ export function leseFahrzeug(l: Leser, id: string): Fahrzeug {
     return { id, text, zuordnung, kilometer: kilometer ?? { gesamt: 1, privat: 0, wege: null }, wege: leseWege(l) };
   }
   if (zuordnung === "ueberlassen") {
-    const ueberlassung = leseUeberlassung(l) ?? { person: "", gesellschafter: false, vereinbartAm: "1900-01-01", von: "1900-01-01", bis: null, entfernung: null };
-    return { id, text, zuordnung, ...leseAntrieb(l), listenpreis: l.positiv("listenpreis"), leasing: leseLeasing(l), ueberlassung };
+    const antrieb = leseAntrieb(l);
+    const ueberlassung = leseUeberlassung(l, antrieb.antrieb) ?? { person: "", gesellschafter: false, vereinbartAm: "1900-01-01", von: "1900-01-01", bis: null, ersteUeberlassung: null, entfernung: null };
+    return { id, text, zuordnung, ...antrieb, listenpreis: l.positiv("listenpreis"), leasing: leseLeasing(l), ueberlassung };
   }
   const { antrieb, hybrid } = leseAntrieb(l);
   const privatnutzung = l.auswahl("privatnutzung", PRIVATNUTZUNGEN);

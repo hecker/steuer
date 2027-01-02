@@ -76,7 +76,7 @@ export const UEBERLASSUNG_AUSSCHLUESSE = {
   fahrtenbuch: "Die private Nutzung soll mit einem Fahrtenbuch und den echten Kosten gerechnet werden.",
   zuzahlung: "Die Person zahlt etwas für das Auto: ein Entgelt an die Firma, einen Teil des Kaufpreises oder der Raten, oder Tanken, Strom und andere Kosten ohne Erstattung.",
   festerWert: "Im Vertrag steht ein fester Geldwert für die private Nutzung, oder die Person verzichtet dafür auf einen Teil ihres Gehalts.",
-  mehrerePersonen: "Auch eine andere Person nutzt das Auto privat oder hat es früher als Firmenwagen genutzt, oder es gehört zu einem Pool.",
+  mehrerePersonen: "Im Jahr der Datei darf auch eine andere Person das Auto privat fahren, zugleich oder nacheinander, oder es gehört zu einem Pool.",
   weitererFirmenwagen: "Die Person darf zur selben Zeit noch ein anderes Auto der Firma privat fahren.",
   nurGelegentlich: "Das Auto wird nur für einzelne Anlässe überlassen, an höchstens fünf Tagen im Monat.",
   monateOhneAuto: "Zwischen Beginn und Ende der Überlassung gibt es einen vollen Kalendermonat, in dem die Person das Auto nicht privat fahren durfte.",
@@ -99,6 +99,8 @@ export interface Ueberlassung {
   von: Tag;
   /** letzter Tag. null: läuft weiter */
   bis: Tag | null;
+  /** Nur bei Elektro und Hybrid: Tag, an dem die Gesellschaft das Auto zum ersten Mal jemandem privat überlassen hat */
+  ersteUeberlassung: Tag | null;
   /** volle Kilometer zwischen Wohnung und erster Tätigkeitsstätte. null: keine solchen Wege */
   entfernung: number | null;
 }
@@ -111,7 +113,7 @@ export interface Firmenwagen {
   antrieb: Betriebsfahrzeug["antrieb"];
   hybrid: Betriebsfahrzeug["hybrid"];
   listenpreis: Cent;
-  /** null: gekauft. Dann gibt es genau eine Anlage mit der Gruppe „kfz“. */
+  /** null: gekauft. Dann gibt es genau eine Anlage mit der Gruppe „kfz“. Beides zusammen: nach dem Leasing gekauft */
   leasing: Leasing | null;
   ueberlassung: Ueberlassung;
 }
@@ -122,7 +124,7 @@ export const FIRMENWAGEN_NICHT_UNTERSTUETZT: readonly string[] = [
   "Firmenwagen mit Fahrtenbuch, Zuzahlungen, Gehaltsverzicht, doppelter Haushaltsführung, Fahrer oder einzeln gerechneten Fahrten zur Arbeit",
   "Firmenwagen ohne vereinbarte private Nutzung, für mehrere Personen, für Angehörige von Gesellschaftern, im Minijob oder im Ausland",
   "Firmenwagen bei Einzelunternehmen, GbR und Kleinunternehmern, Autos der UG oder GmbH ohne private Nutzung",
-  "Elektroautos und Hybride als Firmenwagen, wenn für den Tag des Kaufs und den Tag der ersten Überlassung verschiedene Kürzungen gelten",
+  "Elektroautos und Hybride als Firmenwagen, für die noch der Batterieabzug gilt, und nach dem Leasing gekaufte Elektroautos, wenn Leasing und Kauf zu verschiedenen Kürzungen führen",
 ];
 
 /** Nur für den Befehl „firmenwagen“ */

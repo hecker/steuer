@@ -211,6 +211,12 @@ test("Monate: Kauf und Verkauf im Jahr, Wechsel des Autos", () => {
   assert.deepEqual(monate("2026-06-14", "2026-06-15"), [5, 7]);
   // Beide zugleich: Juni zählt für beide.
   assert.deepEqual(monate("2026-06-20", "2026-06-10"), [6, 7]);
+  // Dezember: 9 Tage alt, 22 Tage neu. Am 31.12. gekauft, das alte bleibt: beide zählen.
+  assert.deepEqual(monate("2026-12-09", "2026-12-10"), [11, 1]);
+  assert.deepEqual(monate("2027-01-05", "2026-12-31"), [12, 1]);
+  // Das andere gab es schon 2025, am 1. Januar waren beide da.
+  const schon = rechne(autos, [verkauf("2026-01-01"), { ...neu, ...am("2025-06-01") }, ...LAUFEND.map((x) => ({ ...x, fahrzeug: "neu" }))], IMMER).fahrzeuge.map((f) => f.monate);
+  assert.deepEqual(schon, [1, 12]);
 });
 
 test("Verkauf: Erlös, Restbuchwert und Umsatzsteuer", () => {

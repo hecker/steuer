@@ -17,7 +17,7 @@ Darf eine angestellte Person ein Auto der Gesellschaft laut Vertrag privat fahre
 - **Private Fahrten:** 1 % vom Listenpreis je Monat. Der Listenpreis wird auf volle 100 € abgerundet.
 - **Wege zur Arbeit:** dazu 0,03 % je Kilometer der einfachen Strecke, auch in Monaten mit Urlaub oder Homeoffice.
 - **Angefangene Monate** zählen ganz, auch wenn das Auto erst am 16. kommt.
-- **Elektroauto:** Beim Lohn zählt ein Viertel oder die Hälfte des Listenpreises, je nach Preis und Kauf. Die Grenzen stehen unter [Auto im Betrieb](auto-im-betrieb-privat-fahren-2025.md).
+- **Elektroauto:** Beim Lohn zählt ein Viertel oder die Hälfte des Listenpreises. Die Grenzen stehen unter [Auto im Betrieb](auto-im-betrieb-privat-fahren-2025.md). Es zählt der Tag, an dem die Gesellschaft das Auto zum ersten Mal jemandem privat überlassen hat, auch wenn es damals geleast war. Für die Grenzen von 70.000 € und 100.000 € muss auch der Kauf oder der Beginn des Leasings in ihre Zeit fallen.
 
 ## Umsatzsteuer
 
@@ -34,7 +34,7 @@ Fahren Gesellschafter das Auto ohne klare Vereinbarung privat, ist das in der Re
 
 ## Offen
 
-- **Kauf und Überlassung in verschiedenen Zeiträumen:** Ob bei einem Elektroauto der Tag des Kaufs oder der ersten Überlassung zählt, ist nicht eindeutig. Ergibt das verschiedene Werte, bricht dieses Werkzeug ab.
+- **Elektroauto erst geleast, dann gekauft:** Fällt bei teuren Autos nur der Kauf und nicht das Leasing in die Zeit der höheren Grenze, die erste Überlassung aber schon, ist nicht geregelt, was zählt. Dieses Werkzeug bricht dann ab.
 - **Autowechsel mitten im Monat:** Es zählt das Auto mit mehr Tagen. Was bei gleich vielen gilt, ist nicht geregelt. Dieses Werkzeug bricht ab.
 
 ## Siehe auch
@@ -46,8 +46,9 @@ Fahren Gesellschafter das Auto ohne klare Vereinbarung privat, ist das in der Re
 Steuerjahr 2025, geprüft am 02.01.2027.
 
 - [Amtliches Lohnsteuer-Handbuch 2026, § 8 EStG mit R 8.1 LStR](https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/II-Einkommen-2-24b/4-Ueberschuss-d-Einnahmen-ueber-die-Werbungsk-8-9a/Paragraf-8/inhalt.html): Abs. 2 Satz 2 in Verbindung mit § 6 Abs. 1 Nr. 4 Satz 2 EStG; R 8.1 Abs. 9 Nr. 1 LStR; BMF-Schreiben vom 03.03.2022, Rn. 15 und 16; Abs. 2 Satz 2 bis 5, R 8.1 Abs. 9. Geprüft am 02.01.2027. Für 2027 gab es am Prüfdatum noch kein neues Handbuch.
-- [BMF-Schreiben vom 05.11.2021, Elektro- und Hybridfahrzeuge](https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-24/IV/IV-6/inhalt.html): Rn. 12; BMF-Schreiben vom 18.11.2009, Rn. 10; Rn. 11, 12 und 22. Geprüft am 02.01.2027. Die Preisgrenzen von 70.000 € und 100.000 € kamen später und stehen nur im Gesetz.
+- [BMF-Schreiben vom 05.11.2021, Elektro- und Hybridfahrzeuge](https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-24/IV/IV-6/inhalt.html): Rn. 12; BMF-Schreiben vom 18.11.2009, Rn. 10; Rn. 11, 12, 21 und 22. Geprüft am 02.01.2027. Die Preisgrenze von 100.000 € steht in den Fußnoten 123 und 124.
 - [BMF-Schreiben vom 03.03.2022, Überlassung eines betrieblichen Kraftfahrzeugs an Arbeitnehmer](https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-24/IV/IV-1/inhalt.html). Geprüft am 02.01.2027.
+- [BMF-Schreiben vom 05.11.2021, Fassung im Amtlichen Lohnsteuer-Handbuch 2025](https://lsth.bundesfinanzministerium.de/lsth/2025/B-Anhaenge/Anhang-24/IV/IV-6/inhalt.html): Fußnoten zu Rn. 11 und 22. Geprüft am 02.01.2027. Die Preisgrenze von 70.000 € steht in den Fußnoten 123 und 124: bei Anschaffung und Überlassung nach dem 31.12.2023.
 - [Umsatzsteuer-Anwendungserlass, Stand 13.11.2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile): Abschnitt 15.23 Abs. 8 bis 12. Geprüft am 02.01.2027.
 - [BMF-Schreiben vom 03.04.2012, private Kfz-Nutzung durch den Gesellschafter-Geschäftsführer](https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-24/IV/IV-3/inhalt.html). Geprüft am 02.01.2027.
 - [§ 8 KStG](https://www.gesetze-im-internet.de/kstg_1977/__8.html): Abs. 3 Satz 2. Geprüft am 02.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.

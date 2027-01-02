@@ -22,7 +22,7 @@
   "fahrzeuge": [
     { "id": "wagen", "text": "Elektro-Kombi", "zuordnung": "ueberlassen", "antrieb": "elektro", "listenpreis": "45990,00",
       "ueberlassung": {
-        "person": "R. Milan", "gesellschafter": true, "vereinbartAm": "2026-02-20", "von": "2026-03-16", "bis": null, "imLohn": true,
+        "person": "R. Milan", "gesellschafter": true, "vereinbartAm": "2026-02-20", "von": "2026-03-16", "bis": null, "ersteUeberlassung": "2026-03-16", "imLohn": true,
         "wege": { "entfernung": 12 },
         "ausschluss": {"ohneBeschluss": false, "nahestehend": false, "fahrtenbuch": false, "zuzahlung": false, "festerWert": false, "mehrerePersonen": false, "weitererFirmenwagen": false, "nurGelegentlich": false, "monateOhneAuto": false, "einzelneFahrten": false, "doppelterHaushalt": false, "fahrer": false, "ausland": false, "minijob": false}
       } }
