@@ -437,6 +437,19 @@ test("Einkommensteuer: Beispiel mit GbR und gemeinsamer Wohnung", () => {
   assert.equal(e.abschluss.einkommensteuerCent, -100000);
 });
 
+test("Gemeinsame Ferienwohnung: ohne eigene Nutzung geteilt, sonst Abbruch", () => {
+  const roh = JSON.parse(lies("ferienwohnung-2025.json"));
+  roh.ausschluss.miteigentum = true;
+  const f = roh.ferienwohnung;
+  delete f.gewinnabsicht;
+  const mitNutzung = (nutzung: Felder): string => text({ ...roh, ferienwohnung: { ...f, nutzung, auslastung: [{ jahr: 2025, vermietet: 200, ortsueblich: 200 }], nachweise: { vermittlerSchliesstAus: false, inDerNaehe: false, andereFerienwohnung: false } } });
+  const fest = rechne({ ...angaben("vermietung", [vermieter("Ada", 1, 2), vermieter("Ben", 1, 2)]), name: roh.objekt }, mitNutzung({ selbstnutzung: "keine", vermietet: 200, selbst: 0, leer: 165 }));
+  // 13.800 − (3.600 + 714 + 2.400 + 357 + 1.800 + 1.380 + 262,20 + 1.500 + 27 + 595) = 13.800 − 12.635,20 = 1.164,80
+  assert.deepEqual(einkuenfte(fest), [58240, 58240]);
+  const { auslastung: _a, nachweise: _n, ...selbst } = JSON.parse(mitNutzung({ selbstnutzung: "jederzeit", vermietet: 150, selbst: 50, leer: 165 })).ferienwohnung;
+  bricht(() => rechne({ ...angaben("vermietung", [vermieter("Ada", 1, 2), vermieter("Ben", 1, 2)]), name: roh.objekt }, text({ ...roh, ferienwohnung: { ...selbst, gewinnabsicht: "positiv" } })), /gemeinsamen Ferienwohnung/);
+});
+
 test("Einkommensteuer: Paar mit gemeinsamer Wohnung", () => {
   const roh = (paarZusammen: boolean) => text({ ...JSON.parse(lies("vermietung-feststellung-2025.json")), paarZusammen });
   const wohnung = lies("vermietung-gemeinsam-2025.json");

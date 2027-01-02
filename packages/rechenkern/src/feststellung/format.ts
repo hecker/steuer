@@ -53,7 +53,7 @@ export const FESTSTELLUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Wechsel der Beteiligten oder der Anteile im Jahr, Auflösung und Verkauf",
   "Prüfen, ob Vertrag und Verteilung steuerlich anerkannt werden",
   "Umsatzsteuer der Beteiligten, wenn sie der GbR eine Rechnung mit Umsatzsteuer schreiben",
-  "Gemeinsame Einkünfte aus Kapital, Land- und Forstwirtschaft oder Ferienwohnungen",
+  "Gemeinsame Einkünfte aus Kapital, Land- und Forstwirtschaft, und Ferienwohnungen, die jemand von euch selbst nutzt",
 ];
 
 /** Eigene Kosten für die GbR. Der Schlüssel führt zur Zeile der Anlage SE. */

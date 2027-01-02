@@ -68,6 +68,11 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
 
 **Neu**
 
+- **Ferienwohnung und Airbnb** (2025 und 2026), für eine ganze Wohnung oder ein Haus in Deutschland:
+  - **Gewerbe oder Vermietung:** Das Programm fragt fünf Merkmale ab. Bei einem Ja oder einem Zweifel bricht es ab, statt zu raten.
+  - **`anlage-v` und `est`** teilen Kosten nach eigener Nutzung und Leerstand auf (BMF-Schreiben vom 08.10.2004), schreiben Möbel ab und nennen für 2025 die Zeilen der Anlage V-FeWo. Ehepaare rechnen gemeinsam, andere Eigentümer mit `feststellung`, wenn niemand selbst dort wohnt. Das steht im neuen Abschnitt `ferienwohnung` der Vermietungsdatei
+  - **`ustva` und `ust-jahr`** kennen `"rechtsform": "vermieter"`. Die neue Buchung `uebernachtung` teilt den Preis in 7 % und 19 % auf. Die Gebühr des Portals rechnen sie auch für Kleinunternehmer (§ 13b UStG). `ust-jahr` gibt es wie bisher ab 2026
+  - **Nicht dabei:** Zimmer in der eigenen Wohnung, Untervermietung, Ausland, eigene Nutzung mit normaler Umsatzsteuer, noch eine andere selbständige Tätigkeit und die Prognose, ob es sich auf Dauer lohnt
 - **Voranmeldung vom KI-Programm eintragen lassen:** Kann es einen Browser bedienen, trägt es auf Wunsch die Werte in das Formular der Umsatzsteuer-Voranmeldung ein, liest jede Kennzahl zurück und hält bei Abweichungen an. Anmelden, prüfen und absenden tust du. Mit dem echten Formular ist das noch nicht ausprobiert, und ob ELSTER es erlaubt, ist offen. [Mehr dazu](https://github.com/hecker/steuer/blob/main/docs/abgabe.md). Ergebnisse ändern sich nicht
 - **Spenden und Mitgliedsbeiträge an Parteien und Wählervereinigungen** (2025 und 2026): `est` brach bei jeder Parteispende ab, jetzt rechnet es sie. Die Hälfte geht von der Steuer ab, 2025 bis 825 €, 2026 bis 1.650 €, bei gemeinsamer Erklärung das Doppelte (§ 34g EStG). Was bei Parteien darüber liegt, zählt bis zu einer Grenze als Sonderausgabe (§ 10b Abs. 2 EStG). Trag sie im neuen, freiwilligen Abschnitt `parteispenden` der Einkommensteuerdatei ein. Ohne Nachweis, bei einer von der staatlichen Finanzierung ausgeschlossenen Partei und in seltenen Fällen mit sehr niedriger Steuer bricht es ab. Zeilen gibt es nur für 2025. Bisherige Ergebnisse ändern sich nicht
 - **Kürzere Antworten, lesbare Fragen:** Ergebnisse ändern sich nicht.

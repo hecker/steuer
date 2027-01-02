@@ -1,0 +1,68 @@
+{
+  "format": "steuern-vermietung/1",
+  "jahr": 2025,
+  "objekt": "Haus Dünengras, Wohnung 2, Beispielort",
+  "eigentumswohnung": false,
+  "ausschluss": {
+    "ferienwohnung": false,
+    "befristet": false,
+    "keineVermietungsabsicht": false,
+    "umsatzsteuer": false,
+    "keinWohnraum": false,
+    "zimmer": false,
+    "ausland": false,
+    "miteigentum": false,
+    "betriebsvermoegen": false,
+    "unentgeltlich": false,
+    "niessbrauch": false,
+    "selbstGenutzt": false,
+    "endeImJahr": false,
+    "denkmal": false,
+    "sonderabschreibung": false,
+    "andereNutzungsdauer": false,
+    "zuschuesse": false,
+    "einrichtung": false
+  },
+  "wohnflaeche": {"gesamt": "60,00", "vermietet": "60,00"},
+  "ferienwohnung": {
+    "einordnung": {"verpflegung": "nein", "service": "nein", "rezeption": "nein", "wohnanlage": "nein", "betrieb": "nein"},
+    "ausschluss": {"auchLangfristig": false, "verbilligt": false, "vorsteuerGebaeude": false, "wechsel": false, "moebelGebraucht": false, "moebelAbgang": false},
+    "umsatzsteuer": "kleinunternehmer",
+    "nutzung": {"selbstnutzung": "jederzeit", "vermietet": 150, "selbst": 50, "leer": 165},
+    "gewinnabsicht": "positiv",
+    "moebel": [
+      {"text": "Einbauküche", "angeschafft": "2023-07-10", "netto": "6000,00", "umsatzsteuer": "1140,00", "abschreibung": "linear", "nutzungsdauerJahre": 10, "bisherAbgeschrieben": "1071,00", "zuordnung": "wohnung"},
+      {"text": "Waschmaschine", "angeschafft": "2025-04-02", "netto": "500,00", "umsatzsteuer": "95,00", "abschreibung": "sofort", "zuordnung": "wohnung"}
+    ]
+  },
+  "gebaeude": {
+    "erwerb": "kauf",
+    "fertigstellungsjahr": 1998,
+    "uebergang": "2020-01-01",
+    "gebaeudekosten": "180000,00",
+    "bodenkosten": "45000,00",
+    "abschreibung": "linear",
+    "bisherAbgeschrieben": "18000,00",
+    "nachtraeglicheKosten": []
+  },
+  "wohnungen": [],
+  "einnahmen": [
+    {"text": "Gäste, Frühjahr", "art": "miete", "betrag": "4200,00", "datum": "2025-05-20"},
+    {"text": "Gäste, Sommer", "art": "miete", "betrag": "9600,00", "datum": "2025-08-28"}
+  ],
+  "ausgaben": [
+    {"text": "Gebühren des Buchungsportals", "art": "sonstige", "betrag": "1380,00", "datum": "2025-08-28", "zuordnung": "gaeste"},
+    {"text": "Umsatzsteuer auf die Gebühren, § 13b UStG", "art": "umsatzsteuer-gezahlt", "betrag": "262,20", "datum": "2025-10-10"},
+    {"text": "Endreinigung", "art": "sonstige", "betrag": "1500,00", "datum": "2025-09-05", "zuordnung": "gaeste"},
+    {"text": "Zinsen Darlehen", "art": "schuldzinsen", "betrag": "200,00", "vonMonat": 1, "bisMonat": 12, "zuordnung": "wohnung"},
+    {"text": "Strom, Wasser, Grundsteuer, Versicherung", "art": "nicht-umgelegt", "betrag": "1800,00", "datum": "2025-06-15", "zuordnung": "wohnung"}
+  ],
+  "fahrten": [
+    {"text": "Schlüssel an Gäste übergeben", "datum": "2025-06-07", "kilometer": 90, "zuordnung": "gaeste"}
+  ],
+  "erhaltung": [
+    {"text": "Dusche repariert", "art": "instandsetzung", "bezahlt": "2025-03-12", "leistung": "2025-03-10", "betrag": "357,00", "netto": "300,00", "zuordnung": "wohnung", "verteilenAufJahre": 1}
+  ],
+  "weitereArbeiten": [],
+  "erhaltungFrueher": []
+}

@@ -215,7 +215,7 @@ function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | nu
   }
   const bilanz = firma.rechtsform === "ug" || firma.rechtsform === "gmbh";
   const gewerbe = g && berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(g.text), feststellung[0] ? leseFeststellung(feststellung[0].text) : null);
-  const euer = g || bilanz ? null : auchGerechnet("Die EÜR", () => berechneEuer(buchhaltung), "");
+  const euer = g || bilanz || firma.rechtsform === "vermieter" ? null : auchGerechnet("Die EÜR", () => berechneEuer(buchhaltung), "");
   // Die Jahreserklärung braucht eigene Angaben, die vielleicht noch niemand machen wollte. Nur wenn sie das Einzige ist, hält ihr Abbruch auf.
   const ustJahr = g ? null : auchGerechnet("Die Umsatzsteuer-Jahreserklärung", () => berechneJahreserklaerung(buchhaltung), euer?.ergebnisse.length ? undefined : "");
   const gerechnet = [euer, ustJahr].flatMap((x) => x?.ergebnisse ?? []);
@@ -226,7 +226,7 @@ function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | nu
     zeit: firma.ende && firma.ende < zeit.bis && firma.ende >= zeit.von ? { ...zeit, bis: firma.ende } : zeit,
     frist: jahresfrist(jahr), ergebnisse: gewerbe ? [gewerbe] : gerechnet,
     offen: [...(euer?.hinweise ?? []), ...(gerechnet.length === 0 ? ustJahr?.hinweise ?? [] : [])],
-    hinweise: [...(g ? [] : ["Geprüft ist die Buchungsdatei für das ganze Jahr. Die Werte zeigen „pnpm steuern euer“ und „pnpm steuern ust-jahr“."]), ...(gerechnet.length > 0 ? ustJahr?.hinweise ?? [] : [])],
+    hinweise: [...(g ? [] : [firma.rechtsform === "vermieter" ? "Geprüft ist nur die Umsatzsteuer für das ganze Jahr. Die Werte zeigt „pnpm steuern ust-jahr“. Den Überschuss prüfst du mit der Vermietungsdatei." : "Geprüft ist die Buchungsdatei für das ganze Jahr. Die Werte zeigen „pnpm steuern euer“ und „pnpm steuern ust-jahr“."]), ...(gerechnet.length > 0 ? ustJahr?.hinweise ?? [] : [])],
   };
 }
 

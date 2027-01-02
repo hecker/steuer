@@ -1,0 +1,10 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2025,
+  "firma": {"name": "Haus Dünengras, Wohnung 2 (erfunden)", "rechtsform": "vermieter", "weitereTaetigkeit": false, "umsatzsteuer": "kleinunternehmer", "gesamtumsatzVorjahr": "12400,00", "voranmeldung": "quartal"},
+  "buchungen": [
+    {"id": "e1", "art": "einnahme", "text": "Gäste, Frühjahr", "steuerfall": "kleinunternehmer", "netto": "4200,00", "rechnungsdatum": "2025-05-20", "leistungsdatum": "2025-05-20", "zahlungsdatum": "2025-05-20"},
+    {"id": "e2", "art": "einnahme", "text": "Gäste, Sommer", "steuerfall": "kleinunternehmer", "netto": "9600,00", "rechnungsdatum": "2025-08-28", "leistungsdatum": "2025-08-28", "zahlungsdatum": "2025-08-28"},
+    {"id": "a1", "art": "ausgabe", "text": "Gebühren des Buchungsportals in Irland", "kategorie": "uebrige", "steuerfall": "13b-eu-19", "netto": "1380,00", "rechnungsdatum": "2025-08-28", "leistungsdatum": "2025-08-28", "zahlungsdatum": "2025-08-28"}
+  ]
+}
