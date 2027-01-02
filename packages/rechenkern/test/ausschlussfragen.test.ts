@@ -13,7 +13,7 @@ const istErfasst = (fragen: Record<string, unknown>): boolean => schluessel(frag
 const dateien = readdirSync(quelle, { recursive: true, encoding: "utf8" }).filter((d) => d.endsWith(".ts"));
 
 /** Sehen aus wie Fragen mit Ja oder Nein, sind aber keine. */
-const KEINE_FRAGEN: readonly string[] = ["AUSKUNFT_TEXTE", "BILANZPOSTEN", "EINZELWERTE", "FORTFUEHRUNG", "GEWERBE_MERKMALE", "KAEUFER_VERHAELTNISSE", "NICHT_TEILBAR", "VERFAHREN_FRAGEN", "VERWALTUNGSVERMOEGEN", "VORJAHR_FELDER"];
+const KEINE_FRAGEN: readonly string[] = ["AUSKUNFT_TEXTE", "BILANZPOSTEN", "EINKUNFTSARTEN", "EINZELWERTE", "FORTFUEHRUNG", "GEWERBE_MERKMALE", "KAEUFER_VERHAELTNISSE", "NICHT_TEILBAR", "VERFAHREN_FRAGEN", "VERWALTUNGSVERMOEGEN", "VORJAHR_FELDER"];
 
 const istObjekt = (w: unknown): w is Record<string, unknown> => typeof w === "object" && w !== null && !Array.isArray(w);
 /** Manche Formate haben je Art eine eigene Gruppe. Dann zählt jede Gruppe, leere ausgenommen. */

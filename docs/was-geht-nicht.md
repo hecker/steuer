@@ -58,6 +58,7 @@
 | **Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert** | GmbH, UG und Holding, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr | 2025, 2026, 2027 |
 | **Steuererklärung des Vorjahres Zeile für Zeile mit dem neuen Jahr vergleichen** | Selbständige, Angestellte, Vermieter und Anleger mit Anlage EÜR, V, N oder KAP. Genannt ist das neue Jahr | 2026 |
 | **Übersicht aller Fristen für Person, Betrieb und Gesellschaften, mit Stand je Jahr und Kalenderdatei** | Alle, die für sich, ein Einzelunternehmen und kleine GmbHs oder UGs mehrere Fristen im Blick behalten wollen | 2025, 2026, 2027 |
+| **Gesamtbild eines Jahres: alle Pflichten von Person, Betrieben und Firmen mit Frist und Anleitung, und wo sich zwei Dinge berühren** | Alle, bei denen mehreres zusammenkommt, z. B. Job, eigener Betrieb, Holding und weitere GmbHs oder UGs | 2025, 2026, 2027 |
 | **Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen** | Selbständige, GmbH, UG und Privatpersonen mit Post vom Finanzamt. Das Jahr meint den Stand der Regeln, nicht das Steuerjahr | 2027 |
 | **Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung** | Privatpersonen, denen mindestens 1 % einer GmbH, UG oder AG gehört oder in den letzten fünf Jahren gehört hat, auch über die eigene Holding | 2025, 2026, 2027 |
 | **Haus oder Wohnung kaufen: Grunderwerbsteuer, Nebenkosten, Kreditplan und Ergebnis der Vermietung je Jahr** | Privatpersonen, die ein fertiges Haus oder eine Wohnung in Deutschland kaufen, zum Selbstbewohnen, Vermieten oder beides. Das Jahr meint den Kaufvertrag | 2026, 2027 |
@@ -1588,6 +1589,41 @@
 - Kapitalertragsteuer bei Ausschüttungen. Das Programm weist nur darauf hin, wenn eine in der Akte steht
 - Grundsteuer, Kammerbeiträge, Transparenzregister
 - Gesonderte Feststellungen, Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen
+- Meldungen von Kleinunternehmern für einzelne Zeiträume, z. B. nach § 13b UStG. Trag sie unter „weitere“ ein
+- Einspruch gegen Bescheide der Gemeinde, z. B. über Gewerbesteuer, und deren Nachzahlung. Trag die Tage unter „weitere“ ein
+- Fristen, die nur in einem Brief stehen, wenn du sie nicht einträgst, z. B. nachträgliche Vorauszahlungen
+- Ob eine Abgabe oder Zahlung beim Finanzamt angekommen ist. Das Programm kennt nur, was in der Akte steht
+- Zahlungen zwischen den eigenen Firmen, die in keiner Akte stehen. Mit den Buchungen vergleicht das Programm sie nicht
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Das Wirtschaftsjahr ist nicht das Kalenderjahr. Dann gelten andere Tage.
+- Der Betrieb oder die Gesellschaft ist beendet, in Auflösung oder insolvent, oder die Person ist verstorben oder ins Ausland gezogen.
+- Einkünfte aus Land- und Forstwirtschaft.
+- Es geht um eine Personengesellschaft, z. B. GbR, OHG oder KG.
+- Die Gesellschaft ist mittelgroß oder groß (§ 267 HGB), an der Börse, eine Bank oder eine Versicherung.
+- Meldungen begannen, endeten oder wechselten mitten im Jahr zwischen Monat und Quartal, oder die Dauerfristverlängerung galt nur für einen Teil des Jahres. Das meint nicht den Beginn der Tätigkeit, der steht unter „seit“.
+
+</details>
+
+**Gesamtbild eines Jahres: alle Pflichten von Person, Betrieben und Firmen mit Frist und Anleitung, und wo sich zwei Dinge berühren**
+
+- Die Summe aller Steuern und was am Ende übrig bleibt. Jede Steuer rechnet der genannte Befehl einzeln
+- Zwei Personen auf einmal. Bei einem Paar steht im Gesamtbild nur, was einer Person gehört. Die gemeinsame Einkommensteuer rechnet der Befehl „est“
+- Entscheiden, ob eine Tätigkeit freier Beruf oder Gewerbe ist. Das entscheidet das Finanzamt
+- Prüfen, ob Preis, Gehalt, Miete oder Zins zwischen dir und deiner Firma angemessen ist
+- Prüfen, ob eine Betriebsaufspaltung vorliegt, z. B. weil du deiner GmbH Räume oder Rechte überlässt, oder eine Organschaft
+- Alles, was niemand eingetragen hat, z. B. weitere Betriebe, Anteile, Darlehen oder Schenkungen
+- Prüfen, ob die genannten Dateien vollständig sind. Das Programm sieht nur, ob es sie gibt
+- Entscheiden, ob deine Einkommensteuererklärung Pflicht ist. Das steht in der Akte, das Programm fragt nur nach, wenn andere Einkünfte dagegen sprechen
+- Weitere Anlagen zur Einkommensteuer, z. B. für Kinder, Vorsorge oder Riester. Danach fragt der Skill „einkommensteuer“
+- Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“
+- Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen
+- Jahre vor 2025 und nach 2027. Alte Fristen lassen sich unter „weitere“ selbst eintragen
+- Was in keiner Akte steht. Ob sie vollständig ist, kann das Programm nicht wissen
+- Sozialversicherung, Minijob-Zentrale, Berufsgenossenschaft, Lohnsteuerbescheinigungen, Lohnsteuer-Jahresausgleich
+- Grundsteuer, Kammerbeiträge, Transparenzregister
 - Meldungen von Kleinunternehmern für einzelne Zeiträume, z. B. nach § 13b UStG. Trag sie unter „weitere“ ein
 - Einspruch gegen Bescheide der Gemeinde, z. B. über Gewerbesteuer, und deren Nachzahlung. Trag die Tage unter „weitere“ ein
 - Fristen, die nur in einem Brief stehen, wenn du sie nicht einträgst, z. B. nachträgliche Vorauszahlungen

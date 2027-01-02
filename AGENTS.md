@@ -11,6 +11,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Kann ich das selbst machen? Unterlagen für eine einmalige Prüfung durch eine Steuerberatung | `.agents/skills/eignung/SKILL.md` |
 | Überblick: Regeln, die Steuern senken oder aufschieben, mit Bedingungen und Grenzen | `.agents/skills/steuern-senken/SKILL.md` |
 | Alle Fristen für Person, Betrieb und mehrere Firmen, Kalender | `.agents/skills/fristen-uebersicht/SKILL.md` |
+| Mehreres zugleich, z. B. Job, Gewerbe, Holding und GmbH: Was muss ich alles abgeben, bis wann, womit? | `.agents/skills/gesamtbild/SKILL.md` |
 | Umsatzsteuer-Voranmeldung, Zusammenfassende Meldung | `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md` |
 | Umsatzsteuer-Jahreserklärung | `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md` |
 | Einnahmenüberschussrechnung (EÜR) | `.agents/skills/euer/SKILL.md` |
@@ -195,6 +196,7 @@ pnpm steuern lohnsteuer beispiel/lohnsteuer-2027.json --zeitraum 2027-Q1  # auch
 pnpm steuern vorjahr beispiel/vorjahr-gmbh-2025.json              # Abschluss übernehmen, auch --json
 pnpm steuern vorjahr beispiel/vorjahr-euer-2025.json --anlage beispiel/abgang-2026.json  # Erklärung vergleichen, auch --json
 pnpm steuern uebersicht beispiel/fristen                          # alle Fristen aus allen Akten, auch --json, --ics
+pnpm steuern gesamtbild beispiel/gesamtbild --jahr 2026           # Job, Betrieb, Holding und Firmen in einem Jahr, auch --json
 pnpm steuern abgabe packages/cli/beispiel/abgabe/buchungen-2026.json --zeitraum 2026-Q2 --ohne-auszug "Beispiel"  # vor jeder Abgabe: Ist noch etwas offen? Auch --auszug, --kontoangaben, --anlage, --json
 pnpm steuern pruefung beispiel/pruefung-2026.json                 # auch --json, --vorlage antwort
 pnpm steuern ordner beispiel/steuerordner/2026/buchungen-2026.json  # doppelte Buchungen und Nummern, auch --json, --stand

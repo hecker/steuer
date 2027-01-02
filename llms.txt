@@ -69,7 +69,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Eignungsdatei](https://github.com/hecker/steuer/blob/main/docs/eignungsdatei.md): Format der Antworten auf den Fragebogen, ob sich ein Fall zum Selbermachen eignet
 - [Ausschüttungsdatei](https://github.com/hecker/steuer/blob/main/docs/ausschuettungsdatei.md): Format der Eingabedatei für eine Gewinnausschüttung
 - [Erbfalldatei](https://github.com/hecker/steuer/blob/main/docs/erbfalldatei.md): Format der Eingabedatei für die Liste mit Fristen nach einem Todesfall
-- [Aktendatei](https://github.com/hecker/steuer/blob/main/docs/aktendatei.md): Format der Akte je Person und Firma für die Übersicht mit allen Fristen
+- [Aktendatei](https://github.com/hecker/steuer/blob/main/docs/aktendatei.md): Format der Akte je Person und Firma für die Übersicht mit allen Fristen und das Gesamtbild eines Jahres
 - [Belegablage](https://github.com/hecker/steuer/blob/main/docs/belegablage.md): Belege nummerieren, mit Buchungen und Kontoumsätzen verbinden, Lücken finden
 - [Vor der Abgabe prüfen](https://github.com/hecker/steuer/blob/main/docs/abgabe.md): Schätzungen markieren, offene Punkte finden
 - [Kontoabgleich](https://github.com/hecker/steuer/blob/main/docs/kontoabgleich.md): Kontoauszug mit den Buchungen vergleichen
