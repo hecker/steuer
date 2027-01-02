@@ -133,7 +133,7 @@ Gleich heißt: derselbe Betrag und dieselbe Art, höchstens sieben Tage auseinan
 
 ## Gesamtbild
 
-Kommen Job, Betrieb, Holding oder Firmen zusammen, trag in der Akte der Person ein, was es gibt. `pnpm steuern gesamtbild <ordner> --jahr 2026` zeigt dann für die Person und jede Gesellschaft: was abzugeben ist, bis wann, mit welchem Skill, welche Datei fehlt und was das Programm nicht kann. Dazu kommen Hinweise, wo sich zwei Dinge berühren. Beispiel: [`beispiel/gesamtbild/`](../beispiel/gesamtbild).
+Kommen Job, Betrieb, Holding oder Firmen zusammen, trag in der Akte der Person ein, was es gibt. `pnpm steuern gesamtbild <ordner> --jahr 2026` zeigt dann für die Person und jede Gesellschaft: was abzugeben ist, bis wann, mit welchem Skill, welche Datei fehlt und was das Programm nicht kann. Dazu kommen Hinweise, wo sich zwei Dinge berühren, und die [Summe der Steuern](#summe-der-steuern). Beispiel: [`beispiel/gesamtbild/`](../beispiel/gesamtbild).
 
 ```json
 "gesamtbild": {
@@ -154,15 +154,73 @@ Kommen Job, Betrieb, Holding oder Firmen zusammen, trag in der Akte der Person e
 | `firmen` | jede GmbH oder UG. `art`: `holding`, wenn sie nur Anteile oder Geldanlagen hält, sonst `laufend` |
 | `beteiligungen` | Wer hält wie viel Prozent an wem? Andere Gesellschafter brauchen keinen Eintrag |
 | `darlehen` | Darlehen zwischen der Person oder ihrem Betrieb und den Firmen, auch zwischen zwei Firmen. `zinsen`: Sind welche vereinbart? |
+| `erklaerungen` | freiwillig: [richtige Unterschiede](#unterschiede-erklären) zwischen zwei Seiten, mit Betrag und Grund |
 
 - Alle Namen sind die aus den Akten. Fehlt eine Akte oder passt etwas nicht zusammen, bricht das Programm ab.
 - **Kleine Beteiligung**, z. B. 5 % an einem Startup, und du machst die Steuern dieser Firma nicht: Lass sie weg. Gehört sie dir selbst, kommen Dividenden daraus unter `einkuenfte` als `kapital`.
 - **Mehrere Betriebe, eine Umsatzsteuer:** Für die Umsatzsteuer sind alle Betriebe einer Person ein Unternehmen ([§ 2 Abs. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__2.html)). Trag sie nur in der Akte des Betriebs ein, der zuerst begann. Sonst fehlen Voranmeldungen. In den anderen steht `umsatzsteuer` auf `nicht-noetig`, und `voranmeldung` und `zusammenfassendeMeldung` auf `keine`.
-- **Betrieb und Vermietung an Gäste:** Vermietest du allein eine Ferienwohnung oder ein Zimmer, gehört das in dieselbe Umsatzsteuer wie dein Betrieb. Trag `vermietung` unter `einkuenfte` ein. Die Fristen stehen beim Betrieb, die Buchungen mit `"bereich": "vermietung"` in seiner [Buchungsdatei](buchungsdatei.md#betrieb-und-ferienwohnung-bereich).
+- **Betrieb und Vermietung:** Was du allein vermietest, gehört in dieselbe Umsatzsteuer wie dein Betrieb, auch steuerfreie Mieten von festen Mietern ([§ 4 Nr. 12 UStG](https://www.gesetze-im-internet.de/ustg_1980/__4.html)). Bei Gewerberäumen prüf, ob du auf die Steuerbefreiung verzichtet hast ([§ 9 UStG](https://www.gesetze-im-internet.de/ustg_1980/__9.html)). Trag `vermietung` unter `einkuenfte` ein. Die Fristen stehen beim Betrieb, die Buchungen mit `"bereich": "vermietung"` in seiner [Buchungsdatei](buchungsdatei.md#betrieb-und-ferienwohnung-bereich).
 - **Kleinunternehmer mit mehreren Betrieben:** Die Grenzen gelten für alle Umsätze zusammen ([§ 19 UStG](https://www.gesetze-im-internet.de/ustg_1980/__19.html)). Dann steht `umsatzsteuer` in jeder Akte auf `nicht-noetig` mit dem Grund `"Kleinunternehmer"`.
 - **Abhaken:** Kapitalertragsteuer, gesonderte Feststellung und die Feststellung der GbR kennt nur das Gesamtbild. Es zeigt ihre Kennung, z. B. `kapitalertragsteuer-2026-11-12`. Trag sie wie jede andere unter `erledigt` ein, in der Akte, die dabei steht.
 - Das Gesamtbild gilt für eine Person. Die Angaben gelten für das gefragte Jahr. Hat sich seitdem etwas geändert, passt die Liste für das andere Jahr nicht.
 - Eine Steuernummer fragt das Programm nicht ab. Es sagt, wer eine eigene hat.
+
+### Geld zwischen dir und deinen Firmen
+
+Aus `zahlungen` in allen Akten zählt das Gesamtbild je Richtung und Art zusammen, was im Jahr floss, und sagt, was das in der Regel für die Steuer bedeutet. Steht eine Zahlung in beiden Akten, zählt sie einmal, mit Tag und Betrag des Zahlers.
+
+### Summe der Steuern
+
+Liegen die Dateien der einzelnen Befehle im Ordner der jeweiligen Akte, zählt das Gesamtbild deren Ergebnisse zusammen. Es rechnet keine Steuer neu. Beispiel: [`beispiel/gesamtbild-steuern/`](../beispiel/gesamtbild-steuern).
+
+| Steuer | Befehl | Dateien |
+| --- | --- | --- |
+| Einkommensteuer und Soli | `est` | Einkommensteuerdatei und alle Anlagen für das Jahr, auch aus dem Ordner des Betriebs |
+| Gewerbesteuer des Betriebs | `gewerbesteuer` | Buchungsdatei und Gewerbesteuerdatei. Ohne sie zählt der Wert aus `est` |
+| Steuer auf Ausschüttungen an dich | `ausschuettung` | Ausschüttungsdatei im Ordner der Firma |
+| Körperschaftsteuer, Soli und Gewerbesteuer der Firma | `holding` oder `gmbh` | Holdingdatei, oder Buchungsdatei und Abschlussdatei |
+
+- **Fehlt etwas oder bricht ein Befehl ab**, steht die Steuer unter „offen“, nie als 0 €. Dann gibt es keine Summe, nur „bisher“.
+- **Person und Firmen** stehen getrennt. Die Steuer einer Firma steht ganz da, auch wenn dir nur ein Teil gehört.
+- **Nichts doppelt:** Lohnsteuer und Vorauszahlungen sind nur schon gezahlt und stehen nicht extra ([§ 36 Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__36.html)). Ebenso die Kapitalertragsteuer, die eine Firma für deine Holding einbehält ([§ 31 KStG](https://www.gesetze-im-internet.de/kstg_1977/__31.html)). Die Einkommensteuer ist schon um die Anrechnung der Gewerbesteuer kleiner ([§ 35 EStG](https://www.gesetze-im-internet.de/estg/__35.html)), deshalb zählt die Gewerbesteuer voll.
+- **Ausschüttung an dich:** Die Steuer darauf schuldest du, auch wenn die Firma sie überweist ([§ 44 Abs. 1 EStG](https://www.gesetze-im-internet.de/estg/__44.html)). Der Name in der Ausschüttungsdatei muss zu deiner Akte passen, und der Betrag nach Steuern zu den `zahlungen`. Ausschüttungen an die Holding vergleicht das Programm mit der Holdingdatei und den Büchern der Firma, die zahlt.
+- **Beide Seiten:** Was zwischen dir, deinen Betrieben und Firmen fließt, muss überall gleich stehen: in den Akten, in den Büchern des Zahlers und beim Empfänger. Das Programm vergleicht je Paar und Art die Summen des Jahres, auf den Cent. Gehen sie nicht auf, ist es offen, mit allen Beträgen. Dann trag nach, was fehlt, oder [erklär den Unterschied](#unterschiede-erklären).
+- **Namen in den Büchern:** Bei Rechnungen, Mieten und Zinsen zählt nur, was die andere Seite im Text nennt, z. B. „Miete an Kim Muster“. Die drei vergleicht das Programm zusammen, denn in den Büchern ist die Art nicht sicher zu erkennen. Im Betrieb zählt, was im Jahr bezahlt wurde, in der GmbH oder UG jede Rechnung in ihrer Buchungsdatei.
+- **Gehalt:** Die Löhne der Firma für das Jahr ohne Sozialabgaben müssen so hoch sein wie dein Brutto von ihr in der Anlage N. Das Netto in den Akten darf nicht höher sein.
+- **Nicht dabei:** Umsatzsteuer, denn du gibst sie nur weiter, Lohnsteuer für Angestellte, Grunderwerbsteuer, Erbschaft- und Schenkungsteuer.
+- **Immer offen:** Kirchensteuer und Zinsen, die dir deine eigene Firma zahlt. Die rechnet kein Befehl. Ebenso Gehalt der eigenen GmbH ohne Rentenversicherung, denn dann bricht `est` ab.
+
+#### Unterschiede erklären
+
+Manche Unterschiede sind richtig. Dann trag in `gesamtbild` den Betrag und den Grund ein. Die Summe gibt es nur, wenn danach alles auf den Cent passt. Die Erklärung steht in der Ausgabe. Ob der Grund stimmt, prüft das Programm nicht.
+
+```json
+"erklaerungen": [
+  { "jahr": 2026, "von": "Muster GmbH", "an": "Kim Muster", "art": "miete", "wo": "empfaenger", "betrag": "-500,00", "grund": "Miete für Januar 2027, am 30. Dezember bezahlt" }
+]
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `jahr` | das Jahr, in dem der Unterschied steht |
+| `von`, `an` | wer zahlt und wer bekommt, mit den Namen der Akten |
+| `art` | `rechnung`, `miete`, `zinsen`, `gehalt`, `darlehen` oder `sonstiges` |
+| `wo` | die Stelle, an der der Betrag abweicht: `akten`, `zahler` (Bücher des Zahlers) oder `empfaenger` (Bücher des Empfängers, bei dir Anlage N oder Vermietungsdatei) |
+| `betrag` | was dort zu viel steht. Fehlt es dort, mit Minus |
+| `grund` | warum das richtig ist, in eigenen Worten |
+
+| Fall | `art` | `wo` | `betrag` |
+| --- | --- | --- | --- |
+| Miete für Januar, Ende Dezember bezahlt | `miete` | `empfaenger` | `-500,00` |
+| Letztes Gehalt für das Vorjahr, im Januar bekommen | `gehalt` | `akten` | das Netto |
+| Löhne für andere Angestellte | `gehalt` | `zahler` | ihr Brutto |
+| Pauschal versteuerter Minijob bei der eigenen GmbH | `gehalt` | `empfaenger` | der Lohn, mit Minus |
+| Firmenwagen der eigenen GmbH, auch privat gefahren | `gehalt` | `empfaenger` | der Wert der privaten Nutzung im Brutto (geldwerter Vorteil) |
+| Auslagen, die dir die Firma erstattet | `sonstiges` | `akten` | die Erstattung |
+| Rechnung in der GmbH gebucht, im Betrieb erst im nächsten Jahr bezahlt | `rechnung` | `zahler` | der Rechnungsbetrag |
+| Darlehen eines anderen Gesellschafters | `darlehen` | `empfaenger` | der höchste Betrag in der Abschlussdatei: Vorjahr, Jahresende oder Summe der Auszahlungen |
+
+Bei `darlehen` steht unter `von` der Name des anderen Gesellschafters. Er hat keine Akte. Ein Darlehen von dir oder deiner Holding gehört unter `darlehen`.
 
 ## Wie die Tage entstehen
 

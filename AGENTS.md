@@ -211,6 +211,7 @@ pnpm steuern vorjahr beispiel/vorjahr-gmbh-2025.json              # Abschluss ü
 pnpm steuern vorjahr beispiel/vorjahr-euer-2025.json --anlage beispiel/abgang-2026.json  # Erklärung vergleichen, auch --json
 pnpm steuern uebersicht beispiel/fristen                          # alle Fristen aus allen Akten, auch --json, --ics
 pnpm steuern gesamtbild beispiel/gesamtbild --jahr 2026           # Job, Betrieb, Holding und Firmen in einem Jahr, auch --json
+pnpm steuern gesamtbild beispiel/gesamtbild-steuern --jahr 2026   # dasselbe mit allen Dateien: Summe der Steuern
 pnpm steuern abgabe packages/cli/beispiel/abgabe/buchungen-2026.json --zeitraum 2026-Q2 --ohne-auszug "Beispiel"  # vor jeder Abgabe: Ist noch etwas offen? Auch --auszug, --kontoangaben, --anlage, --json
 pnpm steuern pruefung beispiel/pruefung-2026.json                 # auch --json, --vorlage antwort
 pnpm steuern ordner beispiel/steuerordner/2026/buchungen-2026.json  # doppelte Buchungen und Nummern, auch --json, --stand

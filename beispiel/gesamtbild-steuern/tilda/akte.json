@@ -1,0 +1,64 @@
+{
+  "format": "steuern-akte/1",
+  "art": "person",
+  "name": "Tilda Kranichfeld (erfunden)",
+  "seit": null,
+  "jahre": [
+    {
+      "jahr": 2025,
+      "steuerberatung": false,
+      "einkommensteuerPflicht": true,
+      "vorauszahlungen": { "einkommensteuer": [] },
+      "stand": { "einkommensteuer": { "stand": "abgegeben", "am": "2026-06-10" } }
+    },
+    {
+      "jahr": 2026,
+      "steuerberatung": false,
+      "einkommensteuerPflicht": true,
+      "vorauszahlungen": { "einkommensteuer": [] },
+      "stand": { "einkommensteuer": { "stand": "fehlt" } }
+    }
+  ],
+  "allesErledigtBis": "2026-12-31",
+  "abgaben": [],
+  "erledigt": [],
+  "weitere": [],
+  "zahlungen": [
+    {
+      "am": "2026-07-02",
+      "richtung": "von",
+      "partner": "Kranichfeld Holding GmbH (erfunden)",
+      "art": "ausschuettung",
+      "betrag": "5890,00"
+    },
+    {
+      "am": "2026-10-01",
+      "richtung": "von",
+      "partner": "Kranichfeld Möbelbau (erfunden)",
+      "art": "entnahme",
+      "betrag": "18000,00"
+    }
+  ],
+  "gesamtbild": {
+    "einkuenfte": ["lohn"],
+    "anderes": [],
+    "betriebe": [{ "akte": "Kranichfeld Möbelbau (erfunden)", "taetigkeit": "gewerbe", "gleichesFinanzamt": true }],
+    "firmen": [
+      { "akte": "Kranichfeld Holding GmbH (erfunden)", "art": "holding" },
+      { "akte": "Moorlicht Werkstatt GmbH (erfunden)", "art": "laufend" }
+    ],
+    "beteiligungen": [
+      { "von": "Tilda Kranichfeld (erfunden)", "an": "Kranichfeld Holding GmbH (erfunden)", "anteil": "100" },
+      { "von": "Kranichfeld Holding GmbH (erfunden)", "an": "Moorlicht Werkstatt GmbH (erfunden)", "anteil": "100" }
+    ],
+    "darlehen": []
+  },
+  "ausschluss": {
+    "anderesWirtschaftsjahr": false,
+    "beendet": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false,
+    "nichtKlein": false,
+    "wechselImJahr": false
+  }
+}

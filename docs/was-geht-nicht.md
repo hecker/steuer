@@ -1751,7 +1751,7 @@
 
 **Gesamtbild eines Jahres: alle Pflichten von Person, Betrieben und Firmen mit Frist und Anleitung, und wo sich zwei Dinge berühren**
 
-- Die Summe aller Steuern und was am Ende übrig bleibt. Jede Steuer rechnet der genannte Befehl einzeln
+- Was am Ende übrig bleibt. Die Summe der Steuern gibt es nur, wenn jeder Befehl sein Ergebnis liefert. Kirchensteuer und Zinsen von der eigenen Firma rechnet keiner, Umsatzsteuer und Lohnsteuer für Angestellte zählen nicht dazu
 - Zwei Personen auf einmal. Bei einem Paar steht im Gesamtbild nur, was einer Person gehört. Die gemeinsame Einkommensteuer rechnet der Befehl „est“
 - Entscheiden, ob eine Tätigkeit freier Beruf oder Gewerbe ist. Das entscheidet das Finanzamt
 - Prüfen, ob Preis, Gehalt, Miete oder Zins zwischen dir und deiner Firma angemessen ist
@@ -1763,6 +1763,8 @@
 - Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“. Welcher Weg wie viel übrig lässt, vergleicht vorher der Skill „neues-projekt“
 - Steuer aus einem Verlust in anderen Jahren, Wechsel vom Einzelunternehmen in eine GmbH, Darlehen, auf die jemand verzichtet oder die ausfallen. Dafür gibt es die Skills „verluste“, „einbringung“ und „darlehenskrise“
 - Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen
+- Zahlungen zwischen dir und deinen Firmen, die weder in den Akten stehen noch in den Büchern mit Namen genannt sind
+- Prüfen, ob deine Gründe unter „erklaerungen“ stimmen. Das Programm prüft nur, ob die Beträge aufgehen
 - Jahre vor 2025 und nach 2027. Alte Fristen lassen sich unter „weitere“ selbst eintragen
 - Was in keiner Akte steht. Ob sie vollständig ist, kann das Programm nicht wissen
 - Sozialversicherung, Minijob-Zentrale, Berufsgenossenschaft, Lohnsteuerbescheinigungen, Lohnsteuer-Jahresausgleich
@@ -1771,7 +1773,6 @@
 - Einspruch gegen Bescheide der Gemeinde, z. B. über Gewerbesteuer, und deren Nachzahlung. Trag die Tage unter „weitere“ ein
 - Fristen, die nur in einem Brief stehen, wenn du sie nicht einträgst, z. B. nachträgliche Vorauszahlungen
 - Ob eine Abgabe oder Zahlung beim Finanzamt angekommen ist. Das Programm kennt nur, was in der Akte steht
-- Zahlungen zwischen den eigenen Firmen, die in keiner Akte stehen. Mit den Buchungen vergleicht das Programm sie nicht
 - Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>

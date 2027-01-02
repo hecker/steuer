@@ -1,0 +1,48 @@
+{
+  "format": "steuern-akte/1",
+  "art": "betrieb",
+  "name": "Kranichfeld Möbelbau (erfunden)",
+  "seit": null,
+  "jahre": [
+    {
+      "jahr": 2025,
+      "steuerberatung": false,
+      "meldungen": { "voranmeldung": "quartal", "dauerfristverlaengerung": false, "zusammenfassendeMeldung": "keine", "lohnsteuer": "keine" },
+      "vorauszahlungen": { "gewerbesteuer": [] },
+      "stand": {
+        "euer": { "stand": "abgegeben", "am": "2026-06-10" },
+        "umsatzsteuer": { "stand": "abgegeben", "am": "2026-06-10" },
+        "gewerbesteuer": { "stand": "abgegeben", "am": "2026-06-10" }
+      }
+    },
+    {
+      "jahr": 2026,
+      "steuerberatung": false,
+      "meldungen": { "voranmeldung": "quartal", "dauerfristverlaengerung": false, "zusammenfassendeMeldung": "keine", "lohnsteuer": "keine" },
+      "vorauszahlungen": { "gewerbesteuer": [] },
+      "stand": { "euer": { "stand": "fehlt" }, "umsatzsteuer": { "stand": "fehlt" }, "gewerbesteuer": { "stand": "fehlt" } }
+    }
+  ],
+  "allesErledigtBis": "2026-12-31",
+  "abgaben": [],
+  "erledigt": [],
+  "weitere": [],
+  "zahlungen": [
+    {
+      "am": "2026-05-20",
+      "richtung": "von",
+      "partner": "Moorlicht Werkstatt GmbH (erfunden)",
+      "art": "rechnung",
+      "betrag": "2380,00"
+    },
+    { "am": "2026-10-01", "richtung": "an", "partner": "Tilda Kranichfeld (erfunden)", "art": "entnahme", "betrag": "18000,00" }
+  ],
+  "ausschluss": {
+    "anderesWirtschaftsjahr": false,
+    "beendet": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false,
+    "nichtKlein": false,
+    "wechselImJahr": false
+  }
+}

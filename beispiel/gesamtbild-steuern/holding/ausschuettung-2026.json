@@ -1,0 +1,53 @@
+{
+  "format": "steuern-ausschuettung/1",
+  "firma": "Kranichfeld Holding GmbH (erfunden)",
+  "anschrift": "Beispielweg 7, 20095 Hamburg",
+  "sitz": "Hamburg",
+  "registergericht": "Amtsgericht Hamburg",
+  "registernummer": "HRB 99999",
+  "rechtsform": "gmbh",
+  "stammkapital": "25000,00",
+  "abschluss": {
+    "jahr": 2025,
+    "festgestelltAm": "2026-05-11",
+    "jahresergebnis": "10000,00",
+    "vortrag": "0,00",
+    "gesetzlicheRuecklage": "0,00"
+  },
+  "vorjahresende": { "eigenkapital": "35000,00", "nichtEingefordert": "0,00", "einlagekonto": "0,00" },
+  "fruehereAusschuettungen": "0,00",
+  "beschluss": {
+    "ort": "Hamburg",
+    "beschlossenAm": "2026-06-22",
+    "auszahlungAm": "2026-07-01",
+    "betrag": "8000,00",
+    "alleAnwesend": true,
+    "besondereRegeln": false
+  },
+  "ausgezahltAm": "2026-07-01",
+  "gesellschafter": [
+    {
+      "name": "Tilda Kranichfeld (erfunden)",
+      "anschrift": "Musterstraße 1, 20095 Hamburg",
+      "anteil": "25000,00",
+      "art": "privat",
+      "kirchensteuer": "keine",
+      "kirchenabfrage": "kein-mitglied"
+    }
+  ],
+  "ausschluss": {
+    "zahlungsprobleme": false,
+    "vorab": false,
+    "schonVerwendet": false,
+    "ruecklagen": false,
+    "nichtNachAnteilen": false,
+    "keinGeld": false,
+    "steuerUebernommen": false,
+    "andereEmpfaenger": false,
+    "befreiung": false,
+    "anteilswechsel": false,
+    "ausschuettungssperre": false,
+    "steuerbilanz": false,
+    "umwandlung": false
+  }
+}

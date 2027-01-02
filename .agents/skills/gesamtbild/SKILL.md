@@ -1,6 +1,6 @@
 ---
 name: gesamtbild
-description: Ein Steuerjahr auf einen Blick, wenn mehreres zusammenkommt, 2025 bis 2027. Job, Selbstständigkeit, Gewerbe, Holding, GmbHs oder UGs, Beteiligungen und Darlehen beschreiben, dann je Person und Firma zeigen, was abzugeben ist, bis wann, mit welchem Skill, was fehlt und wo sich zwei Dinge berühren. Verwenden bei „Was muss ich alles abgeben?“, „Ich habe Job, Gewerbe und Holding“, „angestellt und selbstständig“, „zwei Betriebe“, „mehrere Firmen“, „Wo fange ich an?“, „Rechnung an die eigene GmbH“.
+description: Ein Steuerjahr auf einen Blick, wenn mehreres zusammenkommt, 2025 bis 2027. Job, Selbstständigkeit, Gewerbe, Holding, GmbHs oder UGs, Beteiligungen und Darlehen beschreiben, dann je Person und Firma zeigen, was abzugeben ist, bis wann, mit welchem Skill, was fehlt, wo sich zwei Dinge berühren und wie viel Steuer im Jahr zusammenkommt. Verwenden bei „Was muss ich alles abgeben?“, „Wie viel Steuern zahle ich insgesamt?“, „Ich habe Job, Gewerbe und Holding“, „angestellt und selbstständig“, „zwei Betriebe“, „mehrere Firmen“, „Wo fange ich an?“, „Rechnung an die eigene GmbH“.
 ---
 
 # Was muss ich alles abgeben?
@@ -9,7 +9,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 
 ## Feste Regeln
 
-1. **Du rechnest nie selbst.** Jeder Tag kommt aus `pnpm steuern`. Zähl nie Tage im Kopf.
+1. **Du rechnest nie selbst.** Jeder Tag und jeder Betrag kommt aus `pnpm steuern`. Zähl nie Tage oder Steuern im Kopf zusammen.
 2. **Du rätst nie.** Ob etwas freier Beruf oder Gewerbe ist, wem eine Firma gehört und ob Zinsen vereinbart sind, sagt der Mensch oder ein Dokument.
 3. **Die Hinweise sind keine Prüfung.** Sag nie, dass ein Preis, ein Gehalt oder ein Darlehen in Ordnung ist. Rate auch nicht zu einer Gestaltung.
 4. **Du übermittelst nie etwas.** Frag nie nach Passwort oder Zertifikat. Auch eine Steuernummer brauchst du nicht.
@@ -21,7 +21,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`.
 
-Will jemand nur ausprobieren, geh mit `beispiel/gesamtbild` und dem Jahr 2026 gleich zu Schritt 4.
+Will jemand nur ausprobieren, geh mit `beispiel/gesamtbild` und dem Jahr 2026 gleich zu Schritt 4. Mit Summe der Steuern: `beispiel/gesamtbild-steuern`.
 
 ## 1. Was gibt es?
 
@@ -54,7 +54,7 @@ Jede Person, jeder Betrieb und jede Gesellschaft hat eine eigene Akte. Fehlen si
 
 Bei mehreren Betrieben steht die Umsatzsteuer nur in der Akte des Betriebs, der zuerst begann, denn es gibt nur eine für alles. Ist der Mensch Kleinunternehmer (er schreibt Rechnungen ohne Umsatzsteuer), steht sie in jeder Akte auf `nicht-noetig` mit diesem Grund. Die Grenzen dafür gelten für alle Umsätze zusammen.
 
-Vermietet der Mensch neben einem Betrieb allein an Gäste, gehört das in dieselbe Umsatzsteuer. Es gibt keine eigene Akte dafür, die Fristen stehen beim Betrieb. Wie die Buchungen in dessen Datei kommen, steht im Skill `ferienwohnung`, Schritt 3.
+Vermietet der Mensch neben einem Betrieb allein, gehören alle Mieten in dieselbe Umsatzsteuer, auch steuerfreie von festen Mietern. Es gibt keine eigene Akte dafür, die Fristen stehen beim Betrieb. Wie die Buchungen in dessen Datei kommen, steht in `docs/buchungsdatei.md` unter `bereich`, bei Gästen auch im Skill `ferienwohnung`, Schritt 3. Frag bei Gewerberäumen, ob er auf die Steuerbefreiung verzichtet hat (er schreibt dann Miete mit Umsatzsteuer).
 
 ## 4. Gesamtbild zeigen
 
@@ -69,8 +69,13 @@ pnpm steuern gesamtbild ~/Steuerunterlagen --jahr 2026
 3. Dann je Person und Firma die Liste: was, bis wann. Nicht alles auf einmal vorlesen, sondern mit dem nächsten Tag anfangen.
 4. **Was das Programm nicht kann** und was unter „Hier nicht geprüft“ steht, sagst du genauso deutlich. Nenn dazu, wer helfen kann: Finanzamt oder Steuerberatung. Für vier Dinge gibt es eigene Skills: `neues-projekt` (ein neues Projekt ist geplant, und es ist offen, ob selbstständig, in einer neuen Firma oder in der vorhandenen GmbH), `verluste` (ein Verlust soll in anderen Jahren zählen), `einbringung` (aus dem Einzelunternehmen wird eine GmbH) und `darlehenskrise` (ein Darlehen an eine GmbH oder UG fällt aus, oder jemand verzichtet darauf).
 5. Die Hinweise, wo sich zwei Dinge berühren, einzeln und in einfachen Worten.
-6. Zutreffende Einträge aus „Nicht unterstützt“ weitergeben. Eine Summe aller Steuern gibt es noch nicht. Zähl auch nichts selbst zusammen.
+6. **Steuern des Jahres:** Nenn zuerst, was offen ist. Solange dort etwas steht, gibt es keine Summe, nur einen Zwischenstand. Sag das so und ergänze nichts. Steht alles da, nenn Person und Firmen getrennt, dann beides zusammen, und was vorläufig ist. Lies den Satz direkt unter der Summe immer mit vor. Umsatzsteuer ist nicht dabei.
+   - **Etwas passt nicht zusammen:** Zeig die Beträge und frag, was fehlt. Meist fehlt eine Zahlung in der Akte oder der Name der anderen Seite im Text der Buchung.
+   - **Der Unterschied ist richtig**, z. B. Miete für Januar Ende Dezember: Betrag und Grund nennt der Mensch. Trag beides unter `erklaerungen` ein, siehe `docs/aktendatei.md`, „Unterschiede erklären“. Erfinde nie einen Grund, damit die Summe kommt. Nenn die Erklärungen zusammen mit der Summe.
+7. Zutreffende Einträge aus „Nicht unterstützt“ weitergeben.
 
 ## 6. Weitermachen
 
 Frag, womit es losgehen soll, und schlag das mit dem nächsten Tag vor. Folge dann dem Skill aus der Spalte „Skill“. Die EÜR der Betriebe kommt vor der Einkommensteuer, denn ihr Gewinn steht dort drin. Ist etwas abgegeben, trag es in der Akte ein, bei Zeilen ohne bekannten Stand mit der gezeigten Kennung unter `erledigt`, und lass das Gesamtbild neu rechnen.
+
+Für die Summe der Steuern braucht jeder Befehl seine Dateien im Ordner der passenden Akte. Welche das sind, steht in `docs/aktendatei.md` unter „Summe der Steuern“.

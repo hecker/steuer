@@ -1,0 +1,76 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {
+    "name": "Kranichfeld Möbelbau (erfunden)",
+    "rechtsform": "einzelunternehmen",
+    "umsatzsteuer": "ist",
+    "voranmeldung": "quartal",
+    "dauerfristverlaengerung": false
+  },
+  "umsatzsteuerangaben": { "sonderfall": "keiner" },
+  "buchungen": [
+    {
+      "id": "e01",
+      "art": "einnahme",
+      "text": "Regal für Moorlicht Werkstatt GmbH",
+      "steuerfall": "regel-19",
+      "netto": "2000,00",
+      "steuer": "380,00",
+      "rechnungsdatum": "2026-05-20",
+      "leistungsdatum": "2026-05-20",
+      "zahlungsdatum": "2026-05-20"
+    },
+    {
+      "id": "e02",
+      "art": "einnahme",
+      "text": "Möbel für private Kunden",
+      "steuerfall": "regel-19",
+      "netto": "50000,00",
+      "steuer": "9500,00",
+      "rechnungsdatum": "2026-06-10",
+      "leistungsdatum": "2026-06-10",
+      "zahlungsdatum": "2026-06-10"
+    },
+    {
+      "id": "a01",
+      "art": "ausgabe",
+      "text": "Holz und Beschläge",
+      "kategorie": "waren",
+      "steuerfall": "inland-19",
+      "netto": "10000,00",
+      "steuer": "1900,00",
+      "rechnungsdatum": "2026-06-12",
+      "leistungsdatum": "2026-06-12",
+      "zahlungsdatum": "2026-06-12"
+    },
+    {
+      "id": "a02",
+      "art": "ausgabe",
+      "text": "Miete für die Werkstatt",
+      "kategorie": "miete",
+      "steuerfall": "ohne-umsatzsteuer",
+      "netto": "4000,00",
+      "steuer": "0,00",
+      "rechnungsdatum": "2026-06-01",
+      "leistungsdatum": "2026-06-01",
+      "zahlungsdatum": "2026-06-01"
+    },
+    {
+      "id": "u01",
+      "art": "umsatzsteuer",
+      "text": "Umsatzsteuer 2. Quartal 2026",
+      "richtung": "gezahlt",
+      "betrag": "7980,00",
+      "zahlungsdatum": "2026-07-10",
+      "fuer": "2026-Q2"
+    },
+    {
+      "id": "p01",
+      "art": "privatentnahme",
+      "text": "Überweisung auf das Privatkonto",
+      "betrag": "18000,00",
+      "zahlungsdatum": "2026-10-01"
+    }
+  ]
+}

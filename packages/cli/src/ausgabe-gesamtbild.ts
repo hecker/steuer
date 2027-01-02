@@ -1,4 +1,4 @@
-import { type Gesamtbild, type Pflicht, type Steuerpflichtiger, tagAlsText } from "@steuern/rechenkern";
+import { type Gesamtbild, type Pflicht, type Steuerpflichtiger, type Steuersumme, type Teilsumme, ZAHLUNGSARTEN, alsText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 /** Derselbe Satz gilt oft für mehrere Zeilen. Er steht nur einmal da. */
@@ -34,6 +34,37 @@ function steuerpflichtiger(s: Steuerpflichtiger): string[] {
   ];
 }
 
+/** Ein Widerspruch betrifft beide Seiten. Er steht einmal mit beiden Namen da. */
+function offenePunkte(offen: Steuersumme["offen"]): string[] {
+  const nach = new Map<string, string[]>();
+  for (const o of offen) nach.set(o.grund, [...(nach.get(o.grund) ?? []), `${o.akte}, ${o.steuer}`]);
+  return [...nach].map(([grund, wer]) => `${wer.join("; ")}: ${grund}`);
+}
+
+/** Jeder Betrag kommt aus seinem eigenen Befehl. Solange etwas offen ist, heißt nichts „Summe“. */
+function steuern(s: Steuersumme, jahr: number, person: string): string[] {
+  const summe = (name: string, t: Teilsumme): string[] => [name, t.summeCent === null ? "bisher" : "Summe", alsText(t.bisherCent)];
+  return [
+    "", `STEUERN ${jahr}, zusammengezählt aus den einzelnen Befehlen`,
+    ...(s.zeilen.length === 0 ? ["Noch keine gerechnet."] : tabelle(["Wer", "Steuer", "Betrag"], [
+      ...s.zeilen.map((z) => [z.akte, z.steuer, alsText(z.betragCent)]), summe(`${person} zusammen`, s.person), ...(s.zeilen.some((z) => z.gruppe === "firmen") || s.offen.some((o) => o.gruppe === "firmen") ? [summe("Firmen zusammen", s.firmen), summe("Alles zusammen", s.gesamt)] : []),
+    ], [2])),
+    ...(s.zeilen.length > 0 && s.grenze !== null ? [s.grenze] : []),
+    ...liste("Noch offen, deshalb gibt es keine Summe:", offenePunkte(s.offen)),
+    ...(s.offen.some((o) => /passt nicht zusammen|geht das nicht auf/.test(o.grund)) ? ["", "Passt etwas nicht zusammen: Trag nach, was fehlt, oder nenn die andere Seite im Text der Buchungen. Ist der Unterschied richtig, erklär ihn mit Betrag und Grund unter „erklaerungen“, siehe docs/aktendatei.md."] : []),
+    ...liste("Von dir erklärt. Den Grund prüft das Programm nicht:", s.erklaert),
+    ...(s.zeilen.length === 0 ? [] : [
+      ...liste("Vorläufig:", s.vorlaeufig),
+      ...liste("Gut zu wissen:", [...s.hinweise, "Das ist die Steuer des ganzen Jahres, nicht was du noch zahlen musst. Lohnsteuer, Vorauszahlungen und einbehaltene Steuer sind darauf schon gezahlt.", "Umsatzsteuer, Lohnsteuer für Angestellte und Steuern wie die Grunderwerbsteuer stehen nicht darin."]),
+    ]),
+  ];
+}
+
+const geldfluesse = (g: Gesamtbild): string[] => (g.geldfluesse.length === 0 ? [] : [
+  "", `Geld zwischen dir, deinen Betrieben und Firmen ${g.jahr}, Beträge wie auf dem Kontoauszug:`,
+  ...tabelle(["Von", "An", "Was", "Betrag", "Für die Steuer"], g.geldfluesse.map((f) => [f.von, f.an, `${ZAHLUNGSARTEN[f.art]}${f.anzahl > 1 ? ` (${f.anzahl} Mal)` : ""}`, alsText(f.summeCent), f.folge]), [3]),
+]);
+
 /** Anteile sind in millionstel Prozent gespeichert. */
 const prozent = (anteil: number): string => `${String(anteil / 1_000_000).replace(".", ",")} %`;
 
@@ -44,6 +75,8 @@ export function gesamtbildText(g: Gesamtbild): string {
     ...liste("Darlehen:", g.darlehen.map((d) => `${d.von} an ${d.an}, ${d.zinsen ? "mit Zinsen" : "ohne Zinsen"}`)),
     ...liste("Bitte klären. Bis dahin kann hier etwas fehlen oder falsch sein:", klaeren(g.klaeren)),
     ...g.steuerpflichtige.flatMap(steuerpflichtiger),
+    ...geldfluesse(g),
+    ...steuern(g.steuern, g.jahr, g.person),
     ...liste("Hier nicht geprüft. Trifft es zu, fehlen dafür Fristen:", g.ungeprueft.map((u) => `${u.was}${u.skills.length === 0 ? "" : `. Skills: ${u.skills.join(", ")}`}`)),
     ...liste("Wo sich zwei Dinge berühren. Das sind Hinweise, keine Prüfung:", g.beruehrungen.map((b) => `${b.text} [${b.grundlage}]${b.skill ? ` Skill: ${b.skill}` : ""}`)),
     "", "Ob etwas erledigt ist, steht nur in den Akten. Alle einzelnen Tage und den Kalender zeigt „pnpm steuern uebersicht“.",
