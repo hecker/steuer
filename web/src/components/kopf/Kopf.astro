@@ -53,13 +53,12 @@ const { kopf: t, auftrag: unten } = texte[sprache]
     <svg viewBox={`0 0 ${TRESEN.b} ${TRESEN.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         {
-          FORMEN.map((f, n) => [
+          FORMEN.map((f, n) => (
             <g id={`deckel${n}`}>
-              <path style="fill:var(--grund)" d={knapp(f.sil)} />
+              <path id={`umriss${n}`} style="fill:var(--flaeche,var(--grund))" d={knapp(f.sil)} />
               <path style="stroke:var(--strich-leise)" d={knapp(f.rand)} />
-            </g>,
-            <path id={`umriss${n}`} d={knapp(f.sil)} />,
-          ])
+            </g>
+          ))
         }
       </defs>
       {
