@@ -91,6 +91,17 @@ test("Nebenrechnung je Anteil: gefallener Preis, hohe Ausschüttung, Runden", ()
   assert.equal(einer({ vorjahr: preise("100,00", "200,00") }, 2026).vorabpauschale!.rechnungszins, "1,771");
 });
 
+test("Nebenrechnung je Anteil: Zwischenergebnis minus Kürzung geht immer auf", () => {
+  const juli = (preis: string) => {
+    const v = einer({ vorjahr: preise(preis, "200,00"), kaeufe: [handel("2024-07-10", "100", "10000,00")] }).vorabpauschale!;
+    return [v.jeAnteil.zwischenergebnis, v.teile[0]!.kuerzung, v.teile[0]!.ergebnis, v.betragCent];
+  };
+  // 50 × 1,603 % = 0,8015. Die Hälfte ist 0,40075, gerundet 0,4008. Es bleiben 0,4007. Für 100 Anteile zählt 40,075 → 40,08 €
+  assert.deepEqual(juli("50,00"), ["0,8015", "0,4008", "0,4007", 4008]);
+  // 10,01 × 1,603 % = 0,16046. Die Hälfte ist 0,08023. 0,1605 − 0,0802 = 0,0803
+  assert.deepEqual(juli("10,01"), ["0,1605", "0,0802", "0,0803", 802]);
+});
+
 test("Zwölftel am Anfang und Ende der Monate", () => {
   const am = (tag: string) => vorab({ vorjahr: preise("100,00", "200,00"), kaeufe: [handel(tag, "1200", "1,00")] });
   // 1.200 × 1,603 = 1.923,60; je Zwölftel 160,30

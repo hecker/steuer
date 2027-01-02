@@ -315,6 +315,32 @@ test("UG, älterer Abschluss: ein späterer Verlust geht zuerst vom Gewinnvortra
   bricht(() => rechne((d) => { d.abschluss.spaetererVerlust = "0,00"; }), /gibt es nur bei einer UG/);
 });
 
+test("Älterer Abschluss: Ein späterer Verlust fehlt im neuen Vortrag, und das steht da", () => {
+  const gmbh = (eigenkapital: string) => rechne((d) => {
+    allein({})(d);
+    stand({ jahresergebnis: "50000,00", vortrag: "10000,00", eigenkapital, frueher: "0,00", betrag: "20000,00" })(d);
+    Object.assign(d.abschluss, { jahr: 2024, festgestelltAm: "2025-06-02", spaeterAusgeschuettet: "5000,00" });
+  });
+  // 25.000 + 50.000 + 10.000 − 5.000 = 80.000 wären ohne Verlust da. Mit 68.000 fehlen 12.000
+  const e = gmbh("68000,00");
+  // 50.000 + 10.000 − 5.000 − 20.000
+  assert.equal(e.neuerVortragCent, 35_000_00);
+  assert.match(e.hinweise.join("\n"), /Seit dem Abschluss 2024 hat die Gesellschaft mindestens 12\.000,00 € Verlust gemacht oder Gewinn in Stammkapital umgewandelt\..*nicht abgezogen/);
+  assert.doesNotMatch(gmbh("80000,00").hinweise.join("\n"), /Verlust gemacht/);
+});
+
+test("Älterer Abschluss: Nach einer Kapitalerhöhung aus Gewinn behauptet der Hinweis keinen Verlust", () => {
+  const e = rechne((d) => {
+    allein({ anteil: "45000,00" })(d);
+    stand({ jahresergebnis: "50000,00", vortrag: "10000,00", eigenkapital: "85000,00", frueher: "0,00", betrag: "20000,00" })(d);
+    // 20.000 des Gewinns wurden zu Stammkapital: aus 25.000 werden 45.000, das Eigenkapital bleibt 25.000 + 50.000 + 10.000 = 85.000
+    d.stammkapital = "45000,00";
+    Object.assign(d.abschluss, { jahr: 2024, festgestelltAm: "2025-06-02", spaeterAusgeschuettet: "0,00" });
+  });
+  // 45.000 + 50.000 + 10.000 − 85.000
+  assert.match(e.hinweise.join("\n"), /mindestens 20\.000,00 € Verlust gemacht oder Gewinn in Stammkapital umgewandelt\./);
+});
+
 test("Jeder Ausschluss bricht ab, und jede Frage braucht eine Antwort", () => {
   for (const feld of Object.keys(AUSSCHUETTUNG_AUSSCHLUESSE)) {
     bricht(() => rechne((d) => { d.ausschluss[feld] = true; }), /Nicht unterstützt/);

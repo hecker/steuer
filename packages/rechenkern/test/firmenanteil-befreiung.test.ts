@@ -52,6 +52,22 @@ test("Zugewinn nach einem Verstoß: Der Ausgleich wird neu gerechnet (Erlass vom
   assert.match(rechne(witwe(4_000_000, { ...geld(1_959_000), ...hausrat(41_000) }), verkauft).nachsteuer?.hinweise.join("\n") ?? "", /Steht im Bescheid weniger, ist die Nachsteuer höher/);
 });
 
+test("Bisher keine Steuer, aber Nachsteuer: Der Hinweis zur Rente steht da, und 0 € ist keine Obergrenze", () => {
+  // Frau, 65: 12 × 900 × 12,534 = 135.367,20. Vom Versorgungsfreibetrag bleiben 256.000 − 135.367 = 120.633
+  const rente = { ...erbfall("ehepartner"), versorgungsbezuege: true, versorgung: { geburtstag: "1960-03-01", geschlecht: "frau", renten: [{ was: "Rente", monatlich: "900,00", zusatzImJahr: "0,00", dauer: "lebenslang" }], einmalig: [], steuerpflichtig: false, aenderungSicher: false } };
+  // Vorher 225.000, unter dem Freibetrag. Nachher 2.000.000 − 500.000 − 120.633 = 1.379.367, abgerundet 1.379.300, 19 % = 262.067
+  const r = rechne(rente, verkauft);
+  assert.deepEqual([r.steuerCent, r.nachsteuer?.nachsteuerCent], [0, 26_206_700]);
+  assert.match(r.hinweise.join("\n"), /nicht abgezinst/);
+  assert.doesNotMatch(rechne(rente).hinweise.join("\n"), /nicht abgezinst/);
+
+  const z = rechne(witwe(2_041_000, hausrat(41_000)), verkauft);
+  assert.equal(z.steuerCent, 0);
+  assert.ok((z.nachsteuer?.nachsteuerCent ?? 0) > 0);
+  assert.match(z.nachsteuer?.hinweise.join("\n") ?? "", /Zugewinnausgleich ist neu gerechnet/);
+  assert.doesNotMatch(z.nachsteuer?.hinweise.join("\n") ?? "", /Obergrenze|Steht im Bescheid weniger/);
+});
+
 test("Zugewinn mit Hausrat und Firmenanteil: beides kürzt, der Hausrat bleibt als offen genannt", () => {
   // Frei 1.775.000 + 41.000. 2.000.000 mal 2.184.000 / 4.000.000 = 1.092.000
   const e = rechne(witwe(4_000_000, { ...geld(1_959_000), ...hausrat(41_000) }));

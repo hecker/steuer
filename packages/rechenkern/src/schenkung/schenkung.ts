@@ -365,7 +365,6 @@ function rechne(d: Schenkungsdatei, heute: Tag, korrektur: (Korrektur & { entlas
     steuerCent = 0;
   }
   hinweise.push(...auslandshinweise(d, anrechnung, fruehere.length > 0, steuerCent));
-  if (steuerCent > 0 && versorgungsrest.schritte.length > 0 && d.versorgung && d.versorgung.renten.length > 0) hinweise.push("Beginnt eine Rente erst nach dem Sterbevierteljahr oder später, ist das nicht abgezinst. R E 17 ErbStR nennt dafür keinen Abzug. Die Steuer kann dadurch etwas zu hoch sein.");
 
   const offeneEntlastung = firma !== null && firma.restCent > 0 && klasse !== 1 && !korrektur && auslegung === "hoch" && (d.pflege !== null || d.steuerUebernahme);
   const niedrigerCent = offeneEntlastung ? rechne({ ...d, firmenanteil: ohneVerstoss(d.firmenanteil) }, heute, null, "niedrig").steuerCent : steuerCent;
@@ -374,9 +373,10 @@ function rechne(d: Schenkungsdatei, heute: Tag, korrektur: (Korrektur & { entlas
   }
   const nachsteuer = folge ? rechneNachsteuer(d, heute, folge, { steuerCent, entlastungCent }) : null;
 
-  if (nachsteuer && d.zugewinn && (nichtAbgezogen > 0 || (gegenstaende?.befreitCent ?? 0) > 0)) nachsteuer.hinweise.push("Auch der Zugewinnausgleich ist neu gerechnet. Die bisherige Steuer hier ist eine Obergrenze. Steht im Bescheid weniger, ist die Nachsteuer höher. Zieh dafür den Betrag aus dem Bescheid von der neuen Steuer ab.");
+  if (nachsteuer && d.zugewinn && (nichtAbgezogen > 0 || (gegenstaende?.befreitCent ?? 0) > 0)) nachsteuer.hinweise.push(`Auch der Zugewinnausgleich ist neu gerechnet.${steuerCent > 0 ? " Die bisherige Steuer hier ist eine Obergrenze. Steht im Bescheid weniger, ist die Nachsteuer höher. Zieh dafür den Betrag aus dem Bescheid von der neuen Steuer ab." : ""}`);
   hinweise.push(...zumZugewinn(Math.max(steuerCent, nachsteuer?.neueSteuerCent ?? 0)));
   const mitNachsteuer = (nachsteuer?.nachsteuerCent ?? 0) > 0;
+  if ((steuerCent > 0 || mitNachsteuer) && versorgungsrest.schritte.length > 0 && d.versorgung && d.versorgung.renten.length > 0) hinweise.push("Beginnt eine Rente erst nach dem Sterbevierteljahr oder später, ist das nicht abgezinst. R E 17 ErbStR nennt dafür keinen Abzug. Die Steuer kann dadurch etwas zu hoch sein.");
   if (d.verhaeltnis === "ehepartner" && d.art === "erbfall" && (steuerCent > 0 || mitNachsteuer) && !d.zugewinn) hinweise.push(`Ohne Ehevertrag ist meist ein Teil als Zugewinnausgleich steuerfrei (§ 5 ErbStG). Der ist hier nicht abgezogen. Die Steuer ist dann eine Obergrenze.${mitNachsteuer ? " Das gilt auch für die neue Steuer nach dem Verstoß. Die Nachsteuer kann deshalb viel niedriger sein, auch null." : ""} Mit dem Abschnitt „zugewinn“ rechnet das Programm ihn${d.ausland?.steuern.length ? ", aber nicht zusammen mit Steuer aus dem Ausland" : ""}.`);
   if (d.pflege) hinweise.push("Den Freibetrag für Pflege gibt es nur, soweit das Geschenk oder Erbe ein angemessener Lohn dafür ist. Das entscheidet das Finanzamt. Sammle Nachweise: Pflegegrad oder Attest, Art und Dauer der Hilfe.");
   const ohneGeschenkbefreiungCent = d.positionen.some((p) => p.steuerfrei) ? rechne({ ...d, firmenanteil: ohneVerstoss(d.firmenanteil), positionen: d.positionen.map((p) => ({ ...p, steuerfrei: null })) }, heute).steuerCent : null;

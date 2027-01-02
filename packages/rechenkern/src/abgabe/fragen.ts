@@ -49,11 +49,12 @@ const THEMEN: Readonly<Record<string, readonly string[]>> = {
   geldanlage: [KRYPTO_FORMAT, ANLAGE_KAP_FORMAT], vermietung: [VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT], immobilienverkauf: [IMMOBILIENVERKAUF_FORMAT], anteilstausch: [ANTEILSTAUSCH_FORMAT], liquidation: [LIQUIDATION_FORMAT], feststellung: [FESTSTELLUNG_FORMAT],
 };
 
-/** Gehört die Liste zu dem, was abgegeben wird? Nur ein anderes Jahr oder ein bekanntes anderes Thema schließt sie aus. */
-export function fragenBetreffen(name: string, jahr: number | null, formate: ReadonlySet<string>): boolean {
+/** Gehört die Liste zu dem, was abgegeben wird? Nur ein anderes Jahr oder ein bekanntes anderes Thema schließt sie aus. `mitDepot`: eine Holding mit Aktien, Fonds oder Krypto. */
+export function fragenBetreffen(name: string, jahr: number | null, formate: ReadonlySet<string>, mitDepot = false): boolean {
   const zusatz = /^offene-punkte-(.+)\.md$/i.exec(name)?.[1]?.toLowerCase();
   if (zusatz === undefined) return true;
   if (/^\d{4}$/.test(zusatz)) return jahr === null || Number(zusatz) === jahr;
   const thema = Object.hasOwn(THEMEN, zusatz) ? THEMEN[zusatz] : undefined;
+  if (mitDepot && zusatz === "geldanlage") return true;
   return thema === undefined || thema.some((f) => formate.has(f));
 }

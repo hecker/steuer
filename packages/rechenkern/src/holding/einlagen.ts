@@ -91,13 +91,16 @@ export function bucheEinlagen(j: Journal, e: Einlagen | null, jahr: number): voi
 export const NUR_SUMME = "Das Programm prüft nur die Summe der Einzahlungen. Bei einer GmbH muss vor der Anmeldung beim Handelsregister aber auf jeden einzelnen Geschäftsanteil ein Viertel gezahlt sein (§ 7 Abs. 2 GmbHG). Seht nach, ob das bei allen Gesellschaftern stimmt.";
 
 /** Was der Mensch zu offenem oder spät gezahltem Stammkapital wissen muss. `quelle`: woher die Einzahlungen dieses Jahres kommen. */
-export function einlagenhinweise(s: Einlagenstand, quelle: Gruendung | Einlagen | null, holding: boolean): string[] {
+export function einlagenhinweise(s: Einlagenstand, quelle: Gruendung | Einlagen | null, holding: boolean, allein = false): string[] {
   const offen = s.forderung + s.nichtEingefordert;
   // Im Gründungsjahr ist eine Zahlung bis zur Eintragung der normale Ablauf, nach mehr als einem Monat aber nicht mehr sicher pünktlich. Den Monat haben wir gewählt.
   const ab = quelle && "eintragung" in quelle ? frueherer(quelle.eintragung, plusMonate(quelle.vertrag, 1)) : "";
   const zinsen = s.forderung > 0 || (quelle?.einzahlungen.some((z) => z.datum > ab) ?? false)
     ? ["Kam oder kommt eingefordertes Stammkapital zu spät, schulden die Gesellschafter dafür Zinsen (§ 20 GmbHG). Sie erhöhen Gewinn und Steuern. Das Programm rechnet sie nicht."] : [];
-  if (offen === 0) return zinsen;
+  // Im Gründungsjahr prüft das Programm die Zahlungen je Person, hier kennt es nur die Summe.
+  const schenkung = !allein && quelle && !("eintragung" in quelle) && quelle.einzahlungen.length > 0
+    ? ["Gibt es mehrere Gesellschafter, prüft, wer die Einzahlungen geleistet hat. Zahlt jemand mehr als seinen Teil, kann das eine Schenkung an die anderen sein (§ 7 Abs. 8 ErbStG)."] : [];
+  if (offen === 0) return [...zinsen, ...schenkung];
   return [
     [
       `Vom Stammkapital sind am 31.12. ${alsText(offen)} offen.`,
@@ -106,6 +109,7 @@ export function einlagenhinweise(s: Einlagenstand, quelle: Gruendung | Einlagen 
       "Die Gesellschafter schulden das Geld weiter. Der offene Betrag selbst ändert Gewinn und Steuern nicht. In der Datei für das nächste Jahr gehört dazu der Abschnitt „einlagen“.",
     ].join(" "),
     ...zinsen,
+    ...schenkung,
     ...(quelle && "eintragung" in quelle ? [] : [NUR_SUMME]),
     ...(s.nichtEingefordert > 0 ? [`Ausschütten rechnet dieses Programm nur, wenn danach Rücklagen und Gewinnvortrag noch mindestens ${alsText(s.nichtEingefordert)} betragen, so viel wie am Anfang des Jahres nicht eingefordert ist.${holding ? " Der verfügbare Gewinn im Ergebnis ist der Gewinn laut Bilanz, ohne diese Grenze." : ""}`] : []),
   ];

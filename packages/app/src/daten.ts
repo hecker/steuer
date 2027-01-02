@@ -374,7 +374,7 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
     } catch (fehler) {
       fragen = [{ text: fehler instanceof Lesefehler ? fehler.message : "Die Datei lässt sich nicht lesen.", quelle: pfad }];
     }
-    const passend = dateien.filter((d) => d.art !== "kaputt" && ordnerVon(d.pfad) === ordnerVon(pfad) && fragenBetreffen(name, d.jahr, new Set([FORMATE[d.art]])));
+    const passend = dateien.filter((d) => d.art !== "kaputt" && ordnerVon(d.pfad) === ordnerVon(pfad) && fragenBetreffen(name, d.jahr, new Set([FORMATE[d.art]]), d.art === "holding" && d.abschluss.depot !== null));
     for (const d of passend) if (d.art !== "kaputt") d.fragen.push(...fragen);
     if (passend.length === 0) fragenOhneDatei.push(...fragen);
   }

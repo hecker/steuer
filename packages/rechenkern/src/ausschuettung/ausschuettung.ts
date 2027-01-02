@@ -144,7 +144,13 @@ function schritte(d: Ausschuettungsdatei, a: KapitalertragsteuerAnmeldung, abfra
 /** später ausgezahlt als beschlossen: ändert die Steuer nicht */
 const spaeter = (d: Ausschuettungsdatei): boolean => d.ausgezahltAm !== null && d.ausgezahltAm !== d.auszahlungAm;
 
+/** Verlust nach dem Abschluss, soweit er feststeht. Bei einer UG nennt ihn die Datei, sonst zeigt ihn das Eigenkapital. */
+function spaetererVerlust({ stammkapital, abschluss: a, vorjahresende: v }: Ausschuettungsdatei): Cent {
+  return Math.max(a.spaetererVerlust, stammkapital - v.nichtEingefordert + a.jahresergebnis + a.vortrag - a.spaeterAusgeschuettet - v.eigenkapital, 0);
+}
+
 function sammleHinweise(d: Ausschuettungsdatei, a: KapitalertragsteuerAnmeldung, verwendet: Cent, heute: Tag): string[] {
+  const verlust = spaetererVerlust(d);
   const feiertag = landesfeiertage(jahrVon(a.faelligAm)).get(a.faelligAm);
   return [
     ...(d.gesellschafter.some((g) => g.kirchenabfrage === "offen") ? ["Vorläufig: Bei mindestens einem Gesellschafter fehlt die Abfrage der Kirchensteuer. Gerechnet ist ohne."] : []),
@@ -156,6 +162,7 @@ function sammleHinweise(d: Ausschuettungsdatei, a: KapitalertragsteuerAnmeldung,
     "Die Steuer wird auch abgezogen, wenn ein Gesellschafter das Teileinkünfteverfahren nutzt oder selbst eine GmbH ist. Ein Freistellungsauftrag gilt bei der eigenen GmbH nicht.",
     "Behält die Gesellschaft zu wenig ein oder führt sie zu spät ab, haftet sie dafür (§ 44 Abs. 5 EStG).",
     ...(d.vorjahresende.nichtEingefordert > 0 ? [`${alsText(d.vorjahresende.nichtEingefordert)} vom Stammkapital waren am 31.12.${jahrVon(d.auszahlungAm) - 1} nicht eingefordert. Hat die Gesellschaft seitdem Verlust gemacht, kann die Auszahlung das Stammkapital angreifen (§ 30 Abs. 1 GmbHG). Das sieht das Programm hier nicht, erst der Abschluss prüft es. Schaut vorher auf die aktuellen Zahlen.`] : []),
+    ...(verlust > 0 ? [`Seit dem Abschluss ${d.abschluss.jahr} hat die Gesellschaft mindestens ${alsText(verlust)} Verlust gemacht${d.abschluss.spaetererVerlust < verlust ? " oder Gewinn in Stammkapital umgewandelt" : ""}. Der neue Vortrag hier und im Beschluss zeigt den Stand dieses Abschlusses, der Betrag ist darin nicht abgezogen. In der nächsten Bilanz steht deshalb weniger.`] : []),
     ...(verwendet > 0 ? ["Vergleiche das Einlagekonto mit dem letzten Feststellungsbescheid, bevor du bescheinigst. Ist in der Bescheinigung zu wenig Einlagenrückgewähr genannt, lässt sich das nicht mehr ändern. Ist zu viel genannt, haftet die Gesellschaft für die Steuer (§ 27 Abs. 5 KStG). Gib die Bescheinigung gleich nach der Auszahlung aus."] : []),
     ...(d.vorjahresende.einlagekonto > 0 && verwendet === 0 ? ["Das Einlagekonto bleibt, wie es ist: Zuerst gilt immer der Gewinn als ausgeschüttet (§ 27 Abs. 1 Satz 3 KStG). Die Gesellschafter können das nicht anders wählen."] : []),
     ...(d.gesellschafter.some((g) => g.privat !== null) ? ["Der private Vergleich rechnet nur mit deinen Angaben. Er ist keine Empfehlung. Das Finanzamt rundet anders, kleine Abweichungen sind normal.", ...weitergeltenderTarif(jahrVon(d.auszahlungAm)).hinweise] : []),

@@ -229,7 +229,6 @@ function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | nu
   };
 }
 
-/** Rechnet einmal mit dem Rechenweg des Formats. Was dort abbricht, bricht auch hier ab. */
 /** Für steuerfreie Miete aus dem Ausland gibt es keine Anlage V. Der Titel darf sie dann nicht nennen. */
 function fuerVermietung(jahr: number, objekte: readonly Pick<AnlageV, "objekt" | "ausland">[], titel: string, ergebnis: unknown): Vorhaben {
   const mit = objekte.filter((o) => o.ausland === null || o.ausland.folge === "steuerpflichtig");
@@ -310,7 +309,7 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
     }
     case SCHENKUNG_FORMAT: {
       const r = berechneSchenkung(haupt.text, e.heute);
-      return { was: "Anzeige einer Schenkung oder Erbschaft", jahr: null, zeit: null, frist: null, ergebnisse: [r], hinweise: ["Die Frist für die Anzeige zeigt „pnpm steuern schenkung“."] };
+      return { was: "Anzeige einer Schenkung oder Erbschaft", jahr: null, zeit: null, frist: null, ergebnisse: [r], offen: r.art === "schenkung" && r.am > e.heute ? [`Die Schenkung ist erst geplant, für den ${tagAlsText(r.am)}.`] : [], hinweise: ["Die Frist für die Anzeige zeigt „pnpm steuern schenkung“."] };
     }
     default: {
       const r = berechneAuskunft(haupt.text, e.heute);
@@ -354,7 +353,8 @@ export function pruefeAbgabe(e: Abgabeeingabe): Abgabepruefung {
   if (verdacht.length > 0) hinweise.push(`Das klingt nach einer Schätzung, ist aber nicht unter „schaetzungen“ markiert: ${verdacht.join("; ")}. Ist die Zahl geschätzt, markier sie.`);
 
   const formate = new Set(dateien.map((d) => d.format));
-  const listen = e.fragen.map((f) => ({ name: f.name, fragen: leseFragen(f.text), zaehlt: fragenBetreffen(f.name.split("/").at(-1) ?? f.name, vorhaben.jahr, formate) }));
+  const mitDepot = vorhaben.ergebnisse.some((r) => istObjekt(r) && r["art"] === "holding" && r["depot"] !== null);
+  const listen = e.fragen.map((f) => ({ name: f.name, fragen: leseFragen(f.text), zaehlt: fragenBetreffen(f.name.split("/").at(-1) ?? f.name, vorhaben.jahr, formate, mitDepot) }));
   for (const l of listen) {
     if (l.zaehlt) for (const frage of l.fragen) melde("frage", `${frage} (${l.name})`, frageAb(frage));
     else if (l.fragen.length > 0) hinweise.push(`In „${l.name}“ ${l.fragen.length === 1 ? "steht 1 offene Frage" : `stehen ${l.fragen.length} offene Fragen`} zu einem anderen Jahr oder Thema. Das zählt hier nicht.`);

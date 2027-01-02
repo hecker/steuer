@@ -585,7 +585,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
     hinweise: [
       ...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, merk.ganzVorGewerbesteuer, merk.kostenAbGewerbesteuer, rechtsform, "beim Vorgang als „zeitraum“") : []),
       ...(gruendungskosten?.hinweise ?? []),
-      ...einlagenhinweise(stand, g ?? h.einlagen, true),
+      ...einlagenhinweise(stand, g ?? h.einlagen, true, h.gesellschaft.gesellschafter.length === 1),
       ...kapitalhinweise,
       ...(h.vorgaenge.some((v) => v.art === "kosten") ? [textpruefungHinweis("als „nebenleistung“ an den Vorgang", "zu „steuerzahlung“", "nicht-abziehbar")] : []),
       ...umsatzsteuerHinweise(h, umsatzsteuer, merk.umsatzsteuer),

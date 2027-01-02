@@ -29,7 +29,14 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
   - **Ganzes Jahr ohne `--zeitraum`:** Lässt sich die EÜR nicht rechnen, kommt ein Nein. Fehlt nur die Jahreserklärung oder die Zusammenfassende Meldung, steht das mit dem Grund da.
   - Anmeldung und Aufgabe eines Betriebs stehen jetzt klar als nicht geprüft in den Grenzen.
   - In `--json` heißen die offenen Rechtsfragen bei `offenlegung` jetzt `offeneRechtsfragen` statt `offen`.
-
+  - **Geplante Schenkung:** Liegt der Tag in der Zukunft, kommt ein Nein, wie beim geplanten Verkauf einer Immobilie.
+  - **Holding mit Depot:** Offene Fragen in `offene-punkte-geldanlage.md` halten jetzt auch sie auf.
+- **Fehlende oder falsche Hinweise ergänzt.** Die Steuern ändern sich nicht:
+  - **`schenkung`:** Entsteht erst durch die Nachsteuer eine Steuer, fehlte der Hinweis zur nicht abgezinsten Rente. War die bisherige Steuer 0 €, nannte das Programm sie trotzdem eine Obergrenze
+  - **`ausschuettung` aus einem älteren Abschluss:** Zeigen die Angaben einen späteren Verlust oder in Stammkapital umgewandelten Gewinn, steht jetzt da, dass der Betrag im neuen Vortrag nicht abgezogen ist
+  - **Stammkapital nach dem Gründungsjahr eingezahlt:** `holding` und `gmbh` weisen darauf hin, dass es eine Schenkung sein kann, wenn jemand mehr als seinen Teil zahlt (§ 7 Abs. 8 ErbStG)
+  - **`auszahlungsvergleich`:** Ohne Zuschlag für Kinderlose und ohne Kinder unter 25 fragt das Programm nach, ob das stimmt
+- **Anlage KAP-INV, Nebenrechnung zur Vorabpauschale:** Kürzung (Zeile 42) und Ergebnis je Anteil wurden einzeln gerundet und passten manchmal um 0,0001 € nicht zum Zwischenergebnis. Jetzt geht die Rechnung auf. Der Betrag der Vorabpauschale war richtig und bleibt gleich
 - **Fehler in der Anlage V: 15-%-Grenze nach dem Kauf.** Betroffen sind nur Stände nach 0.1.0. Zwei Fälle zogen Reparaturen still sofort ab, obwohl sie nur über die Abschreibung zählen. Hast du in den ersten drei Jahren nach dem Kauf modernisiert oder repariert, rechne neu:
   - Arbeiten, die die Wohnung deutlich besser machen, fehlten in der Grenze. Beispiel: 20.000 € netto für Bad, Heizung und Fenster und 10.000 € für den Maler bei einem Gebäude für 160.000 € ergaben 5.976 € Verlust statt 5.686 € Überschuss. Jetzt bricht das Programm ab und nennt die betroffenen Arbeiten. `nachtraeglicheKosten` brauchen dafür `erweiterung` und, wenn nichts größer wurde, `leistung` und `netto`.
   - Früher verteilte Reparaturen unter `erhaltungFrueher` zählten nicht mit. Jetzt fragt das Programm nach `netto`. Stehen sie schon unter `weitereArbeiten`, nimm sie dort heraus.
