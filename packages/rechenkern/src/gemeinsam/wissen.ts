@@ -40,6 +40,7 @@ import auszahlungsvergleich2027 from "../../wissen/2027/auszahlungsvergleich.jso
 import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
 import immobilienvergleich2027 from "../../wissen/2027/immobilienvergleich.json" with { type: "json" };
 import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
+import wege2027 from "../../wissen/2027/wege.json" with { type: "json" };
 import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
 import fahrzeug2027 from "../../wissen/2027/fahrzeug.json" with { type: "json" };
@@ -229,6 +230,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   aufgabe2026,
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
   lohn2027, lohnsteuer2026, lohnsteuer2027,
+  // Nur für die Übersicht der Regeln, gerechnet wird damit nicht.
+  wege2027,
   pruefung2027,
   // § 6 AStG gilt seit 2022 unverändert. 2025 steht allein, weil nur dafür die Formularzeilen belegt sind.
   wegzug2025, { ...wegzug2027, jahr: 2026 }, wegzug2027,

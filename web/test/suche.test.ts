@@ -50,6 +50,19 @@ test('Seiten, Verweise, strukturierte Daten und Markdown passen zusammen', async
     expect(art('BreadcrumbList').map((b) => b.itemListElement.map((l: any) => [l.position, l.item])), `${pfad}: Brotkrumen`).toEqual(
       oben ? [[[1, WEBSITE + oben], [2, WEBSITE + pfad]]] : [],
     )
+    // Nur die Startseite gibt es auf Englisch, und nur beide zusammen nennen die andere Sprache.
+    const englisch = pfad === '/en'
+    expect(finde(html, /<html lang="(.*?)"/g), pfad).toEqual([englisch ? 'en' : 'de'])
+    expect(finde(html, /property="og:locale" content="(.*?)"/g), pfad).toEqual([englisch ? 'en_US' : 'de_DE'])
+    expect([...html.matchAll(/rel="alternate" hreflang="(.*?)" href="(.*?)"/g)].map((m) => [m[1], m[2]]), pfad).toEqual(
+      englisch || pfad === '/' ? [['de', `${WEBSITE}/`], ['en', `${WEBSITE}/en`], ['x-default', `${WEBSITE}/`]] : [],
+    )
+    if (englisch) {
+      expect(art('WebPage')).toMatchObject([{ inLanguage: 'en', url: WEBSITE + pfad }])
+      for (const [link, ziel] of [...html.matchAll(/<a\b[^>]*?href="(\/[^"]*)"[^>]*>/g)].map((m) => [m[0], m[1]!] as const))
+        if (!ziel.startsWith('/en')) expect(link, 'Link zu einer deutschen Seite').toContain('hreflang="de"')
+      expect(llms, 'llms.txt').toContain(`${WEBSITE}/en.md`)
+    }
     if (pfad === '/') {
       const [programm] = art('SoftwareApplication')
       const sichtbar = /<main[\s\S]*<\/main>/.exec(html)![0]
