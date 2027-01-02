@@ -5,6 +5,7 @@ import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
 import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
 import { AUSZAHLUNG_AUSSCHLUESSE, AUSZAHLUNG_NICHT_UNTERSTUETZT } from "./auszahlungsvergleich/format.ts";
 import { FEWO_VERGLEICH_AUSSCHLUESSE, FEWO_VERGLEICH_NICHT_UNTERSTUETZT } from "./ferienwohnungsvergleich/format.ts";
+import { PROJEKT_AUSSCHLUESSE, PROJEKT_NICHT_UNTERSTUETZT, VORHANDENE_AUSSCHLUESSE } from "./projektvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, IMMOBILIEN_NICHT_UNTERSTUETZT } from "./immobilienvergleich/format.ts";
 import { AKTIEN_DEUTSCH_AUSSCHLUESSE, AKTIEN_IMMER_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_AUSSCHLUESSE, ANLAGE_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
@@ -381,6 +382,14 @@ export const umfang = (): readonly Umfang[] => [
       `Nur bei Fonds: ${ANLAGE_AUSSCHLUESSE.aktienfonds.besondererFonds}`,
       `Nur bei Bitcoin: ${ANLAGE_AUSSCHLUESSE.bitcoin.andereKryptovorgaenge}`,
     ],
+  },
+  {
+    id: "projektvergleich",
+    titel: "Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder vorhandene GmbH im Vergleich, mit Annahmen",
+    fuerWen: "Einzelne Personen, auch mit Job und gemeinsamer Steuererklärung, die ein neues Projekt allein starten",
+    jahre: unterstuetzteJahre("projektvergleich"),
+    nichtUnterstuetzt: PROJEKT_NICHT_UNTERSTUETZT,
+    ausschluesse: [...Object.values(PROJEKT_AUSSCHLUESSE), ...Object.values(VORHANDENE_AUSSCHLUESSE).map((x) => `Nur bei einer vorhandenen GmbH oder UG: ${x}`)],
   },
   {
     id: "immobilienvergleich",

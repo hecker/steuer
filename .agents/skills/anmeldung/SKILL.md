@@ -36,7 +36,7 @@ Besonders wichtig bei GmbH und UG: **Hat jemand vorher schon allein gearbeitet, 
 
 Frag einzeln, nicht alles auf einmal:
 
-- Was machst du genau? Allein, als GmbH oder als UG?
+- Was machst du genau? Allein, als GmbH oder als UG? Steht das noch nicht fest, hilft vorher `.agents/skills/neues-projekt/SKILL.md`.
 - Wann hast du angefangen? Auch Vorbereitungen zählen, z. B. Räume, Ware oder Werkzeug.
 - GmbH und UG: Wann war der Notartermin? Steht die Gesellschaft schon im Handelsregister?
 - Was erwartest du an Umsatz und Gewinn bis Jahresende und im nächsten Jahr?

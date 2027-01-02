@@ -23,13 +23,22 @@ export interface Verlustverrechnung {
   rest: Cent;
 }
 
+/** Mindestbesteuerung: bis zum Sockel voll, darüber nur zu einem Teil */
+const begrenzt = (gewinn: Cent, sockel: Cent, darueber: number): Cent => (gewinn <= sockel ? gewinn : sockel + abgerundet(gewinn - sockel, darueber, 1));
+
 /** Was vom Gewinn höchstens abgezogen werden darf, wenn genug Verlust da ist */
 export function hoechsterAbzug(steuer: Verluststeuer, gewinn: Cent, jahr: number, zusammen = false): Cent {
   if (gewinn <= 0) return 0;
   const [thema, sockelname, anteil] = VORTRAG[steuer];
   const w = ladeWissen(thema, jahr);
-  const sockel = w.wert(sockelname) * (zusammen ? 2 : 1);
-  return gewinn <= sockel ? gewinn : sockel + abgerundet(gewinn - sockel, w.wert(anteil), 1);
+  return begrenzt(gewinn, w.wert(sockelname) * (zusammen ? 2 : 1), w.wert(anteil));
+}
+
+/** Verlustvortrag mit eigenem Sockel und Prozentsatz, für spätere Jahre mit anderen Werten als im Wissen des Startjahres */
+export function verrechneVerlust(gewinn: Cent, vortrag: Cent, sockel: Cent, darueber: number): Verlustverrechnung {
+  if (gewinn <= 0) return { abzug: 0, rest: vortrag - gewinn };
+  const abzug = Math.min(vortrag, begrenzt(gewinn, sockel, darueber));
+  return { abzug, rest: vortrag - abzug };
 }
 
 /**

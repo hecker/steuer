@@ -33,6 +33,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot, dort auch ETFs und Fonds (Anlage KAP-INV) | `.agents/skills/anlage-kap/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
 | Belege ablegen, nummerieren, mit Buchungen und Konto verbinden, fehlende Belege finden | `.agents/skills/belegablage/SKILL.md` |
+| Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder vorhandene GmbH, auch neben dem Job | `.agents/skills/neues-projekt/SKILL.md` |
 | Vermietete Immobilie vor dem Kauf: privat, in der Holding oder in einer eigenen GmbH | `.agents/skills/immobilienvergleich/SKILL.md` |
 | Ferienwohnung privat, in einer GbR, einer UG oder GmbH, vor dem Kauf oder wenn sie schon dir gehört: Vergleich bis zum Verkauf | `.agents/skills/ferienwohnungsvergleich/SKILL.md` |
 | Private Geldanlage: Krypto, Aktien, ETFs oder Bitcoin privat oder in der Holding, Altersvorsorgedepot | `.agents/skills/geldanlage/SKILL.md` |
@@ -164,6 +165,8 @@ pnpm steuern immobilienkauf beispiel/immobilienkauf-gemischt-2027.json  # Haus m
 pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026         # auch --json
 pnpm steuern aktienvergleich beispiel/aktienvergleich-2027.json   # auch --json
 pnpm steuern auszahlungsvergleich beispiel/auszahlungsvergleich-2027.json  # auch --json
+pnpm steuern projektvergleich beispiel/projektvergleich-2027.json  # neues Projekt neben dem Job, auch --json
+pnpm steuern projektvergleich beispiel/projektvergleich-verlust-2027.json  # mit altem Verlust in einer vorhandenen GmbH
 pnpm steuern immobilienvergleich beispiel/immobilienvergleich-2027.json  # auch --json
 pnpm steuern ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-2027.json  # Kauf einer Ferienwohnung, mit Kippgrenze, auch --json
 pnpm steuern ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-bestand-2027.json  # die Wohnung gehört schon dir

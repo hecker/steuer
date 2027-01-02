@@ -38,6 +38,7 @@
 | **Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze** | Privatpersonen mit Haus, Wohnung oder Grundstück in Deutschland, allein oder gemeinsam mit dem Ehepartner, auch nach Schenkung, Erbschaft oder Entnahme aus dem Betrieb | 2025, 2026, 2027 |
 | **Zugewinnausgleich zu Lebzeiten: Anspruch, Schenkungsteuer, angerechnete Geschenke, Zahlung mit Immobilie oder GmbH-Anteilen** | Eheleute in der deutschen Zugewinngemeinschaft, bei Wechsel in die Gütertrennung oder Scheidung | 2025, 2026, 2027 |
 | **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
+| **Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder vorhandene GmbH im Vergleich, mit Annahmen** | Einzelne Personen, auch mit Job und gemeinsamer Steuererklärung, die ein neues Projekt allein starten | 2027 |
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Ferienwohnung privat, in einer GbR, einer UG oder GmbH: Vergleich bis zum Verkauf mit Kippgrenze, mit Annahmen** | Privatpersonen mit einer ganzen Ferienwohnung in Deutschland, vor dem Kauf oder wenn sie ihnen schon gehört | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
@@ -991,6 +992,49 @@
 
 </details>
 
+**Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder vorhandene GmbH im Vergleich, mit Annahmen**
+
+- Welcher Weg der richtige ist. Das Programm zeigt, was mit deinen Annahmen übrig bleibt, und empfiehlt nichts
+- Kranken- und Pflegeversicherung genau. Für freiwillig gesetzlich Versicherte schätzt das Programm sie mit deinen Angaben, sonst steht beim Ergebnis, was fehlt
+- Rentenversicherung auf den Verdienst aus dem Projekt
+- Ein Gehalt als Geschäftsführer, auf das Sozialversicherung anfällt
+- Ob ein Gehalt oder eine Rechnung an die eigene Firma angemessen ist. Das entscheidet das Finanzamt im Einzelfall
+- Ob ein freier Beruf oder ein Gewerbe vorliegt und ob das Finanzamt Anlaufverluste anerkennt
+- Verlustrücktrag in frühere Jahre. Gerechnet ist, dass du und die Firma darauf verzichten und der Verlust in spätere Jahre geht. Ob der Rücktrag mehr spart, zeigt der Skill „verluste“
+- Altersentlastungsbetrag, der durch den Verdienst aus dem Projekt dazukommt
+- Umsatzsteuer. Alle Beträge sind ohne Umsatzsteuer
+- Zinsen oder Gewinne auf Geld, das in der Firma bleibt
+- Steuerermäßigungen, z. B. für Handwerker, Hilfe im Haushalt oder Parteispenden, und der Härteausgleich bei kleinen Nebeneinkünften neben Lohn
+- Begünstigter Steuersatz für Gewinne, die in einem Einzelunternehmen bleiben (§ 34a EStG)
+- Verkauf des Projekts ab 55 Jahren oder bei dauernder Berufsunfähigkeit (§ 16 Abs. 4 und § 34 Abs. 3 EStG)
+- Steuern, die ein Verlust erst nach den gerechneten Jahren spart
+- Der spätere Wechsel vom Einzelunternehmen in eine GmbH und das Einbringen von Anteilen in eine Holding. Dafür gibt es die Skills „einbringung“ und „anteilstausch“
+- GbR, KG und andere Personengesellschaften
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du oder dein Ehepartner zahlen Kirchensteuer.
+- Für ein Kind gibt es nicht das ganze Jahr Kindergeld, es lebt im Ausland, oder Freibeträge für Kinder wurden zwischen den Eltern übertragen.
+- Dein Ehepartner hat einen Betrieb oder freien Beruf, du hast davon schon mehr als einen, oder jemand von euch hat einen Anteil an einer GbR oder KG. Genau ein eigener Betrieb geht, er steht unter „vorhandenerBetrieb“.
+- Ohne das Projekt gibt es bei dir oder deinem Ehepartner eine Einkunftsart mit Verlust, z. B. aus Vermietung, oder einen Verlust aus früheren Jahren.
+- Es gibt andere Zinsen, Dividenden oder Gewinne aus Geldanlagen über dem Sparer-Pauschbetrag, oder dafür gilt schon ein Antrag auf den persönlichen Steuersatz.
+- Es gibt Elterngeld, Arbeitslosengeld, Krankengeld, eine Abfindung oder andere Einkünfte mit besonderem Steuersatz.
+- Du, dein Ehepartner oder eine der Firmen wohnen oder sitzen nicht in Deutschland, ein Umzug ist geplant, oder das Projekt hat Mitarbeiter oder Räume im Ausland.
+- Das Projekt soll oder kann auf Dauer keinen Gewinn bringen, oder es ist eher ein Hobby. Dann zählen seine Verluste nicht.
+- Der Verlust unterliegt einer Sonderregel, z. B. Termingeschäfte, gewerbliche Tierzucht oder ein Steuersparmodell (§ 15 Abs. 4 und § 15b EStG).
+- An dem Projekt oder der neuen Firma sollen auch andere beteiligt sein, oder die Holding gehört nicht allein dir.
+- Eine der Firmen zahlt Zinsen, Mieten, Leasing und Lizenzen, die für die Gewerbesteuer zusammen über 200.000 € im Jahr zählen, oder hat eigene Immobilien oder Beteiligungen mit Erträgen. Anteile der Holding an diesen Firmen zählen nicht.
+- Ein Geschäftsjahr ist nicht das Kalenderjahr, es gibt einen Gewinnabführungsvertrag, oder Gewinne für Körperschaftsteuer und Gewerbesteuer weichen sonst voneinander ab.
+- In das Projekt kommt etwas Wertvolles, das es schon gibt, z. B. ein laufender Betrieb, Software, Marken, Maschinen oder Räume von dir.
+- Nur bei einer vorhandenen GmbH oder UG: Seit dem Jahr, in dem der älteste Verlust entstand, sind innerhalb von fünf Jahren mehr als 50 % der Anteile oder Stimmen auf neue Gesellschafter übergegangen, auch über eine Kapitalerhöhung oder eine Firma darüber, oder das ist geplant.
+- Nur bei einer vorhandenen GmbH oder UG: Für den alten Verlust wurde ein Antrag nach § 8d KStG gestellt. Ein zusätzlicher Geschäftsbetrieb lässt ihn dann untergehen.
+- Nur bei einer vorhandenen GmbH oder UG: Die Gesellschafter bekommen den Gewinn nicht genau nach ihren Anteilen, oder die GmbH hält eigene Anteile.
+- Nur bei einer vorhandenen GmbH oder UG: Die GmbH kann vielleicht nicht alles bezahlen, ist vielleicht überschuldet, oder ihr Vermögen deckt das Stammkapital nicht und sie soll trotzdem ausschütten.
+- Nur bei einer vorhandenen GmbH oder UG: Die GmbH hat mehr Verlust als Stammkapital, und deine Holding hat ihr Geld geliehen.
+- Nur bei einer vorhandenen GmbH oder UG: Ein Darlehen an die GmbH wird nur aus künftigen Gewinnen zurückgezahlt, oder jemand hat darauf verzichtet, bis es ihr besser geht (§ 5 Abs. 2a EStG). Die Rückzahlung oder das Wiederaufleben kann dann Steuern auslösen.
+
+</details>
+
 **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen**
 
 - Kauf im Lauf des Jahres. Das Programm rechnet nur mit ganzen Jahren ab dem 1. Januar
@@ -1716,7 +1760,7 @@
 - Prüfen, ob die genannten Dateien vollständig sind. Das Programm sieht nur, ob es sie gibt
 - Entscheiden, ob deine Einkommensteuererklärung Pflicht ist. Das steht in der Akte, das Programm fragt nur nach, wenn andere Einkünfte dagegen sprechen
 - Weitere Anlagen zur Einkommensteuer, z. B. für Kinder, Vorsorge oder Riester. Danach fragt der Skill „einkommensteuer“
-- Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“
+- Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“. Welcher Weg wie viel übrig lässt, vergleicht vorher der Skill „neues-projekt“
 - Steuer aus einem Verlust in anderen Jahren, Wechsel vom Einzelunternehmen in eine GmbH, Darlehen, auf die jemand verzichtet oder die ausfallen. Dafür gibt es die Skills „verluste“, „einbringung“ und „darlehenskrise“
 - Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen
 - Jahre vor 2025 und nach 2027. Alte Fristen lassen sich unter „weitere“ selbst eintragen
