@@ -83,6 +83,7 @@ export function leseAktienvergleich(inhalt: string): Aktienvergleichsdatei {
   h.unbekannteFelder();
   const freierPauschbetrag = l.positiv("freierPauschbetrag");
   if (freierPauschbetrag > wissen.wert("sparerPauschbetrag")) l.melde(`„freierPauschbetrag“ darf höchstens ${alsText(wissen.wert("sparerPauschbetrag"))} sein. Gemeint ist der Teil einer Person, den andere Geldanlagen nicht brauchen.`);
+  const steuersatzVerlust = l.hat("steuersatzVerlust") ? l.prozent("steuersatzVerlust", 50) : null;
   const a = l.abschnitt("ausschluss");
   const fragen: Record<string, string> = anlage.art === "aktien" ? AKTIEN_AUSSCHLUESSE : { ...AKTIEN_IMMER_AUSSCHLUESSE, ...ANLAGE_AUSSCHLUESSE[anlage.art] };
   const gruende = Object.entries(fragen).filter(([frage]) => a.antwort(frage)).map(([, text]) => `Nicht unterstützt: ${text}`);
@@ -90,5 +91,5 @@ export function leseAktienvergleich(inhalt: string): Aktienvergleichsdatei {
   l.unbekannteFelder();
   if (holding.gruendungskosten >= anlagebetrag) l.melde("„gruendungskosten“ sind so hoch wie der ganze Anlagebetrag.");
   if (fehler.length + gruende.length > 0) throw new SteuernFehler([...fehler, ...gruende]);
-  return { name, startjahr, jahre, anlage, herkunft, anlagebetrag, dividende, kursentwicklung, hebesatz, ...holding, freierPauschbetrag };
+  return { name, startjahr, jahre, anlage, herkunft, anlagebetrag, dividende, kursentwicklung, hebesatz, ...holding, freierPauschbetrag, steuersatzVerlust };
 }

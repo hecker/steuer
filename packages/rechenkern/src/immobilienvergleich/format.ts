@@ -43,6 +43,9 @@ export const IMMOBILIEN_NICHT_UNTERSTUETZT: readonly string[] = [
   "Erbschaft- und Schenkungsteuer, Haftung, Bürgschaften und der eigene Zeitaufwand",
 ];
 
+/** Was nach dem Verkauf mit der Holding passiert. Nur „aufgeloest“ macht einen Verlust mit ihr steuerlich wirksam (§ 17 Abs. 4 EStG). */
+export const HOLDING_AM_ENDE = ["aufgeloest", "bleibt"] as const;
+
 /** Kosten, die eine Firma wegen der Immobilie zusätzlich hat */
 export interface Firmenkosten { laufendeKosten: Cent; gruendungskosten: Cent }
 export interface Vermieterfirma extends Firmenkosten { hebesatz: number; kuerzung: Record<Kuerzungsfrage, boolean> }
@@ -57,6 +60,8 @@ export interface Immobilienvergleichsdatei {
   kosten: { imErstenJahr: Cent; davonGrundsteuer: Cent; entwicklung: number };
   verkauf: { vertrag: Tag; wertentwicklung: number; kosten: Prozent; uebergangZumJahresende: boolean };
   privat: { steuersatz: Prozent; steuersatzVerkauf: Prozent; steuersatzAusschuettung: Prozent; solidaritaetszuschlag: boolean; verlusteVerrechenbar: boolean; freierPauschbetrag: Cent };
+  /** null: nicht angegeben. Dann bricht die Rechnung ab, sobald ein Verlust mit der Holding entsteht */
+  holdingAmEnde: (typeof HOLDING_AM_ENDE)[number] | null;
   holding: Vermieterfirma;
   eigeneGmbh: Vermieterfirma & { holding: Firmenkosten };
   /** Amtlicher Wert der Immobilie nach dem Bewertungsgesetz, null: nicht bekannt */

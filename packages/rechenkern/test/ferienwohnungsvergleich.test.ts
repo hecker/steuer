@@ -346,6 +346,10 @@ test("Ferienwohnung: Kommt am Ende weniger zurück als eingezahlt, zählt der Ve
   // 30.000 − 8.000 − 5.000 − 2.000 + 190.000 + 9.000 − 98.000 = 116.000, gezahlt 132.000. Verlust 16.000 × 60 % × 40 % = 3.840
   assert.deepEqual([g.anteilsverlust, g.abzuege.verlustAnteile, g.abzuege.steuerAuszahlung, g.plusCent], [{ verlustCent: 1_600_000, gespartCent: 384_000, nichtGerechnetCent: 0 }, -384_000, 0, -1_216_000]);
   assert.match(rechne(faellt).hinweise.join(" "), /Verlust eurer Anteile: .*GmbH 3\.840,00 €/);
+  assert.match(rechne(faellt).annahmen.join(" "), /UG und GmbH gründet ihr neu für diese Wohnung und löst sie nach dem Verkauf auf\./);
+  // Die Quellen zum Verlust stehen nur da, wenn es einen gibt
+  const quellen = (mehr: Felder): number => rechne(mehr).quellen.filter((q) => /^§ (17|3c) EStG|H 17$/.test(q.titel)).length;
+  assert.deepEqual([quellen(faellt), quellen({})], [3, 0]);
   // Es zählt der Satz bei der Auszahlung, mit Soli 3.840 + 211,20
   assert.equal(zahlen(rechne({ ...faellt, personen: [person({ steuersatz: "10", steuersatzVerkauf: "10", solidaritaetszuschlag: true })] }), "gmbh").anteilsverlust!.gespartCent, 405_120);
   // Mit Gewinn am Ende gibt es keinen Verlust

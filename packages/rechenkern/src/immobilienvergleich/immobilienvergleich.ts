@@ -3,6 +3,7 @@ import type { Tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { ANTEILSVERLUST_QUELLEN, type Anteilsverlust, SATZ_BEI_VERLUST, anteilsverlust } from "../holding/anteilsverlust.ts";
 import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
 import { abgerundet, dividendensteuer, gewerbesteuer } from "../holding/steuern.ts";
 import { linearerSatz } from "../vermietung/anlagev.ts";
@@ -42,10 +43,12 @@ export interface Immobilienfirmenweg {
   /** Nur bei der eigenen GmbH: Steuer der Holding auf die Ausschüttung der GmbH */
   steuerHoldingCent: Cent;
   bleibtInFirmaCent: Cent; ausschuettungCent: Cent; steuerAusschuettungCent: Cent; amEndePrivatCent: Cent; plusCent: Cent;
+  /** Kommt weniger zurück als eingezahlt. Die Ersparnis steckt in „am Ende privat“, mit und ohne Antrag gleich */
+  anteilsverlust: Anteilsverlust | null;
   /** Dieselbe Ausschüttung auf Antrag nach § 32d Abs. 2 Nr. 3 EStG: nur ein Teil zählt, aber mit dem eigenen Steuersatz */
   teileinkuenfte: Teileinkuenfte;
   /** Dasselbe Ergebnis je Fall bei der Gewerbesteuer */
-  jeKuerzung: Record<Kuerzung, { gewerbesteuerCent: Cent; bleibtInFirmaCent: Cent; amEndePrivatCent: Cent; amEndePrivatTeileinkuenfteCent: Cent }>;
+  jeKuerzung: Record<Kuerzung, { gewerbesteuerCent: Cent; bleibtInFirmaCent: Cent; amEndePrivatCent: Cent; amEndePrivatTeileinkuenfteCent: Cent; anteilsverlust: Anteilsverlust | null }>;
 }
 export interface Uebertragung { fall: string; grunderwerbsteuerCent: Cent | null; grundlage: string }
 export interface Eigennutzung {
@@ -126,14 +129,22 @@ function rechneFirma(g: Grundlage, firma: Vermieterfirma, kuerzung: Kuerzung, da
   const ausschuettung = Math.max(bleibt - eingezahlt, 0);
   const steuerAusschuettung = abgeltungsteuer(ausschuettung, d.privat.freierPauschbetrag, saetze);
   const steuerTeileinkuenfte = teileinkuenftesteuer(ausschuettung, d.privat.steuersatzAusschuettung, d.privat.solidaritaetszuschlag, saetze, g.ausschuettung);
+  // Den Verlust hat die Person mit der Firma, in die sie eingezahlt hat. Verliert nur die GmbH unter der Holding, mindert das deren Steuer nicht (§ 8b Abs. 3 Satz 3 KStG).
+  const { steuersatzAusschuettung: steuersatz, solidaritaetszuschlag, verlusteVerrechenbar } = d.privat;
+  if (bleibt < eingezahlt && d.holdingAmEnde === null) {
+    throw new SteuernFehler(`Aus der ${darueber ? "GmbH und ihrer Holding" : "Holding"} kommt am Ende weniger zurück, als du eingezahlt hast: ${alsText(eingezahlt - bleibt)} Verlust${kuerzung === "keine" ? " ohne erweiterte Kürzung" : ""}. Ob er deine Steuer senkt, hängt davon ab, was aus der Holding wird (§ 17 Abs. 4 EStG). Trag „holdingAmEnde“ ein: "aufgeloest", wenn du sie neu für diese Immobilie gründest und nach dem Verkauf auflöst, oder "bleibt", wenn sie bestehen bleibt.`);
+  }
+  const verlust = anteilsverlust(eingezahlt - bleibt, d.holdingAmEnde === "aufgeloest" && verlusteVerrechenbar ? { steuersatz, solidaritaetszuschlag } : null, saetze);
+  const vorSteuer = bleibt + (verlust?.gespartCent ?? 0);
   const steuern = jahre.map((j) => j.koerperschaftsteuerCent + j.solidaritaetszuschlagCent + j.gewerbesteuerCent);
   return {
     jahre,
     weg: {
       eingezahltCent: eingezahlt, firmenkostenCent: firmenkosten, verkaufsgewinnCent: summe([g.preis, -g.verkaufskosten, -g.buchwert]),
       steuernLaufendCent: summe(steuern.slice(0, -1)), steuernVerkaufsjahrCent: steuern.at(-1)!, steuerHoldingCent: steuerHolding, bleibtInFirmaCent: bleibt,
-      ausschuettungCent: ausschuettung, steuerAusschuettungCent: steuerAusschuettung, amEndePrivatCent: bleibt - steuerAusschuettung, plusCent: bleibt - steuerAusschuettung - eingezahlt,
-      teileinkuenfte: { steuerCent: steuerTeileinkuenfte, amEndePrivatCent: bleibt - steuerTeileinkuenfte, plusCent: bleibt - steuerTeileinkuenfte - eingezahlt },
+      ausschuettungCent: ausschuettung, steuerAusschuettungCent: steuerAusschuettung, amEndePrivatCent: vorSteuer - steuerAusschuettung, plusCent: vorSteuer - steuerAusschuettung - eingezahlt,
+      anteilsverlust: verlust,
+      teileinkuenfte: { steuerCent: steuerTeileinkuenfte, amEndePrivatCent: vorSteuer - steuerTeileinkuenfte, plusCent: vorSteuer - steuerTeileinkuenfte - eingezahlt },
     },
   };
 }
@@ -144,7 +155,7 @@ function firmenweg(g: Grundlage, firma: Vermieterfirma, darueber: Immobilienverg
   const laeufe = Object.fromEntries(KUERZUNGEN.map((k) => [k, rechneFirma(g, firma, k, darueber)])) as Record<Kuerzung, Lauf>;
   const jeKuerzung = Object.fromEntries(KUERZUNGEN.map((k) => {
     const { jahre, weg } = laeufe[k];
-    return [k, { gewerbesteuerCent: summe(jahre.map((j) => j.gewerbesteuerCent)), bleibtInFirmaCent: weg.bleibtInFirmaCent, amEndePrivatCent: weg.amEndePrivatCent, amEndePrivatTeileinkuenfteCent: weg.teileinkuenfte.amEndePrivatCent }];
+    return [k, { gewerbesteuerCent: summe(jahre.map((j) => j.gewerbesteuerCent)), bleibtInFirmaCent: weg.bleibtInFirmaCent, amEndePrivatCent: weg.amEndePrivatCent, amEndePrivatTeileinkuenfteCent: weg.teileinkuenfte.amEndePrivatCent, anteilsverlust: weg.anteilsverlust }];
   })) as Immobilienfirmenweg["jeKuerzung"];
   return { jahre: laeufe[kuerzung].jahre, weg: { ...laeufe[kuerzung].weg, kuerzung, kuerzungGruende: gruende, jeKuerzung } };
 }
@@ -157,6 +168,14 @@ function rechneEigennutzung(e: NonNullable<Immobilienvergleichsdatei["eigennutzu
     gewerbesteuerCent: weg.kuerzung === "keine" ? gewerbesteuer(verdeckt, g.d.holding.hebesatz, g.d.startjahr).gewerbesteuer : null,
     steuerPrivatCent: abgeltungsteuer(verdeckt, 0, g.saetze), steuerPrivatTeileinkuenfteCent: teileinkuenftesteuer(verdeckt, g.d.privat.steuersatz, g.d.privat.solidaritaetszuschlag, g.saetze, g.ausschuettung),
   };
+}
+
+/** Ob und wie der Verlust mit der Holding in „Am Ende privat“ steckt */
+function verlusttext(d: Immobilienvergleichsdatei, saetze: Wissen, verluste: readonly { name: string; gespartCent: Cent }[]): string {
+  if (d.holdingAmEnde === "bleibt") return "Dieser Verlust zählt für deine Steuer erst, wenn du die ganze Holding auflöst oder verkaufst (§ 17 EStG). Sie bleibt bestehen, wie angegeben, deshalb ist dafür keine Ersparnis gerechnet. Löst du nur eine GmbH unter ihr auf, mindert das auch die Steuer der Holding nicht (§ 8b Abs. 3 Satz 3 KStG).";
+  if (!d.privat.verlusteVerrechenbar) return "Was das an Steuern spart, ist nicht eingerechnet, weil „verlusteVerrechenbar“ false ist. Dann fehlen dir andere Einkünfte, von denen er abgeht.";
+  const betraege = verluste.length > 0 ? `: ${verluste.map((x) => `${x.name} ${alsText(x.gespartCent)}`).join(", ")}` : "";
+  return `Davon zählen ${saetze.wert("anteilsverlustTeil")} % mit deinem Satz im Jahr der Auszahlung (§ 17 Abs. 4 und § 3c Abs. 2 EStG). Die Ersparnis ist eingerechnet${betraege}. Das gilt, wenn du die Holding selbst gegründet hast, sie nach dem Verkauf auflöst, wie angegeben, und genug andere Einkünfte hast. Der Verlust zählt in der Regel erst am Ende der Auflösung. ${SATZ_BEI_VERLUST}`;
 }
 
 export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich {
@@ -199,6 +218,9 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
   const wertText = d.grundbesitzwert === null ? "amtlicher Wert, nicht angegeben" : `amtlicher Wert von ${alsText(d.grundbesitzwert)}`;
   const aufWert = d.grundbesitzwert === null ? null : grunderwerbsteuer(d.grundbesitzwert);
   const abstaende = [holding.weg, gmbh.weg].map((x) => x.teileinkuenfte.steuerCent - x.steuerAusschuettungCent);
+  const verluste = ([["Holding", holding.weg], ["Eigene GmbH unter der Holding", gmbh.weg]] as const).flatMap(([name, { anteilsverlust: x }]) => (x ? [{ name, ...x }] : []));
+  // Ohne Verlust in den drei Wegen kann es ihn noch in der Tabelle zur erweiterten Kürzung geben.
+  const nurInTabelle = [holding.weg, gmbh.weg].some((x) => x.anteilsverlust === null && Object.values(x.jeKuerzung).some((k) => k.anteilsverlust !== null));
   const mitAntrag = abstaende.every((a) => a < 0) ? "niedriger" : abstaende.every((a) => a > 0) ? "höher" : null;
 
   return {
@@ -242,6 +264,8 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
         : "Für die zehn Jahre zählen die Verträge. Ein Vertrag mit Bedingung oder fehlender Genehmigung zählt meist trotzdem ab der Unterschrift beim Notar.",
       ...(privat.weg.verkaufSteuerpflichtig && privat.weg.verkaufsgewinnCent < 0 ? ["Privat bleibt ein Verlust aus dem Verkauf. Er mindert nur Gewinne aus anderen privaten Verkäufen und ist hier nicht bewertet."] : []),
       ...([["Holding", holding.weg], ["Eigene GmbH", gmbh.weg]] as const).flatMap(([name, weg]) => (weg.kuerzungGruende.length > 0 ? [`${name} ohne erweiterte Kürzung, Grund: ${weg.kuerzungGruende.join("; ")}.`] : [])),
+      ...(verluste.length > 0 ? [`Verlust mit der Firma: Am Ende kommt weniger zurück, als du eingezahlt hast: ${verluste.map((x) => `${x.name} ${alsText(x.verlustCent)}`).join(", ")}. ${verlusttext(d, saetze, verluste)}`] : []),
+      ...(nurInTabelle ? [`In der Tabelle zur Gewerbesteuer kommt in manchen Fällen weniger zurück, als du eingezahlt hast. ${verlusttext(d, saetze, [])}`] : []),
       d.privat.solidaritaetszuschlag
         ? "Solidaritätszuschlag ist privat mit vollen 5,5 % gerechnet. Knapp über der Freigrenze kann jeder weitere Euro stärker belastet sein."
         : "Auf deinen Steuersatz ist kein Solidaritätszuschlag gerechnet, wie angegeben. Ein hoher Verkaufsgewinn oder eine große Ausschüttung kann ihn auslösen.",
@@ -255,6 +279,7 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
       ...Object.values(w.datei.quellen),
       ...["kstg23", "kstg8b", "kstg27", "solzg4", "gewstg11", "gewstg16", "estg10d", "estg32d"].map((name) => saetze.datei.quellen[name]!),
       ausschuettung.datei.quellen["estg3"]!,
+      ...(verluste.length > 0 || nurInTabelle ? ["estg17", ...ANTEILSVERLUST_QUELLEN].map((name) => saetze.datei.quellen[name]!) : []),
     ],
   };
 }

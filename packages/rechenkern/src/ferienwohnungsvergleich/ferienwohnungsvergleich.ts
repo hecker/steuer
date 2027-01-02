@@ -7,6 +7,7 @@ import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText } from "../gemeinsam/geld.ts";
 import type { Quelle } from "../gemeinsam/wissen.ts";
+import { ANTEILSVERLUST_QUELLEN, SATZ_BEI_VERLUST } from "../holding/anteilsverlust.ts";
 import { GEPLANTE_GESETZE, type Kuerzung } from "../immobilienvergleich/bausteine.ts";
 import { KUERZUNG_FRAGEN, type Kuerzungsfrage } from "../immobilienvergleich/format.ts";
 import { FEWO_VERGLEICH_NICHT_UNTERSTUETZT, FEWO_WEGE, type Ferienwohnungsvergleichsdatei, type Fewoweg } from "./format.ts";
@@ -101,7 +102,7 @@ function kuerzungDreht(gerechnet: readonly Gerechnet[]): string | null {
 function verlustFehltText(d: Datei, wege: readonly Fewovergleichsweg[], g: Grundlagen): string[] {
   const ohne = wege.filter((w) => (w.zahlen?.anteilsverlust?.nichtGerechnetCent ?? 0) > 0);
   if (ohne.length === 0) return [];
-  const grund = d.verlusteVerrechenbar ? `jemand weniger als ${g.w.wert("anteilsverlustBeteiligung")} % der Anteile hat` : "„verlusteVerrechenbar“ false ist";
+  const grund = d.verlusteVerrechenbar ? `jemand weniger als ${g.saetze.wert("privatHoechstens")} % der Anteile hat` : "„verlusteVerrechenbar“ false ist";
   return [`${undListe(ohne.map((w) => w.name))}: Ihr bekommt am Ende weniger zurück, als ihr eingezahlt habt. Dieser Verlust kann Steuern sparen (§ 17 Abs. 4 EStG). Das ist hier ${d.verlusteVerrechenbar ? "nicht für alle" : "nicht"} eingerechnet, weil ${grund}. Mit der Ersparnis bliebe dort mehr übrig.`];
 }
 
@@ -217,7 +218,7 @@ function hinweise(d: Datei, wege: readonly Fewovergleichsweg[], g: Grundlagen): 
       ? "Gerechnet ist ein Gewerbe, wie angegeben. Dann ist auch privat und in der GbR jeder Verkauf steuerpflichtig, egal nach wie vielen Jahren. Ob es wirklich ein Gewerbe ist, entscheidet das Finanzamt."
       : "Gerechnet ist eine private Vermietung, kein Gewerbe. Das beruht auf deinen Antworten. Kommen Leistungen wie in einem Hotel dazu, kann das Finanzamt ein Gewerbe sehen. Dann stimmt die Rechnung nicht mehr, auch der Verkauf nach zehn Jahren ist dann nicht steuerfrei.",
     ...(privat?.verkauf.steuerfreiAb ? [fristText(privat.verkauf.steuerfreiAb)] : []),
-    ...(verluste.length > 0 ? [`Verlust eurer Anteile: Am Ende kommt weniger zurück, als ihr eingezahlt habt. Eingerechnet ist, was das an Steuern spart: ${verluste.map((w) => `${w.name} ${alsText(w.zahlen!.anteilsverlust!.gespartCent)}`).join(", ")}. Es zählen ${g.w.wert("anteilsverlustTeil")} % des Verlusts mit dem Satz bei der Auszahlung (§ 17 Abs. 4 und § 3c Abs. 2 EStG), in der Regel erst, wenn die Firma ganz abgewickelt ist.`] : []),
+    ...(verluste.length > 0 ? [`Verlust eurer Anteile: Am Ende kommt weniger zurück, als ihr eingezahlt habt. Eingerechnet ist, was das an Steuern spart: ${verluste.map((w) => `${w.name} ${alsText(w.zahlen!.anteilsverlust!.gespartCent)}`).join(", ")}. Es zählen ${g.saetze.wert("anteilsverlustTeil")} % des Verlusts mit dem Satz bei der Auszahlung (§ 17 Abs. 4 und § 3c Abs. 2 EStG), in der Regel erst, wenn die Firma ganz abgewickelt ist. ${SATZ_BEI_VERLUST}`] : []),
     ...(d.lage.art === "bestand" && d.lage.erwerb !== "kauf" ? [`Die Wohnung ist ${d.lage.erwerb === "schenkung" ? "geschenkt" : "geerbt"}: Es zählen Vertrag, Kosten und Abschreibung von dem, der zuletzt gekauft hat, nicht der Wert bei der ${d.lage.erwerb === "schenkung" ? "Schenkung" : "Erbschaft"} (§ 23 Abs. 1 Satz 3 EStG, § 11d EStDV). Steuer auf die ${d.lage.erwerb === "schenkung" ? "Schenkung" : "Erbschaft"} selbst ist nicht gerechnet.`] : []),
     ...(gmbh && gmbh.eingezahltCent - gmbh.nachgelegtCent < 2_500_000 ? ["GmbH: Sie braucht mindestens 25.000 € Stammkapital, davon zur Gründung in der Regel 12.500 € auf dem Konto. In der Rechnung steckt weniger eigenes Geld."] : []),
     ...(d.lage.art === "bestand" ? [
@@ -290,6 +291,7 @@ export function berechneFerienwohnungsvergleich(inhalt: string): Ferienwohnungsv
       `Die Rechnung beginnt am 01.01.${d.startjahr} und endet mit dem Verkauf Ende ${d.startjahr + d.jahre - 1}. Dann wird der Kredit zurückgezahlt und alles Geld ausgezahlt.`,
       "Reicht das Geld nicht, legt ihr es nach. Was übrig bleibt, liegt ohne Zinsen auf dem Konto. „Plus“ zieht alles ab, was ihr eingezahlt oder sonst dafür gezahlt habt.",
       "Jeder Euro wirkt mit dem angegebenen Steuersatz. Gründungskosten mindern keine Steuer. Ein Verlust aus einem privaten Verkauf auch nicht.",
+      "UG und GmbH gründet ihr neu für diese Wohnung und löst sie nach dem Verkauf auf.",
       d.auszahlung === "jaehrlich"
         ? "Die Firma zahlt jedes Jahr aus, was als Gewinn da ist und auf dem Konto liegt. Die UG behält ein Viertel des Gewinns als Rücklage (§ 5a Abs. 3 GmbHG). Den Rest gibt es nach dem Verkauf."
         : "Die Firma zahlt erst nach dem Verkauf aus, erst den Gewinn, dann die Einlagen. Bis dahin bleibt das Geld in der Firma.",
@@ -300,6 +302,7 @@ export function berechneFerienwohnungsvergleich(inhalt: string): Ferienwohnungsv
     quellen: [
       ...Object.values(g.w.datei.quellen),
       ...["kstg23", "kstg27", "solzg4", "gewstg16", "estg10d", "estg32d"].map((n) => g.saetze.datei.quellen[n]!), g.ausschuettung.datei.quellen["estg3"]!,
+      ...(wege.some((x) => x.zahlen?.anteilsverlust) || paare.some((k) => k.verlustFehlt.jahre.length > 0 || k.verlustFehlt.einnahmen) ? ["estg17", ...ANTEILSVERLUST_QUELLEN].map((n) => g.saetze.datei.quellen[n]!) : []),
     ],
   };
 }
