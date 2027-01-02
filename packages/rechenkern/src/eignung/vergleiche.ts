@@ -138,7 +138,7 @@ export const VERGLEICHE: readonly Vergleich[] = [
   {
     thema: "darlehenskrise", skill: "darlehenskrise", titel: "Darlehen an eine GmbH oder UG in der Krise: Verzicht, Rangrücktritt oder Ausfall",
     fragen: ["Auf mein Darlehen an die GmbH verzichten oder einen Rangrücktritt erklären?", "Die Firma kann mein Darlehen nicht zurückzahlen, spart das Steuern?"],
-    passtWenn: "Die GmbH oder UG kann das Geld vielleicht nicht zurückzahlen. Jede Datei zeigt einen Fall. Für Verzicht und Rangrücktritt nebeneinander braucht es zwei. Droht eine Insolvenz, geht rechtlicher Rat vor.",
+    passtWenn: "Die GmbH oder UG kann das Geld vielleicht nicht zurückzahlen. Jede Datei zeigt einen Fall. Für Verzicht und Rangrücktritt nebeneinander braucht es zwei. Kann das Geld zu Anteilen werden, passt „wandeldarlehen“. Droht eine Insolvenz, geht rechtlicher Rat vor.",
     entscheidend: [
       a("Um welchen Betrag geht es, und was ist das Darlehen jetzt noch wert?", "betrag", "verzicht.werthaltig"),
       a("Was war es wert, als die Krise begann?", "krise.wert"),
@@ -163,6 +163,7 @@ export const OHNE_VERGLEICH: readonly OhneVergleich[] = [
   { frage: "Kleinunternehmer bleiben oder mit Umsatzsteuer abrechnen?", stattdessen: "Die Voranmeldung für beides, aber nicht, was mehr übrig lässt.", themen: ["ustva"] },
   { frage: "Als Ehepaar zusammen oder getrennt abgeben, welche Steuerklasse?", stattdessen: "Die gemeinsame Erklärung, ohne Vergleich mit zwei einzelnen.", themen: ["est"] },
   { frage: "Haus oder Vermögen jetzt verschenken oder später vererben?", stattdessen: "Die Steuer für eine Schenkung oder ein Erbe, je Fall eine Datei. Die Wege zu Lebzeiten für ein Haus, auch in die Firma des Kindes, rechnet „hausuebertragung“. Was später gilt, weiß niemand.", themen: ["schenkung"] },
+  { frage: "Einem Start-up Geld als Wandeldarlehen oder SAFE geben oder gleich Anteile kaufen?", stattdessen: "Was Umwandlung, Verkauf und Ausfall für den Geldgeber bedeuten, privat oder als Holding, je Fall eine Datei.", themen: ["wandeldarlehen"] },
   { frage: "Firmenanteile privat oder über eine Holding verkaufen?", stattdessen: "Was bei einem Verkauf übrig bleibt, für den, dem die Anteile gehören, mit Prüfung der Sperrfrist.", themen: ["firmenverkauf"] },
   { frage: "Alten Riester-Vertrag behalten, kündigen oder umstellen?", stattdessen: "Zulagen und Abzug für das einzelne Jahr.", themen: ["anlage-av"] },
 ];
