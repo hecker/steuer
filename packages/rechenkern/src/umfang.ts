@@ -24,6 +24,7 @@ import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { BUECHER_NICHT_UNTERSTUETZT } from "./buecher/format.ts";
 import { EIGNUNG_NICHT_UNTERSTUETZT } from "./eignung/format.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
+import { EIGENHEIM_AUSSCHLUESSE } from "./denkmal/format.ts";
 import { AUSLAND_AUSSCHLUESSE } from "./ausland/format.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
@@ -132,7 +133,7 @@ export const umfang = (): readonly Umfang[] => [
     fuerWen: "Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto, dem privaten Verkauf einer Immobilie und Miete aus einigen anderen Staaten",
     jahre: unterstuetzteJahre("einkommensteuer"),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
-    ausschluesse: [...Object.values(EST_AUSSCHLUESSE), ...Object.values(AUSLAND_AUSSCHLUESSE)],
+    ausschluesse: [...Object.values(EST_AUSSCHLUESSE), ...Object.values(AUSLAND_AUSSCHLUESSE), ...Object.values(EIGENHEIM_AUSSCHLUESSE).map((t) => `Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: ${t}`)],
   },
   {
     id: "gewerbesteuer",

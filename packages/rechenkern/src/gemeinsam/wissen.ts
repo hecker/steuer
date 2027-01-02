@@ -10,6 +10,8 @@ import anlageN2026 from "../../wissen/2026/anlage-n.json" with { type: "json" };
 import ausland2025 from "../../wissen/2025/ausland.json" with { type: "json" };
 import ausland2026 from "../../wissen/2026/ausland.json" with { type: "json" };
 import ausschuettung2025 from "../../wissen/2025/ausschuettung.json" with { type: "json" };
+import denkmal2025 from "../../wissen/2025/denkmal.json" with { type: "json" };
+import denkmal2026 from "../../wissen/2026/denkmal.json" with { type: "json" };
 import einkommensteuer2025 from "../../wissen/2025/einkommensteuer.json" with { type: "json" };
 import euer2025 from "../../wissen/2025/euer.json" with { type: "json" };
 import feststellung2025 from "../../wissen/2025/feststellung.json" with { type: "json" };
@@ -209,6 +211,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   rechnung2025, rechnung2026, rechnung2027,
   anteilstausch2026, anteilstausch2027,
   vermietung2025, vermietung2026,
+  denkmal2025, denkmal2026,
   // Das Jahr des Kaufvertrags. Alle Steuersätze der Länder gelten seit spätestens 01.07.2025, die Gebühren seit 01.06.2025.
   { ...immobilienkauf2027, jahr: 2026 }, immobilienkauf2027,
   vorauszahlungen2026, vorauszahlungen2027,

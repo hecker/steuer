@@ -1,5 +1,6 @@
 /** Die Vermietungsdatei: eine vermietete Wohnung oder ein Haus im Privatvermögen, ein Jahr. */
 import type { Tag } from "../gemeinsam/datum.ts";
+import type { Mietdenkmal } from "../denkmal/format.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 
 export const VERMIETUNG_FORMAT = "steuern-vermietung/1";
@@ -19,10 +20,10 @@ export const VERMIETUNG_AUSSCHLUESSE = {
   niessbrauch: "Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises.",
   selbstGenutzt: "Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen.",
   endeImJahr: "Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert.",
-  denkmal: "Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet.",
+  denkmal: "Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet, und „denkmal“ steht nicht in der Datei.",
   sonderabschreibung: "Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006.",
   andereNutzungsdauer: "Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt.",
-  zuschuesse: "Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück.",
+  zuschuesse: "Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück, außer Zuschüssen, die unter „denkmal“ stehen.",
   einrichtung: "Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft.",
 } as const;
 export type VermietungAusschluss = keyof typeof VERMIETUNG_AUSSCHLUESSE;
@@ -103,5 +104,7 @@ export interface Vermietung {
   weitereArbeiten: Kaufnah[];
   /** `netto`: nur vermieteter Teil und nur, was für die 15-%-Grenze zählt */
   erhaltungFrueher: { jahr: number; betrag: Cent; jahre: number; netto: Cent }[];
+  /** Erhöhte Abschreibung nach den §§ 7h und 7i EStG. Leer ohne den Abschnitt „denkmal“ */
+  denkmal: Mietdenkmal[];
   hinweise: string[];
 }

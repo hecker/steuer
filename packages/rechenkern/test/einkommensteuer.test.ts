@@ -584,34 +584,67 @@ test("Hängt die Günstigerprüfung vom Kirchensteuerrecht des Landes ab, bricht
   bricht(() => ehepaar("8000,00", "30000,00", false, true, null, "6000,00"), /Günstigerprüfung.*euer Land/);
 });
 
+const EUR = { waehrung: "EUR" };
+// Vorabpauschale für 2025: 1.000 × 100 × 2,53 % × 70 % = 1.771,00. Aktienfonds, 70 %: 1.239,70 + 4.850,30 = 6.090, minus 2.000 = 4.090
+const fonds = {
+  name: "ETF (erfunden)", isin: "IE00BEISP001", fondsart: "aktienfonds", nachweisFondsart: "erfunden", kaeufe: [{ datum: "2024-01-10", stueck: "1000", betrag: "100000,00", gebuehren: "0,00", ...EUR }], verkaeufe: [],
+  ausschuettungen: [{ datum: "2026-06-02", betrag: "6929,00", quellensteuer: "100,00", erstattungsanspruch: "0,00", ...EUR }],
+  vorjahr: { preisAnfang: { jeAnteil: "100,00", ...EUR }, preisEnde: { jeAnteil: "150,00", ...EUR }, ausschuettungen: [] }, fruehereVorabpauschalen: [],
+};
+const fondskapital = (rest: Felder): string => kapital("Ada", {
+  veranlagung: "zusammen", ...rest, auslandsdepots: [{ name: "Depot", wertpapiere: [], ertraege: [], fonds: [fonds] }],
+  ausschluss: { ...JSON.parse(lies("anlage-kap-2026.json")).ausschluss, fondsImAuslandsdepot: true }, fondsAusschluss: Object.fromEntries(Object.keys(ANLAGE_KAP_INV_AUSSCHLUESSE).map((k) => [k, false])),
+});
+const OHNE: Felder = {};
+const fondspaar = (ada: string, bo: string, rest: Felder = KIRCHE, mehr: Felder = {}): Einkommensteuer => rechne(2026, {
+  veranlagung: "zusammen", personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: rest !== OHNE }), person({ name: "Bo", anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" } })], ...mehr,
+}, betrieb(2026, ada), betrieb(2026, bo, FREI, "Bo (erfunden)"), fondskapital(rest));
 test("Fonds im ausländischen Depot und Kirchensteuer, Paar mit einem Kirchenmitglied", () => {
-  const EUR = { waehrung: "EUR" };
-  // Vorabpauschale für 2025: 1.000 × 100 × 2,53 % × 70 % = 1.771,00. Aktienfonds, 70 %: 1.239,70 + 4.850,30 = 6.090, minus 2.000 = 4.090
-  const fonds = {
-    name: "ETF (erfunden)", isin: "IE00BEISP001", fondsart: "aktienfonds", nachweisFondsart: "erfunden", kaeufe: [{ datum: "2024-01-10", stueck: "1000", betrag: "100000,00", gebuehren: "0,00", ...EUR }], verkaeufe: [],
-    ausschuettungen: [{ datum: "2026-06-02", betrag: "6929,00", quellensteuer: "100,00", erstattungsanspruch: "0,00", ...EUR }],
-    vorjahr: { preisAnfang: { jeAnteil: "100,00", ...EUR }, preisEnde: { jeAnteil: "150,00", ...EUR }, ausschuettungen: [] }, fruehereVorabpauschalen: [],
-  };
-  const kap = (rest: Felder): string => kapital("Ada", {
-    veranlagung: "zusammen", ...rest, auslandsdepots: [{ name: "Depot", wertpapiere: [], ertraege: [], fonds: [fonds] }],
-    ausschluss: { ...JSON.parse(lies("anlage-kap-2026.json")).ausschluss, fondsImAuslandsdepot: true }, fondsAusschluss: Object.fromEntries(Object.keys(ANLAGE_KAP_INV_AUSSCHLUESSE).map((k) => [k, false])),
-  });
-  const OHNE: Felder = {};
-  const paar = (ada: string, bo: string, rest: Felder = KIRCHE): Einkommensteuer => rechne(2026, {
-    veranlagung: "zusammen", personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: rest !== OHNE }), person({ name: "Bo", anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" } })],
-  }, betrieb(2026, ada), betrieb(2026, bo, FREI, "Bo (erfunden)"), kap(rest));
   // Fester Satz: (4.090 - 400) / 4,09 = 902,20, in vollen Euro 902. 9 % = 81,18, Soli 49,61
-  const fest = paar("60000,00", "60000,00");
+  const fest = fondspaar("60000,00", "60000,00");
   assert.deepEqual([fest.kapital?.besteuerung, fest.kapital?.einkuenfteCent, fest.kapital?.steuerCent, fest.kirchensteuerKapital?.betragCent], ["abgeltung", 409000, 90200, 8118]);
   // 8 %: 3.690 / 4,08 = 904,41, also 904. 8 % = 72,32
-  const acht = paar("60000,00", "60000,00", { kirchensteuer: { land: "BY", ganzesJahr: true } });
+  const acht = fondspaar("60000,00", "60000,00", { kirchensteuer: { land: "BY", ganzesJahr: true } });
   assert.deepEqual([acht.kapital?.steuerCent, acht.kirchensteuerKapital?.betragCent], [90400, 7232]);
   // Ohne Kirche: 1.022,50 - 100 = 922,50, also 922
-  assert.deepEqual([paar("60000,00", "60000,00", OHNE).kapital?.steuerCent, paar("60000,00", "60000,00", OHNE).kirchensteuerKapital], [92200, null]);
+  assert.deepEqual([fondspaar("60000,00", "60000,00", OHNE).kapital?.steuerCent, fondspaar("60000,00", "60000,00", OHNE).kirchensteuerKapital], [92200, null]);
   // Normaler Tarif: 1.702 - 100 = 1.602. Anteil 271 / (271 + 1.570) = 235,82, 9 % = 21,22
   // 856 + 902 + 49,61 + 81,18 - 1.602 - 21,22 = 265,57
-  const tarif = paar("10000,00", "20000,00");
+  const tarif = fondspaar("10000,00", "20000,00");
   assert.deepEqual([tarif.kapital?.besteuerung, tarif.kapital?.ersparnisCent, tarif.auslaendischeSteuerCent, tarif.kirchensteuerKapital?.betragCent], ["tarif", 26557, 10000, 2122]);
+});
+
+/** Selbst bewohntes Denkmal: 80.000 - 5.000 Zuschuss = 75.000, davon 9 % = 6.750 im Jahr */
+const HAUS = ((): Felder => {
+  const { denkmal } = JSON.parse(lies("denkmal-einkommensteuer-2025.json")) as { denkmal: { gebaeude: { massnahmen: unknown[] }[] } };
+  return { denkmal: { ...denkmal, gebaeude: denkmal.gebaeude.map((g) => ({ ...g, massnahmen: g.massnahmen.slice(0, 1) })) } };
+})();
+test("Eigenes Denkmal, Kirche und Kapitalerträge zusammen", () => {
+  const kap = kapital("Ada", { ...KIRCHE, ...BANK("1000,00", "55,00", "90,00") }, null);
+  // Fester Satz: Das Haus senkt nur die übrige Steuer. 66.750 - 36 - 6.750 = 59.964, Steuer 14.219. Kapital bleibt 1.000 + 55 + 90
+  const fest = kirchlich("66750,00", kapital("Ada", KIRCHE), {}, HAUS);
+  assert.deepEqual([fest.denkmal[0]?.abzugCent, fest.zuVersteuernCent, fest.kapital?.besteuerung, fest.kirchensteuerKapital?.betragCent, fest.abschluss.summeCent], [675000, 5996400, "abgeltung", 9000, 1421900 + 114500]);
+  // Normaler Tarif: 20.786 - 36 - 6.750 = 14.000, Steuer 256. Mit Kapital 18.036, Steuer 1.091. Kirchensteuer 9 % × (1.091 - 256) = 75,15
+  const tarif = kirchlich("20786,00", kap, {}, HAUS);
+  assert.deepEqual([tarif.zuVersteuernCent, tarif.kapital?.besteuerung, tarif.kapital?.ersparnisCent, tarif.kirchensteuerKapital?.betragCent, tarif.abschluss.summeCent], [1803600, "tarif", 23485, 7515, 2115]);
+  // Ohne das Haus: 20.750 = 1.757, mit Kapital 24.786 = 2.794. 1.757 + 1.055 + 9 % × 2.757 - 1,09 × 2.794 = 14,67
+  assert.equal(kirchlich("20786,00", kap).kapital?.ersparnisCent, 1467);
+});
+
+test("Eigenes Denkmal, Kirche und Fonds im ausländischen Depot, Paar mit einem Kirchenmitglied", () => {
+  // Zu versteuern 10.000 + 26.750 - 72 - 6.750 = 29.928, mit Kapital 34.018: Steuer 856 und 1.702, minus 100 ausländische Steuer = 1.602
+  // Aufteilung nach den Einkünften ohne das Haus: Grundtarif Ada 14.090 = 271, Bo 26.750 = 3.319. 1.602 × 271 / 3.590 = 120,93, 9 % = 10,88
+  const tarif = fondspaar("10000,00", "26750,00", KIRCHE, HAUS);
+  assert.deepEqual([tarif.zuVersteuernCent, tarif.kapital?.besteuerung, tarif.auslaendischeSteuerCent, tarif.kirchensteuerKapital?.betragCent], [3401800, "tarif", 10000, 1088]);
+  // 856 + 902 + 49,61 + 81,18 - 1.602 - 10,88 = 275,91
+  assert.equal(tarif.kapital?.ersparnisCent, 27591);
+  // Kirchgeld ab 50.000 €: 50.000 - 72 + 4.090 = 54.018 liegt darüber, mit dem Haus sind es 47.268. Nur dann ist klar, was günstiger ist.
+  // Mit Haus: Steuer auf 43.178 = 3.936 und auf 47.268 = 4.984, minus 100. Kirche 9 % × 4.884 × 271 / (271 + 7.209) = 15,93. 3.936 + 902 + 49,61 + 81,18 - 4.884 - 15,93 = 68,86
+  bricht(() => fondspaar("10000,00", "40000,00"), /Günstigerprüfung.*euer Land/);
+  assert.deepEqual([fondspaar("10000,00", "40000,00", KIRCHE, HAUS).zuVersteuernCent, fondspaar("10000,00", "40000,00", KIRCHE, HAUS).kapital?.ersparnisCent], [4726800, 6886]);
+  // Fester Satz: Steuer, Soli und Kirchensteuer der Fonds bleiben gleich.
+  const [mit, ohne] = [fondspaar("60000,00", "60000,00", KIRCHE, HAUS), fondspaar("60000,00", "60000,00")];
+  assert.deepEqual([mit.kapital?.steuerCent, mit.kirchensteuerKapital?.betragCent, ohne.zuVersteuernCent - mit.zuVersteuernCent], [90200, 8118, 675000]);
 });
 
 test("Kirchensteuer: Beide Dateien müssen dasselbe sagen", () => {

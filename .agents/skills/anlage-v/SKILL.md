@@ -1,6 +1,6 @@
 ---
 name: anlage-v
-description: Anlage V der Einkommensteuererklärung für vermietete Wohnungen und Häuser vorbereiten, auch mehrere Objekte, gemeinsames Eigentum von Ehepaaren und ein Darlehen für mehrere Objekte. Mieten, Nebenkosten, Abschreibung, Zinsen, Reparaturen und Fahrten sammeln, Überschuss rechnen und Zeile für Zeile erklären. Verwenden bei „Anlage V“, „Vermietung“, „Mieteinnahmen versteuern“, „Wohnung vermietet“, „AfA Wohnung“, „15-Prozent-Grenze“, „verbilligte Vermietung“.
+description: Anlage V der Einkommensteuererklärung für vermietete Wohnungen und Häuser vorbereiten, auch mehrere Objekte, gemeinsames Eigentum von Ehepaaren und ein Darlehen für mehrere Objekte. Mieten, Nebenkosten, Abschreibung, Zinsen, Reparaturen und Fahrten sammeln, Überschuss rechnen und Zeile für Zeile erklären. Verwenden bei „Anlage V“, „Vermietung“, „Mieteinnahmen versteuern“, „Wohnung vermietet“, „AfA Wohnung“, „15-Prozent-Grenze“, „verbilligte Vermietung“, „Denkmal-AfA“, „Sanierungsgebiet“.
 ---
 
 # Anlage V: vermietete Wohnung
@@ -57,6 +57,19 @@ Frag nach, auch wenn es selbstverständlich scheint:
 - **Gemeinsames Eigentum:** Welche Anteile stehen im Grundbuch? Hat jeder seinen Anteil bezahlt?
 - **Vorjahr:** Lies die Zahlen aus der letzten Anlage V ab. Fehlt sie, `null`.
 - Welche früheren Reparaturen werden noch verteilt? Nur wenn sie spätestens im Jahr nach dem Ende der ersten drei Jahre seit dem Kauf bezahlt wurden: Was kosteten sie netto?
+
+### Denkmal oder Sanierungsgebiet
+
+Frag bei alten Häusern danach. Trifft es zu und wurde gebaut, lies „Denkmal und Sanierungsgebiet“ in `docs/vermietungsdatei.md`. `denkmal` in `ausschluss` bleibt `false`, die Angaben stehen im Feld `denkmal`.
+
+- **Bescheinigung zuerst.** Liegt sie nicht vor, hör mit diesem Objekt auf und nenn, was fehlt und wer sie ausstellt: beim Denkmal die Denkmalbehörde, im Sanierungsgebiet die Gemeinde. Rechne nicht ohne sie und lass die Kosten nie still weg.
+- Wann waren die Arbeiten mit der Behörde abgestimmt, wann begannen sie, wann waren sie fertig? Gibt es das schriftlich?
+- Gilt die Bescheinigung für genau diese Wohnung oder für das ganze Haus?
+- Welche Zuschüsse gab es, und in welchem Jahr wurden sie bewilligt?
+- Gekauft vom Bauträger? Welcher Teil des Kaufpreises gehört laut Bescheinigung zu den Arbeiten nach dem Kaufvertrag? Dieser Teil darf nicht auch in `gebaeudekosten` stehen.
+- Was wurde laut den alten Bescheiden schon abgezogen?
+
+Ob etwas Baukosten oder Reparatur ist, entscheidet das Finanzamt. Ist es unklar, ist das ein offener Punkt.
 
 Beim Hausgeld trennst du nach der Jahresabrechnung: umgelegt, nicht umgelegt, Erhaltungsrücklage. Die Zahlung in die Rücklage ist noch nicht abziehbar.
 

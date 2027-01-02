@@ -1,3 +1,4 @@
+import { DENKMAL_NICHT_UNTERSTUETZT } from "../denkmal/rechnen.ts";
 import { AUSLAND_NICHT_UNTERSTUETZT } from "../ausland/umfang.ts";
 
 export const EST_NICHT_UNTERSTUETZT: readonly string[] = [
@@ -10,6 +11,7 @@ export const EST_NICHT_UNTERSTUETZT: readonly string[] = [
   "Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)",
   "Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln",
   "Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)",
+  DENKMAL_NICHT_UNTERSTUETZT.eigenheim,
   "Höhe der Kirchensteuer auf dein übriges Einkommen, auch Kappung, Mindestbetrag und besonderes Kirchgeld. Gezahlte Kirchensteuer wird abgezogen, die neue wird nach Landesrecht festgesetzt. Gerechnet wird nur die Kirchensteuer auf Kapitalerträge",
   "Günstigerprüfung bei Paaren mit nur einem Kirchenmitglied, wenn das Ergebnis vom Kirchgeld abhängt (ab 50.000 € gemeinsamem Einkommen) oder davon, wie das Land die Kirchensteuer aufteilt. Die Aufteilung ist für Bayern, Hessen, Nordrhein-Westfalen und Sachsen bekannt",
   "Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005",

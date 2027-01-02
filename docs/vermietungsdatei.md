@@ -34,6 +34,7 @@ Gerade gekauft? Der Befehl `immobilienkauf` rechnet die Kosten von Gebäude und 
 | `staat` | nur im Ausland, sonst weglassen: z. B. `"Spanien"`. Die Steuer von dort gehört nicht in diese Datei, sondern in die [Auslandsdatei](auslandsdatei.md). Gerechnet wird trotzdem nach deutschem Recht und in Euro |
 | `eigentumswohnung` | `true` oder `false` |
 | `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/vermietung/format.ts) |
+| `denkmal` | nur bei Denkmal oder Sanierungsgebiet mit Bescheinigung, sonst weglassen, siehe [Denkmal und Sanierungsgebiet](#denkmal-und-sanierungsgebiet). `denkmal` in `ausschluss` bleibt dann `false` |
 | `wohnflaeche` | `gesamt` und `vermietet` in Quadratmetern, z. B. `"72,50"`. Ist alles vermietet, sind beide gleich. Leer stehende Räume, die du vermieten willst, zählen zu `vermietet` |
 
 ## `gebaeude`
@@ -120,6 +121,40 @@ Fahrten mit dem eigenen Auto: `text`, `datum`, `kilometer` (ganze Zahl, hin und 
 
 **Bis zur Grenze** prüft das Finanzamt in diesen drei Jahren in der Regel nicht, ob die Wohnung besser wurde. Solche Arbeiten gehören dann meist unter `erhaltung`. Ausnahmen sind eine Sanierung in Raten und ein Haus mit mehreren Wohnungen, von denen nur einzelne besser werden (BMF-Schreiben vom 26.01.2026, Rn. 77).
 
+## Denkmal und Sanierungsgebiet
+
+Für Baukosten an einem Denkmal ([§ 7i EStG](https://www.gesetze-im-internet.de/estg/__7i.html)) oder in einem Sanierungsgebiet oder städtebaulichen Entwicklungsbereich ([§ 7h EStG](https://www.gesetze-im-internet.de/estg/__7h.html)) gibt es statt der normalen eine erhöhte Abschreibung: acht Jahre bis zu 9 %, dann vier Jahre bis zu 7 %. Das Programm nimmt immer den höchsten Satz. Das alte Gebäude schreibst du daneben normal ab.
+
+**Ohne Bescheinigung rechnet das Programm nicht.** Es sagt dann, was fehlt und welche Stelle sie ausstellt.
+
+`denkmal` ist eine Liste mit einem Eintrag je Maßnahme:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `text` | Was wurde gebaut? |
+| `art` | `denkmal` oder `sanierungsgebiet` |
+| `kostenart` | `herstellung`: du hast selbst bauen lassen. `kauf`: Die Arbeiten stecken im Kaufpreis, z. B. vom Bauträger. Dann zählen nur Arbeiten nach dem Kaufvertrag |
+| `schutzBesteht` | nur bei `denkmal`: Steht das Haus weiter unter Schutz? |
+| `abstimmung` | Denkmal: Tag, an dem die Arbeiten mit der Behörde abgestimmt waren. Sanierungsgebiet: Tag des Vertrags mit der Gemeinde oder ihrer Anordnung. Muss vor `beginn` liegen |
+| `beginn`, `abgeschlossen` | erster und letzter Tag der Arbeiten. Die Abschreibung beginnt in dem Jahr, in dem sie fertig sind, mit dem ganzen Jahresbetrag |
+| `kaufvertrag` | nur bei `kauf`: Tag des Notarvertrags |
+| `kosten` | begünstigte Kosten vor Abzug der Zuschüsse, höchstens der bescheinigte Betrag. Ohne Boden und ohne das alte Gebäude |
+| `bescheinigung` | `behoerde`, `datum`, `betrag` und `nurDiesesObjekt` (gilt sie genau für dieses Haus oder diese Wohnung?). Eine Zusage vor dem Ende der Arbeiten reicht nicht |
+| `zuschuesse` | je Zuschuss `jahr` der Bewilligung und `betrag`, sonst `[]`. Er mindert die Kosten ab diesem Jahr |
+| `kostenNurHier` | `true`: Dieselben Kosten stehen nicht auch unter `gebaeudekosten`, `nachtraeglicheKosten` oder `erhaltung` |
+| `bisherAbgezogen` | erhöhte Abschreibung aller Vorjahre laut den Bescheiden, im ersten Jahr `"0,00"` |
+| `erweiterung`, `netto` | nur bei `herstellung`, wenn die Arbeiten in den ersten drei Jahren nach dem Kauf begannen: Wurde das Haus größer? Was kostete es ohne Umsatzsteuer? Auch diese Arbeiten zählen für die [15-%-Grenze](#reparaturen) |
+
+- **Reparaturen** gehören nicht hierher, sondern unter `erhaltung`. Mit Bescheinigung darfst du sie auf 2 bis 5 Jahre verteilen (§§ 11a und 11b EStG).
+- **Teilweise vermietet:** Trag nur Kosten und Bescheinigung für den vermieteten Teil ein. Das Programm kürzt hier nicht nach Fläche.
+- **Mehrere Objekte:** `denkmal` steht beim Objekt, im `vorjahr` heißt die Zeile `erhoeht`.
+- **Verkauf in zehn Jahren:** Auch die erhöhte Abschreibung erhöht den Gewinn, siehe [Immobilienverkaufsdatei](immobilienverkaufsdatei.md).
+- **Selbst bewohnt:** Dafür gibt es einen eigenen Abzug in der [Einkommensteuerdatei](einkommensteuerdatei.md#denkmal).
+
+Das Programm bricht ab bei Häusern im Ausland, eigener Feststellungserklärung, degressiver Abschreibung des Gebäudes, nach dem zwölften Jahr und wenn schon mehr abgezogen wurde, als erlaubt war.
+
+Beispiel: [`denkmal-vermietung-2025.json`](../beispiel/denkmal-vermietung-2025.json).
+
 ## Teilweise vermietet
 
 Ist `vermietet` kleiner als `gesamt`, braucht jeder Eintrag in `ausgaben`, `fahrten`, `erhaltung`, `weitereArbeiten` und `nachtraeglicheKosten` das Feld `zuordnung`:
@@ -149,7 +184,7 @@ Ein Eintrag in `objekte` hat alle Felder von oben außer `format` und `jahr`, da
 | `ausschluss` | bei zwei Eigentümern ohne `miteigentum` |
 | `vorjahr` | Zahlen aus der letzten Anlage V oder `null` |
 
-**`vorjahr`:** `ueberschuss` (vor einer Kürzung, Verlust mit Minus) und die Zeilen, die es gab: `miete`, `nebenkosten`, `abrechnung`, `nachzahlung`, `garage`, `abschreibung`, `schuldzinsen`, `geldbeschaffung`, `erhaltungSofort`, `erhaltungVerteilt`, `umgelegt`, `nichtUmgelegt`, `sonstige`. Geht die Rechnung nicht auf, sagt das Programm es. Auffällig nennt es Abweichungen ab 20 % und 200 €, bei linearer Abschreibung über 5 €. Das ist eine eigene Schwelle, keine des Finanzamts.
+**`vorjahr`:** `ueberschuss` (vor einer Kürzung, Verlust mit Minus) und die Zeilen, die es gab: `miete`, `nebenkosten`, `abrechnung`, `nachzahlung`, `garage`, `abschreibung`, `erhoeht`, `schuldzinsen`, `geldbeschaffung`, `erhaltungSofort`, `erhaltungVerteilt`, `umgelegt`, `nichtUmgelegt`, `sonstige`. Geht die Rechnung nicht auf, sagt das Programm es. Auffällig nennt es Abweichungen ab 20 % und 200 €, bei linearer Abschreibung über 5 €. Das ist eine eigene Schwelle, keine des Finanzamts.
 
 ### Darlehen aufteilen
 
@@ -171,6 +206,6 @@ Nur für Ehe- und Lebenspartner mit gemeinsamer Einkommensteuererklärung. Ihr f
 
 ## Ergebnis
 
-Mit `--json`: `einnahmenCent`, `werbungskostenCent`, `kuerzungCent` und `ueberschussCent` (negativ bei Verlust), dazu `positionen` mit Zeile, Kennzahl und dem Betrag in ganzen Euro zum Eintragen und `verteilung` mit dem Rest verteilter Reparaturen.
+Mit `--json`: `einnahmenCent`, `werbungskostenCent`, `kuerzungCent` und `ueberschussCent` (negativ bei Verlust), dazu `positionen` mit Zeile, Kennzahl und dem Betrag in ganzen Euro zum Eintragen und `verteilung` mit dem Rest verteilter Reparaturen. `denkmal` nennt je Maßnahme die erhöhte Abschreibung, den Rest und den Plan für die nächsten Jahre.
 
 Bei mehreren Objekten: `objekte` mit denselben Feldern, `anteile` und `vorjahr`, dazu `darlehen` und `summe`. `summe.personen` geht in die Einkommensteuer.

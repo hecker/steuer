@@ -49,6 +49,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht
 | `belastungen` | je `art` ein Eintrag mit `aufwendungen` und `erstattet`: `krankheit`, `pflege`, `behinderung`, `sonstige` |
 | `pflege` | wen du zu Hause unbezahlt pflegst: `pflegegrad` (2 bis 5), `hilflos` (Merkzeichen H), `pflegende` (wie viele pflegen, mit dir) |
 | `haushalt` | `minijob`, `dienste` (z. B. Putzhilfe, Garten), `handwerker`. Nur Arbeitskosten, mit Rechnung und überwiesen. Auch aus der Nebenkostenabrechnung. Wohnen zwei Alleinstehende zusammen, gelten die Höchstbeträge für beide zusammen nur einmal |
+| `denkmal` | nur für ein eigenes, selbst bewohntes Denkmal oder Haus im Sanierungsgebiet, siehe unten. Sonst weglassen |
 | `vorauszahlungen` | `einkommensteuer` und `solidaritaetszuschlag` für dieses Jahr, laut Bescheid und bezahlt |
 
 Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch einmal hierher.
@@ -121,6 +122,33 @@ Genauer als der Hebesatz allein ist die [Gewerbesteuerdatei](gewerbesteuerdatei.
 ```json
 "gewerbesteuer": { "ausDatei": true }
 ```
+
+### `denkmal`
+
+Für ein Haus oder eine Wohnung, die dir gehört und in der du wohnst: Zehn Jahre lang zählen bis zu 9 % der Kosten wie Sonderausgaben ([§ 10f EStG](https://www.gesetze-im-internet.de/estg/__10f.html)). Vermietete Häuser gehören in die [Vermietungsdatei](vermietungsdatei.md#denkmal-und-sanierungsgebiet).
+
+**Ohne Bescheinigung rechnet das Programm nicht**, sondern sagt, was fehlt.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `andereGebaeude` | Für wie viele andere Häuser habt ihr diesen Abzug schon einmal genutzt, auch früher? Im ganzen Leben gibt es ihn für ein Haus, bei einem Ehepaar für zwei |
+| `gebaeude` | je Haus `objekt`, `uebergang`, `einzug`, `ausschluss` und `massnahmen` |
+| `uebergang` | Tag, ab dem das Haus dir gehörte, laut Kaufvertrag |
+| `einzug` | Tag, seit dem du dort wohnst, auch wenn er Jahre zurückliegt |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/denkmal/format.ts) unter `EIGENHEIM_AUSSCHLUESSE` |
+| `massnahmen` | dieselben Felder wie `denkmal` in der [Vermietungsdatei](vermietungsdatei.md#denkmal-und-sanierungsgebiet), ohne `bisherAbgezogen`, `erweiterung` und `netto` |
+
+Anders als bei Vermietung gilt:
+
+- `kostenart` kann auch `erhaltung` sein, also Reparaturen mit Bescheinigung.
+- Gibt es einen Zuschuss aus dem Steuerjahr, kommt `zuschuesseOeffentlich` dazu: wie viel davon aus öffentlichen Mitteln stammt. Das fragt das Formular.
+- Wurde ein Zuschuss erst nach dem Jahr der Fertigstellung bewilligt, bricht das Programm ab. Wie er dann zählt, haben wir amtlich nicht gefunden.
+- **Einzug im Steuerjahr:** Wurden alle Arbeiten im selben Jahr fertig, rechnet das Programm den ganzen Jahresbetrag. Amtlich geklärt ist das nicht. Dafür spricht ein Urteil des [Finanzgerichts Niedersachsen](https://voris.wolterskluwer-online.de/browse/document/b0f8c99f-3c6f-4603-94f2-f7e121363c7a) (06.05.2013, 9 K 279/12). Entschieden hat es aber einen Auszug, das erste Jahr steht nur in der Begründung. Viele Fachleute wollen nach Monaten kürzen, und das Finanzamt kann das auch tun. `est` und `abgabe` zeigen das an. Waren Arbeiten schon in einem früheren Jahr fertig, bricht das Programm für das Jahr des Einzugs ab. Dasselbe gilt, wenn dir das Haus erst in diesem Jahr gehört.
+- **Auszug im Steuerjahr** (`auszugImJahr`): Das Programm bricht ab.
+- **Ein Jahr auslassen:** Nachholen geht wohl nicht (R 10f und R 7h Abs. 3 EStR). Bricht das Programm ab, frag deshalb eine Steuerberatung, statt den Abzug wegzulassen.
+- Ist das Einkommen zu niedrig, verfällt der Rest des Abzugs.
+
+Die Zeilen stehen in der Anlage FW, je Haus eine. Beispiel: [`denkmal-einkommensteuer-2025.json`](../beispiel/denkmal-einkommensteuer-2025.json), zusammen mit `maklerin-2025.json`.
 
 ## Was das Programm selbst entscheidet
 

@@ -107,6 +107,7 @@ pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json         # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json  # --anlage mehrmals möglich, auch --json
 pnpm steuern est beispiel/ausland-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json --anlage beispiel/ausland-vermietungen-2025.json --anlage beispiel/ausland-2025.json  # Ausland, auch --json
+pnpm steuern est beispiel/denkmal-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json  # selbst bewohntes Denkmal
 pnpm steuern gewerbesteuer beispiel/maklerin-2025.json --angaben beispiel/gewerbesteuer-2025.json  # auch --json
 pnpm steuern gewerbesteuer beispiel/gbr-2025.json --angaben beispiel/gbr-gewerbesteuer-2025.json --anlage beispiel/gbr-feststellung-2025.json  # GbR
 pnpm steuern vorauszahlungen beispiel/vorauszahlungen-2027.json    # auch --anlage <buchungsdatei>, --json, --schreiben
@@ -129,6 +130,7 @@ pnpm steuern firmenverkauf beispiel/firmenverkauf-holding-2027.json --anlage bei
 pnpm steuern beteiligungswechsel beispiel/beteiligungswechsel-2027.json  # auch --json
 pnpm steuern anlage-v beispiel/vermietung-2025.json               # auch --json
 pnpm steuern anlage-v beispiel/vermietungen-2025.json             # mehrere Objekte, auch --json
+pnpm steuern anlage-v beispiel/denkmal-vermietung-2025.json       # Denkmal mit Bescheinigung
 pnpm steuern immobilienkauf beispiel/immobilienkauf-2027.json     # Kauf einer vermieteten Wohnung, auch --json
 pnpm steuern immobilienkauf beispiel/immobilienkauf-gemischt-2027.json  # Haus mit eigener und vermieteter Wohnung
 pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026         # auch --json
