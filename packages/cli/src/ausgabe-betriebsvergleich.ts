@@ -19,13 +19,14 @@ function wechselText(w: Wechsel): string[] {
   const arten: [string, number][] = [["Gewerbesteuer", w.gewerbesteuerCent], ["Einkommensteuer mit Soli", w.steuerCent], ["Krankenkasse, geschätzt", w.krankenkasseCent]];
   const darin = arten.filter(([name, x]) => x !== 0 || (kasse && name.startsWith("Krankenkasse"))).map(([name, x]) => `${name}: ${alsText(x)}`);
   const zeilen: [string, number][] = [
-    ...w.posten.map((p): [string, number] => [p.text, p.betragCent]), ["Zusammen sofort nötig", w.gesamtCent],
+    ...w.posten.map((p): [string, number] => [p.text, p.betragCent]), [w.gesamtCent < 0 ? "Zusammen sofort, Minus heißt gespart" : "Zusammen sofort nötig", w.gesamtCent],
     ...(w.nurFrueherCent === 0 ? [] : [[`Zählt im Vergleich, ohne die ${w.nurFrueherKrankenkasseCent === 0 ? "Steuer" : "Steuer und Krankenkasse"} auf ${OFFENE_BETRAEGE}`, w.zaehltCent] satisfies [string, number]]),
   ];
   return [
     "", `Was der Wechsel kostet, im Jahr ${w.jahr}:`, ...tabelle(["Posten", "Betrag"], zeilen.map(([name, x]) => [name, alsText(x)]), [1]),
     ...(darin.length > 0 ? [`In ${kasse ? "Steuer und Krankenkasse" : "der Steuer"} zusammen enthalten: ${darin.join(". ")}.`] : []),
-    `Steuer entsteht, weil durch den Wechsel ${alsText(w.gewinnCent)} ${w.gewinnCent < 0 ? "Minus" : "Gewinn"} dazukommen, mit Kosten. Was darin steckt, zeigt „pnpm steuern einbringung“.`,
+    ...(w.kostenCent > 0 && w.zaehltCent < w.kostenCent ? [`Minus bei „${w.posten.at(-1)!.text.split(",")[0]}“: Deine Kosten senken den Gewinn und damit die Steuer.`] : []),
+    `Durch den Wechsel ${w.gewinnCent === 0 ? "bleibt dein Gewinn gleich" : `${w.gewinnCent < 0 ? "sinkt" : "steigt"} dein Gewinn um ${alsText(Math.abs(w.gewinnCent))}`}, mit Kosten. Danach richtet sich die Steuer. Was darin steckt, zeigt „pnpm steuern einbringung“.`,
   ];
 }
 

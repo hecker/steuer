@@ -56,8 +56,10 @@ Die Steuer ist der Unterschied zwischen dem letzten Jahr mit und ohne Wechsel. Z
 - **Kosten, die du trägst:** aus der Einbringungsdatei.
 - **Steuer auf offene Rechnungen, Lager und offene Schulden:** manchmal auch Krankenkasse. Der Teil zählt nicht im Ergebnis, nicht bei „wieder drin“ und nicht bei den Grenzen. Das gilt auch, wenn er Steuer spart.
 - **Übrige Steuer:** was nur durch den Wechsel entsteht. Steht ein Minus davor, sparst du hier, weil deine Kosten den Gewinn senken.
-- **Zusammen sofort nötig:** die Summe. So viel Geld brauchst du für den Wechsel.
+- **Zusammen sofort nötig:** die Summe. So viel Geld brauchst du für den Wechsel. Sparst du zusammen, steht dort „Zusammen sofort, Minus heißt gespart“.
 - **Zählt im Vergleich:** deine Kosten und die übrige Steuer.
+
+In `--json` stehen die ersten drei unter `wechsel.posten`, jeweils mit `text` und `betragCent`. Posten mit 0 € fehlen. Die Summe steht in `wechsel.gesamtCent`, der Betrag für den Vergleich in `wechsel.zaehltCent`.
 
 Ist dein Steuersatz später ein anderer, bleibt ein Unterschied. Er zählt nicht mit, weil niemand den späteren Satz kennt.
 
