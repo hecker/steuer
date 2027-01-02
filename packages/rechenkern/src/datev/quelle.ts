@@ -1,5 +1,6 @@
 /** Macht aus dem Jahresabschluss oder der EÜR Buchungssätze mit je genau zwei Konten. Kontonummern der Kanzlei kennt dieser Teil nicht. */
 import { AUSGABE_FAELLE, type Anlage, type Ausgabe, type Buchhaltung, type Buchung } from "../buchungen/format.ts";
+import { istVermietung, nurBetrieb, vermietungshinweis } from "../buchungen/bereich.ts";
 import { kosten } from "../buchungen/zusammenhang.ts";
 import type { Buecher, Jahresdateien, Journalzeile } from "../buecher/format.ts";
 import { type Euer, type EuerPosition, berechneEuer } from "../euer/euer.ts";
@@ -27,6 +28,7 @@ function selbstGeschuldet(buchhaltung: Buchhaltung): SelbstGeschuldet[] {
     return [{
       id: b.id, text: b.text, datum: steuer.datum, steuerCent: prozent(b.netto, AUSGABE_FAELLE[b.steuerfall]),
       vorsteuerCent: summe(eigene.filter((v) => v.kennzahl === "67" || v.kennzahl === "61").map((v) => v.betrag)),
+      vermietung: istVermietung(b),
     }];
   });
 }
@@ -126,7 +128,17 @@ function zahltag(p: EuerPosition, b: Buchung | undefined, jahr: number): { datum
   return jahrVon(datum) === jahr ? { datum } : { grund: `Gezahlt am ${tagAlsText(datum)}, zählt aber zu ${jahr}` };
 }
 
-export function ausEuer(buchhaltung: Buchhaltung, ergebnis: Euer = berechneEuer(buchhaltung)): Stapelquelle {
+/** Was zur Vermietung gehört, fehlt im Stapel. Die Zahlungen an das Finanzamt fehlen nur mit ihrem Teil. */
+function ohneVermietung({ jahr, buchungen }: Buchhaltung): string[] {
+  const eigene = buchungen.filter(istVermietung).map((b) => b.id);
+  const steuer = buchungen.flatMap((b) => (b.art === "umsatzsteuer" && b.davonVermietung && jahrVon(b.zahlungsdatum) === jahr ? [`${b.id} (${alsText(b.davonVermietung)})`] : []));
+  const zeile = [...(eigene.length > 0 ? [`Vermietung, nicht im Stapel des Betriebs: ${eigene.join(", ")}.`] : []), ...(steuer.length > 0 ? [`Von diesen Zahlungen der Umsatzsteuer fehlt der Teil der Vermietung: ${steuer.join(", ")}.`] : [])];
+  return zeile.length > 0 ? [zeile.join(" ")] : [];
+}
+
+export function ausEuer(alles: Buchhaltung, ergebnis: Euer = berechneEuer(alles)): Stapelquelle {
+  // Wie in der EÜR. Nur die selbst geschuldete Steuer nennt auch die Wohnung, denn die Voranmeldung gilt für beides.
+  const buchhaltung = nurBetrieb(alles);
   const { jahr, firma, buchungen } = buchhaltung;
   const nach = new Map(buchungen.map((b) => [b.id, b]));
   const namen = new Map([[GELD, "Geldkonto, Bank und Kasse zusammen"]]);
@@ -184,13 +196,14 @@ export function ausEuer(buchhaltung: Buchhaltung, ergebnis: Euer = berechneEuer(
   saetze.sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
   return {
     art: "euer", jahr, firma: ergebnis.firma, stand: tag(jahr, 12, 31), zwischenstand: false, konten: mitSummen(namen, saetze), saetze, fehlt: [...fehlt.values()].filter((f) => f.betragCent !== 0),
-    selbstGeschuldet: selbstGeschuldet(buchhaltung),
+    selbstGeschuldet: selbstGeschuldet(alles),
     hinweise: [
       "Im Stapel stehen nur Zahlungen, die in der EÜR zählen. Zusammen mit „Nicht im Stapel“ ergibt jede Zeile den Betrag der EÜR. Der Stand der Bank lässt sich daraus nicht ablesen.",
+      ...ohneVermietung(alles),
       ...(ohne.length > 0 ? [`${jahr} bezahlt, aber nicht im Stapel, weil es in dieser EÜR nicht zählt: ${ohne.join(", ")}.`] : []),
       ...(nurTeil.length > 0 ? [`Nur der Teil für das Arbeitszimmer steht im Stapel, bezahlt wurde mehr: ${nurTeil.join(", ")}.`] : []),
       ...(anlagenOhne.length > 0 ? [`Kaufpreis nicht im Stapel, die Kanzlei muss ihn buchen: ${anlagenOhne.join(", ")}. Kauf und Zahlung liegen in verschiedenen Jahren, oder das Gerät wird auch privat genutzt.`] : []),
-      ...ergebnis.hinweise,
+      ...ergebnis.hinweise.filter((h) => !vermietungshinweis(alles).includes(h)),
     ],
     offen: [],
   };

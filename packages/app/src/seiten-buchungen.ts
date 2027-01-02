@@ -46,7 +46,7 @@ ${filterleiste(d, f)}
 <section class="breit"><h2 class="nur-vorlesen">Ergebnis</h2><p class="leise">${anzahl}${f.zeitraum !== "" && ". Es zählt der Tag der Rechnung oder der Zahlung."}</p>
 ${alle === 0 ? html`<p>Noch keine Buchungen.</p>` : liste.length === 0 ? html`<p>Dazu gibt es keine Buchung.</p>` : html`<table><thead><tr><th scope="col">Buchung</th><th scope="col" class="zahl">Betrag</th></tr></thead><tbody>${blatt.teil.map((b) => {
     const cent = betragVon(b);
-    return html`<tr><th scope="row"><a href="${buchungsadresse(d, b.id)}" data-fremd>${b.text}</a><span class="klein">${ART[b.art]}. ${wannUndBeleg(d, b)}</span></th>
+    return html`<tr><th scope="row"><a href="${buchungsadresse(d, b.id)}" data-fremd>${b.text}</a><span class="klein">${ART[b.art]}${b.bereich === "vermietung" && ", Vermietung"}. ${wannUndBeleg(d, b)}</span></th>
 <td class="zahl">${cent !== null ? geld(cent, `buchung.${b.id}.betrag`) : b.art === "homeoffice" ? `${b.tage} Tage` : b.art === "kilometer" ? `${b.kilometer} km` : "–"}</td></tr>`;
   })}</tbody></table>`}
 ${blaetterleiste(blatt, (n) => adresse("/buchungen", { datei: d.pfad, ...gesetzt, blatt: n }))}</section>`);

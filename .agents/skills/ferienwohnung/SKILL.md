@@ -21,7 +21,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst. Danach braucht es ein neues Terminal.
 
-Will jemand nur ausprobieren, nimm `beispiel/ferienwohnung-2025.json` und für die Umsatzsteuer `beispiel/ferienwohnung-buchungen-2026.json` und geh gleich zu Schritt 4.
+Will jemand nur ausprobieren, nimm `beispiel/ferienwohnung-2025.json` und für die Umsatzsteuer `beispiel/ferienwohnung-buchungen-2026.json`, mit eigenem Betrieb `beispiel/betrieb-ferienwohnung-2026.json`, und geh gleich zu Schritt 4.
 
 ## 1. Vermietung oder Gewerbe?
 
@@ -69,12 +69,12 @@ Sag dazu:
 
 Die kurze Vermietung ist nicht steuerfrei wie eine normale Miete (§ 4 Nr. 12 Satz 2 UStG). Frag:
 
-1. **Noch eine andere selbständige Tätigkeit oder Vermietung?** Für die Umsatzsteuer zählt alles zusammen. Dann bricht das Programm ab. Ausnahme bei normaler Umsatzsteuer: Die steuerfreie Miete einer fest vermieteten Wohnung kann mit in die Datei, siehe `docs/buchungsdatei.md`.
+1. **Noch eine andere selbständige Tätigkeit oder Vermietung?** Für die Umsatzsteuer zählt alles zusammen. Mit eigenem Betrieb kommen die Buchungen der Wohnung in dessen Datei, mit `"bereich": "vermietung"`. Das geht nur, wenn beides derselben Person allein gehört. Vermieten mehrere zusammen, auch als Ehepaar, bekommt die Gemeinschaft eine eigene Datei mit `vermieter`. Einzelheiten, auch zu einer fest vermieteten Wohnung, stehen in `docs/buchungsdatei.md` unter „Betrieb und Ferienwohnung“ und „Ferienwohnung“.
 2. **Kleinunternehmer oder normale Umsatzsteuer?** Das steht im Schreiben des Finanzamts oder in der letzten Erklärung. Kleinunternehmer geht nur, wenn der Umsatz im Vorjahr höchstens 25.000 € war und im laufenden Jahr höchstens 100.000 € ist. Im Jahr der Gründung sind es 25.000 €. Es zählt alles, was derselbe Unternehmer einnimmt, ohne steuerfreie Dauermiete ([§ 19 Abs. 1 und 2 UStG](https://www.gesetze-im-internet.de/ustg_1980/__19.html)). Die Entscheidung trifft der Mensch.
 3. **Sitzt das Portal im Ausland?** Steht auf der Rechnung keine deutsche Umsatzsteuer, schuldet sie, wer vermietet (§ 13b UStG), **auch als Kleinunternehmer**. Dafür braucht es eine Voranmeldung für das Quartal der Gebühr. Liegt eine Rechnung mit deutscher Umsatzsteuer vor, gilt das nicht. Wer eine USt-IdNr. hat, gibt sie dem Portal an, sonst darf es ihn als Privatperson behandeln (UStAE Abschnitt 3a.2 Abs. 9).
 4. **Was ist im Preis dabei?** Nur bei normaler Umsatzsteuer: Übernachtung, Bettwäsche und Endreinigung haben 7 %, Internet, Sauna und andere Extras 19 %. Beim Parkplatz frag nach: Ein Stellplatz nur für Gäste hat 19 % (`parkplatz`). Stehen die Plätze allen frei und kostenlos offen, lass ihn weg (BFH vom 21.05.2026, V R 11/26).
 
-Die Buchungsdatei bekommt `"rechtsform": "vermieter"`, siehe „Ferienwohnung: `vermieter` und `uebernachtung`“ in `docs/buchungsdatei.md`. Für die Abgabe folge `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md`, für das ganze Jahr `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md`. Die Jahreserklärung kann das Programm erst ab 2026. Für 2025 sag das gleich: Auch Kleinunternehmer müssen sie abgeben, wenn sie Umsatzsteuer auf die Gebühr eines Portals aus dem Ausland schulden (§ 18 Abs. 4a UStG).
+Ohne Betrieb bekommt die Buchungsdatei `"rechtsform": "vermieter"`, siehe „Ferienwohnung: `vermieter` und `uebernachtung`“ in `docs/buchungsdatei.md`. Für die Abgabe folge `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md`, für das ganze Jahr `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md`. Die Jahreserklärung kann das Programm erst ab 2026. Für 2025 sag das gleich: Auch Kleinunternehmer müssen sie abgeben, wenn sie Umsatzsteuer auf die Gebühr eines Portals aus dem Ausland schulden (§ 18 Abs. 4a UStG).
 
 ## 4. Datei schreiben, rechnen, erklären
 
@@ -89,8 +89,9 @@ pnpm steuern ustva ~/Steuerunterlagen/2025/ferienwohnung-buchungen-2025.json --z
 2. **Aufteilung:** Wie viel Prozent der Kosten zählen, und warum. Kosten nur für Gäste zählen ganz.
 3. **Zeilen:** Anlage V und „Dazu zur Ferienwohnung eintragen“. Steht dort „offen“, erfinde keine Zeile.
 4. **Umsatzsteuer:** Was zu zahlen ist, bis wann, und wie viel davon aus der Gebühr des Portals kommt.
-5. **Vergleichen:** Einnahmen und Kosten müssen in beiden Dateien dieselben sein. Das prüft das Programm nicht, das prüfst du mit dem Menschen.
-6. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
+5. **Mit Betrieb:** Nenn den Teil der Vermietung aus der Ausgabe. Er kommt bei der Zahlung als `davonVermietung` in die Buchungsdatei und mit demselben Betrag in die Vermietungsdatei. Teil ihn nie selbst.
+6. **Vergleichen:** Einnahmen und Kosten müssen in beiden Dateien dieselben sein. Das prüft das Programm nicht, das prüfst du mit dem Menschen. Mit Betrieb nennen `euer` und `ustva` die Buchungen und Summen der Vermietung.
+7. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
 
 Will der Mensch das Ergebnis als Excel-Datei oder CSV, häng an den Befehl `--tabelle <neue Datei.xlsx>` an, siehe `docs/tabellen.md`.
 

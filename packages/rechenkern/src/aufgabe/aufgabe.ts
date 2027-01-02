@@ -1,4 +1,5 @@
 import { entnahmesteuer, imBetrieb } from "../buchungen/abgang.ts";
+import { hatVermietung } from "../buchungen/bereich.ts";
 import type { AbgangArt, Anlage, Buchhaltung, Buchung } from "../buchungen/format.ts";
 import { type Euer, berechneEuer } from "../euer/euer.ts";
 import { jahrDerUmsatzsteuer } from "../euer/abfluss.ts";
@@ -135,6 +136,7 @@ function pruefe(a: Aufgabedatei, b: Buchhaltung): string[] {
   if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") return ["Eine GmbH oder UG wird nicht aufgegeben, sondern aufgelöst. Dafür gibt es den Befehl „liquidation“."];
   if (firma.rechtsform === "gbr") return ["Das Ende einer GbR wird nicht unterstützt: Gewinn und Freibetrag gehören jedem Beteiligten einzeln. Bitte an eine Steuerberatung wenden."];
   if (a.jahr !== jahr) return [`Die Buchungsdatei gilt für ${jahr}, die Aufgabedatei für ${a.jahr}.`];
+  if (hatVermietung(b) || b.buchungen.some((x) => x.art === "umsatzsteuer" && x.davonVermietung)) return ["In der Datei steht neben dem Betrieb eine private Vermietung. Sie läuft in der Umsatzsteuer weiter, wenn der Betrieb endet. Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden."];
   if (firma.ende && firma.ende < a.aufgabe) fehler.push(`„ende“ in der Buchungsdatei (${tagAlsText(firma.ende)}) liegt vor der Aufgabe am ${wann}. Es ist der Tag, an dem auch die letzte Rechnung bezahlt ist, nie ein früherer.`);
   if (b.fahrzeuge?.some((f) => f.zuordnung === "betrieb")) fehler.push("Zum Betrieb gehört ein Auto. Die Aufgabe mit Auto wird nicht unterstützt: Gewinn aus dem Auto, private Nutzung und Umsatzsteuer gehören teils zum laufenden Gewinn, teils zur Aufgabe. Bitte an eine Steuerberatung wenden.");
   if (b.arbeitszimmer?.raeume.some((r) => r.bis === null || r.bis > a.aufgabe)) fehler.push(`Das Arbeitszimmer gilt in der Buchungsdatei noch nach der Aufgabe am ${wann}. Trag bei dem Raum als „bis“ den letzten Tag ein, an dem du dort gearbeitet hast.`);

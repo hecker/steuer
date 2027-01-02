@@ -3,6 +3,7 @@ export { type Cent, alsEingabe, alsText, leseBetrag } from "./gemeinsam/geld.ts"
 export { istTag, type Tag, tagAlsText, tageZwischen } from "./gemeinsam/datum.ts";
 export { type Formularzeile, type Quelle, type Wert, type Wissensdatei, unterstuetzteJahre, wissensdateien } from "./gemeinsam/wissen.ts";
 export * from "./buchungen/format.ts";
+export { type Bereichsteilung, hatVermietung } from "./buchungen/bereich.ts";
 export { type Gelesen, leseBuchhaltung } from "./buchungen/lesen.ts";
 export { type Vorgang, vorgaengeAusBuchungen } from "./umsatzsteuer/vorgaenge.ts";
 export { type Frist, type Zeitraum, leseZeitraum } from "./umsatzsteuer/zeitraum.ts";

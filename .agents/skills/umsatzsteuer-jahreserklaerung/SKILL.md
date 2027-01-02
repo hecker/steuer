@@ -35,6 +35,8 @@ Frag einmal: „Warst du je Kleinunternehmer, oder bist du es erst geworden?“ 
 
 Kam Geld in einem früheren Jahr als die Leistung oder der Verkauf und reicht das nicht, frag: „Warst du am Tag der Zahlung Kleinunternehmer?“ und trag `zahlungAlsKleinunternehmer` ein. Lag dazwischen ein Wechsel, bricht das Programm ab. Das klärt das Finanzamt.
 
+Frag auch: „Vermietest du allein eine Ferienwohnung oder tageweise über ein Portal?“ Dann gehört sie mit in diese Erklärung, siehe „Betrieb und Ferienwohnung: `bereich`“ in `docs/buchungsdatei.md`.
+
 Stell danach die Fragen aus `trifftZu` einzeln und in Alltagssprache. Schreib nur `false`, wenn der Mensch wirklich nein gesagt hat. Gab es einen Wechsel zwischen Kleinunternehmer und normaler Besteuerung, frag bei `vorsteuerberichtigung` gezielt nach dem Lager, nach Material und nach Anzahlungen von vorher. Alte Käufe stehen oft nicht in der Datei.
 
 ## 3. Rechnen
@@ -73,4 +75,4 @@ Ein Schritt nach dem anderen. Sieht die Seite anders aus als hier, geh nach dem,
 5. Der Mensch prüft alles und entscheidet selbst über das **Versenden**.
 6. Die Bestätigung in den Datenordner speichern. Eine Abschlusszahlung ist einen Monat nach dem Eingang fällig. Mit `eingang` nennt das Programm den Tag.
 
-Steht die Zahlung auf dem Kontoauszug, als Buchung `umsatzsteuer` mit `"fuer": "2026-jahr"` ergänzen.
+Steht die Zahlung auf dem Kontoauszug, als Buchung `umsatzsteuer` mit `"fuer": "2026-jahr"` ergänzen. Steht eine Ferienwohnung mit in der Datei, kommt `davonVermietung` aus der Ausgabe dazu.

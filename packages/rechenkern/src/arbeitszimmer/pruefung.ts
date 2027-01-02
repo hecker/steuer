@@ -15,7 +15,7 @@ export function pruefeArbeitszimmer(b: Buchhaltung, fehler: string[], hinweise: 
   const mitRaum = b.buchungen.filter(istRaumausgabe);
   if (!zimmer && ausgaben.length > 0 && firma.rechtsform !== "vermieter") fehler.push(`Zu ${nenne(ausgaben)} fehlt der Abschnitt „arbeitszimmer“ am Anfang der Datei. Er beschreibt das Zimmer, die Flächen und die Zeit.`);
   if ((zimmer || ausgaben.length > 0) && firma.rechtsform === "vermieter") {
-    fehler.push("Datei: Ein häusliches Arbeitszimmer gibt es bei „vermieter“ nicht. Für die Verwaltung einer vermieteten Wohnung rechnet das Programm es nicht, weder in der Umsatzsteuer noch in der Anlage V. " + BERATUNG);
+    fehler.push("Datei: Ein häusliches Arbeitszimmer gibt es bei „vermieter“ nicht. Für die Verwaltung einer vermieteten Wohnung rechnet das Programm es nicht, weder in der Umsatzsteuer noch in der Anlage V. Willst du nur die Umsatzsteuer der Wohnung rechnen, lass den Abschnitt und diese Buchungen weg. Sonst: " + BERATUNG);
     return;
   }
   if ((zimmer || ausgaben.length > 0) && ["gbr", "ug", "gmbh"].includes(firma.rechtsform)) {

@@ -7,6 +7,7 @@ import type { Anlage, Ausgabe, Buchhaltung, Buchung, Firma } from "./format.ts";
 import { alsKlaeren, pruefeMeldeangaben } from "../umsatzsteuer/meldeangaben.ts";
 import { wechselhinweise } from "../umsatzsteuer/wechsel.ts";
 import { pruefeArbeitszimmer } from "../arbeitszimmer/pruefung.ts";
+import { pruefeBereich } from "./bereich.ts";
 import { pruefeFahrzeuge } from "../fahrzeug/pruefung.ts";
 import { abziehbareVorsteuer, abzugProzent, pruefeGemischt } from "./gemischt.ts";
 import { kauftag, kleinBeimKauf, pruefeKaufstatus } from "./kaufstatus.ts";
@@ -61,6 +62,7 @@ function unterschiede(firma: Firma, teil: Ausgabe, r: Ausgabe): string[] {
     ...(!(kleinBeimKauf(firma, teil) && kleinBeimKauf(firma, r)) && !ohneSteuer && teil.vorsteuerabzug !== r.vorsteuerabzug ? ["„vorsteuerabzug“"] : []),
     ...(teil.kategorie !== r.kategorie && (BEGRENZT.has(teil.kategorie) || BEGRENZT.has(r.kategorie)) ? ["„kategorie“"] : []),
     ...(teil.gemischteNutzung?.betrieblichProzent !== r.gemischteNutzung?.betrieblichProzent ? ["„gemischteNutzung“"] : []),
+    ...((teil.bereich ?? null) !== (r.bereich ?? null) ? ["„bereich“"] : []),
     ...((teil.privatauto ?? null) !== (r.privatauto ?? null) ? ["„privatauto“"] : []),
     ...((teil.privatauto || r.privatauto) && teil.fahrzeug !== r.fahrzeug ? ["„fahrzeug“"] : []),
     ...(JSON.stringify(teil.arbeitszimmer ?? null) !== JSON.stringify(r.arbeitszimmer ?? null) ? ["„arbeitszimmer“"] : []),
@@ -186,6 +188,7 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
   pruefeGemischt({ jahr, firma, buchungen }, fehler, hinweise);
   pruefeFahrzeuge(buchhaltung, fehler, hinweise);
   pruefeArbeitszimmer(buchhaltung, fehler, hinweise);
+  pruefeBereich(buchhaltung, fehler, hinweise);
 
   const melden = pruefeMeldeangaben(buchhaltung);
   fehler.push(...melden.fehler);

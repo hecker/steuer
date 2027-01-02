@@ -1,0 +1,21 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {"name": "Grafikbüro mit Ferienwohnung (erfunden)", "rechtsform": "einzelunternehmen", "umsatzsteuer": "ist", "voranmeldung": "quartal", "gruendung": "2021-03-01"},
+  "umsatzsteuerjahr": {
+    "voranmeldungen": {"2026-Q1": "361,00", "2026-Q2": "0,00", "2026-Q3": "569,65", "2026-Q4": "-9,50"},
+    "trifftZu": {"einfuhr": false, "vorsteuerberichtigung": false, "entnahmen": false, "wechsel": false, "geschaeftsveraeusserung": false, "steuerausweis": false, "sonderregelungen": false}
+  },
+  "buchungen": [
+    {"id": "b1", "art": "einnahme", "text": "Logo für eine Bäckerei", "steuerfall": "regel-19", "netto": "2000,00", "steuer": "380,00", "rechnungsdatum": "2026-02-10", "leistungsdatum": "2026-02-09", "zahlungsdatum": "2026-02-20"},
+    {"id": "b2", "art": "ausgabe", "text": "Schriften", "kategorie": "edv", "steuerfall": "inland-19", "netto": "100,00", "steuer": "19,00", "rechnungsdatum": "2026-02-15", "leistungsdatum": "2026-02-15", "zahlungsdatum": "2026-02-15"},
+    {"id": "b3", "art": "einnahme", "text": "Katalog für ein Möbelhaus", "steuerfall": "regel-19", "netto": "3000,00", "steuer": "570,00", "rechnungsdatum": "2026-08-12", "leistungsdatum": "2026-08-10", "zahlungsdatum": "2026-08-28"},
+    {"id": "b4", "art": "ausgabe", "text": "Druckerei", "kategorie": "fremdleistungen", "steuerfall": "inland-19", "netto": "400,00", "steuer": "76,00", "rechnungsdatum": "2026-08-20", "leistungsdatum": "2026-08-20", "zahlungsdatum": "2026-08-24"},
+    {"id": "w1", "art": "uebernachtung", "bereich": "vermietung", "text": "Gäste, 7 Nächte", "brutto": "1190,00", "enthalten": ["internet"], "anteilExtras": "pauschale", "rechnungsdatum": "2026-07-11", "leistungsdatum": "2026-07-18", "zahlungsdatum": "2026-07-11"},
+    {"id": "w2", "art": "ausgabe", "bereich": "vermietung", "text": "Gebühr des Buchungsportals in Irland", "kategorie": "uebrige", "steuerfall": "13b-eu-19", "netto": "200,00", "rechnungsdatum": "2026-07-11", "leistungsdatum": "2026-07-11", "zahlungsdatum": "2026-07-11"},
+    {"id": "w3", "art": "ausgabe", "bereich": "vermietung", "text": "Endreinigung", "kategorie": "fremdleistungen", "steuerfall": "inland-19", "netto": "100,00", "steuer": "19,00", "rechnungsdatum": "2026-07-20", "leistungsdatum": "2026-07-18", "zahlungsdatum": "2026-07-22"},
+    {"id": "w4", "art": "ausgabe", "bereich": "vermietung", "text": "Reparatur der Spülmaschine", "kategorie": "reparatur", "steuerfall": "inland-19", "netto": "50,00", "steuer": "9,50", "rechnungsdatum": "2026-11-05", "leistungsdatum": "2026-11-04", "zahlungsdatum": "2026-11-06"},
+    {"id": "u1", "art": "umsatzsteuer", "text": "Voranmeldung 1. Quartal", "richtung": "gezahlt", "betrag": "361,00", "davonVermietung": "0,00", "zahlungsdatum": "2026-04-10", "fuer": "2026-Q1"},
+    {"id": "u2", "art": "umsatzsteuer", "text": "Voranmeldung 3. Quartal", "richtung": "gezahlt", "betrag": "569,65", "davonVermietung": "75,65", "zahlungsdatum": "2026-10-09", "fuer": "2026-Q3"}
+  ]
+}

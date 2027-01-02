@@ -1,4 +1,5 @@
 /** Kosten eines Autos, das dir privat gehört: Wie viel Vorsteuer ist abziehbar? (UStAE 15.2c Abs. 3, 15.23 Abs. 2, 4 und 7) */
+import { istVermietung } from "../buchungen/bereich.ts";
 import type { Anlage, Ausgabe, Buchhaltung, Buchung, Firma } from "../buchungen/format.ts";
 import { abziehbareVorsteuer } from "../buchungen/gemischt.ts";
 import { kleinBeimKauf } from "../buchungen/kaufstatus.ts";
@@ -77,7 +78,7 @@ export function hinweisTanken({ firma, buchungen, fahrzeuge = [] }: Buchhaltung)
   if (firma.rechtsform === "gbr" || firma.rechtsform === "ug" || firma.rechtsform === "gmbh") return [];
   const mitKilometern = buchungen.some((x) => x.art === "kilometer");
   if (fahrzeuge.some((f) => f.zuordnung === "betrieb") || (!mitKilometern && fahrzeuge.length === 0)) return [];
-  const daneben = buchungen.filter((x) => x.art === "ausgabe" && !x.fahrzeug && x.kategorie === "fahrtkosten" && TANKEN.test(x.text));
+  const daneben = buchungen.filter((x) => x.art === "ausgabe" && !x.fahrzeug && !istVermietung(x) && x.kategorie === "fahrtkosten" && TANKEN.test(x.text));
   if (daneben.length > 0) return [`Gehören diese Kosten zu deinem privaten Auto? ${nenne(daneben)}. Dann zählen sie neben den Kilometersätzen doppelt. Trag „fahrzeug“ und „privatauto“ ein oder lass sie weg.`];
   if (firma.umsatzsteuer === "kleinunternehmer" || buchungen.some((x) => x.art === "ausgabe" && x.privatauto)) return [];
   return ["Mit dem privaten Auto für den Betrieb gefahren? Aus Tanken, Werkstatt und Leasing kann ein Teil der Vorsteuer abziehbar sein. Wie du das einträgst, steht in docs/buchungsdatei.md unter „Privates Auto“."];
