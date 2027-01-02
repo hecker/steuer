@@ -110,7 +110,7 @@ export interface AusstehendeEinlage {
 }
 
 /** Depot ohne die Teile, die an anderer Stelle im Abschluss stehen */
-export type Depotabschluss = Pick<Depotergebnis, "positionen" | "vorabpauschalen" | "korrekturen"> & { ausland: Depotergebnis["angerechnet"] };
+export type Depotabschluss = Pick<Depotergebnis, "positionen" | "wertpapiere" | "summe" | "endbestand" | "vorabpauschalen" | "korrekturen"> & { ausland: Depotergebnis["angerechnet"] };
 
 /** Unterschied zwischen Handelsbilanz und Steuer bei der Abgrenzung (§ 5 Abs. 5 Satz 2 EStG) */
 export interface Steuerbilanz {
@@ -539,7 +539,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
     jahr: h.jahr, bilanz, guv, ergebnisVorSteuernCent: vorSteuern, jahresergebnisCent: ergebnis, koerperschaftsteuer: kst, gewerbesteuer: gewst, steueraufwand,
     steuerlichesEinlagekontoCent: merk.einlagekonto,
     depot: merk.depot && {
-      positionen: merk.depot.positionen, vorabpauschalen: merk.depot.vorabpauschalen, korrekturen: merk.depot.korrekturen, ausland: merk.depot.angerechnet,
+      positionen: merk.depot.positionen, wertpapiere: merk.depot.wertpapiere, summe: merk.depot.summe, endbestand: merk.depot.endbestand, vorabpauschalen: merk.depot.vorabpauschalen, korrekturen: merk.depot.korrekturen, ausland: merk.depot.angerechnet,
     },
   };
   return {

@@ -416,3 +416,76 @@ test("E-Bilanz bricht mit Depot ab, Zielkonten für die Übernahme gibt es", () 
   bricht(() => erstelleEBilanz(leseHolding(JSON.stringify(d)), rechne(d), "2027-03-01"), /E-Bilanz-Datei mit Depot wird nicht unterstützt/);
   assert.deepEqual(zielkonto("holding", "1720"), { seite: "aktiva", posten: "B.III", name: "Wertpapiere im Umlaufvermögen" });
 });
+
+/** Jede Summe im Depot muss sich aus den Schritten ergeben, und diese aus den Konten. */
+function pruefeSchritte(a: Holdingabschluss): void {
+  const d = a.depot ?? assert.fail("kein Depot");
+  const plus = (werte: number[]): number => werte.reduce((x, y) => x + y, 0);
+  const alle = d.wertpapiere.flatMap((w) => w.schritte);
+  for (const w of d.wertpapiere) {
+    for (const feld of ["anschaffungskosten", "handelsbilanz", "steuerbilanz", "ausgleichsposten"] as const) assert.equal((w.anfang?.[feld] ?? 0) + plus(w.schritte.map((s) => s.wirkung[feld])), w.ende[feld], `${w.name} ${feld}`);
+    const menge = (text: string): bigint => (text === "0" ? 0n : text.startsWith("-") ? -m(text.slice(1)) : m(text));
+    assert.equal(w.schritte.reduce((x, s) => x + (s.menge === null ? 0n : menge(s.menge)), w.anfang ? m(w.anfang.menge) : 0n), menge(w.ende.menge), w.name);
+    const p = d.positionen.find((x) => x.name === w.name);
+    assert.deepEqual([w.ende.anschaffungskosten, w.ende.handelsbilanz, w.ende.steuerbilanz, w.ende.ausgleichsposten, w.kurswertCent], p ? [p.anschaffungskostenCent, p.handelsbilanzCent, p.steuerbilanzCent, p.vorabpauschalenCent, p.kurswertCent] : [0, 0, 0, 0, null]);
+    for (const s of w.schritte) {
+      if (s.rechenweg.length > 0) assert.equal(plus(s.rechenweg.map((z) => z.betragCent)), s.ergebnis.betragCent, `${w.name} ${s.art}`);
+      for (const b of s.buchungen) assert.ok(a.buchungen.includes(b));
+    }
+  }
+  for (const feld of Object.keys(d.summe) as (keyof typeof d.summe)[]) assert.equal(plus(alle.map((s) => s.wirkung[feld])), d.summe[feld], feld);
+  const { nichtAbziehbarAktiengewinn: _, teilfreistellung, ...k } = d.korrekturen;
+  for (const [feld, wert] of Object.entries(k)) assert.equal(d.summe[feld as keyof typeof k], wert, feld);
+  assert.equal(plus(d.wertpapiere.map((w) => w.teilfreistellung?.betragCent ?? 0)), teilfreistellung);
+  const konten = (...nummern: string[]): number => plus(nummern.map((n) => saldo(a, n)));
+  assert.equal(d.summe.ergebnis, 0 - konten("3400", "3405", "3410", "3415", "3420", "3425", "3430", "3440", "3450", "4210", "4220", "4230", "4240", "4250", "4440"));
+  assert.equal(d.endbestand.handelsbilanz, konten("1700", "1710", "1720", "1730"));
+}
+
+test("#180 Schritte im Beispiel: von Hand gerechnet, jede Summe geht auf", () => {
+  const a = rechne(beispiel());
+  pruefeSchritte(a);
+  const w = Object.fromEntries((a.depot?.wertpapiere ?? []).map((x) => [x.name, x]));
+  // Ergebnis: Nordlicht 1.990 + 600. Bluebird 300 − 45 − 1.015. ETF 3.980 + 350 − 24. Anleihe 300 − 149,59 + 74,79. Bitcoin 3.576,67 − 2.746,67.
+  assert.deepEqual((a.depot?.wertpapiere ?? []).map((x) => x.summe.ergebnis), [259_000, -76_000, 430_600, 22_520, 83_000]);
+  assert.equal(a.depot?.summe.ergebnis, 719_120);
+  // 15.000 + 10.015 + 30.000 + 9.905 + 32.746,67, im Buchwert 1.015 und 2.746,67 weniger. Vorabpauschalen 400 + 558,83 − 383,53
+  assert.deepEqual(a.depot?.endbestand, { anschaffungskosten: 9_766_667, handelsbilanz: 9_390_500, steuerbilanz: 9_766_667, ausgleichsposten: 57_530 });
+  // Zweimal Kauf, einmal Verkauf, dann der Kurs am 31.12.
+  assert.deepEqual(w["Bitcoin"]?.schritte.map((s) => [s.art, s.menge, s.ergebnis.betragCent, s.herkunft.beleg]), [
+    ["kauf", "0,5", 4_010_000, "2026-01-15-kauf.pdf"], ["kauf", "0,1", 902_000, "2026-07-01-kauf.pdf"], ["verkauf", "-0,2", 357_667, "2026-11-02-verkauf.pdf"], ["jahresende", null, 3_000_000, null],
+  ]);
+  const verkauf = w["Weltkorb Aktien ETF"]?.schritte.find((s) => s.art === "verkauf");
+  // 24.000 − 20 − 50.000 × 400/1000 = 3.980. Steuerlich nach 383,53 verrechneter Vorabpauschale 3.596,47.
+  assert.deepEqual(verkauf?.rechenweg.map((z) => z.betragCent), [2_400_000, -2_000, -2_000_000]);
+  assert.deepEqual([verkauf?.ergebnis, verkauf?.wirkung.verrechneteVorabpauschalen, verkauf?.wirkung.fondsertrag], [{ text: "Gewinn", betragCent: 398_000 }, -38_353, 359_647]);
+  // 80 % von 558,83 + 350 + 3.596,47 − 24 = 4.481,30
+  assert.deepEqual([w["Weltkorb Aktien ETF"]?.summe.fondsertrag, w["Weltkorb Aktien ETF"]?.teilfreistellung], [448_130, { satzProzent: 80, betragCent: -358_504 }]);
+  // Einbehalten: 97,80 + 61,25 + 150 + 37,60 und 5,37 + 3,36 + 8,25 + 2,06
+  assert.deepEqual([a.depot?.summe.kapitalertragsteuer, a.depot?.summe.solidaritaetszuschlag, a.depot?.summe.auslandEinbehalten, a.depot?.summe.auslandAnrechenbar], [34_665, 1_904, 4_500, 4_500]);
+});
+
+test("#180 Schritte: ganz verkauft mit Verlust, steuerliche Abschreibung, Zinsen aus dem Vorjahr, Erstattung", () => {
+  const a = rechne(leer([
+    aktie({ ende: null }),
+    aktie({ name: "Fallend AG", ende: { menge: "100", kurswert: "8000,00", steuerlicheAbschreibung: true, nebenkosten: "10,00" } }),
+    { name: "Anleihe", art: "anleihe", zuordnung: "umlauf", anfang: bestand("1000,00", { stueckzinsen: "20,00" }), ende: { menge: "100", kurswert: "1000,00", stueckzinsen: "5,00" } },
+    aktie({ name: "Fern Inc.", land: "US" }),
+  ], [
+    verkauf("Probe AG", "9000,00", "100", { gebuehren: "10,00" }),
+    b("zinsen", "Anleihe", { betrag: "30,00", kapitalertragsteuer: "7,50", solidaritaetszuschlag: "0,41", steuerbescheinigung: true }),
+    b("dividende", "Fern Inc.", { betrag: "100,00", quellensteuer: "30,00", anrechenbar: "15,00", erstattungsanspruch: "15,00", kapitalertragsteuer: "0,00", solidaritaetszuschlag: "0,00" }),
+    b("quellensteuer-erstattung", "Fern Inc.", { datum: "2026-08-03", betrag: "15,00" }),
+  ], "109097,09")); // 100.000 + 8.990 + 30 − 7,91 + 70 + 15 = 109.097,09
+  pruefeSchritte(a);
+  const [probe, fallend, anleihe, fern] = a.depot?.wertpapiere ?? [];
+  assert.deepEqual([probe?.ende.menge, probe?.kurswertCent, probe?.schritte.map((s) => s.ergebnis)], ["0", null, [{ text: "Verlust", betragCent: -101_000 }]]);
+  assert.equal(probe?.summe.nichtAbziehbarerAktienverlust, 101_000);
+  // Handelsbilanz 8.000, Steuerbilanz 8.010: 10 € Unterschied, der steuerliche Verlust von 1.990 zählt nicht
+  assert.deepEqual([fallend?.summe.bewertung, fallend?.summe.andereBewertung, fallend?.summe.nichtAbziehbarerAktienverlust, fallend?.ende.steuerbilanz], [-200_000, 1_000, 199_000, 801_000]);
+  // −20 schon erfasst + 30 + 5 bis zum 31.12.
+  assert.deepEqual([anleihe?.summe.ertraege, anleihe?.schritte.map((s) => [s.art, s.wirkung.ertraege])], [1_500, [["jahresanfang", -2_000], ["zinsen", 3_000], ["jahresende", 500]]]);
+  // 30 einbehalten, 15 kommen zurück. Die Erstattung selbst ändert das Ergebnis nicht.
+  assert.deepEqual([fern?.summe.ergebnis, fern?.summe.quellensteuer, fern?.summe.auslandEinbehalten, fern?.summe.auslandAnrechenbar], [8_500, -1_500, 3_000, 1_500]);
+  assert.deepEqual(fern?.schritte.map((s) => [s.art, s.ergebnis.betragCent, s.wirkung.ergebnis]), [["dividende", 7_000, 8_500], ["quellensteuer-erstattung", 1_500, 0], ["jahresende", 1_000_000, 0]]);
+});

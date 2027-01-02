@@ -458,6 +458,19 @@ td.zahl {
   font-weight: inherit;
 }
 
+.werte {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 0.5rem 1rem;
+}
+
+.werte dt {
+  color: var(--leise);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
 .paare {
   display: grid;
   gap: 0.75rem;
@@ -720,6 +733,10 @@ td.zahl {
     display: grid;
     grid-template-columns: 11rem 1fr;
     gap: 1.5rem;
+  }
+
+  .werte {
+    grid-template-columns: 1fr 1.3fr 1fr 1.2fr;
   }
 
   .paarweise > li {
