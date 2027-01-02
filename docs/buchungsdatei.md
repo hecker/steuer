@@ -357,7 +357,7 @@ Trag immer den **vollen** Rechnungsbetrag ein. Das Programm teilt.
 - `betrieblichProzent`: ganze Zahl von 1 bis 99.
 - Geht bei den Kategorien `telekommunikation`, `edv`, `arbeitsmittel`, `reparatur`, `mieteBeweglich`, `beitraege`, `uebrige`.
 - Vorsteuer und Kosten zählen nur für den betrieblichen Teil. Liegt der private Teil unter 10 %, zählen die Kosten ganz, die Vorsteuer trotzdem nur anteilig. Unter 10 % betrieblich bricht das Programm ab: Dann ist nichts abziehbar.
-- Den privaten Teil nennt nur `euer` in den Hinweisen, nicht `pruefen` oder `ustva`. Ging er vom Geschäftskonto ab, gehört er als `privatentnahme` in die Datei.
+- Den privaten Teil nennt nur `euer` in den Hinweisen, nicht `pruefen` oder `ustva`. Ging er vom Geschäftskonto ab, gehört er als `privatentnahme` in die Datei, je Rechnung eine, mit ihrem Zahlungstag. Dann passt auch der Kontoabgleich.
 
 ### Geräte (`anlage`)
 
@@ -380,7 +380,7 @@ Was das Programm daraus macht:
 - **`privat`:** Nur der betriebliche Teil der Abschreibung zählt, ohne Anlage AVEÜR, dazu eine Einlage. `gwg` geht hier nicht. Bei weniger als 10 % zieht das Programm nichts ab. Ob das richtig ist, ist amtlich nicht eindeutig.
 - **`ganz`:** Der private Teil des Nettopreises kommt Monat für Monat in Kennzahl 81 der Voranmeldung. Lass das Gerät in der Datei, bis die Jahre um sind, auch wenn es längst abgeschrieben ist. Das gilt auch, wenn du es später zu weniger als 10 % betrieblich nutzt: Stell nicht auf `keine` um. Unter 500 € netto steht alles im Kaufmonat.
 - **Beginn:** Bei einem Kauf bis zum 16. zählt der Kaufmonat schon mit, danach geht es im Folgemonat los ([§ 45 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__45.html)).
-- **Privates Gerät vom Geschäftskonto bezahlt:** `euer` nennt den Betrag, der als `privatentnahme` in die Datei gehört.
+- **Privates Gerät vom Geschäftskonto bezahlt:** `euer` nennt den Betrag, der als `privatentnahme` in die Datei gehört, mit dem Zahlungstag des Kaufs.
 
 `digital-1-jahr` gilt für Computer, auch für Notebooks und Tablets ab 9 Zoll. Handys nennt das [BMF-Schreiben](https://esth.bundesfinanzministerium.de/esth/2022/C-Anhaenge/Anhang-01/V/anhang-1-V.html) nicht. Für sie passt `linear`, oder `gwg` bis 800 € netto, wenn sie zum Betrieb gehören.
 
@@ -418,7 +418,7 @@ Für ein Auto, das du beruflich und privat fährst. Der Abschnitt steht neben `f
 | `wege` | Wege zwischen Wohnung und Betrieb: `entfernung` (volle Kilometer, einfache Strecke), `tage`, freiwillig `monate`. Ohne `monate` zählen alle, in denen es das Auto gab. Gibt es keine Wege: `null` |
 | `leasing` | nur bei Leasing: `{"beginn": "2026-01-01", "ende": "2028-12-31", "sonderzahlung": null}`. Mit Sonderzahlung: `{"kosten": "5000,00", "bezahltAm": "2026-01-01"}`, ohne abziehbare Vorsteuer |
 | `umsatzsteuer` | `ganz`: Vorsteuer wird abgezogen, private Fahrten werden versteuert. `keine`: nie Vorsteuer, auch nicht beim Tanken. Pflicht bei Kleinunternehmern |
-| `umsatzsteuerWert` | nur bei `ganz`. `pauschal`: 80 % vom Wert der 1-%-Regel. `kilometer`: privater Anteil an den Kosten mit Vorsteuer. Pflicht bei `fahrtenbuch` und `anteil` und wenn es beim Kauf keine Vorsteuer gab |
+| `umsatzsteuerWert` | nur bei `ganz`. `pauschal`: 80 % vom Wert der 1-%-Regel. `kilometer`: privater Anteil an den Kosten mit Vorsteuer, vor Jahresende nach geschätzten Kilometern, ohne `schaetzungen`. Pflicht bei `fahrtenbuch` und `anteil` und wenn es beim Kauf keine Vorsteuer gab |
 
 **Die Kosten** sind normale Buchungen mit `"fahrzeug": "auto"`:
 
@@ -449,7 +449,33 @@ Was das Programm daraus macht:
 {"id": "auto", "text": "Kleinwagen", "zuordnung": "privat", "kilometer": {"gesamt": 12000, "privat": 9000}, "wege": {"entfernung": 12, "tage": 100}}
 ```
 
-Betriebliche Fahrten stehen als Buchung `kilometer` in der Datei, 0,30 € je Kilometer. Die Wege zum Betrieb gehören nicht dazu, für sie rechnet das Programm die Entfernungspauschale. Sind mehr Kilometer gebucht, als nach `fahrzeuge` für den Betrieb übrig bleiben, bricht `euer` ab. `ustva` und `ust-jahr` zeigen nur einen Hinweis, denn die Umsatzsteuer ändert sich dadurch nicht. Andere Kosten des Autos zählen dann nicht.
+Betriebliche Fahrten stehen als Buchung `kilometer` in der Datei, 0,30 € je Kilometer. Die Wege zum Betrieb gehören nicht dazu, für sie rechnet das Programm die Entfernungspauschale. Sind mehr Kilometer gebucht, als nach `fahrzeuge` für den Betrieb übrig bleiben, bricht `euer` ab. `ustva` und `ust-jahr` zeigen nur einen Hinweis, denn die Umsatzsteuer ändert sich dadurch nicht. Andere Kosten des Autos zählen in der EÜR nicht.
+
+**Vorsteuer aus Tanken und Werkstatt:** Ein Teil davon kann abziehbar sein, auch wenn das Auto privat bleibt. Nötig ist eine Rechnung mit Umsatzsteuer, bis 250 € brutto reicht der normale Kassenbon ([§ 33 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__33.html)). Kleinunternehmer ziehen nichts ab. Buch die Kosten als `ausgabe` mit `fahrtkosten`, `fahrzeug` und `privatauto`:
+
+```json
+{"id": "tanken-04", "text": "Tanken April", "art": "ausgabe", "kategorie": "fahrtkosten", "fahrzeug": "auto", "privatauto": "tanken", "steuerfall": "inland-19", "netto": "60,00", "steuer": "11,40", "rechnungsdatum": "2026-04-10", "leistungsdatum": "2026-04-10", "zahlungsdatum": "2026-04-10"}
+```
+
+| `privatauto` | Wofür | Vorsteuer |
+| --- | --- | --- |
+| `tanken` | Kraftstoff oder Strom an der Ladesäule für alle Fahrten | Anteil nach Kilometern |
+| `tanken-betriebsfahrt` | nur, was allein auf Fahrten für den Betrieb verbraucht wird | ganz |
+| `werkstatt` | Wartung, Pflege, Reparatur wegen Verschleiß | Anteil nach Kilometern |
+| `teile` | gekaufte Teile, z. B. Reifen | Anteil nach Kilometern, unter 10 % nichts |
+| `leasing` | laufende Raten, mit `kfzLeasing` statt `fahrtkosten` | Anteil nach Kilometern |
+| `unfall-betriebsfahrt` | Reparatur nach einem Schaden auf einer Fahrt für den Betrieb | ganz |
+
+- **Anteil:** alle Kilometer des Jahres außer den rein privaten, geteilt durch `gesamt`. Wege zum Betrieb zählen mit. Im Beispiel oben 3.000 von 12.000 km, also 2,85 € von 11,40 €. Vor Jahresende schätzt du, z. B. nach dem Vorjahr. Das ist erlaubt und kommt **nicht** unter `schaetzungen`. Trag vor der Jahreserklärung die echten Kilometer ein, sie gleicht den Unterschied aus (Abschnitt 15.2c Abs. 2 Satz 5).
+- **Nachweis:** Aufzeichnungen über einen typischen Zeitraum mit Zielen und Kilometern. Ohne sie schätzt das Finanzamt.
+- **Nicht beides:** `tanken` und `tanken-betriebsfahrt` im selben Jahr brechen für dasselbe Auto ab, sonst zählen Fahrten doppelt.
+- **EÜR:** Die Kosten zählen dort nicht, dafür gibt es die 0,30 €. Gezahlte Vorsteuer ist sonst eine Ausgabe (H 9b EStH). Ob das auch neben den 0,30 € gilt, ist amtlich offen. Das Programm lässt sie weg und nennt den Betrag, der Gewinn ist dadurch eher zu hoch.
+- **Vom Geschäftskonto bezahlt?** Buch den Betrag zusätzlich als `privatentnahme`. `konto` sucht nur diese auf dem Auszug, nicht die Kosten des Autos.
+- **Parken und Maut** auf einer Fahrt für den Betrieb sind mit den 0,30 € nicht abgegolten (H 9.5 LStH, Park- und Straßenbenutzungsgebühren). Buch sie ohne `fahrzeug` als `reise`.
+- **Um den Jahreswechsel:** Liegt die Leistung im anderen Jahr, lass die Buchung weg. Dann fehlt nur diese Vorsteuer.
+- **Geliehenes oder kurz gemietetes Auto:** Bei einem geliehenen zählt Tanken nur mit `tanken-betriebsfahrt` und nur, wenn du es selbst für den Betrieb bezahlst. Einen Mietwagen allein für eine Geschäftsreise buchst du ohne `fahrzeug` als `reise`. Ein kurz gemietetes Auto, das du auch privat fährst, ist nicht unterstützt.
+
+Quellen: [Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 15.2c Abs. 3 und Abschnitt 15.23 Abs. 2, 4, 5 und 7, [§ 15 UStG](https://www.gesetze-im-internet.de/ustg_1980/__15.html).
 
 **Nicht unterstützt:** Autos in GbR, UG oder GmbH und für Angestellte, ein privates Auto in den Betrieb einlegen, Kauf im Ausland, Elektroautos von vor 2019, degressive Abschreibung und die 75 % im ersten Jahr, Lastwagen, Motorräder und Fahrräder. Volle Monate ohne private Fahrten zieht das Programm bei der 1-%-Regel nicht ab. Die ganze Liste zeigt `pnpm steuern umfang`.
 

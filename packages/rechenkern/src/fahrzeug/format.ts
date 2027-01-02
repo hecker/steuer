@@ -53,7 +53,14 @@ export interface Betriebsfahrzeug {
   umsatzsteuerWert: "pauschal" | "kilometer" | null;
 }
 
-/** Auto im Privatvermögen. Es zählen nur die Kilometersätze. */
+/**
+ * Kosten eines privaten Autos mit Vorsteuer (UStAE 15.2c Abs. 3, 15.23 Abs. 4 und 7).
+ * Mit „betriebsfahrt“ im Namen: ganz für den Betrieb, volle Vorsteuer. Sonst nur der Anteil nach Kilometern.
+ */
+export const PRIVATKOSTEN = ["tanken", "tanken-betriebsfahrt", "werkstatt", "teile", "leasing", "unfall-betriebsfahrt"] as const;
+export type Privatkosten = (typeof PRIVATKOSTEN)[number];
+
+/** Auto im Privatvermögen. In der EÜR zählen nur die Kilometersätze. */
 export interface Privatfahrzeug {
   id: string;
   text: string;
@@ -64,6 +71,9 @@ export interface Privatfahrzeug {
 
 export type Fahrzeug = Betriebsfahrzeug | Privatfahrzeug;
 
+/** Auch die Umsatzsteuer wäre zu teilen (UStAE 15.23 Abs. 7). Als „reise“ gebucht, zählt es ganz, und das Programm merkt es nicht. */
+const KURZMIETE = "Kurz gemietetes Auto, das du auch privat fährst";
+
 export const FAHRZEUG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Autos in einer GbR, UG oder GmbH und Autos, die Angestellte nutzen",
   "Lastwagen, Werkstattwagen und andere Fahrzeuge, die nach ihrer Bauart nicht für private Fahrten taugen, Motorräder, Fahrräder, E-Bikes und Anhänger",
@@ -73,10 +83,14 @@ export const FAHRZEUG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Fahrten zu mehreren Betriebsstätten, Wege zum Betrieb ohne Auto, z. B. mit Fahrrad oder Bahn, doppelte Haushaltsführung, Wege von Menschen mit Behinderung, Fahrten für andere Einkünfte",
   "Sonderzahlung beim Leasing zusammen mit Fahrtenbuch oder einem Anteil nach Kilometern, mit Vorsteuerabzug auch dann, wenn die 1-%-Regel höher ist als die echten Kosten",
   "Volle Monate, in denen private Fahrten ausgeschlossen sind: Die 1-%-Regel rechnet sie trotzdem mit, der Gewinn ist dann zu hoch (BMF-Schreiben vom 18.11.2009, Rn. 15)",
+  "Echte Kosten des privaten Autos statt der Kilometerpauschale, auch Unfallkosten neben der Pauschale",
+  KURZMIETE,
 ];
 
 /** Kurze Fassung für Voranmeldung und Jahreserklärung: nur, was die Umsatzsteuer betrifft */
 export const FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT: readonly string[] = [
   "Autos in einer GbR, UG oder GmbH, Autos für Angestellte, Lastwagen, Motorräder und Fahrräder",
   "Bei Autos: Einlage, auch weil ein privates Auto mehr als zur Hälfte für den Betrieb fährt, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel",
+  "Vorsteuer aus Kosten des privaten Autos bei einer Sonderzahlung für das Leasing, bei Gutschriften und wenn Leistung oder Lieferung in einem anderen Jahr liegen",
+  KURZMIETE,
 ];

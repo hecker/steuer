@@ -124,6 +124,7 @@ export function buchung(r: Rahmen, d: Betrieb, b: Buchung): Html {
     ["Tage", b.art === "homeoffice" ? String(b.tage) : null],
     ["Kilometer", b.art === "kilometer" ? String(b.kilometer) : null],
     ["Nutzung", "gemischteNutzung" in b && b.gemischteNutzung ? `${b.gemischteNutzung.betrieblichProzent} % betrieblich, ${100 - b.gemischteNutzung.betrieblichProzent} % privat` : null],
+    ["Privates Auto", b.art === "ausgabe" && b.vorsteuerAnteil ? `${b.vorsteuerAnteil.zaehler === 0 ? "keine Vorsteuer" : b.vorsteuerAnteil.zaehler === b.vorsteuerAnteil.nenner ? "ganze Vorsteuer" : `Vorsteuer für ${b.vorsteuerAnteil.zaehler} von ${b.vorsteuerAnteil.nenner} km`}, in der EÜR keine Ausgabe` : null],
     ["Vorsteuer", "kaufAlsKleinunternehmer" in b && b.kaufAlsKleinunternehmer ? "nicht abgezogen, beim Kauf Kleinunternehmer" : "vorsteuerabzug" in b && !b.vorsteuerabzug && b.steuerfall !== "ohne-umsatzsteuer" ? "wird nicht abgezogen" : null],
     ["Leistung", "leistungsdatum" in b ? datum(b.leistungsdatum) : null],
     ["Rechnung", "rechnungsdatum" in b ? datum(b.rechnungsdatum) : null],

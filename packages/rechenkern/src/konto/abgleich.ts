@@ -11,7 +11,7 @@ import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Kontostand, kontoKurz, pruefeAuszuege } from "./auszuege.ts";
 import { type ERKLAERUNGEN_BUCHUNG, KEINE_ANGABEN, type ERKLAERUNGEN_UMSATZ, type Kontoangaben, type Kontoauszug, type Umsatz } from "./format.ts";
 import { type Gegenprobe, ibanForm, nahe, pruefeUmbuchungen, zielkonto } from "./umbuchungen.ts";
-import { type Zahlung, eindeutigeNummern, gleicheNummer, gleicheReihe, nummernsuche, rechnungsnummern, zahlungen, ziffernVon } from "./zahlungen.ts";
+import { type Zahlung, eindeutigeNummern, enthalteneEntnahmen, gleicheNummer, gleicheReihe, nummernsuche, rechnungsnummern, zahlungen, ziffernVon } from "./zahlungen.ts";
 
 export const KONTO_NICHT_UNTERSTUETZT: readonly string[] = [
   "Holdingdatei: Der Abgleich geht nur mit der Buchungsdatei",
@@ -198,7 +198,11 @@ function abweichungText(umsatz: Cent, buchung: Cent): string {
 
 export function gleicheKontoAb(b: Buchhaltung, auszuege: readonly Kontoauszug[], angaben: Kontoangaben = KEINE_ANGABEN): Kontoabgleich {
   const { konten, umsaetze, hinweise, zeitraeume } = pruefeAuszuege(auszuege);
-  const alleZahlungen = zahlungen(b);
+  const vonDirGenannt = new Set(angaben.bestaetigt.flatMap((e) => e.buchungen));
+  const enthalten = enthalteneEntnahmen(b).filter((x) => !vonDirGenannt.has(x.entnahme));
+  const ohneZahlung = new Set(enthalten.map((x) => x.entnahme));
+  const alleZahlungen = zahlungen(b).filter((z) => !ohneZahlung.has(z.id));
+  const privatauto = new Set(b.buchungen.flatMap((x) => (x.art === "ausgabe" && x.privatauto ? [x.id] : [])));
   const freiU = new Map(umsaetze.map((u) => [u.id, u]));
   const freiZ = new Map(alleZahlungen.map((z) => [z.id, z]));
   const zuordnungen: Zuordnung[] = [];
@@ -226,7 +230,7 @@ export function gleicheKontoAb(b: Buchhaltung, auszuege: readonly Kontoauszug[],
   for (const e of angaben.bestaetigt) {
     const zs = e.buchungen.flatMap((id) => zNach.get(id) ?? []);
     const us = e.umsaetze.flatMap((id) => uNach.get(id) ?? []);
-    for (const id of e.buchungen) if (!zNach.has(id)) fehler.push(`Kontoangaben: Die Buchung „${id}“ gibt es nicht, oder sie hat keine Zahlung.`);
+    for (const id of e.buchungen) if (!zNach.has(id)) fehler.push(privatauto.has(id) ? `Kontoangaben: „${id}“ sind Kosten deines privaten Autos. Nenn stattdessen die „privatentnahme“ dazu.` : `Kontoangaben: Die Buchung „${id}“ gibt es nicht, oder sie hat keine Zahlung.`);
     if (us.length < e.umsaetze.length) {
       uebergangen++;
       continue;
@@ -536,6 +540,8 @@ export function gleicheKontoAb(b: Buchhaltung, auszuege: readonly Kontoauszug[],
   const endeCent = konten.every((k) => k.endeCent !== null) ? summe(konten.map((k) => k.endeCent ?? 0)) : null;
 
   if (ohneBuchung.some((o) => o.erklaerung === "privat")) hinweise.push("Private Zahlungen vom Geschäftskonto gehören für die EÜR als „privatentnahme“ oder „privateinlage“ in die Buchungsdatei.");
+  for (const x of enthalten) hinweise.push(`Die „privatentnahme“ „${x.entnahme}“ ist der private Teil von „${x.kauf}“. Sie steckt schon in dieser Zahlung, der Abgleich sucht dafür keinen eigenen Umsatz.`);
+  if (privatauto.size > 0) hinweise.push(`Kosten deines privaten Autos sucht der Abgleich nicht auf dem Konto: ${[...privatauto].map((id) => `„${id}“`).join(", ")}. Hast du sie vom Geschäftskonto bezahlt, gehört der Betrag als „privatentnahme“ in die Buchungsdatei.`);
   if (konten.some((k) => !k.zeitraumBekannt)) hinweise.push("Der Zeitraum steht nicht in der Datei. Angenommen ist die Zeit vom ersten bis zum letzten Umsatz.");
   if (konten.some((k) => k.von > `${b.jahr}-01-01` || k.bis < `${b.jahr}-12-31`)) hinweise.push(`Die Auszüge decken nicht das ganze Jahr ${b.jahr} ab.`);
   if (umsaetze.every((u) => jahrVon(u.buchungstag) !== b.jahr) && umsaetze.length > 0) hinweise.push(`Kein Umsatz ist aus ${b.jahr}. Gehören Auszug und Buchungsdatei zusammen?`);

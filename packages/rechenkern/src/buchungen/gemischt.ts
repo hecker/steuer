@@ -11,6 +11,7 @@ export const TEILBARE_KATEGORIEN: ReadonlySet<string> = new Set(["telekommunikat
 /** Vorsteuer, die aus diesem Beleg abgezogen werden darf. Bei gemischter Nutzung nur der zugeordnete Teil. */
 export function abziehbareVorsteuer(firma: Firma, b: Ausgabe | Anlage, steuer: Cent = b.steuer): Cent {
   if (kleinBeimKauf(firma, b) || !b.vorsteuerabzug) return 0;
+  if (b.art === "ausgabe" && b.vorsteuerAnteil) return anteil(steuer, b.vorsteuerAnteil.zaehler, b.vorsteuerAnteil.nenner);
   if (b.art === "ausgabe") return b.gemischteNutzung ? prozent(steuer, b.gemischteNutzung.betrieblichProzent) : steuer;
   switch (b.gemischteNutzung?.umsatzsteuer) {
     case undefined:

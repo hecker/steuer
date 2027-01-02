@@ -15,6 +15,7 @@ Gibt es noch keine Buchungsdatei für das ganze Jahr, geh nach den Schritten 1 b
 
 - Sind alle Belege des Jahres gebucht, auch spät gefundene?
 - Hast du die Tätigkeit im Jahr angefangen oder beendet? Trag `gruendung` und `ende` ein. Das Ende ist erst da, wenn auch der letzte Verkauf und die letzte Zahlung erledigt sind.
+- Steht ein Auto unter `fahrzeuge`, des Betriebs oder privat? Dann frag nach den echten Kilometern des ganzen Jahres, allen und den rein privaten, und womit sie belegt sind. In den Voranmeldungen waren sie oft nur angenommen. Trag die echten ein, den Unterschied gleicht die Jahreserklärung aus. Danach hakst du den offenen Punkt dazu ab.
 - Gibt es steuerfreie Umsätze? Dann braucht jede dieser Buchungen `vorschrift`. Der Grund steht meist auf der Rechnung. Ist er unklar, nicht raten.
 
 ## 2. Voranmeldungen eintragen

@@ -58,6 +58,8 @@ function unterschiede(firma: Firma, teil: Ausgabe, r: Ausgabe): string[] {
     ...(!(kleinBeimKauf(firma, teil) && kleinBeimKauf(firma, r)) && !ohneSteuer && teil.vorsteuerabzug !== r.vorsteuerabzug ? ["„vorsteuerabzug“"] : []),
     ...(teil.kategorie !== r.kategorie && (BEGRENZT.has(teil.kategorie) || BEGRENZT.has(r.kategorie)) ? ["„kategorie“"] : []),
     ...(teil.gemischteNutzung?.betrieblichProzent !== r.gemischteNutzung?.betrieblichProzent ? ["„gemischteNutzung“"] : []),
+    ...((teil.privatauto ?? null) !== (r.privatauto ?? null) ? ["„privatauto“"] : []),
+    ...((teil.privatauto || r.privatauto) && teil.fahrzeug !== r.fahrzeug ? ["„fahrzeug“"] : []),
     ...(teil.wiederkehrend?.gehoertZuJahr !== r.wiederkehrend?.gehoertZuJahr || teil.wiederkehrend?.faelligkeit !== r.wiederkehrend?.faelligkeit ? ["„wiederkehrend“"] : []),
   ];
 }

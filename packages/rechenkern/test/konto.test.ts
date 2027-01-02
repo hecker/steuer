@@ -709,3 +709,31 @@ test("Nummer nur im Dateinamen des Belegs: Der Vorschlag sagt es dazu", () => {
   assert.match(grund({ text: "Papier", beleg: "2026-042.pdf" }), /nur im Beleg oder in der Notiz/);
   assert.doesNotMatch(grund({ text: "Druckerei, RG 2026-042", beleg: "2026-042.pdf" }), /nur im Beleg/);
 });
+
+test("Gemischte Nutzung: Die Entnahme für den privaten Teil steckt in der Zahlung des Kaufs", () => {
+  // Gerät 1.000 + 190 €, 40 % betrieblich, privat in der Einkommensteuer: Vorsteuer 76 €, Entnahme 1.190 − 76 = 1.114 €.
+  const geraet = anlage("2026-03-05", { id: "geraet", netto: "1000,00", steuer: "190,00", abschreibung: "linear", nutzungsdauerJahre: 3, gemischteNutzung: { gegenstand: "geraet", betrieblichProzent: 40, einkommensteuer: "privat", umsatzsteuer: "anteilig" } });
+  // Vertrag 100 + 19 €, 50 %: Kosten 50 €, Vorsteuer 9,50 €, privat 59,50 €.
+  const vertrag = aus("2026-04-01", "119,00", { id: "vertrag", kategorie: "telekommunikation", gemischteNutzung: { gegenstand: "vertrag", betrieblichProzent: 50 } });
+  const konto = [u("2026-03-05", -119_000), u("2026-04-01", -11_900)];
+  const k = abgleich([geraet, vertrag, { ...entnahme("2026-03-05", "1114,00"), id: "p1" }, { ...entnahme("2026-04-01", "59,50"), id: "p2" }], konto);
+  assert.deepEqual([k.vergleich.unterschiedCent, k.fehltAufKonto, k.zuordnungen.map((z) => z.buchungen)], [0, [], [["geraet"], ["vertrag"]]]);
+  assert.match(k.hinweise.join("\n"), /„p1“ ist der private Teil von „geraet“/);
+  pruefeAufteilung(k);
+  // Die Beträge sind genau die aus der EÜR.
+  const h = berechneEuer(buch([geraet, vertrag])).hinweise.join("\n");
+  assert.match(h, /1\.114,00 € als „privatentnahme“/);
+  assert.match(h, /laufenden Kosten beträgt 59,50 €/);
+
+  // Anderer Betrag oder Tag: eigene Zahlung. Zwei gleiche Entnahmen: nur eine steckt im Kauf.
+  const offen = (...e: Felder[]) => abgleich([geraet, ...e], [u("2026-03-05", -119_000)]).vergleich.unterschiedCent;
+  assert.equal(offen(entnahme("2026-03-05", "1113,99")), 111_399);
+  assert.equal(offen(entnahme("2026-03-06", "1114,00")), 111_400);
+  assert.equal(offen(entnahme("2026-03-05", "1114,00"), entnahme("2026-03-05", "1114,00")), 111_400);
+  // Gerät im Betrieb: Dort gibt es keine Entnahme für den Kauf.
+  const betrieb = anlage("2026-03-05", { id: "geraet", netto: "1000,00", steuer: "190,00", abschreibung: "linear", nutzungsdauerJahre: 3, gemischteNutzung: { gegenstand: "geraet", betrieblichProzent: 60, einkommensteuer: "betrieb", umsatzsteuer: "anteilig" } });
+  assert.equal(abgleich([betrieb, entnahme("2026-03-05", "1076,00")], [u("2026-03-05", -119_000)]).vergleich.unterschiedCent, 107_600);
+  // Wer die Entnahme schon selbst erklärt hat, behält sein Ergebnis.
+  const erklaert = abgleich([geraet, { ...entnahme("2026-03-05", "1114,00"), id: "p1" }], [u("2026-03-05", -119_000)], { bestaetigt: [{ buchungen: ["p1"], erklaerung: "anderes-konto" }] });
+  assert.deepEqual([erklaert.vergleich.unterschiedCent, erklaert.ohneKonto.length], [0, 1]);
+});
