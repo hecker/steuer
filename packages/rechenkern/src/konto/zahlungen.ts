@@ -20,6 +20,9 @@ function betrag(b: Buchung): Cent | null {
   switch (b.art) {
     case "einnahme": return b.netto + b.steuer;
     case "ausgabe":
+      // Kosten eines privaten Autos sind keine Ausgabe des Betriebs. Vom Geschäftskonto bezahlt, stehen sie als „privatentnahme“ in der Datei.
+      if (b.privatauto) return null;
+      return 0 - (b.zahlbetrag ?? b.netto + b.steuer);
     case "anlage": return 0 - (b.zahlbetrag ?? b.netto + b.steuer);
     case "umsatzsteuer": return b.richtung === "gezahlt" ? 0 - b.betrag : b.betrag;
     case "privatentnahme": return 0 - b.betrag;

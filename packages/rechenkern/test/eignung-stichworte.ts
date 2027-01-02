@@ -143,6 +143,7 @@ export const STICHWORTE: Readonly<Record<string, Readonly<Record<string, readonl
     "Privates Auto in den Betrieb": ["Auto", "privat", "deinem eigenen"],
     "Privates Auto: Du": ["Auto", "privat"],
     "Privates Auto mit Vorsteuer": ["Auto", "privat", "geleast"],
+    "Auto kurz gemietet": ["Auto", "gemietet"],
     "Auto degressiv": ["Auto"],
     "Auto mit Sonderzahlung": ["Auto", "geleast"],
     "1-%-Regel beim Auto": ["Auto"],

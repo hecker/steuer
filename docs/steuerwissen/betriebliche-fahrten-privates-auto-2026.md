@@ -24,7 +24,7 @@ Ja, zum Teil, auch wenn das Auto privat bleibt. Kleinunternehmer ziehen nichts a
 - **Nur für den Betrieb:** Kraftstoff, der allein auf einer Fahrt für den Betrieb verbraucht wird, zählt ganz. Ebenso die Reparatur nach einem Schaden auf so einer Fahrt.
 - **Nachweis:** Halte Ziele und Kilometer fest und heb die Rechnungen auf.
 
-**Offen:** Ob diese Vorsteuer in der EÜR neben der Pauschale als Ausgabe zählt, haben wir in keiner amtlichen Quelle gefunden. Dieses Werkzeug lässt sie weg, der Gewinn ist dann eher zu hoch.
+**Offen:** Gezahlte Vorsteuer ist in der EÜR sonst eine Ausgabe (H 9b EStH). Ob das auch neben der Pauschale gilt, steht dort nicht. Dieses Werkzeug lässt sie weg und nennt den Betrag. Der Gewinn ist dadurch eher zu hoch.
 
 ## Wann gilt das nicht?
 
@@ -41,5 +41,6 @@ Steuerjahr 2026, geprüft am 31.12.2026.
 
 - [BMF-Schreiben vom 01.09.2026, Anlage EÜR 2026 mit Anlage AVEÜR und Anleitung (IV C 6 - S 2142/00024/010/001)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile): Anleitung, Kfz-Kosten und andere Fahrtkosten. Geprüft am 31.12.2026.
 - [Umsatzsteuer-Anwendungserlass, Stand 13.11.2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile): Abschnitte 15.2c und 15.23. Geprüft am 02.01.2027.
+- [Amtliches Einkommensteuer-Handbuch 2025, § 9b EStG, R und H 9b](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/4a-Umsatzsteuerrechtlicher-Vorsteuerabzug-9b/Paragraf-9b/inhalt.html): H 9b. Geprüft am 02.01.2027.
 
 Diese Seite ist eine allgemeine Information, keine Steuerberatung. [Alle Themen](README.md) · [Mit KI-Agent selbst vorbereiten](../../README.md)

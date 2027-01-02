@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { berechneEuer, berechneJahreserklaerung, berechneVoranmeldung, leseBuchhaltung } from "../src/index.ts";
+import { type Kontoauszug, berechneEuer, berechneJahreserklaerung, berechneVoranmeldung, gleicheKontoAb, leseBuchhaltung, leseKontoangaben } from "../src/index.ts";
 import { IST, KLEIN, am, bricht, kz, kzEuer } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
@@ -62,7 +62,7 @@ test("Nichts doppelt: In der EÜR zählen nur die Kilometersätze", () => {
   const text = mit.hinweise.join("\n");
   // 238,00 + 1.190,00 = 1.428,00 brutto, 9,50 + 190,00 = 199,50 Vorsteuer
   assert.match(text, /zusammen 1\.428,00 €\) sind nicht abgezogen/);
-  assert.match(text, /Vorsteuer daraus, 199,50 €, steht nicht als Ausgabe/);
+  assert.match(text, /Vorsteuer daraus, 199,50 €, steht nicht als Ausgabe.*H 9b EStH.*Der Gewinn ist dadurch eher zu hoch/);
   assert.match(text, /Unfallkosten .* können neben den Kilometersätzen zählen/);
 });
 
@@ -89,7 +89,7 @@ test("Was nicht sicher geht, bricht ab", () => {
   bricht(mit({ ...TANKEN, privatauto: undefined }), /Für die Vorsteuer fehlt „privatauto“/);
   bricht(mit({ ...TANKEN, privatauto: "waschen" }), /privatauto/);
   bricht(() => lies([AUTO], [TANKEN, beleg("voll", "tanken-betriebsfahrt", "50,00", "9,50")]), /gehen nicht zusammen/);
-  bricht(mit({ ...TANKEN, leistungsdatum: "2025-12-30" }), /Die Leistung liegt 2025/);
+  bricht(mit({ ...TANKEN, leistungsdatum: "2025-12-30" }), /Die Leistung liegt 2025.*Lass die Buchung weg, dann fehlt nur diese Vorsteuer/);
   bricht(mit({ ...TANKEN, netto: "-200,00", steuer: "-38,00", korrektur: true, rechnungBezahlt: true }), /Gutschriften/);
   bricht(mit({ ...TANKEN, kategorie: "kfzLeasing" }), /Leasingraten brauchen/);
   bricht(mit({ ...TANKEN, privatauto: "leasing" }), /Leasingraten brauchen/);
@@ -114,4 +114,34 @@ test("Hinweise: Vorsteuer möglich, und Tanken neben den Kilometern", () => {
   const lose = { ...TANKEN, text: "Volltanken", fahrzeug: undefined, privatauto: undefined };
   assert.match(text([fahrt, lose]), /„tanken“\. Dann zählen sie neben den Kilometersätzen doppelt/);
   assert.doesNotMatch(text([fahrt, { ...lose, text: "Bahn nach Ulm" }]), /doppelt/);
+});
+
+test("Kilometer sind vor Jahresende eine Annahme und stehen beim Ergebnis", () => {
+  const text = berechneVoranmeldung(lies([AUTO], [TANKEN]).buchhaltung, "2026-Q1").hinweise.join("\n") + lies([AUTO], [TANKEN]).hinweise.join("\n");
+  assert.match(text, /3000 von 12000 km/);
+  assert.match(text, /Vor Jahresende sind sie eine Annahme.*Trag vor der Jahreserklärung die echten ein/);
+});
+
+test("Kontoabgleich: Auf dem Geschäftskonto steht die Entnahme, nicht die Ausgabe für das Auto", () => {
+  // 200,00 + 38,00 = 238,00 vom Geschäftskonto
+  const entnahme: Felder = { id: "privat", text: "Tanken privates Auto", art: "privatentnahme", betrag: "238,00", zahlungsdatum: "2026-02-10" };
+  const auszug: Kontoauszug = { quelle: "auszug.xml", konto: "Konto", nummer: null, von: "2026-01-01", bis: "2026-12-31", zeitraumBekannt: true, anfangCent: 0, endeCent: -23_800, zwischenstand: false, hinweise: [],
+    umsaetze: [{ buchungstag: "2026-02-10", wertstellung: "2026-02-10", betragCent: -23_800, name: "Tankstelle", zweck: "", gegenkonto: null, storno: false, rueckgabe: false }] };
+  const b = lies([AUTO], [TANKEN, entnahme]).buchhaltung;
+  const k = gleicheKontoAb(b, [auszug]);
+  assert.deepEqual(k.buchungen.map((x) => x.id), ["privat"]);
+  assert.deepEqual([k.fehltAufKonto, k.fehltInBuchungen], [[], []]);
+  assert.match(k.hinweise.join("\n"), /privaten Autos sucht der Abgleich nicht auf dem Konto: „tanken“/);
+  // Ohne Entnahme bleibt der Umsatz offen
+  assert.equal(gleicheKontoAb(lies([AUTO], [TANKEN]).buchhaltung, [auszug]).fehltInBuchungen.length, 1);
+  const falsch = leseKontoangaben(JSON.stringify({ format: "kontoangaben/1", bestaetigt: [{ umsaetze: [k.umsaetze[0]?.id], buchungen: ["tanken"] }] }));
+  bricht(() => gleicheKontoAb(b, [auszug], falsch), /„tanken“ sind Kosten deines privaten Autos/);
+});
+
+test("EÜR um den Jahreswechsel: keine Frage nach „wiederkehrend“, die Rate zählt dort nicht", () => {
+  const rate = beleg("rate", "leasing", "300,00", "57,00", { kategorie: "kfzLeasing", ...am("2026-01-05") });
+  const text = berechneEuer(lies([AUTO], [rate]).buchhaltung).hinweise.join("\n");
+  assert.doesNotMatch(text, /wiederkehrend/);
+  // 300,00 + 57,00 = 357,00
+  assert.match(text, /zusammen 357,00 €\) sind nicht abgezogen/);
 });

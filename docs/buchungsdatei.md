@@ -418,7 +418,7 @@ Für ein Auto, das du beruflich und privat fährst. Der Abschnitt steht neben `f
 | `wege` | Wege zwischen Wohnung und Betrieb: `entfernung` (volle Kilometer, einfache Strecke), `tage`, freiwillig `monate`. Ohne `monate` zählen alle, in denen es das Auto gab. Gibt es keine Wege: `null` |
 | `leasing` | nur bei Leasing: `{"beginn": "2026-01-01", "ende": "2028-12-31", "sonderzahlung": null}`. Mit Sonderzahlung: `{"kosten": "5000,00", "bezahltAm": "2026-01-01"}`, ohne abziehbare Vorsteuer |
 | `umsatzsteuer` | `ganz`: Vorsteuer wird abgezogen, private Fahrten werden versteuert. `keine`: nie Vorsteuer, auch nicht beim Tanken. Pflicht bei Kleinunternehmern |
-| `umsatzsteuerWert` | nur bei `ganz`. `pauschal`: 80 % vom Wert der 1-%-Regel. `kilometer`: privater Anteil an den Kosten mit Vorsteuer. Pflicht bei `fahrtenbuch` und `anteil` und wenn es beim Kauf keine Vorsteuer gab |
+| `umsatzsteuerWert` | nur bei `ganz`. `pauschal`: 80 % vom Wert der 1-%-Regel. `kilometer`: privater Anteil an den Kosten mit Vorsteuer, vor Jahresende nach geschätzten Kilometern, ohne `schaetzungen`. Pflicht bei `fahrtenbuch` und `anteil` und wenn es beim Kauf keine Vorsteuer gab |
 
 **Die Kosten** sind normale Buchungen mit `"fahrzeug": "auto"`:
 
@@ -466,10 +466,13 @@ Betriebliche Fahrten stehen als Buchung `kilometer` in der Datei, 0,30 € je Ki
 | `leasing` | laufende Raten, mit `kfzLeasing` statt `fahrtkosten` | Anteil nach Kilometern |
 | `unfall-betriebsfahrt` | Reparatur nach einem Schaden auf einer Fahrt für den Betrieb | ganz |
 
-- **Anteil:** alle Kilometer des Jahres außer den rein privaten, geteilt durch `gesamt`. Wege zum Betrieb zählen mit. Im Beispiel oben 3.000 von 12.000 km, also 2,85 € von 11,40 €. Unter dem Jahr schätzt du, die Jahreserklärung gleicht das aus.
+- **Anteil:** alle Kilometer des Jahres außer den rein privaten, geteilt durch `gesamt`. Wege zum Betrieb zählen mit. Im Beispiel oben 3.000 von 12.000 km, also 2,85 € von 11,40 €. Vor Jahresende schätzt du, z. B. nach dem Vorjahr. Das ist erlaubt und kommt **nicht** unter `schaetzungen`. Trag vor der Jahreserklärung die echten Kilometer ein, sie gleicht den Unterschied aus (Abschnitt 15.2c Abs. 2 Satz 5).
 - **Nachweis:** Aufzeichnungen über einen typischen Zeitraum mit Zielen und Kilometern. Ohne sie schätzt das Finanzamt.
 - **Nicht beides:** `tanken` und `tanken-betriebsfahrt` im selben Jahr brechen für dasselbe Auto ab, sonst zählen Fahrten doppelt.
-- **EÜR:** Die Kosten zählen dort nicht, dafür gibt es die 0,30 €. Ob die Vorsteuer daraus trotzdem Ausgabe ist, ist amtlich offen. Das Programm lässt sie weg und nennt den Betrag.
+- **EÜR:** Die Kosten zählen dort nicht, dafür gibt es die 0,30 €. Gezahlte Vorsteuer ist sonst eine Ausgabe (H 9b EStH). Ob das auch neben den 0,30 € gilt, ist amtlich offen. Das Programm lässt sie weg und nennt den Betrag, der Gewinn ist dadurch eher zu hoch.
+- **Vom Geschäftskonto bezahlt?** Buch den Betrag zusätzlich als `privatentnahme`. `konto` sucht nur diese auf dem Auszug, nicht die Kosten des Autos.
+- **Parken und Maut** auf einer Fahrt für den Betrieb sind mit den 0,30 € nicht abgegolten (H 9.5 LStH, Park- und Straßenbenutzungsgebühren). Buch sie ohne `fahrzeug` als `reise`.
+- **Um den Jahreswechsel:** Liegt die Leistung im anderen Jahr, lass die Buchung weg. Dann fehlt nur diese Vorsteuer.
 - **Geliehenes oder kurz gemietetes Auto:** Bei einem geliehenen zählt Tanken nur mit `tanken-betriebsfahrt` und nur, wenn du es selbst für den Betrieb bezahlst. Einen Mietwagen allein für eine Geschäftsreise buchst du ohne `fahrzeug` als `reise`. Ein kurz gemietetes Auto, das du auch privat fährst, ist nicht unterstützt.
 
 Quellen: [Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 15.2c Abs. 3 und Abschnitt 15.23 Abs. 2, 4, 5 und 7, [§ 15 UStG](https://www.gesetze-im-internet.de/ustg_1980/__15.html).

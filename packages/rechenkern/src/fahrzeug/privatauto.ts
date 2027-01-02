@@ -48,7 +48,7 @@ export function pruefePrivatkosten({ firma, jahr }: Buchhaltung, f: Privatfahrze
     }
     if ((privatauto === "leasing") !== (x.kategorie === "kfzLeasing")) melde("Leasingraten brauchen „kategorie“: „kfzLeasing“ und „privatauto“: „leasing“, alle anderen Kosten „fahrtkosten“.");
     if (x.korrektur) melde("Gutschriften zu Kosten eines privaten Autos werden nicht unterstützt. Es zählt der Anteil aus dem Jahr der ersten Rechnung.");
-    if (!ganz(privatauto) && jahrVon(x.leistungsdatum) !== jahr) melde(`Die Leistung liegt ${jahrVon(x.leistungsdatum)}, die Kilometer in der Datei gelten für ${jahr}. Der Anteil lässt sich so nicht rechnen. Das wird nicht unterstützt.`);
+    if (!ganz(privatauto) && jahrVon(x.leistungsdatum) !== jahr) melde(`Die Leistung liegt ${jahrVon(x.leistungsdatum)}, die Kilometer in der Datei gelten für ${jahr}. Der Anteil lässt sich so nicht rechnen. Lass die Buchung weg, dann fehlt nur diese Vorsteuer. In der EÜR ändert sich nichts.`);
     mit.push({ ...x, privatauto });
   }
   if (mit.length === 0) return;
@@ -64,7 +64,7 @@ export function pruefePrivatkosten({ firma, jahr }: Buchhaltung, f: Privatfahrze
   const voll = mit.filter((x) => ganz(x.privatauto));
   const teile = mit.filter((x) => x.privatauto === "teile");
   const steuer = (l: readonly Ausgabe[]): string => `${alsText(summe(l.map((x) => abziehbareVorsteuer(firma, x))))} von ${alsText(summe(l.map((x) => x.steuer)))}`;
-  if (geteilt.length > 0) hinweis(`Von der Umsatzsteuer aus ${nenne(geteilt)} zählen ${steuer(geteilt)} als Vorsteuer: ${fahrten} von ${f.kilometer.gesamt} km waren für den Betrieb, mit den Wegen zum Betrieb. Die Kilometer gelten für das ganze Jahr. Bis dahin sind sie geschätzt, die Jahreserklärung gleicht das aus. Heb Aufzeichnungen zu Zielen und Kilometern auf.`);
+  if (geteilt.length > 0) hinweis(`Von der Umsatzsteuer aus ${nenne(geteilt)} zählen ${steuer(geteilt)} als Vorsteuer: ${fahrten} von ${f.kilometer.gesamt} km waren für den Betrieb, mit den Wegen zum Betrieb. Die Kilometer gelten für das ganze Jahr. Vor Jahresende sind sie eine Annahme, z. B. nach dem Vorjahr. Trag vor der Jahreserklärung die echten ein, sie gleicht den Unterschied aus. Heb Aufzeichnungen zu Zielen und Kilometern auf.`);
   if (voll.length > 0) hinweis(`Aus ${nenne(voll)} zählt die ganze Umsatzsteuer als Vorsteuer. Das gilt nur, wenn der Kraftstoff allein für Fahrten des Betriebs verbraucht wurde oder der Schaden auf einer solchen Fahrt entstand. Heb den Nachweis auf: Tag, Ziel, Grund und Kilometer.`);
   if (teile.length > 0 && zuWenig(f, jahr)) hinweis(`Aus ${nenne(teile)} ist keine Vorsteuer abziehbar: Das Auto fährt zu weniger als ${ladeWissen("fahrzeug", jahr).wert("privatautoTeileAb")} % für den Betrieb (§ 15 Abs. 1 Satz 2 UStG).`);
   if (mit.some((x) => x.privatauto === "leasing")) hinweis("Beim Leasing zählen hier nur die laufenden Raten. Eine Sonderzahlung wird nicht unterstützt, buch sie nicht.");
@@ -83,14 +83,17 @@ export function hinweisTanken({ firma, buchungen, fahrzeuge = [] }: Buchhaltung)
   return ["Mit dem privaten Auto für den Betrieb gefahren? Aus Tanken, Werkstatt und Leasing kann ein Teil der Vorsteuer abziehbar sein. Wie du das einträgst, steht in docs/buchungsdatei.md unter „Privates Auto“."];
 }
 
-/** Die Kosten zählen nicht. Ob die abgezogene Vorsteuer neben der Pauschale Ausgabe ist, sagt keine amtliche Quelle. Das Programm lässt sie weg, der Gewinn ist dann eher zu hoch. */
+/**
+ * Die Kosten zählen nicht. Gezahlte Vorsteuer ist sonst Betriebsausgabe (H 9b EStH). Ob das neben der Pauschale gilt, ist offen: Sie steht
+ * „anstelle der tatsächlichen Aufwendungen“, und Zeile 58 meint Vorsteuer „auf die Betriebsausgaben“. Das Programm lässt sie weg, der Gewinn ist dann eher zu hoch.
+ */
 export function euerHinweise(firma: Firma, bezahlt: readonly Ausgabe[]): string[] {
   if (bezahlt.length === 0) return [];
   const vorsteuer = summe(bezahlt.map((x) => abziehbareVorsteuer(firma, x)));
   const unfall = bezahlt.filter((x) => x.privatauto === "unfall-betriebsfahrt");
   return [
     `Kosten deines privaten Autos (${nenne(bezahlt)}, zusammen ${alsText(summe(bezahlt.map((x) => x.netto + x.steuer)))}) sind nicht abgezogen. Dafür zählen die Kilometersätze. Was davon vom Geschäftskonto bezahlt wurde, gehört als „privatentnahme“ in die Datei, falls es dort noch fehlt.`,
-    ...(vorsteuer === 0 ? [] : [`Die abgezogene Vorsteuer daraus, ${alsText(vorsteuer)}, steht nicht als Ausgabe in der EÜR. Ob sie neben den Kilometersätzen zählt, haben wir in keiner amtlichen Quelle gefunden. Der Gewinn ist so eher zu hoch als zu niedrig. Frag im Zweifel das Finanzamt.`]),
+    ...(vorsteuer === 0 ? [] : [`Die abgezogene Vorsteuer daraus, ${alsText(vorsteuer)}, steht nicht als Ausgabe in der EÜR, obwohl du dadurch weniger Umsatzsteuer zahlst. Gezahlte Vorsteuer ist sonst eine Ausgabe (H 9b EStH). Ob das auch neben den Kilometersätzen gilt, steht dort nicht. Der Gewinn ist dadurch eher zu hoch. Frag im Zweifel das Finanzamt.`]),
     ...(unfall.length === 0 ? [] : [`Unfallkosten (${nenne(unfall)}) können neben den Kilometersätzen zählen (H 9.5 LStH). Das rechnet das Programm nicht, der Gewinn ist dann zu hoch.`]),
   ];
 }

@@ -276,6 +276,7 @@ export const BLOECKE: readonly Block[] = [
     p("Privates Auto in den Betrieb übernommen, oder du fährst damit mehr als die Hälfte für den Betrieb. Auch: Auto im Ausland gekauft oder in der Umsatzsteuer nur zum Teil dem Betrieb zugeordnet", { ustva: ["Bei Autos"], "ust-jahr": ["Bei Autos"], euer: ["Ein privates Auto"] }),
     p("Privates Auto: Du willst echte Kosten statt der Kilometerpauschale absetzen, oder du hattest auf einer Fahrt für den Betrieb einen Unfall", { euer: ["Echte Kosten des privaten"] }),
     p("Privates Auto mit Vorsteuer: Sonderzahlung beim Leasing, Gutschrift, oder Tanken und Werkstatt aus einem anderen Jahr", { ustva: ["Vorsteuer aus Kosten"], "ust-jahr": ["Vorsteuer aus Kosten"] }),
+    p("Auto kurz gemietet, z. B. für eine Reise, und auch privat gefahren", { ustva: ["Kurz gemietetes"], "ust-jahr": ["Kurz gemietetes"], euer: ["Kurz gemietetes"] }),
     p("Auto degressiv abschreiben, oder ein Elektroauto im ersten Jahr zu 75 %", { euer: ["Degressive Abschreibung und"] }),
     p("Auto mit Sonderzahlung geleast, und du rechnest mit Fahrtenbuch oder nach Kilometern. Mit Vorsteuerabzug auch, wenn die 1-%-Regel mehr ergibt als die echten Kosten", { ustva: ["Bei Autos"], "ust-jahr": ["Bei Autos"], euer: ["Sonderzahlung beim Leasing"] }),
     p("1-%-Regel beim Auto, aber in ganzen Monaten waren private Fahrten ausgeschlossen", { ustva: ["Bei Autos"], "ust-jahr": ["Bei Autos"], euer: ["Volle Monate"] }),

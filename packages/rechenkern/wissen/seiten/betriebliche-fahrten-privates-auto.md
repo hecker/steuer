@@ -2,7 +2,7 @@
 titel: Wie viel kann ich {{jahr}} für betriebliche Fahrten mit dem privaten Auto absetzen?
 beschreibung: Kilometerpauschale für Selbstständige {{jahr}} bei Fahrten mit dem privaten Auto und die passende Zeile der EÜR.
 thema: euer
-quellen: vordruck, fahrzeug@2027.ustae (Abschnitte 15.2c und 15.23)
+quellen: vordruck, fahrzeug@2027.ustae (Abschnitte 15.2c und 15.23), fahrzeug@2027.esth9b (H 9b)
 ---
 Für betriebliche Fahrten mit deinem privaten Auto kannst du {{jahr}} pauschal {{kilometerPauschale}} je vollem Kilometer abziehen. Hin- und Rückweg zählen beide.
 
@@ -18,7 +18,7 @@ Ja, zum Teil, auch wenn das Auto privat bleibt. Kleinunternehmer ziehen nichts a
 - **Nur für den Betrieb:** Kraftstoff, der allein auf einer Fahrt für den Betrieb verbraucht wird, zählt ganz. Ebenso die Reparatur nach einem Schaden auf so einer Fahrt.
 - **Nachweis:** Halte Ziele und Kilometer fest und heb die Rechnungen auf.
 
-**Offen:** Ob diese Vorsteuer in der EÜR neben der Pauschale als Ausgabe zählt, haben wir in keiner amtlichen Quelle gefunden. Dieses Werkzeug lässt sie weg, der Gewinn ist dann eher zu hoch.
+**Offen:** Gezahlte Vorsteuer ist in der EÜR sonst eine Ausgabe (H 9b EStH). Ob das auch neben der Pauschale gilt, steht dort nicht. Dieses Werkzeug lässt sie weg und nennt den Betrag. Der Gewinn ist dadurch eher zu hoch.
 
 ## Wann gilt das nicht?
 

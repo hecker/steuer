@@ -275,11 +275,11 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
         break;
       }
       case "ausgabe": {
-        if (!inDiesemJahr(b)) break;
         if (b.privatauto) {
-          privatauto.push(b);
+          if (b.zahlungsdatum !== null && jahrVon(b.zahlungsdatum) === jahr) privatauto.push(b);
           break;
         }
+        if (!inDiesemJahr(b)) break;
         const betrag = kosten(firma, b, jahr);
         const vorsteuer = abziehbareVorsteuer(firma, b);
         buche("vorsteuer", vorsteuer, b.id);

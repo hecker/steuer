@@ -136,3 +136,20 @@ test("Kaputte Schätzung: Abbruch mit 1, auch bei der Prüfung. Falscher Aufruf:
   const a = beispiel("atelier-2025.json");
   for (const args of [["abgabe"], ["abgabe", a, "--jahr", "26"], ["abgabe", a, "--ohne-auszug", " "], ["abgabe", a, "--auszug", a, ...OHNE], ["abgabe", a, "--kontoangaben", a], ["euer", a, ...OHNE], ["euer", a, "--auszug", a]]) assert.equal(cli(...args).status, 2, args.join(" "));
 });
+
+test("Angenommene Kilometer halten nur die letzte Voranmeldung und das Jahr auf", () => {
+  const o = mkdtempSync(join(tmpdir(), "steuern-abgabe-"));
+  const datei = join(o, "buchungen-2026.json");
+  writeFileSync(datei, JSON.stringify({ format: "steuern-buchungen/1", jahr: 2026, firma: { name: "Atelier Beispiel", steuernummer: "9999012345678", rechtsform: "einzelunternehmen", umsatzsteuer: "ist", voranmeldung: "quartal" },
+    fahrzeuge: [{ id: "auto", text: "Kleinwagen", zuordnung: "privat", kilometer: { gesamt: 12000, privat: 9000 }, wege: null }],
+    buchungen: [{ id: "t", text: "Tanken", art: "ausgabe", kategorie: "fahrtkosten", fahrzeug: "auto", privatauto: "tanken", steuerfall: "inland-19", netto: "200,00", steuer: "38,00", rechnungsdatum: "2026-02-10", leistungsdatum: "2026-02-10", zahlungsdatum: "2026-02-10" }] }));
+  writeFileSync(join(o, "offene-punkte-2026.md"), "- [ ] 2026-Q4: Echte Kilometer eintragen, angenommen sind 9.000 von 12.000 nach dem Vorjahr\n");
+  const q1 = cli("abgabe", datei, "--zeitraum", "2026-Q1", ...OHNE);
+  assert.equal(q1.status, 0, q1.stdout + q1.stderr);
+  const xml = cli("ustva", datei, "--zeitraum", "2026-Q1", "--xml", ...OHNE);
+  assert.equal(xml.status, 0, xml.stderr);
+  assert.match(xml.stdout, /9[.,]50/);
+  const q4 = cli("abgabe", datei, "--zeitraum", "2026-Q4", ...OHNE);
+  assert.equal(q4.status, 3);
+  assert.match(q4.stdout, /Echte Kilometer eintragen/);
+});
