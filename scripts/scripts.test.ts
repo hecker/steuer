@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { type Anfrage, fassung, pruefeZustimmung } from "./cla.ts";
 import { packeZip } from "../packages/umgebung/src/index.ts";
-import { istIban, istSteuerId, pruefeDateiname, pruefeExcel, pruefeInhalt } from "./daten.ts";
+import { istIban, istSteuerId, pruefeDateiname, pruefeInhalt } from "./daten.ts";
 import { skills } from "./skills.ts";
 import { KEIN_EIGENER_BETRAG } from "@steuern/umgebung";
 import { abweichungen, erzeuge, fasseStellen } from "./steuerwissen.ts";
@@ -124,11 +124,45 @@ test("Datenprüfung: keine Fehlalarme", () => {
   assert.equal(pruefeDateiname("beispiel/Rechnung 1.PDF").length, 1);
   assert.equal(pruefeDateiname("kontoauszug.csv").length, 1);
   assert.equal(pruefeDateiname("scan.jpg").length, 1);
-  assert.deepEqual(["web/public/foto.jpg", "README.md", "packages/x/csv.ts", "holding/beispiel/kontenplan.csv", "packages/cli/beispiel/konto/umsaetze-2026-03.xlsx"].flatMap(pruefeDateiname), []);
-  assert.equal(pruefeDateiname("docs/umsaetze.xlsx").length, 1);
-  const excel = (inhalt: string) => pruefeExcel("x.xlsx", packeZip([{ name: "a.xml", inhalt }]));
-  assert.deepEqual(excel("<dc:creator></dc:creator><t>Bäckerei Beispiel</t>"), []);
-  for (const inhalt of ["<dc:creator>Erika Beispiel</dc:creator>", "<t>/Users/erika/a.xlsx</t>"]) assert.equal(excel(inhalt).length, 1);
+  assert.deepEqual(["web/public/foto.jpg", "README.md", "packages/x/csv.ts", "holding/beispiel/kontenplan.csv"].flatMap((d) => pruefeDateiname(d)), []);
+});
+
+test("Datenprüfung: Von Excel-Dateien ist nur die eine gelesene erlaubt, unverändert und an ihrem Ort", () => {
+  const ort = "packages/cli/beispiel/konto/umsaetze-2026-03.xlsx";
+  const echt = readFileSync(join(wurzel, ort));
+  const halb = "DE02120300";
+  const gepackt = (name: string, inhalt: string) => packeZip([{ name, inhalt }]);
+  const faelle: [string, string, Uint8Array][] = [
+    ["ein Byte mehr", ort, Buffer.concat([echt, Buffer.from([0])])],
+    ["anderer Ordner", "beispiel/umsaetze-2026-03.xlsx", echt],
+    ["anderer Name", "packages/cli/beispiel/konto/umsaetze.xlsx", echt],
+    ["Foto", ort, gepackt("xl/media/image1.jpeg", "Foto")],
+    ["PDF", ort, gepackt("xl/embeddings/beleg.pdf", "%PDF-1.7")],
+    ["Datei in der Datei", ort, gepackt("xl/embeddings/a.xlsx", gepackt("a.xml", "x").toString("latin1"))],
+    ["IBAN halb fett", ort, gepackt("xl/sharedStrings.xml", `<si><r><t>${halb}</t></r><r><rPr><b/></rPr><t>000000202051</t></r></si>`)],
+    ["Name im Kommentar", ort, gepackt("xl/comments1.xml", "<author>Erika Beispiel</author>")],
+    ["Name im Titel", ort, gepackt("docProps/core.xml", "<dc:title>Auszug Erika Beispiel</dc:title>")],
+    ["beschädigt", ort, Buffer.from("PK")],
+  ];
+  const ordner = mkdtempSync(join(tmpdir(), "steuern-daten-"));
+  execFileSync("git", ["init", "-q"], { cwd: ordner });
+  const lauf = () => spawnSync(process.execPath, [join(wurzel, "scripts/daten.ts"), ordner], { encoding: "utf8" });
+  const lege = (datei: string, bytes: Uint8Array): void => {
+    mkdirSync(dirname(join(ordner, datei)), { recursive: true });
+    writeFileSync(join(ordner, datei), bytes);
+  };
+  assert.deepEqual(pruefeDateiname(ort, echt), []);
+  lege(ort, echt);
+  assert.equal(lauf().status, 0);
+  for (const [fall, datei, bytes] of faelle) assert.equal(pruefeDateiname(datei, bytes).length, 1, fall);
+  for (const endung of ["xls", "xlsm", "xlsb", "XLSX"]) assert.equal(pruefeDateiname(`beispiel/a.${endung}`, echt).length, 1, endung);
+  // Auch der ganze Befehl: geänderte Datei, Kopie an anderem Ort und eine beschädigte, jede mit ihrem Namen
+  lege(ort, Buffer.concat([echt, Buffer.from([0])]));
+  lege("beispiel/kopie.xlsx", echt);
+  lege("beispiel/kaputt.xlsx", Buffer.from("PK"));
+  const l = lauf();
+  assert.equal(l.status, 1);
+  for (const datei of [ort, "beispiel/kopie.xlsx", "beispiel/kaputt.xlsx"]) assert.ok(l.stderr.includes(`${datei}: sieht aus wie ein Beleg`), datei);
 });
 
 test("CI: „alles-bestanden“ wartet auf jeden anderen Job", () => {

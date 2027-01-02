@@ -34,9 +34,9 @@ Hinweise, Schätzungen und nicht unterstützte Fälle stehen auf einem eigenen B
 
 ## Womit ausprobiert
 
-Die Excel-Dateien folgen dem offenen Standard. Geöffnet wurden sie auf macOS mit Numbers 16.0 und LibreOffice 26.8.4: ohne Warnung, Beträge, Tage und Umlaute stimmten. In LibreOffice blieb ein Text, der mit `=` beginnt, auch nach dem Speichern Text.
+Die Excel-Dateien folgen dem offenen Standard. Geöffnet wurden sie auf macOS mit Numbers 16.0 und LibreOffice 26.8.4: ohne Warnung, Beträge, Tage und Umlaute stimmten. Den Abstand zwischen den Spalten gibt es erst seitdem, angesehen ist er nur in LibreOffice. Dort blieb ein Text, der mit `=` beginnt, auch nach dem Speichern Text.
 
-**Nicht ausprobiert:** Microsoft Excel selbst. Zeigt dein Programm eine Warnung, [melde es](https://github.com/hecker/steuer/issues/new/choose) ohne echte Daten.
+**Nicht ausprobiert:** Microsoft Excel selbst und das neue Aussehen in Numbers. Zeigt dein Programm eine Warnung, [melde es](https://github.com/hecker/steuer/issues/new/choose) ohne echte Daten.
 
 ## Quellen
 

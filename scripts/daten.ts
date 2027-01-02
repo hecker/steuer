@@ -3,14 +3,19 @@
  * Findet nicht alles. Meldet nur die Stelle, nie den Fund selbst, weil Protokolle der CI öffentlich sein können.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { leseZip } from "../packages/umgebung/src/index.ts";
 
-const BELEGDATEI = /\.(pdf|csv|xlsx?|ods|numbers|docx?|heic|tiff?|sta|mt940|camt[^/]*|pfx|p12|pem|zip|eml)$/i;
+const BELEGDATEI = /\.(pdf|csv|xls[xmb]?|ods|numbers|docx?|heic|tiff?|sta|mt940|camt[^/]*|pfx|p12|pem|zip|eml)$/i;
 /** Erfundene Tabellen in einem Ordner „beispiel“ sind erlaubt, ihr Inhalt wird trotzdem geprüft. */
-const BEISPIELTABELLE = /(^|\/)beispiel\/.*\.(csv|xlsx)$/;
+const BEISPIELTABELLE = /(^|\/)beispiel\/.*\.csv$/;
+/**
+ * In gepackte Dateien sieht die Prüfung nicht hinein. Erlaubt ist deshalb nur genau diese Datei an genau diesem Ort, mit ihrer SHA-256-Prüfsumme.
+ * Wer sie ändert, liest sie vorher ganz, auch Metadaten, Kommentare und Bilder, und trägt dann die neue Prüfsumme ein.
+ */
+const GELESEN = new Map([["packages/cli/beispiel/konto/umsaetze-2026-03.xlsx", "83c553484d0519eea2d097bc20beb74989c24d6a9cc01607367945989d1f35ce"]]);
 const FOTO = /\.jpe?g$/i;
 /** Prüfsummen und Kennungen in Lockdateien sind keine Steuerdaten. */
 const OHNE_INHALT = /(^|\/)pnpm-lock\.yaml$/;
@@ -55,35 +60,26 @@ export function pruefeInhalt(datei: string, inhalt: string): string[] {
   );
 }
 
-export function pruefeDateiname(datei: string): string[] {
+export function pruefeDateiname(datei: string, bytes?: Uint8Array): string[] {
   if (BEISPIELTABELLE.test(datei)) return [];
+  if (bytes && GELESEN.get(datei) === createHash("sha256").update(bytes).digest("hex")) return [];
   if (BELEGDATEI.test(datei) || (FOTO.test(datei) && !datei.startsWith("web/"))) return [`${datei}: sieht aus wie ein Beleg oder Kontoauszug`];
   return [];
-}
-
-/** In einer Excel-Datei ist alles gepackt. Ohne Auspacken fiele darin nichts auf, auch kein Name in den Angaben zur Datei. */
-export function pruefeExcel(datei: string, bytes: Uint8Array): string[] {
-  const zip = leseZip(bytes, 20 * 1024 * 1024);
-  return zip.namen.flatMap((teil) => {
-    const text = zip.lies(teil)?.toString("utf8") ?? "";
-    const person = /<(?:dc:creator|cp:lastModifiedBy|Manager|Company)>[^<]/.test(text) ? [`${datei}, ${teil}: nennt eine Person oder Firma`] : [];
-    return [...person, ...(/\/Users\/|\/home\/|[A-Z]:\\/.test(text) ? [`${datei}, ${teil}: nennt einen Ordner`] : []), ...pruefeInhalt(`${datei}, ${teil}`, text)];
-  });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const wurzel = resolve(process.argv[2] ?? join(import.meta.dirname, ".."));
   const dateien = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--deduplicate"], { cwd: wurzel, encoding: "utf8" }).split("\0").filter(Boolean);
   const funde = dateien.flatMap((datei) => {
-    const name = pruefeDateiname(datei);
-    if (name.length > 0 || OHNE_INHALT.test(datei)) return name;
-    let inhalt: string;
-    if (/\.xlsx$/i.test(datei) && existsSync(join(wurzel, datei))) return pruefeExcel(datei, readFileSync(join(wurzel, datei)));
+    let bytes: Buffer | undefined;
     try {
-      inhalt = readFileSync(join(wurzel, datei), "utf8");
+      bytes = readFileSync(join(wurzel, datei));
     } catch {
-      return []; // gelöscht, aber noch im Index, oder Untermodul
+      // gelöscht, aber noch im Index, oder Untermodul. Der Name zählt trotzdem.
     }
+    const name = pruefeDateiname(datei, bytes);
+    if (name.length > 0 || OHNE_INHALT.test(datei) || !bytes) return name;
+    const inhalt = bytes.toString("utf8");
     return inhalt.includes("\0") ? [] : pruefeInhalt(datei, inhalt);
   });
   for (const f of funde) console.error(f);

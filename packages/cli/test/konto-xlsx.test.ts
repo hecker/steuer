@@ -107,6 +107,17 @@ test("Nie still falsch: Formel, Fehler, gemischte Spalten, verbundene Zellen und
   bricht(() => lies([[], KOPF, [TAG, "", 1]]), /Zeile 1 ist leer/);
 });
 
+test("Eine Matrixformel steht nur in einer Zelle, zählt aber für alle, in die sie rechnet", () => {
+  const matrix = (ref: string): Zelle => ({ roh: `<c r="ORT"><f t="array" ref="${ref}">X1:Y2</f><v>1</v></c>` });
+  const kopf = ["Nr", "Tag", "Zweck", "Betrag"];
+  const a = { ignorieren: ["Nr"] };
+  // Die Formel steht in „Nr“, das nicht zählt, rechnet aber bis „Betrag“.
+  bricht(() => lies([kopf, [matrix("A2:D3"), TAG, "x", 1], [2, TAG, "y", 2]], a), /Zeile 2: In der Spalte „Tag“ steht eine Formel/);
+  // Sie beginnt über der Zeile mit den Namen.
+  bricht(() => lies([[null, null, null, matrix("D1:D3")], kopf, [1, TAG, "x", 5]], { ...a, kopfzeile: 2 }), /Formel/);
+  assert.deepEqual(werte([kopf, [matrix("A2:A3"), TAG, "x", 1], [2, TAG, "y", 2]], a), [["2026-03-03", 100, "x"], ["2026-03-03", 200, "y"]]);
+});
+
 test("Eine Formel in einer Spalte, die nicht zählt, oder in der Schlusszeile stört nicht", () => {
   const formel = { roh: '<c r="ORT"><f>SUM(C2:C2)</f><v>10</v></c>' };
   assert.deepEqual(werte([[...KOPF, "Notiz"], [TAG, "x", 1, formel], [null, "Summe", formel]], { ignorieren: ["Notiz"], schlusszeilen: 1 }), [["2026-03-03", 100, "x"]]);
