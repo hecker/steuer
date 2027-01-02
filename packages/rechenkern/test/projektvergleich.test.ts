@@ -226,6 +226,30 @@ test("Projektvergleich: Die Kippgrenze stimmt mit einem zweiten Rechenweg übere
   }
 });
 
+test("Projektvergleich: Auch mit altem Verlust stimmt die Kippgrenze mit einem zweiten Rechenweg überein", () => {
+  // Gewinne im Verhältnis 1 : 2 : 3, im Durchschnitt g. Alles bleibt in der Firma, 400 % Hebesatz.
+  const firmensteuer = (kst: number, gewst: number, satz: number): number => Math.floor(kst * satz + 1e-9) * 1.055 + Math.floor(Math.floor(gewst / 100) * 3.5 + 1e-9) * 4;
+  const firma = (g: number, erstesJahr: number, kosten: number, kst: number, gewst: number): number => [0.5, 1, 1.5].reduce((summe, teil, i) => {
+    const x = g * teil - kosten - (i === 0 ? erstesJahr : 0);
+    const [abzugK, abzugG] = [Math.min(kst, Math.max(x, 0)), Math.min(gewst, Math.max(x, 0))];
+    kst += Math.max(-x, 0) - abzugK;
+    gewst += Math.max(-x, 0) - abzugG;
+    return summe + x - firmensteuer(Math.max(x, 0) - abzugK, Math.max(x, 0) - abzugG, [0.15, 0.14, 0.13][i]!);
+  }, 0);
+  const allein = (g: number): number => [0.5, 1, 1.5].reduce((summe, teil) => {
+    const x = g * teil;
+    const mess = Math.floor(Math.max(Math.floor(x / 100) * 100 - 24_500, 0) * 0.035 + 1e-9);
+    const tarif = est(32_000 + x);
+    return summe + x - mess * 4 - (mitSoli(tarif - Math.min(mess * 4, Math.ceil(tarif * x / (40_000 + x)))) - est(32_000));
+  }, 0);
+  const wege = (g: number): [string, number][] => [["einzelunternehmen", allein(g)], ["eigene-firma", firma(g, 2000, 4000, 0, 0)], ["vorhandene-gmbh", firma(g, 0, 1000, 100_000, 90_000) * 0.8]];
+  const v = berechneProjektvergleich(lies("projektvergleich-verlust-2027.json"));
+  for (const [name, wert] of wege(60_000)) assert.ok(Math.abs(weg(v, name as Projektwegname).bleibtCent / 100 - wert) < 0.1, name);
+  const vorn = Array.from({ length: 5001 }, (_, k) => wege(k * 100).reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
+  const wechsel = vorn.flatMap((x, k) => (k === 0 || x !== vorn[k - 1] ? [{ ab: k * 10_000, vorn: x }] : []));
+  assert.deepEqual(v.kippgrenzen[0]!.abschnitte, wechsel);
+});
+
 test("Projektvergleich: Die Grenze beim privaten Anteil stimmt mit einzelnen Läufen überein", () => {
   const d = JSON.parse(lies("projektvergleich-2027.json"));
   const [, , k] = berechneProjektvergleich(JSON.stringify(d)).kippgrenzen;
