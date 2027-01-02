@@ -107,6 +107,17 @@ test("Nie still falsch: Formel, Fehler, gemischte Spalten, verbundene Zellen und
   bricht(() => lies([[], KOPF, [TAG, "", 1]]), /Zeile 1 ist leer/);
 });
 
+test("Eine Matrixformel steht nur in einer Zelle, zählt aber für alle, in die sie rechnet", () => {
+  const matrix = (ref: string): Zelle => ({ roh: `<c r="ORT"><f t="array" ref="${ref}">X1:Y2</f><v>1</v></c>` });
+  const kopf = ["Nr", "Tag", "Zweck", "Betrag"];
+  const a = { ignorieren: ["Nr"] };
+  // Die Formel steht in „Nr“, das nicht zählt, rechnet aber bis „Betrag“.
+  bricht(() => lies([kopf, [matrix("A2:D3"), TAG, "x", 1], [2, TAG, "y", 2]], a), /Zeile 2: In der Spalte „Tag“ steht eine Formel/);
+  // Sie beginnt über der Zeile mit den Namen.
+  bricht(() => lies([[null, null, null, matrix("D1:D3")], kopf, [1, TAG, "x", 5]], { ...a, kopfzeile: 2 }), /Formel/);
+  assert.deepEqual(werte([kopf, [matrix("A2:A3"), TAG, "x", 1], [2, TAG, "y", 2]], a), [["2026-03-03", 100, "x"], ["2026-03-03", 200, "y"]]);
+});
+
 test("Eine Formel in einer Spalte, die nicht zählt, oder in der Schlusszeile stört nicht", () => {
   const formel = { roh: '<c r="ORT"><f>SUM(C2:C2)</f><v>10</v></c>' };
   assert.deepEqual(werte([[...KOPF, "Notiz"], [TAG, "x", 1, formel], [null, "Summe", formel]], { ignorieren: ["Notiz"], schlusszeilen: 1 }), [["2026-03-03", 100, "x"]]);
@@ -201,6 +212,30 @@ test("Verbundene Zellen: auch viele, überlappende und ungeordnete Bereiche", ()
   const z = [KOPF, [TAG, "a", 1], [TAG, "b", 1], [TAG, "c", 1], [TAG, "d", 1]];
   bricht(() => lies(z, {}, bereiche(["A5:B5", "A9:B9"])), /Zeile 5: Hier sind Zellen verbunden/);
   bricht(() => lies(z, {}, bereiche(["A4:A4", "A3:B5"])), /Zeile 3: Hier sind Zellen verbunden/);
+});
+
+test("Von LibreOffice 26.8.4 gespeichert: jede Zeile wie eingegeben, Formeln nur außerhalb der gelesenen Spalten", () => {
+  const roh = readFileSync(beispiel("umsaetze-2026-03.xlsx"));
+  const json = JSON.parse(readFileSync(beispiel("konto-excel-2026.json"), "utf8"));
+  const lese = (mehr: object = {}) => {
+    const a = leseKontoangaben(JSON.stringify({ ...json, excel: { ...json.excel, ...mehr } })).excel;
+    assert.ok(a);
+    return leseXlsx(roh, a, "umsaetze-2026-03.xlsx");
+  };
+  const a = lese();
+  assert.deepEqual(a.umsaetze.map((u) => [u.buchungstag, u.name, u.zweck, u.betragCent]), [
+    ["2026-03-03", "Bäckerei Beispiel", "RE-2026-014", 119_000],
+    ["2026-03-05", "Hosting Beispiel", "Hosting März", -5_950],
+    ["2026-03-10", "Blumenladen Beispiel", "RE-2026-015 und RE-2026-016", 35_700],
+    ["2026-03-13", "Zahlungsdienst Beispiel", "Auszahlung", 28_850],
+    ["2026-03-20", "Privatkonto", "Überweisung privat", -70_000],
+    ["2026-03-25", "Hosting Beispiel", '=HYPERLINK("https://example.com";"Zusatzpaket für 5 €")', -5_950],
+  ]);
+  assert.match(a.hinweise.join(), /nur das Blatt „Umsätze“\. Es gibt: „Umsätze“, „Übersicht“/);
+  // „Kontostand“ und die Summe darunter sind Formeln.
+  bricht(() => lese({ spalten: { ...json.excel.spalten, saldo: "Kontostand" }, ignorieren: [] }), /Zeile 4: In der Spalte „Kontostand“ steht eine Formel/);
+  bricht(() => lese({ schlusszeilen: 0 }), /Zeile 10/);
+  bricht(() => lese({ blatt: undefined }), /mehrere Blätter/);
 });
 
 test("Dasselbe Ergebnis wie aus der CSV: 4.210,35 + 1.835,50 − 819,00 = 5.226,85", () => {
