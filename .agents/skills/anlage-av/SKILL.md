@@ -44,7 +44,7 @@ pnpm steuern est ~/Steuern/2025/einkommensteuer-2025.json --anlage ~/Steuern/202
 ```
 
 - Zuerst die Zulagen. Ist eine gekürzt, sag warum und wie viel fehlte.
-- Dann, ob Zulage oder Abzug besser ist. Genau sagt das nur `est`, für 2025 und 2026.
+- Dann, ob Zulage oder Abzug besser ist. Genau sagt das nur `est`, für 2025 und 2026. Beamte rechnet `est` nicht: Dann nennt der Mensch sein zu versteuerndes Einkommen für `zuVersteuerndesEinkommen`. Sag dazu, dass dieser Vergleich nur den Tarif nimmt.
 - Sag klar: Der Steuervorteil ist nur der Teil über der Zulage. Die Zulage geht in den Vertrag, nicht auf das Konto.
 - Nenn den letzten Tag für den Zulageantrag. Ohne Antrag gibt es keine Zulage, auch wenn der Abzug besser ist.
 - Alle Hinweise und offenen Punkte weitergeben. Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).

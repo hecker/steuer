@@ -1,6 +1,6 @@
 # Die Datei für die Anlage AV
 
-Für Riester-Verträge und das neue Altersvorsorgedepot, 2025 bis 2027. Das Programm rechnet die Zulagen, den nötigen eigenen Beitrag und was sich bei der Steuer abziehen lässt. Eine Datei gilt für die ganze Steuererklärung, bei Paaren stehen beide darin. Ob Zulage oder Abzug besser ist, rechnet für 2025 und 2026 `est` mit dieser Datei als `--anlage`, siehe [Einkommensteuerdatei](einkommensteuerdatei.md).
+Für Riester-Verträge und das neue Altersvorsorgedepot, 2025 bis 2027. Das Programm rechnet die Zulagen, den nötigen eigenen Beitrag und was sich bei der Steuer abziehen lässt. Eine Datei gilt für die ganze Steuererklärung, bei Paaren stehen beide darin. Ob Zulage oder Abzug besser ist, rechnet für 2025 und 2026 `est` mit dieser Datei als `--anlage`, siehe [Einkommensteuerdatei](einkommensteuerdatei.md). Beamte rechnet `est` nicht. Trag dann `zuVersteuerndesEinkommen` ein.
 
 Fertige Beispiele, der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md):
 
@@ -70,10 +70,10 @@ Leben Mutter und Vater zusammen, gehört die Kinderzulage der Mutter, außer bei
 ## Ergebnis
 
 - `zulageCent` sind Grund- und Kinderzulagen aller Personen. `bonusCent` steht getrennt, der Bonus zählt beim Steuervergleich nicht mit.
-- `mindesteigenbeitragCent` und `fehltCent`: Wurde zu wenig gezahlt, ist die Zulage nach altem Recht im selben Verhältnis gekürzt.
+- `mindesteigenbeitragCent` ist nach altem Recht der Beitrag für die volle Zulage. Wurde weniger gezahlt, ist sie im selben Verhältnis gekürzt. Nach neuem Recht ist es nur der Mindestbeitrag von 120 €, darunter gibt es keine Zulage. Die volle Grundzulage gibt es dort ab 1.800 €, die volle Kinderzulage ab 300 €. `fehltCent` ist, was bis `mindesteigenbeitragCent` fehlt.
 - `abzugCent` ist der höchste Abzug bei der Steuer.
 - `antragBis` ist der letzte Tag für den Zulageantrag beim Anbieter. Ohne Antrag gibt es keine Zulage, auch wenn der Abzug besser ist.
 
-In `est` steht unter `anlageAv`, was besser ist. Ist es der Abzug, mindert er das Einkommen, und die Zulage kommt zur Steuer dazu. Ist es die Zulage, ändert sich die Steuer nicht. Hängt das Ergebnis an einer Regel, die nicht amtlich geklärt ist, bricht `est` ab.
+In `est` steht unter `anlageAv`, was besser ist. Ist es der Abzug, mindert er das Einkommen, und die Zulage kommt zur Steuer dazu. Ist es die Zulage, ändert sich die Steuer nicht. Verglichen wird nach allen Ermäßigungen: Wäre die Steuer mit Abzug höher, entfällt er (BFH vom 09.04.2025, X R 11/21). `ermaessigungEntscheidet` ist dann `true`. Hängt das Ergebnis an einer Regel, die nicht amtlich geklärt ist, bricht `est` ab.
 
 Die Zeilen sind für 2025 belegt. Für 2026 haben wir den Vordruck noch nicht gefunden, dort steht „offen“. Für 2027 gibt es ihn noch nicht. Deshalb sagt `abgabe` für 2027 immer Nein.

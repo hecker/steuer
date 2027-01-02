@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
@@ -43,6 +45,22 @@ test("Anlage AV: Text, JSON, Abgabe und Anschluss an die Einkommensteuer", () =>
   assert.match(cli("anlage-av").stderr, /Die Datei mit deinen Angaben fehlt/);
   const neu = join(wurzel, "beispiel/anlage-av-2027.json");
   assert.match(cli("anlage-av", neu).stdout, /Zusätzlich zur Zulage spart er 354,00 €/);
+  assert.match(cli("anlage-av", neu).stdout, /Mindestens nötig für eine Zulage +120,00 €/);
+  assert.doesNotMatch(cli("anlage-av", neu).stdout, /Nötig für die volle Zulage/);
+  assert.match(stdout, /Nötig für die volle Zulage/);
+  assert.match(stdout, /zeigt „pnpm steuern est“/);
+  assert.doesNotMatch(stdout, /Mehr als zwei Verträge|lohnt/);
+  const ordner = mkdtempSync(join(tmpdir(), "anlage-av-"));
+  try {
+    const beamte = join(ordner, "beamte.json");
+    writeFileSync(beamte, readFileSync(datei, "utf8").replace('"pflichtversichert"', '"besoldung"'));
+    const ausgabe = cli("anlage-av", beamte);
+    assert.equal(ausgabe.status, 0, ausgabe.stderr);
+    assert.match(ausgabe.stdout, /wenn du „zuVersteuerndesEinkommen“ einträgst/);
+    assert.doesNotMatch(ausgabe.stdout, /pnpm steuern est/);
+  } finally {
+    rmSync(ordner, { recursive: true });
+  }
   assert.equal(cli("abgabe", neu).status, 3); // Vordruck fehlt noch
   const est = cli("est", ...["familie-einkommensteuer-2025.json", "familie-anlage-n-2025.json", "atelier-2025.json", "vermietung-2025.json", "anlage-av-2025.json"].flatMap((d, i) => [...(i > 0 ? ["--anlage"] : []), join(wurzel, "beispiel", d)]));
   assert.match(est.stdout, /^Erstattung: 1\.534,00 €$/m);

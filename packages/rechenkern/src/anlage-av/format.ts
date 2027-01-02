@@ -18,13 +18,18 @@ export const ANLAGE_AV_AUSSCHLUESSE = {
 } as const;
 export type AvAusschluss = keyof typeof ANLAGE_AV_AUSSCHLUESSE;
 
-/** Erkennt das Programm nicht selbst. */
-export const ANLAGE_AV_NICHT_UNTERSTUETZT: readonly string[] = [
+/** Erkennt das Programm nicht selbst. Steht unter jedem Ergebnis. */
+export const ANLAGE_AV_NICHT_ERKANNT: readonly string[] = [
   "Ob jemand wirklich rentenversicherungspflichtig oder aus anderem Grund gefördert ist. Das sagt die Deutsche Rentenversicherung",
   "Ob die Zulage beantragt und ausgezahlt wurde. Das steht in der jährlichen Bescheinigung des Anbieters",
   "Der Zulageantrag selbst, Nachzahlungen in Fällen mit Kindererziehungszeiten und Korrekturen früherer Jahre",
   "Steuer auf die spätere Auszahlung und Rückzahlung der Förderung nach einer Kündigung",
   "Basisrente (Rürup) und betriebliche Altersversorgung ohne Riester-Förderung",
+];
+
+/** Die ganze Liste für den Umfang. Die beiden letzten Punkte ändern kein Ergebnis: Das eine rechnet das Programm nicht, beim anderen bricht es ab. */
+export const ANLAGE_AV_NICHT_UNTERSTUETZT: readonly string[] = [
+  ...ANLAGE_AV_NICHT_ERKANNT,
   "Ob sich ein Vertrag oder ein Wechsel zum neuen Recht lohnt",
   "Mehr als zwei Verträge mit Beiträgen nach neuem Recht",
 ];

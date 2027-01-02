@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { teileVorteilAuf } from "../src/anlage-av/anlage-av.ts";
 import { pruefeGuenstiger } from "../src/anlage-av/guenstiger.ts";
-import { ANLAGE_AV_AUSSCHLUESSE, type AnlageAv, EST_AUSSCHLUESSE, type Einkommensteuer, berechneAnlageAv, berechneEinkommensteuer, leseAnlageAv, leseEinkommensteuer } from "../src/index.ts";
+import { ANLAGE_AV_AUSSCHLUESSE, type AnlageAv, EST_AUSSCHLUESSE, type Einkommensteuer, berechneAnlageAv, berechneEinkommensteuer, leseAnlageAv, leseEinkommensteuer, umfang } from "../src/index.ts";
 import { bricht } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
@@ -110,6 +110,11 @@ test("Neues Recht: Stufen der Zulage ab 2027", () => {
     const a = av(2027, [neu(beitrag)], [kind("Lea")]);
     assert.deepEqual([eins(a).grundzulageCent, eins(a).kinderzulagen[0]?.betragCent], [grund, jeKind], beitrag);
   }
+  // 120 € sind nur der Mindestbeitrag, nicht der Beitrag für die volle Zulage
+  const wenig = av(2027, [neu("120,00")], [kind("Lea")]);
+  assert.deepEqual([eins(wenig).mindesteigenbeitragCent, eins(wenig).fehltCent, wenig.zulageCent], [12000, 0, 18000]);
+  assert.match(wenig.rechenweg.join(), /volle Grundzulage gibt es ab 1\.800,00 € eigenem Beitrag im Jahr, die volle Kinderzulage ab 300,00 €/);
+  assert.doesNotMatch(av(2027, [neu("120,00")]).rechenweg.join(), /volle Kinderzulage/);
   // Beiträge höchstens 1.800, die Zulagen kommen dazu: 1.800 + 540 + 300
   assert.equal(av(2027, [neu("2500,00")], [kind("Lea")]).abzugCent, 264000);
   assert.equal(av(2027, [neu("1800,00", { berechtigung: "selbststaendig" })]).zulageCent, 54000);
@@ -127,7 +132,12 @@ test("Neues Recht: mittelbar gefördert", () => {
   assert.deepEqual([wenig.personen.map((p) => p.zulageCent), wenig.abzugCent], [[10000, 30000], 110000]);
   bricht(() => av(2027, [neu("1800,00"), ben("119,99")]), /mindestens 120,00 €/);
   bricht(() => av(2027, [neu("119,99"), ben("120,00")]), /was dann für den mittelbar Berechtigten gilt, ist offen/i);
-  bricht(() => av(2027, [person(), ben("120,00")]), /neues Recht, für „Ada“ gilt altes/);
+  bricht(() => av(2027, [person(), ben("120,00")]), /„Ben“ bekommt hier keine Zulage.*für „Ada“ noch altes \(§ 90 Abs\. 2 Satz 7 EStG\)/);
+  // Auch wenn nur Ben für seinen alten Vertrag neues Recht erklärt hat
+  bricht(() => av(2027, [person(), mittelbar("120,00", { erklaerungNeuesRecht: true })]), /„Ben“ bekommt hier keine Zulage/);
+  // Erklärt Ada neues Recht, gilt es für beide: 540 und 175
+  const erklaert = av(2027, [person({ erklaerungNeuesRecht: true, einnahmenVorjahr: null, vertraege: vertraege("1800,00") }), ben("120,00")]);
+  assert.deepEqual(erklaert.personen.map((p) => [p.recht, p.zulageCent]), [["neu", 54000], ["neu", 17500]]);
 });
 
 test("2027: alter Vertrag bleibt beim alten Recht, bis ein neuer kommt oder es erklärt ist", () => {
@@ -154,6 +164,20 @@ test("Vergleich mit eigenem zu versteuernden Einkommen", () => {
   // Beispiel 2027, Tarif 2026: z = 4,2201 → 14.233, mit 2.340 weniger z = 3,9861 → 13.339. 894 - 540 = 354
   const b = berechneAnlageAv(leseAnlageAv(lies("anlage-av-2027.json")));
   assert.deepEqual([b.vergleich?.ersparnisCent, b.vergleich?.zusaetzlichCent, b.ausfuellhilfe.length], [89400, 35400, 0]);
+});
+
+test("Beamte: Der Hinweis schickt nicht zur Einkommensteuer, die hier abbricht", () => {
+  const mit = (berechtigung: string): string => av(2025, [person({ berechtigung, einnahmenVorjahr: vorjahr("0,00", "53000,00") })], [], { zuVersteuerndesEinkommen: "30000,00" }).hinweise.join();
+  assert.match(mit("besoldung"), /rechnet nicht für Beamte/);
+  assert.match(mit("pflichtversichert"), /Genau rechnet der Befehl „est“/);
+});
+
+test("Unter dem Ergebnis steht nur, was es ändern kann", () => {
+  const liste = umfang().find((u) => u.titel.startsWith("Anlage AV"))?.nichtUnterstuetzt ?? [];
+  for (const punkt of [/lohnt/, /Mehr als zwei Verträge/]) {
+    assert.ok(liste.some((t) => punkt.test(t)));
+    assert.ok(![av(2025, [person()]), av(2027, [neu("1800,00")])].some((a) => a.nichtUnterstuetzt.some((t) => punkt.test(t))));
+  }
 });
 
 test("Ausfüllhilfe nennt die Zeilen von 2025, für 2026 bleiben sie offen", () => {
@@ -206,7 +230,7 @@ const est = (jahr: number, brutto: string, rest: Felder, ...anlagen: string[]): 
 test("Einkommensteuer 2026: Der Abzug ist besser, die Zulage kommt zur Steuer und zum Soli", () => {
   // 81.230 - 1.230 - 36 = 79.964: 0,42 × 79.964 - 11.135,63 = 22.449. Mit 2.100 weniger: 77.864 → 21.567
   const e = est(2026, "81230,00", {}, text(2026, [person()]));
-  assert.deepEqual(e.anlageAv, { guenstiger: "abzug", abzugCent: 210000, zulageCent: 17500, ersparnisCent: 88200, zusaetzlichCent: 70700, aufteilung: [{ name: "Ada", betragCent: 70700 }] });
+  assert.deepEqual(e.anlageAv, { guenstiger: "abzug", abzugCent: 210000, zulageCent: 17500, ersparnisCent: 88200, ermaessigungEntscheidet: false, zusaetzlichCent: 70700, aufteilung: [{ name: "Ada", betragCent: 70700 }] });
   assert.deepEqual([e.zuVersteuernCent, e.tariflicheSteuerCent, e.einkommensteuerCent], [7786400, 2156700, 2174200]);
   // 11,9 % von 21.742 - 20.350 = 165,648
   assert.equal(e.solidaritaetszuschlagCent, 16564);
@@ -222,7 +246,7 @@ test("Einkommensteuer 2026: Paar mit Kind, Kinderfreibetrag und Abzug zusammen",
   assert.deepEqual([e.zuVersteuernCent, e.tariflicheSteuerCent, e.kindergeldCent], [8811200, 1704400, 310800]);
   // Ohne Abzug 90.172: Hälfte 45.086, z = 2,7287: 8.864, mal zwei 17.728. Erspart 684, mehr als 650
   // Gefördert 1.350 und 60: 95,74 % von 34 = 32,55
-  assert.deepEqual(e.anlageAv, { guenstiger: "abzug", abzugCent: 206000, zulageCent: 65000, ersparnisCent: 68400, zusaetzlichCent: 3400, aufteilung: [{ name: "Ada", betragCent: 3255 }, { name: "Ben", betragCent: 145 }] });
+  assert.deepEqual(e.anlageAv, { guenstiger: "abzug", abzugCent: 206000, zulageCent: 65000, ersparnisCent: 68400, ermaessigungEntscheidet: false, zusaetzlichCent: 3400, aufteilung: [{ name: "Ada", betragCent: 3255 }, { name: "Ben", betragCent: 145 }] });
   assert.equal(e.einkommensteuerCent, 2080200); // 17.044 + 3.108 + 650
 });
 
@@ -237,12 +261,31 @@ test("Einkommensteuer 2025, Beispiel Familie: Die Zulage ist besser, die Steuer 
   assert.equal(ohne?.anlageAv, null);
 });
 
-test("Einkommensteuer: offene Rechtsfrage entscheidet, also Abbruch", () => {
+test("Einkommensteuer: Der Abzug entfällt, wenn die Steuer mit ihm höher wäre (BFH, X R 11/21)", () => {
   // 17.230 - 1.230 - 36 = 15.964 → 681, mit 2.100 weniger 13.864 → 276. Nach Tarif 405 gespart, mehr als 175.
-  // Die Handwerker mit 1.200 bringen die Steuer aber schon auf null, dann spart der Abzug nichts.
   const wenig = text(2025, [person({ einnahmenVorjahr: vorjahr("16000,00") })]);
-  assert.equal(est(2025, "17230,00", {}, wenig).anlageAv?.ersparnisCent, 40500);
-  bricht(() => est(2025, "17230,00", { haushalt: { minijob: NULL, dienste: NULL, handwerker: "6000,00" } }, wenig), /vor oder nach den Ermäßigungen/);
+  const mit = (handwerker: string): unknown[] => {
+    const e = est(2025, "17230,00", { haushalt: { minijob: NULL, dienste: NULL, handwerker } }, wenig);
+    return [e.anlageAv?.guenstiger, e.anlageAv?.ersparnisCent, e.anlageAv?.ermaessigungEntscheidet, e.einkommensteuerCent];
+  };
+  assert.deepEqual(mit(NULL), ["abzug", 40500, false, 45100]); // 276 + 175
+  // 20 % von 2.500 = 500. Ohne Abzug 681 - 500 = 181. Mit Abzug bleiben von 276 null, dazu 175: 175 ist weniger
+  assert.deepEqual(mit("2500,00"), ["abzug", 18100, false, 17500]);
+  // 20 % von 2.600 = 520. Ohne Abzug 161, mit Abzug wieder 175: Der Abzug entfällt
+  assert.deepEqual(mit("2600,00"), ["zulage", 16100, true, 16100]);
+  // 1.200 bringen die Steuer schon ohne Abzug auf null
+  assert.deepEqual(mit("6000,00"), ["zulage", 0, true, 0]);
+  const e = est(2025, "17230,00", { haushalt: { minijob: NULL, dienste: NULL, handwerker: "2600,00" } }, wenig);
+  assert.match(e.hinweise.join(), /X R 11\/21/);
+  assert.doesNotMatch(e.hinweise.join(), /eigener Schluss/);
+});
+
+test("Günstigerprüfung mit den Zahlen aus dem Urteil X R 11/21", () => {
+  // Tarif 622 ohne und 355 mit Abzug, Ermäßigung 515, Zulage 154. Festzusetzen: 107 ohne, 0 + 154 mit Abzug
+  const a = { ...av(2025, [person()]), zulageCent: 15400 };
+  const stand = (tarif: number, fest: number) => ({ tariflicheSteuerCent: tarif, festzusetzenCent: fest, kinder: [], kapitalImTarif: false });
+  const e = pruefeGuenstiger(a, stand(62200, 10700), stand(35500, 0));
+  assert.deepEqual([e.guenstiger, e.ermaessigungEntscheidet, e.zulageCent, e.abzugCent], ["zulage", true, 0, 0]);
 });
 
 test("Abbruch, wenn die Reihenfolge bei Kindern oder Kapitalerträgen entscheidet", () => {

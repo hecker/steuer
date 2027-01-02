@@ -103,7 +103,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anlage N: Eine amtliche Quelle für die Pauschale von 16 € für Kontoführung. Das Programm kennt keine.
 - Anlage AV: Alle Zeilen für 2026, den Vordruck haben wir am 02.01.2027 nicht gefunden. Für 2027 gibt es ihn noch nicht.
 - Anlage AV: Ob das neue Recht schon für das ganze Jahr gilt, wenn ab 2027 mitten im Jahr ein neuer Vertrag zu einem alten dazukommt (§ 52 Abs. 50a EStG). Die Begründung sagt „mit dem Vertragsabschluss“. Das Programm rechnet das ganze Jahr nach neuem Recht und zeigt die Frage als offen.
-- Anlage AV: In welcher Reihenfolge Kinderfreibetrag und Abzug der Altersvorsorge verglichen werden, und ob die Steuer vor oder nach den Ermäßigungen zählt (§ 10a Abs. 2, § 31 EStG). Kommt es darauf an, bricht das Programm ab.
+- Anlage AV: In welcher Reihenfolge Kinderfreibetrag und Abzug der Altersvorsorge verglichen werden (§ 10a Abs. 2, § 31 EStG). Der BFH lässt es offen (X R 11/21, Rz. 25). Wechselt ein Kind dadurch zwischen Freibetrag und Kindergeld und kann das den Vergleich drehen, bricht das Programm ab. Sonst zählt die kleinere festzusetzende Steuer.
+- Anlage AV: Ob der Abzug auch wegen § 35 und § 34c EStG entfällt, wenn die Steuer mit ihm höher wäre. Der BFH hat es für § 35a EStG entschieden (X R 11/21, Rz. 77). Das Programm rechnet gleich und nennt es einen eigenen Schluss.
 - Anlage AV: Ob die Zulage beim Soli mitzählt und ob sie auf volle Euro abgerundet wird. Das Programm zählt sie mit, rundet ab und weist darauf hin.
 - Anlage AV: Wie der Steuervorteil auf die Personen verteilt wird, wenn die Zulagen höher sind als der Höchstbetrag. Das Programm verteilt ihn dann nicht. Auf die Steuer hat das keinen Einfluss.
 - Anlage AV: Ob bei Einnahmen von null im Vorjahr eine 0 einzutragen ist. Das Programm lässt das Feld weg und weist darauf hin.

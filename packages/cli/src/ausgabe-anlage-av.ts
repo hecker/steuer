@@ -1,4 +1,4 @@
-import { type AnlageAv, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type AnlageAv, alsText, mitBesoldung, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 type Zeile = [string, string];
@@ -7,7 +7,7 @@ const wennMehr = (text: string, cent: number): Zeile[] => (cent > 0 ? [[text, al
 export function anlageAvText(a: AnlageAv): string {
   const v = a.vergleich;
   const ergebnis = v === null
-    ? `Zulagen: ${alsText(a.zulageCent + a.bonusCent)}. Ob der Abzug bei der Steuer mehr bringt, zeigt ${a.jahr <= 2026 ? "„pnpm steuern est“ mit dieser Datei hinter --anlage" : "das Programm, wenn du „zuVersteuerndesEinkommen“ einträgst"}.`
+    ? `Zulagen: ${alsText(a.zulageCent + a.bonusCent)}. Ob der Abzug bei der Steuer mehr bringt, zeigt ${a.jahr <= 2026 && !mitBesoldung(a) ? "„pnpm steuern est“ mit dieser Datei hinter --anlage" : "das Programm, wenn du „zuVersteuerndesEinkommen“ einträgst"}.`
     : v.guenstiger === "abzug"
       ? `Der Abzug bei der Steuer ist besser. Zusätzlich zur Zulage spart er ${alsText(v.zusaetzlichCent)}.`
       : "Die Zulage ist mindestens so gut wie der Abzug. Es bleibt bei der Zulage.";
@@ -18,7 +18,7 @@ export function anlageAvText(a: AnlageAv): string {
     `Zulageantrag beim Anbieter bis ${tagAlsText(a.antragBis)}.`,
     ...a.personen.flatMap((p) => p.recht === null ? ["", `${p.name}: keine Zulage, kein Vertrag.`] : ["", ...tabelle([`${p.name}, ${p.recht === "alt" ? "altes Recht (Riester)" : "neues Recht ab 2027"}`, ""], [
       ["Eigene Beiträge", alsText(p.beitragCent)],
-      ...(p.mindesteigenbeitragCent === null ? [] : [["Nötig für die volle Zulage", alsText(p.mindesteigenbeitragCent)] as Zeile]),
+      ...(p.mindesteigenbeitragCent === null ? [] : [[p.recht === "alt" ? "Nötig für die volle Zulage" : "Mindestens nötig für eine Zulage", alsText(p.mindesteigenbeitragCent)] as Zeile]),
       ...wennMehr("Davon fehlt", p.fehltCent),
       ["Grundzulage", alsText(p.grundzulageCent)],
       ...wennMehr("Einmaliger Bonus für junge Sparer", p.bonusCent),

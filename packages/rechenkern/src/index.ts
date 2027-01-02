@@ -83,7 +83,7 @@ export { leseBescheid } from "./bescheid/lesen.ts";
 export { type Bescheidvergleich, type Bescheidfrist, type Positionsvergleich, type Steuervergleich, vergleicheBescheid } from "./bescheid/bescheid.ts";
 export * from "./anlage-av/format.ts";
 export { leseAnlageAv } from "./anlage-av/lesen.ts";
-export { type AnlageAv, type AvPerson, type AvVergleich, berechneAnlageAv } from "./anlage-av/anlage-av.ts";
+export { type AnlageAv, type AvPerson, type AvVergleich, berechneAnlageAv, mitBesoldung } from "./anlage-av/anlage-av.ts";
 export * from "./anlage-n/format.ts";
 export { leseAnlageN } from "./anlage-n/lesen.ts";
 export { type AnlageN, type AnlageNEintrag, type Werbungskostenposten, berechneAnlageN } from "./anlage-n/anlage-n.ts";

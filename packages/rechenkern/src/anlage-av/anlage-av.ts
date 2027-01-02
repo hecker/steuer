@@ -6,7 +6,7 @@ import { tarifjahr, tariflicheEinkommensteuer, weitergeltenderTarif } from "../e
 import { type Tag, jahrVon, keinWerktag, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, anteil, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
-import { ANLAGE_AV_NICHT_UNTERSTUETZT, type AnlageAvAngaben, type AvBerechtigung, type AvPersonenangaben, KEINE_ZULAGE_HIER } from "./format.ts";
+import { ANLAGE_AV_NICHT_ERKANNT, type AnlageAvAngaben, type AvBerechtigung, type AvPersonenangaben, KEINE_ZULAGE_HIER } from "./format.ts";
 import { type AvRecht, rechtVon, unmittelbar } from "./lesen.ts";
 
 export interface AvPerson {
@@ -18,7 +18,7 @@ export interface AvPerson {
   beitragCent: Cent;
   /** Davon für die höchstens zwei Verträge mit Zulage */
   beitragMitZulageCent: Cent;
-  /** So viel eigener Beitrag ist für die volle Zulage nötig. null: mittelbar oder ohne Vertrag */
+  /** Altes Recht: so viel eigener Beitrag ist für die volle Zulage nötig. Neues Recht: nur der Mindestbeitrag, darunter gibt es keine Zulage. null: mittelbar oder ohne Vertrag */
   mindesteigenbeitragCent: Cent | null;
   /** So viel fehlte dafür */
   fehltCent: Cent;
@@ -74,6 +74,9 @@ const mitZulage = (p: AvPersonenangaben, w: Wissen): Cent => summe(p.vertraege.m
 const kinderVon = (a: AnlageAvAngaben, p: AvPersonenangaben) => a.kinder.filter((k) => k.zulage === p.name);
 const bonusOffen = (a: AnlageAvAngaben, p: AvPersonenangaben, w: Wissen): boolean => unmittelbar(p) && !p.bonusSchonErhalten && vollendetZuBeginn(p.geburtstag, a.jahr) < w.wert("bonusAltersgrenze");
 
+/** Beamte rechnet die Einkommensteuer nicht. Dann hilft nur „zuVersteuerndesEinkommen“. */
+export const mitBesoldung = (a: { personen: readonly { berechtigung: AvBerechtigung }[] }): boolean => a.personen.some((p) => p.berechtigung === "besoldung");
+
 /** Altes Recht: feste Zulagen, gekürzt im Verhältnis des eigenen Beitrags zum Mindesteigenbeitrag (§§ 84 bis 86 EStG bis 2026) */
 function zulagenAlt(a: AnlageAvAngaben, p: AvPersonenangaben, mittelbarer: AvPersonenangaben | null, w: Wissen): { eigene: Zulagen; partner: Zulagen | null; weg: string[] } {
   const voll = (x: AvPersonenangaben): Zulagen => ({
@@ -106,6 +109,7 @@ function zulagenAlt(a: AnlageAvAngaben, p: AvPersonenangaben, mittelbarer: AvPer
 function zulagenNeu(a: AnlageAvAngaben, p: AvPersonenangaben, mittelbarer: AvPersonenangaben | null, w: Wissen): { eigene: Zulagen; partner: Zulagen | null; weg: string[]; bruchteil: boolean } {
   const depot = ladeWissen("altersvorsorgedepot", a.jahr);
   const gezahlt = beitraege(p);
+  const mitKind = a.kinder.some((k) => !KEINE_ZULAGE_HIER.includes(k.zulage));
   const jeKind = berechneZulage(gezahlt, 1, false, depot).kinderzulageCent;
   const z = berechneZulage(gezahlt, 0, bonusOffen(a, p, w), depot);
   const kinder = (x: AvPersonenangaben) => kinderVon(a, x).map((k) => ({ kind: k.name, betragCent: jeKind }));
@@ -117,6 +121,7 @@ function zulagenNeu(a: AnlageAvAngaben, p: AvPersonenangaben, mittelbarer: AvPer
     weg: [z.grundzulageCent === 0
       ? `${p.name}: Gezahlt sind ${alsText(gezahlt)}. Unter ${alsText(depot.wert("mindesteigenbeitrag"))} gibt es keine Zulage (§ 86 EStG).`
       : `${p.name}: Grundzulage ${depot.wert("ersteStufeSatz")} % von ${alsText(erste)} und ${depot.wert("zweiteStufeSatz")} % von ${alsText(zweite)}: ${alsText(z.grundzulageCent)} (§ 84 EStG).`,
+      `${p.name}: Die volle Grundzulage gibt es ab ${alsText(depot.wert("foerderhoechstbetrag"))} eigenem Beitrag im Jahr${mitKind ? `, die volle Kinderzulage ab ${alsText(depot.wert("kinderzulageHoechstens"))}` : ""} (${mitKind ? "§§ 84 und 85" : "§ 84"} EStG).`,
       ...(mittelbarer ? [`${mittelbarer.name}: Die Zulagen richten sich nach den Beiträgen von ${p.name}, die Grundzulage ist höchstens ${alsText(w.wert("grundzulageMittelbarNeu"))} (§ 84 Satz 3 und 4, § 85 Abs. 1 Satz 2 EStG).`] : [])],
     bruchteil: erste * depot.wert("ersteStufeSatz") % 100 !== 0 || zweite * depot.wert("zweiteStufeSatz") % 100 !== 0,
   };
@@ -226,7 +231,8 @@ export function berechneAnlageAv(a: AnlageAvAngaben): AnlageAv {
     const zusaetzlichCent = Math.max(0, ersparnisCent - zulageCent);
     vergleich = { guenstiger: ersparnisCent > zulageCent ? "abzug" : "zulage", steuerOhneAbzugCent: ohne, steuerMitAbzugCent: mit, ersparnisCent, zusaetzlichCent, aufteilung: zuordnungOffen ? null : teileVorteilAuf(zusaetzlichCent, liste) };
     rechenweg.push(`Vergleich: Steuer ohne Abzug ${alsText(ohne)}, mit Abzug ${alsText(mit)}. Der Abzug spart ${alsText(ersparnisCent)}, die Zulage ohne Bonus beträgt ${alsText(zulageCent)} (§ 10a Abs. 2 EStG).`);
-    hinweise.push("Der Vergleich nimmt nur den Tarif auf dein zu versteuerndes Einkommen, ohne Soli, Kirchensteuer, Lohnersatz, Ermäßigungen und Kinderfreibeträge. Genau rechnet der Befehl „est“ für 2025 und 2026.", ...weitergeltenderTarif(jahr).hinweise);
+    hinweise.push("Der Vergleich nimmt nur den Tarif auf dein zu versteuerndes Einkommen, ohne Soli, Kirchensteuer, Lohnersatz, Ermäßigungen und Kinderfreibeträge. "
+      + (mitBesoldung(a) ? "Genauer geht es hier nicht, der Befehl „est“ rechnet nicht für Beamte." : "Genau rechnet der Befehl „est“ für 2025 und 2026."), ...weitergeltenderTarif(jahr).hinweise);
   }
 
   const antragBis = `${jahr + w.wert("antragJahre")}-12-31` as Tag;
@@ -247,6 +253,6 @@ export function berechneAnlageAv(a: AnlageAvAngaben): AnlageAv {
 
   return {
     art: "anlage-av", jahr, name: a.personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, personen: liste, zulageCent, bonusCent, abzugCent, vergleich, antragBis,
-    ausfuellhilfe: mitVordruck ? ausfuellhilfe(a, w) : [], rechenweg, offen, hinweise, nichtUnterstuetzt: ANLAGE_AV_NICHT_UNTERSTUETZT,
+    ausfuellhilfe: mitVordruck ? ausfuellhilfe(a, w) : [], rechenweg, offen, hinweise, nichtUnterstuetzt: ANLAGE_AV_NICHT_ERKANNT,
   };
 }

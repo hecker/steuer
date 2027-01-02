@@ -403,7 +403,7 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
     : `Kranken- und Pflegeversicherung ${alsText(s.basisCent)} und weitere Versicherungen ${alsText(s.weitereCent)}, zusammen höchstens ${alsText(s.hoechstensCent)}: abziehbar ${alsText(s.abziehbarCent)} (§ 10 Abs. 4 EStG).`);
   if (av && e.anlageAv) weg.push(...av.rechenweg, e.anlageAv.guenstiger === "abzug"
     ? `Anlage AV: Der Abzug spart ${alsText(e.anlageAv.ersparnisCent)} Einkommensteuer, mehr als die Zulage von ${alsText(av.zulageCent)}. Abgezogen werden ${alsText(e.anlageAv.abzugCent)}, die Zulage ${alsText(e.anlageAv.zulageCent)} kommt zur Steuer dazu. Es bleiben ${alsText(e.anlageAv.zusaetzlichCent)} (§ 10a Abs. 2 EStG).`
-    : `Anlage AV: Der Abzug würde ${alsText(e.anlageAv.ersparnisCent)} Einkommensteuer sparen, nicht mehr als die Zulage von ${alsText(av.zulageCent)}. Es bleibt bei der Zulage im Vertrag, abgezogen wird nichts (§ 10a Abs. 2 EStG).`);
+    : `Anlage AV: Der Abzug würde ${alsText(e.anlageAv.ersparnisCent)} Einkommensteuer sparen, nach allen Ermäßigungen gerechnet. Das ist nicht mehr als die Zulage von ${alsText(av.zulageCent)}. Es bleibt bei der Zulage im Vertrag, abgezogen wird nichts (§ 10a Abs. 2 EStG).`);
   const posten = ([["Spenden", u.spendenCent], ["Kirchensteuer", u.kirchensteuerCent], ["Kinderbetreuung", u.betreuungCent], ["Schulgeld", u.schulgeldCent]] as const).filter(([, c]) => c > 0);
   weg.push(u.pauschbetrag
     ? `Spenden, Kirchensteuer, Kinderbetreuung und Schulgeld liegen nicht über dem Pauschbetrag. Es zählen ${alsText(u.abziehbarCent)} (§ 10c EStG).`
@@ -440,8 +440,10 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
 
 function avHinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, av: AnlageAv): string[] {
   const abzug = e.anlageAv?.guenstiger === "abzug";
+  const ohneUrteil = e.ermaessigungGewerbesteuerCent + e.auslaendischeSteuerCent > 0;
   return [
     ...av.hinweise,
+    ...(e.anlageAv?.ermaessigungEntscheidet ? [`Altersvorsorge: Nach dem Steuertarif allein wäre der Abzug besser. Durch deine Ermäßigungen bringt er aber nicht mehr als die Zulage, deshalb entfällt er (Bundesfinanzhof, Urteil vom 09.04.2025, X R 11/21).${ohneUrteil ? " Das Urteil nennt nur Haushaltshilfen und Handwerker. Dass es auch für Gewerbesteuer und ausländische Steuer gilt, ist unser eigener Schluss." : ""}`] : []),
     ...(abzug && e.anlageAv?.aufteilung && e.anlageAv.aufteilung.length > 1 ? [`Den Steuervorteil über die Zulage hinaus stellt das Finanzamt für jede Person fest: ${e.anlageAv.aufteilung.map((x) => `${x.name} ${alsText(x.betragCent)}`).join(", ")} (§ 10a Abs. 4 EStG). Auf die Steuer hat das keinen Einfluss.`] : []),
     ...(abzug && av.zulageCent % 100 !== 0 ? ["Ob das Finanzamt die Zulage auf volle Euro abrundet, haben wir amtlich nicht belegt. Die Steuer kann um bis zu einen Euro abweichen."] : []),
     ...(abzug && e.solidaritaetszuschlagCent > 0 && (e.anlageAv?.zulageCent ?? 0) > 0 ? ["Ob die Zulage auch beim Soli zur Steuer kommt, haben wir amtlich nicht belegt. Das Programm rechnet sie mit, der Soli kann etwas niedriger sein."] : []),
