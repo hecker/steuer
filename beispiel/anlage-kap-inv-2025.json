@@ -1,0 +1,144 @@
+{
+  "format": "steuern-anlage-kap/1",
+  "jahr": 2025,
+  "name": "Robin Beispiel (erfunden)",
+  "veranlagung": "einzeln",
+  "ausschluss": {
+    "kirchensteuer": false,
+    "fondsImAuslandsdepot": true,
+    "andereWertpapiereImAuslandsdepot": false,
+    "fremdwaehrungskonto": false,
+    "kapitalmassnahmen": false,
+    "geerbtGeschenktUebertragen": false,
+    "beteiligung": false,
+    "nahestehende": false,
+    "betrieb": false,
+    "ausland": false,
+    "partnerMitKapitalertraegen": false,
+    "deutscheDividendeImAuslandsdepot": false,
+    "besondereZeilen": false,
+    "steuerOhneAbkommen": false
+  },
+  "fondsAusschluss": {
+    "fondsartGewechselt": false,
+    "fondsAufgeloest": false,
+    "fondsMassnahmen": false,
+    "fondsUebertragen": false,
+    "besondererFonds": false,
+    "hoehereFreistellung": false
+  },
+  "sparerPauschbetragAnderswo": "0,00",
+  "verlustvortrag": {
+    "aktien": "0,00",
+    "sonstige": "0,00"
+  },
+  "kursquelle": "erfundene Kurse für das Beispiel",
+  "steuerbescheinigungen": [],
+  "auslandsdepots": [
+    {
+      "name": "Beispiel Broker (erfunden)",
+      "wertpapiere": [],
+      "ertraege": [],
+      "fonds": [
+        {
+          "name": "Weltaktien ETF (erfunden)",
+          "isin": "IE00BEISP001",
+          "fondsart": "aktienfonds",
+          "nachweisFondsart": "Verkaufsprospekt, erfunden",
+          "kaeufe": [
+            {
+              "datum": "2022-05-16",
+              "stueck": "100",
+              "betrag": "8000,00",
+              "gebuehren": "10,00",
+              "waehrung": "EUR"
+            },
+            {
+              "datum": "2024-07-10",
+              "stueck": "60",
+              "betrag": "6300,00",
+              "gebuehren": "6,00",
+              "waehrung": "EUR"
+            }
+          ],
+          "verkaeufe": [
+            {
+              "datum": "2025-10-06",
+              "stueck": "120",
+              "betrag": "15600,00",
+              "gebuehren": "12,00",
+              "waehrung": "EUR"
+            }
+          ],
+          "ausschuettungen": [],
+          "vorjahr": {
+            "preisAnfang": {
+              "jeAnteil": "100,00",
+              "waehrung": "EUR"
+            },
+            "preisEnde": {
+              "jeAnteil": "118,00",
+              "waehrung": "EUR"
+            },
+            "ausschuettungen": []
+          },
+          "fruehereVorabpauschalen": [
+            {
+              "jahr": 2023,
+              "betrag": "151,70",
+              "versteuert": "erklaert"
+            }
+          ]
+        },
+        {
+          "name": "Mischfonds Ausgewogen (erfunden)",
+          "isin": "LU00BEISP002",
+          "fondsart": "mischfonds",
+          "nachweisFondsart": "Jahresbericht, erfunden",
+          "kaeufe": [
+            {
+              "datum": "2023-02-01",
+              "stueck": "50",
+              "betrag": "5500,00",
+              "gebuehren": "0,00",
+              "waehrung": "USD",
+              "kurs": "1,10"
+            }
+          ],
+          "verkaeufe": [],
+          "ausschuettungen": [
+            {
+              "datum": "2025-06-16",
+              "betrag": "220,00",
+              "quellensteuer": "33,00",
+              "erstattungsanspruch": "0,00",
+              "waehrung": "USD",
+              "kurs": "1,10"
+            }
+          ],
+          "vorjahr": {
+            "preisAnfang": {
+              "jeAnteil": "110,00",
+              "waehrung": "USD",
+              "kurs": "1,10"
+            },
+            "preisEnde": {
+              "jeAnteil": "112,00",
+              "waehrung": "USD",
+              "kurs": "1,04"
+            },
+            "ausschuettungen": [
+              {
+                "datum": "2024-06-17",
+                "jeAnteil": "0,535",
+                "waehrung": "USD",
+                "kurs": "1,07"
+              }
+            ]
+          },
+          "fruehereVorabpauschalen": []
+        }
+      ]
+    }
+  ]
+}

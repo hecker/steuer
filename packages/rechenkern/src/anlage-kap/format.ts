@@ -1,13 +1,13 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Fonds } from "./fonds-format.ts";
 
 export const ANLAGE_KAP_FORMAT = "steuern-anlage-kap/1";
 
 /** Fälle mit eigenen Regeln. Jede Frage braucht ein Ja oder Nein, „ja“ bricht ab. */
 export const ANLAGE_KAP_AUSSCHLUESSE = {
   kirchensteuer: "Du bist Mitglied einer Kirche, die Kirchensteuer erhebt, oder deine Bank hat Kirchensteuer einbehalten. Dann gilt ein anderer Steuersatz.",
-  fondsImAuslandsdepot: "Fonds oder ETFs in einem ausländischen Depot. Sie gehören in die Anlage KAP-INV, mit Vorabpauschale und Teilfreistellung. In einem deutschen Depot rechnet die Bank das schon ab.",
-  andereWertpapiereImAuslandsdepot: "Anleihen, Zertifikate, Optionen, CFDs, Futures oder anderes außer Aktien in einem ausländischen Depot, auch Hinterlegungsscheine wie ADRs.",
+  andereWertpapiereImAuslandsdepot: "Anleihen, Zertifikate, Optionen, CFDs, Futures oder anderes außer Aktien und Fonds in einem ausländischen Depot, auch Hinterlegungsscheine wie ADRs.",
   fremdwaehrungskonto: "Geld auf einem verzinsten Fremdwährungskonto, das du umgetauscht oder ausgegeben hast. Der Kursgewinn kann steuerpflichtig sein.",
   kapitalmassnahmen: "Bei Aktien im ausländischen Depot gab es Aktiensplit, Abspaltung, Fusion, Umtausch, Bezugsrechte oder Dividende in Aktien.",
   geerbtGeschenktUebertragen: "Aktien im ausländischen Depot sind geerbt, geschenkt, vom Arbeitgeber oder aus einem anderen Depot übertragen.",
@@ -20,6 +20,7 @@ export const ANLAGE_KAP_AUSSCHLUESSE = {
   besondereZeilen: "Auf einer Steuerbescheinigung steht ein Betrag zu Zeile 10, 11, 14 oder 15 der Anlage KAP oder ein Hinweis auf § 36a EStG oder auf Erträge, die der tariflichen Steuer unterliegen.",
   steuerOhneAbkommen: "Ausländische Steuer aus einem Land ohne Doppelbesteuerungsabkommen mit Deutschland oder fiktive Quellensteuer.",
 } as const;
+/** „fondsImAuslandsdepot“ steht auch unter `ausschluss`, bricht aber nicht ab: Ein Ja verlangt die Fragen aus `ANLAGE_KAP_INV_AUSSCHLUESSE`. */
 export type AnlageKapAusschluss = keyof typeof ANLAGE_KAP_AUSSCHLUESSE;
 
 /** Kurse und Stückzahlen haben bis zu sechs Nachkommastellen und werden als ganze Millionstel gerechnet. */
@@ -72,7 +73,7 @@ export interface Auslandsertrag {
   umrechnung: string | null;
 }
 
-export interface Auslandsdepot { name: string; wertpapiere: Wertpapier[]; ertraege: Auslandsertrag[] }
+export interface Auslandsdepot { name: string; wertpapiere: Wertpapier[]; ertraege: Auslandsertrag[]; fonds: Fonds[] }
 
 export interface AnlageKapAngaben {
   jahr: number;

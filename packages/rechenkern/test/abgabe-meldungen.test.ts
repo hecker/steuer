@@ -41,6 +41,7 @@ const FAELLE: Fall[] = [
   { dateien: ["vermietungen-2025.json"], rechne: ([v]) => [berechneAnlagenV(leseVermietungen(v!))] },
   { dateien: ["anlage-n-2026.json"], rechne: ([n]) => [berechneAnlageN(leseAnlageN(n!))] },
   { dateien: ["anlage-kap-2026.json"], rechne: ([k]) => [berechneAnlageKap(leseAnlageKap(k!))] },
+  { dateien: ["anlage-kap-inv-2025.json"], rechne: ([k]) => [berechneAnlageKap(leseAnlageKap(k!))] },
   { dateien: ["krypto-2026.json"], mehr: { jahr: 2026 }, rechne: ([k]) => [berechneKrypto(k!, 2026, HEUTE)] },
   { dateien: ["anteilstausch-2026.json"], rechne: ([t]) => [berechneAnteilstausch(t!, HEUTE)] },
   { dateien: ["schenkung-2026.json"], rechne: ([s]) => [berechneSchenkung(s!, HEUTE)] },
@@ -54,7 +55,7 @@ const FAELLE: Fall[] = [
 const KEINE_MELDUNG = [
   "nichtUnterstuetzt", "nachrichtlich", "anlageverzeichnis", "aveuer", "gwgVerzeichnis", "rechenweg", "buchungen", "gruende", "anhang", "schritte", "vorschriften", "passend", "kennzahlen", "hebtSichAuf", "erklaerung", "abweichend", "anteile", "abgaenge", "gemischteGeraete", "beteiligungen",
   "kinder", "pflichtgruende", "eintragungen", "zellen", "auslandsrechnungen", "voranmeldungen", "ausstehendeEinlagen", "verteilung", "typischeFehler", "stichtage", "weg", "antragsteller", "immobilien", "termine", "folgen",
-  "ausland", "anrechnungen", "anrechnung", "annahmen", "rechnungen", "zukaeufe", "bewegungen", "abgegrenzt", "darlehen", "quellen", "arten", "einzeln", "anlagen",
+  "verkaeufe", "ausschuettungen", "ausland", "anrechnungen", "anrechnung", "annahmen", "rechnungen", "zukaeufe", "bewegungen", "abgegrenzt", "darlehen", "quellen", "arten", "einzeln", "anlagen",
   // Teile davon stehen schon unter „offen“ und „hinweise“.
   "nichtZugeordnet", "gewinnhinweise",
 ];

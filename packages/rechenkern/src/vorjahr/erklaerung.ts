@@ -74,7 +74,7 @@ function rechneNeu(anlage: Vorjahresanlage, inhalt: string): Neu {
     }
     case "anlage-kap": {
       const k = berechneAnlageKap(leseAnlageKap(inhalt));
-      return { name: k.name, jahr: k.jahr, werte: karte(k.ausfuellhilfe.map((p) => ({ ...p, text: p.was, wert: p.wertCent }))), hinweise: [] };
+      return { name: k.name, jahr: k.jahr, werte: karte(k.ausfuellhilfe.map((p) => ({ ...p, text: p.was, wert: p.wertCent }))), hinweise: k.fonds ? ["Die Datei enthält Fonds aus einem ausländischen Depot. Die Zeilen der Anlage KAP-INV vergleicht das Programm noch nicht."] : [] };
     }
   }
 }

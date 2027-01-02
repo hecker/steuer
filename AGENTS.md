@@ -25,7 +25,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Jemanden anstellen, Minijob, Gehalt als Geschäftsführer der eigenen GmbH, Lohnsteuer-Anmeldung | `.agents/skills/lohn/SKILL.md` |
 | Geld aus der eigenen GmbH oder UG privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding vergleichen | `.agents/skills/auszahlungsvergleich/SKILL.md` |
 | Anlage N: Lohn und Werbungskosten von Angestellten | `.agents/skills/anlage-n/SKILL.md` |
-| Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot | `.agents/skills/anlage-kap/SKILL.md` |
+| Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot, dort auch ETFs und Fonds (Anlage KAP-INV) | `.agents/skills/anlage-kap/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
 | Belege ablegen, nummerieren, mit Buchungen und Konto verbinden, fehlende Belege finden | `.agents/skills/belegablage/SKILL.md` |
 | Vermietete Immobilie vor dem Kauf: privat, in der Holding oder in einer eigenen GmbH | `.agents/skills/immobilienvergleich/SKILL.md` |
@@ -134,6 +134,7 @@ pnpm steuern aktienvergleich beispiel/aktienvergleich-etf-2027.json  # auch ausl
 pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json  # auch --json
 pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
+pnpm steuern anlage-kap beispiel/anlage-kap-inv-2025.json         # ETFs und Fonds im ausländischen Depot
 pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern schenkung beispiel/schenkung-firmenanteil-2026.json  # Anteil an einer GmbH oder UG
 pnpm steuern schenkung beispiel/schenkung-nachsteuer-2025.json    # GmbH-Anteil in der Behaltensfrist verkauft

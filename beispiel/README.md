@@ -79,6 +79,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
+| `anlage-kap-inv-2025.json` | Privatperson mit ETF und Mischfonds im ausländischen Depot, Anlage KAP-INV |
 | `anlage-n-2026.json` | Angestellte mit Arbeitsweg, Homeoffice, Arbeitsmitteln und einer Dienstreise |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
@@ -321,6 +322,28 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 | Solidaritätszuschlag | 19,70 | 5,5 % von 358,23, Bruchteile fallen weg |
 | Schon einbehalten | −211,00 | 200 + 11 |
 | **Nachzahlung** | **166,93** | |
+
+**Fonds im ausländischen Depot, Anlage KAP-INV 2025:**
+
+| Schritt | € | Rechenweg |
+| --- | ---: | --- |
+| ETF, Vorabpauschale 2024, alte Anteile | 160,30 | 100 Anteile × 100 € × 2,29 % × 70 % |
+| ETF, Vorabpauschale 2024, Kauf im Juli | 48,09 | 60 × 1,603 € × 6/12 |
+| Mischfonds, Vorabpauschale 2024 | 55,15 | 50 × (1,603 € − 0,535 $ / 1,07), Preis am Jahresanfang 110 $ / 1,10 = 100 € |
+| Mischfonds, Ausschüttung | 200,00 | 220 $ / 1,10 |
+| ETF, Verkauf von 100 alten Anteilen | 4.668,00 | 13.000 − 8.010 − 10 − Vorabpauschalen 151,70 und 160,30 |
+| ETF, Verkauf von 20 neueren Anteilen | 479,97 | 2.600 − 6.306 / 3 − 2 − 48,09 / 3 |
+
+| Steuer | € | Rechenweg |
+| --- | ---: | --- |
+| Aktienfonds, 70 % | 3.749,45 | 145,87 von 208,39 und 3.603,58 von 5.147,97 |
+| Mischfonds, 85 % | 216,88 | 170,00 von 200 und 46,88 von 55,15 |
+| Sparer-Pauschbetrag | −1.000,00 | |
+| **Zu versteuern** | **2.966,33** | |
+| 25 % | 741,58 | |
+| Ausländische Steuer | −30,00 | 33 $ / 1,10, erlaubt wären bis zu 25 % von 170 = 42,50 |
+| Solidaritätszuschlag | 39,13 | 5,5 % von 711,58, Bruchteile fallen weg |
+| **Nachzahlung** | **750,71** | |
 
 **Immobilienverkauf 2025:** Gekauft am 15.06.2018, verkauft am 20.05.2025, also in den zehn Jahren. Das Erdgeschoss (100 m²) war immer selbst bewohnt und ist frei. Steuerpflichtig ist das Obergeschoss: 60 von 160 m², also 3/8.
 
