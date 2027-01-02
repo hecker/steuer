@@ -7,7 +7,7 @@ export const VERMIETUNGEN_FORMAT = "steuern-vermietungen/1";
 /** Nur bei zwei Personen. Jede Frage braucht ein Ja oder Nein, ein true bricht ab. */
 export const PAAR_AUSSCHLUESSE = {
   getrennteErklaerung: "Ihr seid nicht verheiratet oder verpartnert, oder ihr gebt keine gemeinsame Einkommensteuererklärung ab. Gehört euch etwas gemeinsam, braucht es dann eine eigene Erklärung für die Gemeinschaft (§ 180 Abs. 1 Satz 1 Nr. 2 Buchst. a AO).",
-  weitereEigentuemer: "Ein Objekt gehört auch anderen Personen oder einer Gesellschaft, auch einer GbR nur aus euch beiden.",
+  weitereEigentuemer: "Ein Objekt gehört auch anderen Personen oder einer Gesellschaft, auch einer GbR nur aus euch beiden. Bei einer gemieteten Wohnung: Außer euch beiden steht noch jemand im Mietvertrag oder vermietet mit.",
   feststellung: "Das Finanzamt stellt die Einkünfte aus einem gemeinsamen Objekt gesondert fest oder hat dafür eine eigene Erklärung verlangt.",
   andersGeteilt: "Ihr habt vereinbart, Miete oder Kosten eines gemeinsamen Objekts anders zu teilen als nach euren Anteilen (R 21.6 EStR).",
   ungleichBezahlt: "Bei einem gemeinsamen Objekt hat nicht jeder Kauf oder Bau nach seinem Anteil bezahlt. Die Abschreibung bekommt nur, wer die Kosten getragen hat (R 21.6 EStR).",

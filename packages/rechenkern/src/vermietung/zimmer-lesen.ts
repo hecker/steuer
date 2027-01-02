@@ -1,4 +1,5 @@
-import { type Tag, istTag, jahrVon, tag, tageZwischen } from "../gemeinsam/datum.ts";
+import { type Tag, istTag, jahrVon, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
+import { summe } from "../gemeinsam/geld.ts";
 import type { HoldingLeser } from "../holding/lesen.ts";
 import type { Zuordnung } from "./format.ts";
 import { NUR_FESTE_MIETER, ZIMMER_AUSSCHLUESSE, ZIMMER_WOHNUNG, ZIMMER_ZUORDNUNGEN, type Zimmer } from "./zimmer-format.ts";
@@ -20,16 +21,17 @@ export function leseZimmer(l: HoldingLeser, jahr: number, flaeche: { gesamt: num
   const wohnung = l.auswahl("wohnung", ZIMMER_WOHNUNG);
   const [von, bis] = [l.tag("von"), l.tag("bis")];
   const gemeinsam = l.positiv("gemeinsameFlaeche");
-  const tage = { bewohner: l.ganzeZahl("bewohnertage", 1, 20 * 366), mieter: l.ganzeZahl("mietertage", 0, 20 * 366) };
+  const belegung = l.liste("belegung", (b) => ({ tage: b.ganzeZahl("tage", 1, 366), mieter: b.ganzeZahl("mieter", 1, 20), bewohner: b.ganzeZahl("bewohner", 1, 20) }));
   const voruebergehend = l.antwort("voruebergehend");
   if (l.fehler.length === vorher) {
     if (jahrVon(von) !== jahr || jahrVon(bis) !== jahr) l.melde(`„von“ und „bis“ müssen in ${jahr} liegen. Läuft die Vermietung schon länger, ist „von“ der 01.01., läuft sie weiter, ist „bis“ der 31.12.`);
     else if (bis < von) l.melde("„bis“ liegt vor „von“.");
     else if (uebergang !== null && von < uebergang) l.melde("„von“ liegt vor dem Übergang der Wohnung.");
     const gesamt = tageZwischen(von, bis) + 1;
-    if (tage.bewohner < gesamt) l.melde(`„bewohnertage“ ist zu klein: Die Vermietung dauert ${gesamt} Tage, und du wohnst selbst in der Wohnung. Zähle je Person, die dort mit dir wohnt, jeden Tag dieser Zeit, auch wenn sie verreist war.`);
+    const belegt = summe(belegung.map((b) => b.tage));
+    if (belegt > gesamt) l.melde(`„belegung“ hat ${belegt} Tage. Vom ${tagAlsText(von)} bis ${tagAlsText(bis)} sind es nur ${gesamt}. Jeder Tag zählt einmal, auch wenn mehrere Mieter da waren.`);
     if (flaeche.vermietet + gemeinsam > flaeche.gesamt) l.melde("„gemeinsameFlaeche“ und „vermietet“ sind zusammen größer als „gesamt“.");
     if (flaeche.vermietet === flaeche.gesamt) l.melde("Die ganze Wohnung ist vermietet. „zimmer“ ist nur für einzelne Zimmer der Wohnung, in der du selbst wohnst.");
   }
-  return { wohnung, von: istTag(von) ? von : tag(jahr, 1, 1), bis: istTag(bis) ? bis : tag(jahr, 12, 31), gemeinsam, tage, voruebergehend, moebel: [] };
+  return { wohnung, von: istTag(von) ? von : tag(jahr, 1, 1), bis: istTag(bis) ? bis : tag(jahr, 12, 31), gemeinsam, belegung, voruebergehend, moebel: [] };
 }

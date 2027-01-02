@@ -1,38 +1,60 @@
-import { tagAlsText } from "../gemeinsam/datum.ts";
+import { plusMonate, spaeterer, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
 import type { Vermietung, Zuordnung } from "./format.ts";
 import type { Zimmer } from "./zimmer-format.ts";
 
 export const ZIMMER_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Einzelne Zimmer: gemeinsam mit anderen vermieten, wenn die Wohnung gemietet ist, Zimmer im Ausland, degressive Abschreibung, Denkmal, und eine gemietete Wohnung, die du ganz untervermietest",
+  "Einzelne Zimmer: gemeinsam mit anderen als dem Ehepartner vermieten, Zimmer im Ausland, degressive Abschreibung, Denkmal, und eine gemietete Wohnung, die du ganz untervermietest",
 ];
 
 export interface Bruch {
-  zaehler: number;
-  nenner: number;
+  zaehler: bigint;
+  nenner: bigint;
 }
 /** Teil der Kosten, der zur Vermietung gehört, je Zuordnung */
 export type Anteile = Record<Zuordnung, Bruch>;
 
-const GANZ: Bruch = { zaehler: 1, nenner: 1 };
+const GANZ: Bruch = { zaehler: 1n, nenner: 1n };
+const plus = (a: Bruch, b: Bruch): Bruch => ({ zaehler: a.zaehler * b.nenner + b.zaehler * a.nenner, nenner: a.nenner * b.nenner });
+
+const dauer = (z: Zimmer): number => tageZwischen(z.von, z.bis) + 1;
+const ohneMieter = (z: Zimmer): number => dauer(z) - summe(z.belegung.map((b) => b.tage));
+
+/** Kosten wie Miete und Zinsen entstehen jeden Tag gleich. Deshalb wird jeder Tag für sich nach Personen geteilt. Ohne Mieter gehören die Räume ganz zum Wohnen. */
+function gemeinsameRaeume(z: Zimmer): Bruch {
+  const tage = z.belegung.map((b) => ({ zaehler: BigInt(b.tage * b.mieter), nenner: BigInt(b.mieter + b.bewohner) })).reduce(plus, { zaehler: 0n, nenner: 1n });
+  return { zaehler: tage.zaehler, nenner: tage.nenner * BigInt(dauer(z)) };
+}
 
 /**
  * Beim Zimmer zählt die Fläche des Zimmers ganz oder nach Zeit, gemeinsame Räume nach Personen (BFH vom 22.01.2013, IX R 19/11).
  * Der Teil für die ganze Wohnung ist beides zusammen, geteilt durch ihre Fläche.
  */
-export function kostenAnteile({ flaeche, zimmer }: Pick<Vermietung, "flaeche" | "zimmer">, zeit: Bruch): Anteile {
-  if (!zimmer) return { vermietet: GANZ, wohnung: zeit, gemeinschaft: GANZ, gemeinsam: { zaehler: flaeche.vermietet * zeit.zaehler, nenner: flaeche.gesamt * zeit.nenner } };
-  const personen = { zaehler: zimmer.tage.mieter, nenner: zimmer.tage.mieter + zimmer.tage.bewohner };
-  return {
-    vermietet: GANZ, wohnung: zeit, gemeinschaft: personen,
-    gemeinsam: { zaehler: flaeche.vermietet * zeit.zaehler * personen.nenner + zimmer.gemeinsam * personen.zaehler * zeit.nenner, nenner: flaeche.gesamt * zeit.nenner * personen.nenner },
-  };
+export function kostenAnteile({ flaeche, zimmer }: Pick<Vermietung, "flaeche" | "zimmer">, zeitanteil: { zaehler: number; nenner: number }): Anteile {
+  const zeit = { zaehler: BigInt(zeitanteil.zaehler), nenner: BigInt(zeitanteil.nenner) };
+  const nachFlaeche = (f: number, b: Bruch): Bruch => ({ zaehler: BigInt(f) * b.zaehler, nenner: BigInt(flaeche.gesamt) * b.nenner });
+  const raum = nachFlaeche(flaeche.vermietet, zeit);
+  if (!zimmer) return { vermietet: GANZ, wohnung: zeit, gemeinschaft: GANZ, gemeinsam: raum };
+  const gemeinschaft = gemeinsameRaeume(zimmer);
+  return { vermietet: GANZ, wohnung: zeit, gemeinschaft, gemeinsam: plus(raum, nachFlaeche(zimmer.gemeinsam, gemeinschaft)) };
+}
+
+/** Deine Miete für volle Monate. Beginnt oder endet die Vermietung mitten im Monat, zählen dort nur ihre Tage. */
+export function mieteImZeitraum(z: Zimmer, jahr: number, jeMonat: Cent, vonMonat: number, bisMonat: number): Cent {
+  let cent = 0;
+  for (let m = vonMonat; m <= bisMonat; m++) {
+    const erster = tag(jahr, m, 1);
+    const imMonat = tageZwischen(erster, plusMonate(erster, 1));
+    const letzter = tag(jahr, m, imMonat);
+    cent += anteil(jeMonat, tageZwischen(spaeterer(erster, z.von), z.bis < letzter ? z.bis : letzter) + 1, imMonat);
+  }
+  return cent;
 }
 
 const prozent = ({ zaehler, nenner }: Bruch): string => {
-  const hundertstel = Number((BigInt(zaehler) * 10_000n) / BigInt(nenner));
+  const hundertstel = Number((zaehler * 20_000n + nenner) / (2n * nenner));
   return `${Math.trunc(hundertstel / 100)},${String(hundertstel % 100).padStart(2, "0")}`;
 };
 const qm = (f: number): string => `${Math.trunc(f / 100)},${String(f % 100).padStart(2, "0")} m²`;
@@ -64,14 +86,20 @@ export function zimmerErgebnis(z: Zimmer, anteile: Anteile, einnahmen: Cent, ueb
   };
 }
 
+const tageText = (n: number): string => (n === 1 ? "1 Tag" : `${n} Tage`);
+
 export const zimmerText = (v: Pick<Vermietung, "flaeche">, z: Zimmer, anteile: Anteile): string[] => [
-  `Gemeinsame Räume zählen nach Personen: ${z.tage.mieter} von ${z.tage.mieter + z.tage.bewohner} Personentagen entfallen auf Mieter oder Gäste, das sind ${prozent(anteile.gemeinschaft)} % (BFH vom 22.01.2013, IX R 19/11).`,
+  `Gemeinsame Räume zählen Tag für Tag nach Personen: ${[...z.belegung.map((b) => `${tageText(b.tage)} mit ${b.mieter} von ${b.mieter + b.bewohner} Personen als Mieter oder Gast`), ...(ohneMieter(z) > 0 ? [`${tageText(ohneMieter(z))} ohne`] : [])].join(", ")}. Zusammen sind das ${prozent(anteile.gemeinschaft)} % (Teilung nach Personen: BFH vom 22.01.2013, IX R 19/11).`,
   `Kosten der ganzen Wohnung: Zimmer ${qm(v.flaeche.vermietet)} zu ${prozent(anteile.wohnung)} %, gemeinsame Räume ${qm(z.gemeinsam)} zu ${prozent(anteile.gemeinschaft)} %, geteilt durch ${qm(v.flaeche.gesamt)}. Zur Vermietung gehören ${prozent(anteile.gemeinsam)} %.`,
 ];
 
 /** Wer nur vorübergehend vermietet, muss bei einem Verlust zeigen, dass insgesamt ein Überschuss bleibt. */
-export function pruefeZimmerverlust(z: Zimmer, ueberschuss: Cent, prognosePositiv: boolean): void {
-  if (z.voruebergehend && ueberschuss < 0 && !prognosePositiv) throw new SteuernFehler(`zimmer: Die Rechnung ergibt einen Verlust von ${alsText(-ueberschuss)}, und du vermietest nur vorübergehend. Ein solcher Verlust zählt nur, wenn die Vermietung insgesamt mehr einbringt als sie kostet (BMF-Schreiben vom 08.10.2004, Rn. 5). Das prüft das Programm nicht. Bitte an eine Steuerberatung wenden.`);
+export function pruefeZimmerverlust(z: Zimmer, e: ZimmerErgebnis, einnahmen: Cent, ueberschuss: Cent, prognosePositiv: boolean): void {
+  if (!z.voruebergehend || ueberschuss >= 0 || prognosePositiv) return;
+  const verlust = `zimmer: Die Rechnung ergibt einen Verlust von ${alsText(-ueberschuss)}, und du vermietest nur vorübergehend. Ein solcher Verlust zählt nur, wenn die Vermietung insgesamt mehr einbringt als sie kostet (BMF-Schreiben vom 08.10.2004, Rn. 5). Das prüft das Programm nicht.`;
+  throw new SteuernFehler(e.kleineEinnahmen.moeglich
+    ? `${verlust} Für dich gibt es aber eine Vereinfachung: Deine Einnahmen von ${alsText(einnahmen)} liegen nicht über ${alsText(e.kleineEinnahmen.grenzeCent)} im Jahr. Bist du einverstanden, kann das Finanzamt auf die Steuer dafür verzichten (R 21.2 Abs. 1 EStR). Dann zählen weder Einnahmen noch Kosten, auch der Verlust nicht, und diese Datei gehört nicht zur Einkommensteuer. Einen Anspruch darauf gibt es nicht. Frag das Finanzamt. Willst du den Verlust abziehen, wende dich an eine Steuerberatung.`
+    : `${verlust} Bitte an eine Steuerberatung wenden.`);
 }
 
 export function zimmerHinweise(z: Zimmer, e: ZimmerErgebnis, mitGaesten: boolean, einnahmen: Cent): string[] {
@@ -80,13 +108,14 @@ export function zimmerHinweise(z: Zimmer, e: ZimmerErgebnis, mitGaesten: boolean
   const klein = e.kleineEinnahmen.moeglich
     ? `Kleine Einnahmen: Du vermietest nur vorübergehend, und die Einnahmen von ${alsText(einnahmen)} liegen nicht über ${grenze} im Jahr. Dann kann das Finanzamt auf die Steuer dafür verzichten, wenn du einverstanden bist (R 21.2 Abs. 1 EStR). Dann zählen weder die Einnahmen noch die Kosten, auch kein Verlust. Einen Anspruch darauf gibt es nicht. Hast du mehrere Zimmer vermietet, zählen alle Einnahmen zusammen. Das Programm rechnet hier ohne diese Vereinfachung. Nimmst du sie, gehört diese Datei nicht zur Einkommensteuer.`
     : einnahmen > e.kleineEinnahmen.grenzeCent
-      ? `Kleine Einnahmen: Die Vereinfachung bis ${grenze} im Jahr passt nicht, die Einnahmen sind höher (R 21.2 Abs. 1 EStR). Dann zählt alles, nicht nur der Teil darüber.`
+      ? !z.voruebergehend ? null : `Kleine Einnahmen: Die Vereinfachung bis ${grenze} im Jahr passt nicht, die Einnahmen sind höher (R 21.2 Abs. 1 EStR). Dann zählt alles, nicht nur der Teil darüber.`
       : einnahmen > 0 ? `Kleine Einnahmen: Die Vereinfachung bis ${grenze} im Jahr gibt es nur, wenn du vorübergehend vermietest (R 21.2 Abs. 1 EStR). Du hast „voruebergehend“ mit false beantwortet.` : null;
   return [
     ...(klein ? [klein] : []),
     ...(z.wohnung === "gemietet" ? ["Erlaubnis: Wer zur Miete wohnt, braucht für eine Untervermietung die Erlaubnis des Vermieters (§§ 540 und 553 BGB), auch für ein einzelnes Zimmer und für Gäste. Ob du sie hast, prüft das Programm nicht."] : []),
-    ...(ganzesJahr ? [] : [`Zeitraum: Vermietet war vom ${tagAlsText(z.von)} bis ${tagAlsText(z.bis)}. Trag laufende Kosten nur für diese Zeit ein, von einer Jahresrechnung nur den Teil dafür. Das Programm kürzt sie nicht.`]),
-    ...(mitGaesten ? ["Gemeinsame Räume bei Gästen: Für feste Mieter ist die Teilung nach Personen entschieden. Für Gäste, die nur Tage bleiben, haben wir keine amtliche Aussage gefunden. Das Programm zählt jeden Gast nur an seinen Tagen."] : [
+    ...(ganzesJahr ? [] : [`Zeitraum: Vermietet war vom ${tagAlsText(z.von)} bis ${tagAlsText(z.bis)}. Trag laufende Kosten nur für diese Zeit ein, von einer Jahresrechnung nur den Teil dafür. Das Programm kürzt sie nicht.${z.wohnung === "gemietet" ? " Nur deine Miete mit „vonMonat“ und „bisMonat“ rechnet es im ersten und letzten Monat auf die Tage um." : ""}`]),
+    ...(mitGaesten ? ["Gemeinsame Räume bei Gästen: Für feste Mieter ist die Teilung nach Personen entschieden. Für Gäste, die nur Tage bleiben, haben wir keine amtliche Aussage gefunden. Das Programm teilt jeden Tag für sich. An Tagen ohne Gast gehören Küche, Bad und Flur ganz zu deinem Wohnen."] : [
+      ...(ohneMieter(z) > 0 ? [`Leerstand: ${ohneMieter(z) === 1 ? "An 1 Tag" : `An ${ohneMieter(z)} Tagen`} war kein Mieter da. Das Zimmer zählt auch dann, wenn du weiter jemanden gesucht hast (BFH vom 22.01.2013, IX R 19/11). Küche, Bad und Flur gehören an diesen Tagen ganz zu deinem Wohnen. Das folgt aus der Teilung nach Personen, ausdrücklich steht es nicht in dem Urteil.`] : []),
       "Umsatzsteuer: Die Miete ist steuerfrei, wenn das Zimmer für mehr als sechs Monate vermietet werden soll (§ 4 Nr. 12 UStG, UStAE Abschnitt 4.12.9). Bei kürzerer Vermietung ist sie es meist nicht. Dann zählt sie für die Grenze als Kleinunternehmer mit.",
       "Hast du über ein Portal aus dem Ausland vermietet, schuldest du auf seine Gebühr meist selbst Umsatzsteuer, auch als Kleinunternehmer (§ 13b UStG). Das rechnet „ustva“ aus einer Buchungsdatei.",
     ]),
@@ -95,7 +124,7 @@ export function zimmerHinweise(z: Zimmer, e: ZimmerErgebnis, mitGaesten: boolean
     ...(e.untervermietung ? [
       e.untervermietung.zeile === null
         ? "Die Zeile für Untervermietung in der Anlage V-Sonstige ist für dieses Jahr noch offen: Den amtlichen Vordruck haben wir nicht geprüft."
-        : `Untervermietung gehört in die Anlage V-Sonstige, nicht in die Anlage V: Zeile ${e.untervermietung.zeile}, nur der Überschuss oder Verlust, ${e.untervermietung.eintragenEuro} €. Kennzahl ${e.untervermietung.kennzahlA} für dich, bei einem Paar ${e.untervermietung.kennzahlB} für Person B. Heb die Aufstellung oben auf, das Finanzamt kann danach fragen.`,
+        : `Untervermietung gehört in die Anlage V-Sonstige, nicht in die Anlage V: Zeile ${e.untervermietung.zeile}, nur der Überschuss oder Verlust, ${e.untervermietung.eintragenEuro} €. Kennzahl ${e.untervermietung.kennzahlA}, bei einem Paar ${e.untervermietung.kennzahlB} für Person B. Heb die Aufstellung oben auf, das Finanzamt kann danach fragen.`,
       ...(mitGaesten ? ["Ob bei einer gemieteten Wohnung für Gäste auch die Anlage V-FeWo nötig ist, haben wir nicht amtlich gefunden. Frag beim Finanzamt nach."] : []),
     ] : []),
   ];

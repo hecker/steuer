@@ -4,24 +4,18 @@
   "objekt": "Gästezimmer im Haus Lindenhof, Beispielort",
   "eigentumswohnung": false,
   "ausschluss": {
-    "ferienwohnung": false,
-    "befristet": false,
     "keineVermietungsabsicht": false,
     "umsatzsteuer": false,
     "keinWohnraum": false,
-    "zimmer": false,
     "ausland": false,
     "miteigentum": false,
     "betriebsvermoegen": false,
     "unentgeltlich": false,
     "niessbrauch": false,
-    "selbstGenutzt": false,
-    "endeImJahr": false,
     "denkmal": false,
     "sonderabschreibung": false,
     "andereNutzungsdauer": false,
-    "zuschuesse": false,
-    "einrichtung": false
+    "zuschuesse": false
   },
   "wohnflaeche": {"gesamt": "100,00", "vermietet": "15,00"},
   "zimmer": {
@@ -29,8 +23,10 @@
     "von": "2025-01-01",
     "bis": "2025-12-31",
     "gemeinsameFlaeche": "30,00",
-    "bewohnertage": 730,
-    "mietertage": 146,
+    "belegung": [
+      {"tage": 94, "mieter": 1, "bewohner": 2},
+      {"tage": 26, "mieter": 2, "bewohner": 2}
+    ],
     "voruebergehend": false,
     "ausschluss": {"angehoerige": false, "gemeinsamVermietet": false, "anderes": false, "geaendert": false, "arbeitszimmer": false}
   },

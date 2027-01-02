@@ -13,8 +13,8 @@ export function leseBetrag(text: string): Cent | null {
 }
 
 /** Zahl * zaehler / nenner, kaufmännisch gerundet (ab 0,5 vom Nullpunkt weg). */
-export function anteil(cent: Cent, zaehler: number, nenner: number): Cent {
-  if (![cent, zaehler, nenner].every(Number.isSafeInteger) || nenner <= 0) {
+export function anteil(cent: Cent, zaehler: number | bigint, nenner: number | bigint): Cent {
+  if (![cent, zaehler, nenner].every((n) => typeof n === "bigint" || Number.isSafeInteger(n)) || nenner <= 0) {
     throw new SteuernFehler("Interner Fehler: Rechnung nur mit ganzen Zahlen möglich.");
   }
   const produkt = BigInt(cent) * BigInt(zaehler);

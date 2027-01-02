@@ -723,7 +723,7 @@
 - Denkmal und Sanierungsgebiet: Objekte ohne Bescheinigung, gemeinsame Vermietung mit eigener Feststellungserklärung, Gebäude im Ausland, Arbeiten vor dem Kaufvertrag und der Rest nach zwölf Jahren. Die Steuerersparnis hängt am übrigen Einkommen und steht nur in der Einkommensteuer
 - Ferienwohnungen und Airbnb: Ferienwohnungen im Ausland, eigene Nutzung zusammen mit normaler Umsatzsteuer, Denkmal und die Prognose, ob sich die Vermietung auf Dauer lohnt
 - Ob eine Ferienwohnung ein Gewerbe ist. Das Programm fragt Merkmale ab und bricht bei Ja und bei Zweifeln ab. Entscheiden kann nur das Finanzamt
-- Einzelne Zimmer: gemeinsam mit anderen vermieten, wenn die Wohnung gemietet ist, Zimmer im Ausland, degressive Abschreibung, Denkmal, und eine gemietete Wohnung, die du ganz untervermietest
+- Einzelne Zimmer: gemeinsam mit anderen als dem Ehepartner vermieten, Zimmer im Ausland, degressive Abschreibung, Denkmal, und eine gemietete Wohnung, die du ganz untervermietest
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
@@ -752,7 +752,7 @@
 - Nur bei einer Ferienwohnung: Möbel oder Geräte, die noch abgeschrieben werden, hast du vorher privat genutzt oder geschenkt bekommen.
 - Nur bei einer Ferienwohnung: Möbel oder Geräte, die noch abgeschrieben werden, wurden in diesem Jahr verkauft, weggeworfen oder privat mitgenommen.
 - Nur bei einem Zimmer: Das Zimmer geht an Partner, Angehörige oder Freunde, oder die Miete ist niedriger als für Fremde.
-- Nur bei einem Zimmer: Andere vermieten mit dir, z. B. dein Ehepartner oder eine Mitbewohnerin, die auch im Mietvertrag der Wohnung steht.
+- Nur bei einem Zimmer: Noch jemand vermietet das Zimmer mit dir, oder in einer gemieteten Wohnung steht noch jemand im Mietvertrag, z. B. eine Mitbewohnerin. Ein Paar mit gemeinsamer Steuererklärung, das zusammen vermietet, nimmt stattdessen die Datei für mehrere Objekte und trägt dort beide ein.
 - Nur bei einem Zimmer: In derselben Wohnung oder im selben Haus vermietest du noch etwas anderes, z. B. eine zweite Wohnung, oder zeitweise die ganze Wohnung.
 - Nur bei einem Zimmer: Zwischen dem ersten und dem letzten Tag der Vermietung haben sich die Flächen geändert, z. B. erst ein Zimmer vermietet, dann zwei.
 - Nur bei einem Zimmer: Im vermieteten Zimmer arbeitest du auch, oder du ziehst es als Arbeitszimmer ab.
@@ -760,7 +760,7 @@
 - Nur bei einem Zimmer: Du bietest so viele Zimmer oder Leistungen an, dass du dafür eine Organisation wie ein Hotel oder eine Pension brauchst.
 - Nur bei einem Zimmer: Möbel oder Geräte, die noch abgeschrieben werden, hast du vorher privat genutzt, geschenkt bekommen, verkauft oder danach privat behalten.
 - Nur bei einem Paar: Ihr seid nicht verheiratet oder verpartnert, oder ihr gebt keine gemeinsame Einkommensteuererklärung ab. Gehört euch etwas gemeinsam, braucht es dann eine eigene Erklärung für die Gemeinschaft (§ 180 Abs. 1 Satz 1 Nr. 2 Buchst. a AO).
-- Nur bei einem Paar: Ein Objekt gehört auch anderen Personen oder einer Gesellschaft, auch einer GbR nur aus euch beiden.
+- Nur bei einem Paar: Ein Objekt gehört auch anderen Personen oder einer Gesellschaft, auch einer GbR nur aus euch beiden. Bei einer gemieteten Wohnung: Außer euch beiden steht noch jemand im Mietvertrag oder vermietet mit.
 - Nur bei einem Paar: Das Finanzamt stellt die Einkünfte aus einem gemeinsamen Objekt gesondert fest oder hat dafür eine eigene Erklärung verlangt.
 - Nur bei einem Paar: Ihr habt vereinbart, Miete oder Kosten eines gemeinsamen Objekts anders zu teilen als nach euren Anteilen (R 21.6 EStR).
 - Nur bei einem Paar: Bei einem gemeinsamen Objekt hat nicht jeder Kauf oder Bau nach seinem Anteil bezahlt. Die Abschreibung bekommt nur, wer die Kosten getragen hat (R 21.6 EStR).

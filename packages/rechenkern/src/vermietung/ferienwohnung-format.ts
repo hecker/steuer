@@ -48,6 +48,8 @@ export interface Moebel {
 }
 
 export interface Ferienwohnung {
+  /** Frühstück oder Reinigung beim einzelnen Zimmer, sonst leer */
+  nebenleistungen: GewerbeMerkmal[];
   umsatzsteuer: (typeof FEWO_UMSATZSTEUER)[number];
   selbstnutzung: Selbstnutzung;
   tage: { vermietet: number; selbst: number; leer: number; gesamt: number };

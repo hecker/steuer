@@ -74,10 +74,11 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
   - **`ustva` und `ust-jahr`** kennen `"rechtsform": "vermieter"`. Die neue Buchung `uebernachtung` teilt den Preis in 7 % und 19 % auf. Die Gebühr des Portals rechnen sie auch für Kleinunternehmer (§ 13b UStG). `ust-jahr` gibt es wie bisher ab 2026
   - **Nicht dabei:** Ausland, eigene Nutzung mit normaler Umsatzsteuer, noch eine andere selbständige Tätigkeit und die Prognose, ob es sich auf Dauer lohnt
 - **Einzelnes Zimmer in der eigenen Wohnung** (2025 und 2026), an Gäste oder an feste Untermieter, im Eigentum oder in einer gemieteten Wohnung: `anlage-v` und `est` kennen den neuen Abschnitt `zimmer` der Vermietungsdatei.
-  - **Kosten:** Das Zimmer zählt nach Fläche, Küche, Bad und Flur nach der Zahl der Personen (BFH vom 22.01.2013, IX R 19/11). Abschreibung gibt es nur für die Tage der Vermietung
-  - **Gemietete Wohnung:** Das Ergebnis ist eine Zahl für die Anlage V-Sonstige, 2025 mit Zeile und Kennzahl
+  - **Kosten:** Das Zimmer zählt nach Fläche, Küche, Bad und Flur Tag für Tag nach der Zahl der Personen (BFH vom 22.01.2013, IX R 19/11). An Tagen ohne Mieter oder Gast gehören sie ganz zum eigenen Wohnen. Abschreibung gibt es nur für die Tage der Vermietung
+  - **Gemietete Wohnung:** Das Ergebnis ist eine Zahl für die Anlage V-Sonstige, 2025 mit Zeile und Kennzahl. Ein Ehepaar, das zusammen im Mietvertrag steht, rechnet mit der Datei für mehrere Objekte je zur Hälfte
+  - **Frühstück und Reinigung** sind beim einzelnen Zimmer kein Zeichen für ein Gewerbe (H 15.7 (2) EStH) und brechen nicht ab
   - **Kleine Einnahmen:** Das Programm sagt, ob die Grenze von 520 € im Jahr passt (R 21.2 Abs. 1 EStR) und was dann mit den Kosten ist
-  - **Nicht dabei:** gemeinsam mit anderen eine gemietete Wohnung untervermieten, Verlust bei nur vorübergehender Vermietung, Ausland und Denkmal
+  - **Nicht dabei:** gemeinsam mit anderen als dem Ehepartner eine gemietete Wohnung untervermieten, Verlust bei nur vorübergehender Vermietung, Ausland und Denkmal
 - **Ergebnisse als Excel-Datei oder CSV:** `--tabelle <datei.xlsx>` oder `.csv` bei `ustva`, `euer`, `gmbh`, `holding`, `buecher`, `belege` und `export`. Die App hat dafür einen Verweis und eine bessere Druckansicht für PDF. Vorläufiges steht auch in der Datei als vorläufig. Mehr in [Tabellen](https://github.com/hecker/steuer/blob/main/docs/tabellen.md)
 - **Kontoauszug aus Excel:** `konto`, `belege` und `abgabe` lesen `.xlsx`, wenn du die Spalten unter `excel` beschreibst. Formeln, gemischte Tage oder Beträge und mehrere Blätter ohne Angabe brechen ab. Mehr in [Kontoabgleich](https://github.com/hecker/steuer/blob/main/docs/kontoabgleich.md#excel-beschreiben)
 - **`export`:** Beginnt ein Text mit `=`, `+`, `-` oder `@`, steht in der CSV jetzt ein `'` davor, damit ihn kein Programm als Formel ausführt. Beträge mit Minus bleiben unverändert

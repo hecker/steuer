@@ -27,7 +27,7 @@ export interface Vorjahresvergleich {
 }
 
 export interface AnlagenVObjekt extends Omit<AnlageV, "art" | "jahr" | "nichtUnterstuetzt"> {
-  /** „lfd. Nr. der Anlage“. null: steuerfrei im Ausland, dann gibt es keine Anlage V */
+  /** „lfd. Nr. der Anlage“. null: steuerfrei im Ausland oder Untervermietung, dann gibt es keine Anlage V */
   nummer: number | null;
   anteile: ObjektAnteil[];
   vorjahr: Vorjahresvergleich | null;
@@ -115,13 +115,14 @@ function vergleiche(a: AnlageV, v: NonNullable<Vermietungsobjekt["vorjahr"]>): V
 function rechneObjekt(o: Vermietungsobjekt, personA: string | undefined, paar: boolean): AnlagenVObjekt {
   const { art: _art, jahr, nichtUnterstuetzt: _nicht, ...a } = berechneAnlageV(o.angaben, paar);
   const wissen = ladeWissen("vermietung", jahr);
-  const euro = a.positionen.find((p) => p.schluessel === "ueberschuss")?.eintragenEuro ?? null;
+  const unter = a.zimmer?.untervermietung ?? null;
+  const euro = unter ? unter.eintragenEuro : a.positionen.find((p) => p.schluessel === "ueberschuss")?.eintragenEuro ?? null;
   const gewichte = o.eigentuemer.map((e) => e.zaehler * (o.eigentuemer.find((x) => x !== e)?.nenner ?? 1));
   const [cent, ganze] = [teile(a.ueberschussCent, gewichte), euro === null ? null : teile(euro, gewichte)];
   return {
     nummer: null, ...a,
     anteile: o.eigentuemer.map((e, i) => {
-      const z = ganze && wissen.zeile(e.name === personA ? "zurechnungA" : "zurechnungB");
+      const z = ganze && wissen.zeile(`${unter ? "untervermietung" : "zurechnung"}${e.name === personA ? "A" : "B"}`);
       return { name: e.name, anteil: `${e.zaehler}/${e.nenner}`, ueberschussCent: cent[i] ?? 0, eintragenEuro: ganze?.[i] ?? null, zeile: z?.zeile ?? null, kennzahl: z?.kennzahl ?? null };
     }),
     vorjahr: o.vorjahr && vergleiche({ art: "anlage-v", jahr, nichtUnterstuetzt: [], ...a }, o.vorjahr),
@@ -148,10 +149,12 @@ export function berechneAnlagenV(v: Vermietungen): AnlagenV {
   const fuerAlle = gerechnet.length > 1 ? (gerechnet[0]?.hinweise ?? []).filter((h) => gerechnet.every((o) => o.hinweise.includes(h))) : [];
   for (const o of gerechnet) o.hinweise = o.hinweise.filter((h) => !fuerAlle.includes(h));
   const zaehlt = gerechnet.filter((o) => o.ausland === null || o.ausland.folge === "steuerpflichtig");
-  zaehlt.forEach((o, i) => { o.nummer = i + 1; });
+  // Untervermietung steht in der Anlage V-Sonstige, nicht in einer Anlage V.
+  const mitAnlage = zaehlt.filter((o) => !o.zimmer?.untervermietung);
+  mitAnlage.forEach((o, i) => { o.nummer = i + 1; });
   // Auf einer Anlage V-FeWo stehen mehrere Wohnungen untereinander, jede nennt ihre Anlage V.
   const angaben = new Map(objekte.map((o) => [o.angaben.objekt, o.angaben]));
-  zaehlt.filter((o) => o.ferienwohnung).forEach((o, platz) => {
+  mitAnlage.filter((o) => o.ferienwohnung).forEach((o, platz) => {
     const v = angaben.get(o.objekt);
     if (o.ferienwohnung && v?.ferienwohnung) o.ferienwohnung = { ...o.ferienwohnung, eintragungen: fewoEintragungen(v, v.ferienwohnung, o.nummer ?? 0, platz) };
   });
@@ -166,8 +169,9 @@ export function berechneAnlagenV(v: Vermietungen): AnlagenV {
       ...v.hinweise,
       ...fuerAlle,
       ...(zaehlt.length < gerechnet.length ? ["Steuerfreie Objekte im Ausland bekommen keine Anlage V und fehlen in der Summe."] : []),
-      ...(zaehlt.length > 1 ? ["Jedes Objekt bekommt eine eigene Anlage V. Die Summe ist für die Einkommensteuer, ein Feld dafür kennen wir in der Anlage V nicht."] : []),
-      ...(gerechnet.some((o) => o.anteile.length > 1) ? ["Gemeinsames Eigentum: Ihr füllt je Objekt nur eine Anlage V aus. Eine eigene Erklärung für die Gemeinschaft entfällt in der Regel, wenn ihr zusammen veranlagt werdet, die Einkünfte einfach zu ermitteln sind und die Aufteilung feststeht (AEAO zu § 180 AO, Nr. 4). Verlangt das Finanzamt sie trotzdem, sprich mit einer Steuerberatung."] : []),
+      ...(mitAnlage.length > 1 ? ["Jedes Objekt bekommt eine eigene Anlage V. Die Summe ist für die Einkommensteuer, ein Feld dafür kennen wir in der Anlage V nicht."] : []),
+      ...(gerechnet.some((o) => o.anteile.length > 1 && !o.zimmer?.untervermietung) ? ["Gemeinsames Eigentum: Ihr füllt je Objekt nur eine Anlage V aus. Eine eigene Erklärung für die Gemeinschaft entfällt in der Regel, wenn ihr zusammen veranlagt werdet, die Einkünfte einfach zu ermitteln sind und die Aufteilung feststeht (AEAO zu § 180 AO, Nr. 4). Verlangt das Finanzamt sie trotzdem, sprich mit einer Steuerberatung."] : []),
+      ...(gerechnet.some((o) => o.anteile.length > 1 && o.zimmer?.untervermietung) ? ["Gemeinsame Untervermietung: Steht ihr beide im Mietvertrag und vermietet zusammen, gehört das Ergebnis jedem zur Hälfte, wenn ihr nichts anderes vereinbart habt (§ 742 BGB). Jeder trägt seinen Teil bei sich in die Anlage V-Sonstige ein. Eine eigene Erklärung für die Gemeinschaft entfällt in der Regel wie bei gemeinsamem Eigentum (AEAO zu § 180 AO, Nr. 4)."] : []),
       ...(darlehen.length > 0 ? ["Aufgeteilte Darlehen: Heb auf, was zeigt, wofür das Geld ausgegeben wurde, z. B. Kontoauszüge und Rechnungen. Auf welchem Grundstück die Grundschuld liegt, zählt nicht (H 21.2 EStH). Das Programm bleibt jedes Jahr beim Verhältnis der Verwendung, auch wenn das Darlehen kleiner wird."] : []),
     ],
     nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,

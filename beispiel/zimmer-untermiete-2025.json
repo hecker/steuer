@@ -3,18 +3,12 @@
   "jahr": 2025,
   "objekt": "Zimmer in der Wohnung Ahornweg, Beispielort",
   "ausschluss": {
-    "ferienwohnung": false,
-    "befristet": false,
     "keineVermietungsabsicht": false,
     "umsatzsteuer": false,
     "keinWohnraum": false,
-    "zimmer": false,
     "ausland": false,
     "betriebsvermoegen": false,
-    "selbstGenutzt": false,
-    "endeImJahr": false,
-    "zuschuesse": false,
-    "einrichtung": false
+    "zuschuesse": false
   },
   "wohnflaeche": {"gesamt": "80,00", "vermietet": "20,00"},
   "zimmer": {
@@ -22,8 +16,7 @@
     "von": "2025-01-01",
     "bis": "2025-12-31",
     "gemeinsameFlaeche": "24,00",
-    "bewohnertage": 365,
-    "mietertage": 365,
+    "belegung": [{"tage": 365, "mieter": 1, "bewohner": 1}],
     "voruebergehend": false,
     "ausschluss": {"angehoerige": false, "gemeinsamVermietet": false, "anderes": false, "geaendert": false, "arbeitszimmer": false, "zwischendurch": false, "hotelaehnlich": false, "moebelPrivat": false},
     "moebel": [

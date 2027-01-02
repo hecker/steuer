@@ -112,10 +112,13 @@ Frag zuerst:
 2. Bleibt jemand länger, oder kommen Gäste für Tage?
 3. Von wann bis wann war das Zimmer in diesem Jahr vermietet oder wurde angeboten?
 4. Wie groß sind die ganze Wohnung, das Zimmer und die Räume, die alle nutzen?
-5. Wer wohnt dort mit dir, und wie viele Mieter oder Gäste waren an wie vielen Tagen da?
+5. Wer wohnt dort mit dir, und an wie vielen Tagen war ein Mieter oder Gast da, an wie vielen zwei? Bei Gästen geht das aus dem Belegungskalender hervor. Gib nie Personen mal Tage an: 3 Tage mit 2 Gästen sind 3 Tage
+6. Wer steht im Mietvertrag der Wohnung, und wer vermietet das Zimmer?
 
 Dann die Ausschlussfragen als „Trifft davon etwas zu?“: `angehoerige`, `gemeinsamVermietet`, `anderes`, `geaendert`, `arbeitszimmer`, ohne Gäste auch `zwischendurch`, `hotelaehnlich` und `moebelPrivat`. Ein Ja heißt: Hier endet die Rechnung. Die Fragen aus Schritt 1 stellst du nur, soweit sie passen. Bei einer gemieteten Wohnung entfallen die zu Kauf und Gebäude.
 
+- **Paar im Mietvertrag:** Stehen beide drin, vermieten zusammen und geben eine gemeinsame Steuererklärung ab, nimm `steuern-vermietungen/1` mit beiden zu `"1/2"`. Andere Mitbewohner im Mietvertrag: Hier endet die Rechnung.
+- **Frühstück und Reinigung** machen das Vermieten einzelner möblierter Zimmer nicht zum Gewerbe (H 15.7 (2) EStH). Ein Ja bei `verpflegung` oder `service` bricht hier nicht ab. Die Umsatzsteuer auf Mahlzeiten rechnet das Programm nicht.
 - **Erlaubnis:** Wohnt der Mensch zur Miete, sag ihm, dass eine Untervermietung die Erlaubnis des Vermieters braucht (§§ 540 und 553 BGB). Ob er sie bekommt, beurteilst du nicht.
 - **Kosten nur für die Zeit der Vermietung.** Gibt es nur eine Jahresrechnung und keinen Betrag für die Zeit, teil sie nicht selbst auf. Bitte um die monatlichen Abschläge und nimm `vonMonat` und `bisMonat`, sonst ist es ein offener Punkt.
 - **Kleine Einnahmen:** Frag, ob er nur vorübergehend vermietet. Bis 520 € im Jahr kann das Finanzamt dann auf die Steuer verzichten, und auch die Kosten zählen nicht (R 21.2 Abs. 1 EStR). Ob er das will, entscheidet er. Will er es, hängst du die Datei nicht an `est` an, und er klärt es mit dem Finanzamt.

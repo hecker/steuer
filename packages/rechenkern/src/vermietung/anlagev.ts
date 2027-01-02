@@ -326,7 +326,7 @@ export function berechneAnlageV(v: Vermietung, kreditnehmerGefragt = false): Anl
   const ueberschussCent = einnahmenCent - werbungskostenCent + kuerzungCent;
   const zimmer = v.zimmer && zimmerErgebnis(v.zimmer, anteile, einnahmenCent, ueberschussCent, wissen);
   if (v.zimmer && zimmer) {
-    pruefeZimmerverlust(v.zimmer, ueberschussCent, f?.gewinnabsicht === "positiv");
+    pruefeZimmerverlust(v.zimmer, zimmer, einnahmenCent, ueberschussCent, f?.gewinnabsicht === "positiv");
     hinweise.push(...zimmerHinweise(v.zimmer, zimmer, f !== null, einnahmenCent));
   }
   if (f) {

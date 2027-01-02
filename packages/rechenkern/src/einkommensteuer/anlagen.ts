@@ -49,6 +49,8 @@ export interface Mietobjekt {
   staat: string | null;
   jahr: number;
   ueberschussCent: Cent;
+  /** Untervermietung einer gemieteten Wohnung gehört nicht in die Anlage V. */
+  formular: "Anlage V" | "Anlage V-Sonstige";
   /** null: Die Datei für ein einzelnes Objekt nennt keinen Eigentümer. */
   person: string | null;
 }
@@ -117,14 +119,14 @@ function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
     } else if (format === KRYPTO_FORMAT) g.krypto.push(berechneKrypto(text, jahr, heute));
     else if (format === IMMOBILIENVERKAUF_FORMAT) g.immobilienverkauf.push(berechneImmobilienverkauf(text, heute));
     else if (format === VERMIETUNG_FORMAT) {
-      const { objekt, ausland, ueberschussCent } = berechneAnlageV(leseVermietung(text));
-      g.vermietung.push({ objekt, staat: ausland?.staat ?? null, jahr: (daten as { jahr: number }).jahr, ueberschussCent, person: null });
+      const { objekt, ausland, ueberschussCent, zimmer } = berechneAnlageV(leseVermietung(text));
+      g.vermietung.push({ objekt, staat: ausland?.staat ?? null, jahr: (daten as { jahr: number }).jahr, ueberschussCent, formular: zimmer?.untervermietung?.formular ?? "Anlage V", person: null });
     } else if (format === VERMIETUNGEN_FORMAT) {
       const v = leseVermietungen(text);
       g.vermieter.push(v.personen);
       for (const o of berechneAnlagenV(v).objekte) {
         if (o.anteile.length > 1) g.gemeinsam.push(o.objekt);
-        for (const a of o.anteile) g.vermietung.push({ objekt: o.objekt, staat: o.ausland?.staat ?? null, jahr: v.jahr, ueberschussCent: a.ueberschussCent, person: a.name });
+        for (const a of o.anteile) g.vermietung.push({ objekt: o.objekt, staat: o.ausland?.staat ?? null, jahr: v.jahr, ueberschussCent: a.ueberschussCent, formular: o.zimmer?.untervermietung?.formular ?? "Anlage V", person: a.name });
       }
     } else if (format === AUSLAND_FORMAT) g.ausland.push(leseAusland(text));
     else if (format === ANLAGE_AV_FORMAT) g.altersvorsorge.push(leseAnlageAv(text));

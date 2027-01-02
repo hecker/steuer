@@ -58,9 +58,9 @@ test("Fehlende und falsche Angaben brechen ab", () => {
   const falsch = (rest: Felder, muster: RegExp, firma: Felder = VERMIETER): void => bricht(() => ustva("2026-Q1", firma, [gast("2026-01-10", { brutto: "1190,00", ...rest })]), muster);
   falsch({ enthalten: undefined }, /„enthalten“ fehlt/);
   falsch({ enthalten: ["internet"] }, /„anteilExtras“ fehlt/);
-  falsch({ enthalten: ["fruehstueck"] }, /sprechen für ein Gewerbe/);
+  falsch({ enthalten: ["fruehstueck"] }, /sprechen sie für ein Gewerbe/);
   // Nur diese eine Meldung: kein Rat, für Frühstück einen Betrag zu schätzen.
-  falsch({ enthalten: ["fruehstueck"], anteilExtras: "pauschale" }, /^(?![\s\S]*Die Pauschale nennt)[\s\S]*sprechen für ein Gewerbe/);
+  falsch({ enthalten: ["fruehstueck"], anteilExtras: "pauschale" }, /^(?![\s\S]*Die Pauschale nennt)[\s\S]*sprechen sie für ein Gewerbe/);
   falsch({ enthalten: ["sportgeraete"], anteilExtras: "pauschale" }, /Pauschale nennt „sportgeraete“ nicht/);
   falsch({ enthalten: ["sauna"], anteilExtras: "1190,00" }, /kleiner als „brutto“/);
   falsch({ enthalten: ["sauna"], anteilExtras: "0,00" }, /größer als 0,00/);

@@ -66,6 +66,7 @@ function leseDarlehen(l: HoldingLeser, jahr: number, tage: number, objekte: Read
         return { objekt, betrag, zuordnung };
       }
       if (o?.zimmer) {
+        if (o.zimmer.wohnung === "gemietet") w.melde("Ein Darlehen gibt es nur bei einer Wohnung, die dir gehört.");
         const zuordnung = leseZimmerZuordnung(w);
         if (zuordnung !== "gemeinsam") w.melde("Ein Darlehen gehört beim Zimmer zur ganzen Wohnung. Nimm „zuordnung“: \"wohnung\".");
         return { objekt, betrag, zuordnung };
@@ -140,7 +141,10 @@ export function leseVermietungen(json: string): Vermietungen {
     const eigentuemer = leseEigentuemer(l, personen);
     const vorjahr = leseVorjahr(l);
     const angaben = leseObjekt(l, jahr, eigentuemer.length < 2);
-    if (angaben.zimmer?.wohnung === "gemietet") eigene.push("„zimmer“: Ein Zimmer einer gemieteten Wohnung braucht eine eigene Datei mit dem Format „steuern-vermietung/1“. Es gehört in ein anderes Formular.");
+    if (angaben.zimmer?.wohnung === "gemietet") {
+      if (eigentuemer.length === 2 && eigentuemer.some((e) => e.zaehler * 2 !== e.nenner)) eigene.push("„eigentuemer“: Vermietet ihr ein Zimmer eurer gemieteten Wohnung zusammen, trag bei beiden \"1/2\" ein (§ 742 BGB). Habt ihr etwas anderes vereinbart, wird das nicht unterstützt.");
+      if (vorjahr !== null) eigene.push("„vorjahr“: Den Vergleich gibt es nur für die Anlage V, nicht für die Untervermietung. Trag null ein.");
+    }
     if (namen.has(name)) eigene.push("Diesen Namen gibt es mehrfach. Jedes Objekt braucht einen eigenen.");
     namen.set(name, eigene.length === 0 ? angaben : null);
     fehler.push(...eigene.map((f) => `objekte Nr. ${i + 1}${name ? ` „${name}“` : ""}, ${f}`));

@@ -33,15 +33,22 @@ export function leseFewoZuordnung(l: HoldingLeser, f: Pick<Ferienwohnung, "zeita
   return ganzJahr ? "vermietet" : z;
 }
 
-function pruefeGewerbe(l: HoldingLeser): void {
+/** Beim Vermieten möblierter Zimmer sind Reinigung und Frühstück nur Nebenleistungen (H 15.7 (2) EStH, „Vermietung möblierter Zimmer“). */
+const NEBENLEISTUNGEN: readonly GewerbeMerkmal[] = ["verpflegung", "service"];
+
+/** Nennt die Nebenleistungen, die beim Zimmer erlaubt sind. */
+function pruefeGewerbe(l: HoldingLeser, zimmer: boolean): GewerbeMerkmal[] {
   const vorher = l.fehler.length;
-  const antworten = (Object.keys(GEWERBE_MERKMALE) as GewerbeMerkmal[]).map((m) => [m, l.auswahl(m, MERKMAL_ANTWORTEN)] as const);
+  const alle = (Object.keys(GEWERBE_MERKMALE) as GewerbeMerkmal[]).map((m) => [m, l.auswahl(m, MERKMAL_ANTWORTEN)] as const);
   l.unbekannteFelder();
-  if (l.fehler.length > vorher) return;
+  if (l.fehler.length > vorher) return [];
+  const neben = zimmer ? NEBENLEISTUNGEN : [];
+  const antworten = alle.filter(([m]) => !neben.includes(m));
   const [ja, unklar] = (["ja", "unklar"] as const).map((a) => antworten.filter(([, x]) => x === a).map(([m]) => `„${m}“: ${GEWERBE_MERKMALE[m]}`));
   const weiter = `Das Programm rechnet hier nur eine Vermietung. Auch der Befehl „euer“ hilft nicht, wenn dir die Wohnung gehört: Gebäude im Betriebsvermögen gehen dort nicht. ${BERATUNG}`;
   if (ja && ja.length > 0) l.melde(`Das spricht für ein Gewerbe statt einer Vermietung (§ 15 EStG, H 15.7 (2) EStH). ${ja.join(" ")} Dann gelten andere Regeln, z. B. Gewerbesteuer und Steuer auf den Gewinn beim Verkauf. ${weiter}`);
   else if (unklar && unklar.length > 0) l.melde(`Ob das eine Vermietung oder ein Gewerbe ist, ist unklar. Das Programm rät nicht. ${unklar.join(" ")} Entscheidend ist das Gesamtbild (H 15.7 (2) EStH). ${weiter}`);
+  return alle.filter(([m, x]) => neben.includes(m) && x !== "nein").map(([m]) => m);
 }
 
 function leseAuslastung(l: HoldingLeser, jahr: number, vermietet: number, wissen: Wissen): Ferienwohnung["auslastung"] {
@@ -111,7 +118,7 @@ export function leseMoebel(l: HoldingLeser, jahr: number, regel: boolean, zuordn
 }
 
 export function leseFerienwohnung(l: HoldingLeser, jahr: number, uebergang: Tag, ganz: boolean, gemeinsam: boolean, wissen: Wissen, zimmer: { zeit: Zeitraum; zuordnung: (l: HoldingLeser) => Zuordnung } | null = null): Ferienwohnung {
-  pruefeGewerbe(l.abschnitt("einordnung", "ferienwohnung, einordnung"));
+  const nebenleistungen = pruefeGewerbe(l.abschnitt("einordnung", "ferienwohnung, einordnung"), zimmer !== null);
   const a = l.abschnitt("ausschluss", "ferienwohnung, ausschluss");
   for (const [feld, text] of Object.entries(FERIENWOHNUNG_AUSSCHLUESSE)) if (a.antwort(feld)) a.melde(`„${feld}“: ${text} Das wird nicht unterstützt. ${BERATUNG}`);
   a.unbekannteFelder();
@@ -129,7 +136,7 @@ export function leseFerienwohnung(l: HoldingLeser, jahr: number, uebergang: Tag,
     n.unbekannteFelder();
   }
   const f: Ferienwohnung = {
-    umsatzsteuer, ...nutzung, auslastung, nachweise, gewinnabsicht: l.hat("gewinnabsicht") ? l.auswahl("gewinnabsicht", GEWINNABSICHT) : null,
+    nebenleistungen, umsatzsteuer, ...nutzung, auslastung, nachweise, gewinnabsicht: l.hat("gewinnabsicht") ? l.auswahl("gewinnabsicht", GEWINNABSICHT) : null,
     moebel: l.liste("moebel", (m) => leseMoebel(m, jahr, umsatzsteuer === "regelbesteuert", zimmer?.zuordnung ?? ((x) => leseFewoZuordnung(x, nutzung, ganz)), wissen)), enthalten: { vereinnahmt: 0, vorsteuer: 0 },
   };
   l.unbekannteFelder();
