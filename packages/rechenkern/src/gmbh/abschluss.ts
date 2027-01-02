@@ -1,4 +1,4 @@
-import type { Buchhaltung } from "../buchungen/format.ts";
+import type { Ausgabe, Buchhaltung } from "../buchungen/format.ts";
 import { jahrVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/geld.ts";
@@ -15,7 +15,8 @@ import type { Buchungssatz, Journal } from "../holding/konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "../holding/offenlegung.ts";
 import { gewerbesteuer, koerperschaftsteuer, ugRegelnGelten, ugRuecklage, verlustabzug } from "../holding/steuern.ts";
 import { type Anlagenspiegel, anlagenspiegel } from "./anlagen.ts";
-import { NUR_UEBERLASSEN, firmenwagen } from "../fahrzeug/ueberlassung.ts";
+import { stichtag } from "../fahrzeug/monate.ts";
+import { NUR_UEBERLASSEN, firmenwagen, ueberlassungsmonate } from "../fahrzeug/ueberlassung.ts";
 import { FINANZIERUNGSKONTEN, GmbhBuchhalter, NICHT_ABZIEHBAR } from "./buchen.ts";
 import type { Abschlussangaben } from "./format.ts";
 import { GMBH_AKTIVA, GMBH_GUV, GMBH_KONTEN, GMBH_PASSIVA, ZINSEN_FUER_DARLEHEN } from "./konten.ts";
@@ -53,12 +54,13 @@ export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
   "Gründungsjahr mit Sacheinlage, mit einem Firmenwagen vor dem Beginn der Gewerbesteuer, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
   "E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz",
   "Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen und Immobilien",
-  "Fahrzeuge, außer Autos, die eine angestellte Person laut Vertrag privat fahren darf (Firmenwagen), Mietkauf und Leasing mit fest vereinbartem Kauf oder Verlängerung",
+  "Fahrzeuge, außer Autos, die eine angestellte Person laut Vertrag privat fahren darf (Firmenwagen)",
+  "Mietkauf von Autos, Leasing mit fest vereinbartem Kauf oder Verlängerung und eine Sonderzahlung beim Leasing, die erst in einem späteren Jahr als dem Beginn bezahlt ist",
   "Ausschüttungen, die nicht im selben Jahr beschlossen, ausgezahlt und versteuert wurden, Vorabausschüttungen und Auszahlungen aus Rücklagen",
   "Ausschüttungen mit nicht eingefordertem Stammkapital, wenn danach Rücklagen und Gewinnvortrag kleiner sind als der Teil, der am 1. Januar nicht eingefordert war",
   "Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt",
   "Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse",
-  "Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer",
+  "Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, 75 % im ersten Jahr für Elektroautos, Computer und Software mit einem Jahr Nutzungsdauer",
   "Gewerbesteuer, wenn Zinsen, Mieten, Leasing und Lizenzen zusammen über 200.000 € liegen können. Lizenzen, die als Fremdleistung gebucht sind, erkennt das Programm nicht",
   "Verlustrücktrag, Zinsschranke, Forschungszulage",
   "Mittelgroße und große Gesellschaften",
@@ -174,6 +176,29 @@ function sammleHinweise(a: Abschlussangaben, j: Journal, e: { kst: Koerperschaft
   ];
 }
 
+function elektrohinweise(b: Buchhaltung): string[] {
+  const elektro = new Set(firmenwagen(b).filter((f) => f.antrieb === "elektro").map((f) => f.id));
+  if (elektro.size === 0) return [];
+  const w = ladeWissen("fahrzeug", b.jahr);
+  const [ab, bis] = [stichtag(w, "elektroAfaAb"), stichtag(w, "elektroAfaBis")];
+  const gekauft = b.buchungen.filter((x) => x.art === "anlage" && x.fahrzeug && elektro.has(x.fahrzeug) && jahrVon(x.leistungsdatum) === b.jahr && x.leistungsdatum >= ab && x.leistungsdatum <= bis);
+  return gekauft.map((x) => `„${x.id}“: Für Elektroautos, gekauft vom ${tagAlsText(ab)} bis zum ${tagAlsText(bis)}, darf die Gesellschaft bei der Steuer im Jahr des Kaufs ${w.wert("elektroAfaErstesJahr")} % abschreiben statt gleicher Beträge (§ 7 Abs. 2a EStG). Das ist eine Wahl, keine Pflicht. Hier ist mit gleichen Beträgen gerechnet, die andere Abschreibung wird nicht unterstützt.`);
+}
+
+/** Bruttolohn samt Sachbezug gebucht: Dann bleibt genau der Wert der privaten Nutzung als Gehalt offen stehen. */
+function offenerLohn(b: Buchhaltung): string[] {
+  const silvester = tag(b.jahr, 12, 31);
+  const werte = new Set<Cent>();
+  const jeAuto = new Map<string, Cent>();
+  for (const m of ueberlassungsmonate(b)) {
+    jeAuto.set(m.fahrzeug, (jeAuto.get(m.fahrzeug) ?? 0) + m.lohnCent);
+    werte.add(m.lohnCent).add(jeAuto.get(m.fahrzeug) ?? 0);
+  }
+  werte.add(summe([...jeAuto.values()]));
+  const offen = b.buchungen.filter((x): x is Ausgabe => x.art === "ausgabe" && x.kategorie === "personal" && jahrVon(x.leistungsdatum) === b.jahr && (x.zahlungsdatum === null || x.zahlungsdatum > silvester) && werte.has(x.netto));
+  return offen.map((x) => `Buchung „${x.id}“ ist am 31.12. nicht bezahlt und genau so hoch wie der Wert der privaten Nutzung eines Firmenwagens (${alsText(x.netto)}). Ist das der Teil vom Bruttolohn, der nur auf der Abrechnung steht? Dann nimm sie heraus, sonst zählt er doppelt.`);
+}
+
 function firmenwagenhinweise(b: Buchhaltung, j: Journal, andereKlasse: () => boolean): string[] {
   const lohn = j.saldo("6005");
   if (lohn === 0) return [];
@@ -287,7 +312,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
       rueckstellungen: a.rueckstellungen.filter((r) => r.jahresende !== 0).map((r) => ({ name: r.name, art: r.art, vorjahr: alsEingabe(r.jahresende) })),
       darlehen: a.darlehen.filter((d) => d.jahresende !== 0).map((d) => ({ name: d.name, art: d.art, vorjahr: alsEingabe(d.jahresende) })),
     },
-    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, buchhalter.ganzVorGewerbesteuer, buchhalter.kostenAbGewerbesteuer, firma.rechtsform, "unter „abgrenzungen“") : []), ...(gruendungskosten?.hinweise ?? []), ...einlagenhinweise(stand, g ?? a.einlagen, false), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...firmenwagenhinweise(buchhaltung, j, () => klasse(umsatz + j.saldo("4105")).ergebnis !== offenlegung.ergebnis), ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage, einlagen: buchhalter.einlagenrueckgewaehr })],
+    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, buchhalter.ganzVorGewerbesteuer, buchhalter.kostenAbGewerbesteuer, firma.rechtsform, "unter „abgrenzungen“") : []), ...(gruendungskosten?.hinweise ?? []), ...einlagenhinweise(stand, g ?? a.einlagen, false), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...elektrohinweise(buchhaltung), ...offenerLohn(buchhaltung), ...firmenwagenhinweise(buchhaltung, j, () => klasse(umsatz + j.saldo("4105")).ergebnis !== offenlegung.ergebnis), ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage, einlagen: buchhalter.einlagenrueckgewaehr })],
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
   };
 }

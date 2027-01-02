@@ -526,7 +526,7 @@ Was das Programm daraus macht:
 
 - Den Gewinn mindern die echten Kosten und die Umsatzsteuer auf die private Nutzung. Lohn und Ertrag heben sich sonst auf.
 - **Buch den Wert der privaten Nutzung nicht selbst**, auch nicht unter `personal`. Dort steht nur, was wirklich überwiesen wurde.
-- **Sonderzahlung beim Leasing:** eine eigene Buchung, dazu der Eintrag unter `abgrenzungen` in der Abschlussdatei mit `beginn` und `ende` des Leasings. In den Jahren danach steht der Rest unter `vorjahr.abgegrenzt`.
+- **Sonderzahlung beim Leasing:** eine eigene Buchung, dazu der Eintrag unter `abgrenzungen` in der Abschlussdatei mit `beginn` und `ende` des Leasings. In den Jahren danach steht der Rest unter `vorjahr.abgegrenzt`. Das geht auch, wenn das Leasing erst im Jahr nach der Zahlung beginnt. Ist sie dagegen erst in einem späteren Jahr bezahlt als dem, in dem das Leasing begann, bricht der Abschluss ab.
 - **Versicherung und Kfz-Steuer über den 31.12. hinaus** gehören auch unter `abgrenzungen`.
 - Im Jahr der Gründung darf die Überlassung erst beginnen, wenn die Gesellschaft eingetragen oder schon nach außen tätig ist.
 
