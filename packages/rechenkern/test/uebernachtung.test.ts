@@ -68,7 +68,7 @@ test("Fehlende und falsche Angaben brechen ab", () => {
   falsch({ brutto: "-5,00" }, /größer als 0,00/);
   falsch({ tippfehler: 1 }, /tippfehler/);
   falsch({}, /nur bei normaler Umsatzsteuer/, KLEIN);
-  falsch({}, /nur mit „rechtsform“: "vermieter"/, IST);
+  falsch({}, /fehlt „bereich“: "vermietung"/, IST);
   bricht(() => ustva("2026-Q1", VERMIETER, [gast("2026-01-10", { id: "x", brutto: "1190,00", enthalten: ["sauna"], anteilExtras: "pauschale" }), einnahme("regel-7", "2026-01-11", { id: "x-extras", brutto: "1,07" })]), /mehrfach/);
 });
 

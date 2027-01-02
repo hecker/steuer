@@ -107,6 +107,8 @@ export interface GemischtesGeraet {
 
 interface Basis {
   id: string;
+  /** „vermietung“: gehört zur privaten Ferienwohnung derselben Person. Zählt nur für die Umsatzsteuer, nicht für die EÜR. */
+  bereich?: "vermietung" | null;
   text: string;
   /** Freie Angaben zum Wiederfinden, ohne Einfluss auf die Rechnung */
   beleg: string | null;
@@ -237,6 +239,8 @@ export interface Umsatzsteuerzahlung extends Basis {
   art: "umsatzsteuer";
   richtung: "gezahlt" | "erstattet";
   betrag: Cent;
+  /** Teil von `betrag`, der zur Vermietung gehört. Negativ, wenn es für sie andersherum wäre, z. B. Erstattung statt Zahlung. */
+  davonVermietung?: Cent | null;
   zahlungsdatum: Tag;
   fuer: string;
   lastschrift: boolean;

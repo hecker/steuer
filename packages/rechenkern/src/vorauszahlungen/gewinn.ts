@@ -1,3 +1,4 @@
+import { nurBetrieb } from "../buchungen/bereich.ts";
 import type { Buchhaltung } from "../buchungen/format.ts";
 import { jahrVon, monatVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
@@ -38,7 +39,8 @@ function ohneUmsatzsteuer(euer: Euer): Euer {
   };
 }
 
-export function schaetzeGewinn(a: Vorauszahlungsdatei, buchhaltung: Buchhaltung | null): Gewinnschaetzung {
+export function schaetzeGewinn(a: Vorauszahlungsdatei, alles: Buchhaltung | null): Gewinnschaetzung {
+  const buchhaltung = alles && nurBetrieb(alles);
   const { bis, bisher, rest } = a.gewinn;
   const rechenweg: string[] = [];
   const hinweise: string[] = [];

@@ -2,6 +2,7 @@ import { FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts"
 import { fahrzeugwertabgaben } from "../fahrzeug/umsatzsteuer.ts";
 import { ueberlassungsumsaetze } from "../fahrzeug/ueberlassung.ts";
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
+import { type Bereichsteilung, hatVermietung, istVermietung, teile, teilungshinweis, vermietungshinweis } from "../buchungen/bereich.ts";
 import { entnahmesteuer } from "../buchungen/abgang.ts";
 import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
 import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
@@ -58,6 +59,8 @@ export interface Voranmeldung {
   vorsteuerCent: Cent;
   /** Kennzahl 83: positiv zahlen, negativ Erstattung */
   vorauszahlungCent: Cent;
+  /** Nur wenn Betrieb und Vermietung in einer Datei stehen: wie sich Kennzahl 83 rechnerisch teilt */
+  bereiche?: Bereichsteilung;
   /** true: nichts einzutragen, aber abzugeben */
   nullmeldung: boolean;
   hinweise: string[];
@@ -95,6 +98,14 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   const vorgaenge = vorgaengeAusBuchungen(buchhaltung);
   pruefeAlteVorgaenge(buchhaltung, zeitraum, vorgaenge, "Diese Voranmeldung");
   const ergebnis = ausVorgaengen(buchhaltung.firma, zeitraum, vorgaenge);
+  if (hatVermietung(buchhaltung) && ergebnis.abgabe.noetig) {
+    const ids = new Set(buchhaltung.buchungen.filter(istVermietung).map((b) => b.id));
+    const allein = ausVorgaengen({ ...buchhaltung.firma, dauerfristverlaengerung: false, sondervorauszahlung: null }, zeitraum, vorgaenge.filter((v) => ids.has(v.id)));
+    ergebnis.bereiche = teile(ergebnis.vorauszahlungCent, allein.vorauszahlungCent);
+    ergebnis.hinweise.push(teilungshinweis(ergebnis.bereiche, "Kennzahl 83"));
+    if (ergebnis.positionen.some((p) => p.kennzahl === "39")) ergebnis.hinweise.push("Die abgezogene Sondervorauszahlung zählt hier ganz zum Betrieb. Das passt nur, wenn bei ihrer Zahlung „davonVermietung“: \"0,00\" steht.");
+  }
+  ergebnis.hinweise.push(...vermietungshinweis(buchhaltung));
   const beginn = buchhaltung.firma.gruendung;
   const ende = buchhaltung.firma.ende ?? null;
   if ((beginn !== null && zeitraum.bis < beginn) || (ende !== null && zeitraum.von > ende)) {

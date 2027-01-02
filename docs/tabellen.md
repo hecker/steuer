@@ -8,7 +8,7 @@ pnpm steuern euer ~/Steuerunterlagen/2026/buchungen-2026.json --tabelle ~/Steuer
 
 | Befehl | Was in der Datei steht |
 | --- | --- |
-| `euer` | EÜR mit Zeilen und Kennzahlen, Anschaffungen, wenn vorhanden |
+| `euer` | EÜR mit Zeilen und Kennzahlen, Anschaffungen, Autos und Arbeitszimmer, wenn vorhanden |
 | `ustva` | Voranmeldung, dazu die Buchungen je Kennzahl |
 | `gmbh`, `holding` | Bilanz, Gewinn und Verlust, Journal, Ausfüllhilfe |
 | `buecher` | Bilanz, Gewinn und Verlust, Saldenliste, Kontoblätter, Journal, Belege und Prüfungen, auch als Zwischenstand mit `--stand` |

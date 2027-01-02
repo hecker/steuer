@@ -17,6 +17,7 @@ import { type Fahrzeug, PRIVATKOSTEN } from "../fahrzeug/format.ts";
 import { leseFahrzeug } from "../fahrzeug/lesen.ts";
 import { ergaenzeVorsteuerAnteil } from "../fahrzeug/privatauto.ts";
 import { leseZeitraum, monateIm } from "../umsatzsteuer/zeitraum.ts";
+import { MIT_BEREICH, leseBereich } from "./bereich.ts";
 import { pruefeZusammenhang } from "./zusammenhang.ts";
 
 /** Abweichung zwischen Rechnungssteuer und nachgerechneter Steuer, die als Rundung durchgeht. */
@@ -538,9 +539,9 @@ function leseAbgang(l: Leser, g: GemischtesGeraet | null): Abgang | null {
   return abgang;
 }
 
-function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
+function leseBuchung(l: Leser, id: string, jahr: number, firma: Firma, roh: Record<string, unknown>): Buchung {
   const art = l.auswahl("art", ARTEN);
-  const basis = { id, text: l.text("text"), beleg: l.textOderNull("beleg"), notiz: l.textOderNull("notiz") };
+  const basis = { id, text: l.text("text"), beleg: l.textOderNull("beleg"), notiz: l.textOderNull("notiz"), bereich: leseBereich(l, roh, firma) };
 
   switch (art) {
     case "einnahme": {
@@ -579,7 +580,9 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
         l.melde("„fuer“ nennt den Zeitraum: z. B. 2026-03, 2026-Q1, 2026-jahr oder 2026-sondervorauszahlung.");
       }
       const richtung = l.auswahl("richtung", ["gezahlt", "erstattet"]);
-      return { ...basis, art, richtung, betrag: l.positiv("betrag"), zahlungsdatum: l.tag("zahlungsdatum"), fuer, lastschrift: l.jaNein("lastschrift", false) };
+      const davonVermietung = l.hat("davonVermietung") ? l.betrag("davonVermietung") : null;
+      if (davonVermietung !== null && !MIT_BEREICH.has(firma.rechtsform)) l.melde("„davonVermietung“ gibt es nur bei „einzelunternehmen“ und „freiberufler“, wenn Betrieb und private Vermietung in einer Datei stehen.");
+      return { ...basis, art, richtung, betrag: l.positiv("betrag"), davonVermietung, zahlungsdatum: l.tag("zahlungsdatum"), fuer, lastschrift: l.jaNein("lastschrift", false) };
     }
     case "privatentnahme":
     case "privateinlage":
@@ -628,7 +631,7 @@ export function leseBuchhaltung(json: string): Gelesen {
   if (firma.rechtsform === "vermieter" && typeof weitereTaetigkeit !== "boolean") {
     fehler.push("firma: „weitereTaetigkeit“ fehlt: Bist du noch in anderer Weise selbständig oder vermietest du noch etwas, das nicht in dieser Datei steht? true oder false. Bei gemeinsamem Eigentum zählt nur, was ihr zusammen macht. Bei normaler Umsatzsteuer kann die Miete einer fest vermieteten Wohnung als Einnahme mit „steuerfall“: \"steuerfrei-ohne-vorsteuer\" in diese Datei.");
   } else if (weitereTaetigkeit === true && firma.rechtsform === "vermieter") {
-    fehler.push("firma: „weitereTaetigkeit“: Für die Umsatzsteuer zählt alles zusammen, was du selbständig machst (§ 2 Abs. 1 UStG). Es gibt nur eine Voranmeldung und eine Grenze für Kleinunternehmer. Betrieb und private Vermietung in einer Meldung kann das Programm nicht. Bitte an eine Steuerberatung wenden.");
+    fehler.push("firma: „weitereTaetigkeit“: Für die Umsatzsteuer zählt alles zusammen, was du selbständig machst (§ 2 Abs. 1 UStG). Es gibt nur eine Voranmeldung und eine Grenze für Kleinunternehmer. Hast du allein einen Betrieb, nimm dessen Buchungsdatei, also „einzelunternehmen“ oder „freiberufler“, und trag die Buchungen der Wohnung dort mit „bereich“: \"vermietung\" ein. Vermietest du noch etwas, gehört es mit in diese Datei, danach gilt false. Alles andere wird nicht unterstützt.");
   }
   if (firma.rechtsform === "vermieter" && (fahrzeugeRoh !== undefined || listeRoh.some((b) => istObjekt(b) && (b["art"] === "homeoffice" || b["art"] === "kilometer")))) {
     fehler.push("Datei: „fahrzeuge“, „homeoffice“ und „kilometer“ gibt es bei „vermieter“ nicht. Die Buchungsdatei ist hier nur für die Umsatzsteuer. Fahrten zur Wohnung gehören in die Vermietungsdatei.");
@@ -660,7 +663,7 @@ export function leseBuchhaltung(json: string): Gelesen {
       // Von einer zerlegten Übernachtung meldet nur der erste Teil gemeinsame Fehler.
       const t = teil.roh === roh ? l : new Leser(teil.roh, `Buchung „${teil.id}“`, fehler);
       t.text("id");
-      buchungen.push(leseBuchung(t, teil.id, jahr));
+      buchungen.push(leseBuchung(t, teil.id, jahr, firma, teil.roh));
       t.unbekannteFelder();
     }
   });

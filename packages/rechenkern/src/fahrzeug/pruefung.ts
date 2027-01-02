@@ -1,3 +1,4 @@
+import { istVermietung } from "../buchungen/bereich.ts";
 import type { Anlage, Ausgabe, Buchhaltung } from "../buchungen/format.ts";
 import { abziehbareVorsteuer } from "../buchungen/gemischt.ts";
 import { jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
@@ -55,7 +56,7 @@ export function pruefeFahrzeuge(b: Buchhaltung, fehler: string[], hinweise: stri
   fehler.push(...wahl.fehler);
   hinweise.push(...wahl.hinweise);
   pruefeWegeZugleich(b, wahl.monate, fehler, hinweise);
-  const ohne = buchungen.filter((x) => x.art === "ausgabe" && x.kategorie === "fahrtkosten" && !x.fahrzeug);
+  const ohne = buchungen.filter((x) => x.art === "ausgabe" && x.kategorie === "fahrtkosten" && !x.fahrzeug && !istVermietung(x));
   if (betriebsfahrzeuge(b).length > 0 && ohne.length > 0) hinweise.push(`Gehören diese Fahrtkosten zu einem Auto des Betriebs, z. B. Tanken, Strom oder Werkstatt? Dann trag dort „fahrzeug“ ein: ${ohne.map((x) => `„${x.id}“`).join(", ")}. Bei Bahn, Flug und Taxi ist nichts zu tun.`);
   if (betriebsfahrzeuge(b).length > 0 && buchungen.some((x) => x.art === "kilometer")) hinweise.push("Die Buchung „kilometer“ gilt nur für Fahrten mit einem privaten Auto. Beim Auto des Betriebs zählen die echten Kosten.");
 }

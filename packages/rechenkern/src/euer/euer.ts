@@ -1,6 +1,7 @@
 import { entnahmesteuer, imBetrieb, verkaufspreis } from "../buchungen/abgang.ts";
 import { abziehbareVorsteuer, abzugProzent, summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
 import { fehlenderKaufstatus } from "../buchungen/kaufstatus.ts";
+import { hatVermietung, nurBetrieb, vermietungshinweis } from "../buchungen/bereich.ts";
 import { kosten } from "../buchungen/zusammenhang.ts";
 import type { AbgangArt, Anlage, AnlageGruppe, Ausgabe, Buchhaltung, Einnahme } from "../buchungen/format.ts";
 import { type Tag, jahrVon, monatsende, tagAlsText } from "../gemeinsam/datum.ts";
@@ -138,7 +139,8 @@ export const EUER_EINNAHMEN: ReadonlySet<string> = new Set(["einnahmenKleinunter
 /** Zeilen, die den Gewinn nicht ändern */
 export const EUER_NACHRICHTLICH: ReadonlySet<string> = new Set(["davonNichtSteuerbar", "bewirtungNichtAbziehbar", "arbeitszimmerNichtAbziehbar", "nichtAbziehbar", "entnahmen", "einlagen"]);
 
-export function berechneEuer(buchhaltung: Buchhaltung): Euer {
+export function berechneEuer(alles: Buchhaltung): Euer {
+  const buchhaltung = nurBetrieb(alles);
   const { jahr, firma, buchungen } = buchhaltung;
   if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") {
     throw new SteuernFehler("UG und GmbH müssen Bücher führen und eine Bilanz aufstellen. Eine EÜR ist für sie nicht möglich. Dafür gibt es den Befehl „gmbh“, für kleine Holdings den Befehl „holding“.");
@@ -358,7 +360,7 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
       case "umsatzsteuer": {
         const z = jahrDerUmsatzsteuer(b, firma, tage);
         if (z.hinweis) hinweise.push(z.hinweis);
-        if (z.jahr === jahr) buche(b.richtung === "gezahlt" ? "gezahlteUmsatzsteuer" : "erstatteteUmsatzsteuer", b.betrag, b.id);
+        if (z.jahr === jahr) buche((b.richtung === "gezahlt") === b.betrag > 0 ? "gezahlteUmsatzsteuer" : "erstatteteUmsatzsteuer", Math.abs(b.betrag), b.id);
         break;
       }
       case "privatentnahme":
@@ -441,6 +443,8 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
   hinweise.push(...euerHinweise(firma, privatauto));
   if (gemischteGeraete.length > 0) hinweise.push("Begründe den betrieblichen Anteil gemischt genutzter Geräte und hebe das auf, z. B. eine Aufzeichnung über typische Wochen.");
   if (stand("entnahmen") === 0 && stand("einlagen") === 0) hinweise.push(`Es sind keine Entnahmen und Einlagen gebucht. ${gbr ? "Auch eine GbR muss" : "Einzelunternehmen müssen"} sie in der Anlage EÜR angeben.`);
+  hinweise.push(...vermietungshinweis(alles));
+  if (hatVermietung(alles)) hinweise.push("Die Vermietung zählt hier nicht mit. Ging Geld der Gäste auf dein Geschäftskonto, ist es für den Betrieb eine Einlage. Hat das Geschäftskonto Kosten oder Umsatzsteuer der Vermietung bezahlt, ist es eine Entnahme. Beides steht hier nicht automatisch, es ändert den Gewinn nicht.");
   if (gbr) hinweise.push("Der Gewinn gehört den Beteiligten. Wie viel jedem zusteht und was in die Feststellungserklärung kommt, rechnet der Befehl „feststellung“.");
 
   return {
