@@ -12,6 +12,7 @@ import { EIN_PROZENT } from "../holding/format.ts";
 import { GEPLANTE_GESETZE, type Kuerzung } from "../immobilienvergleich/bausteine.ts";
 import { KUERZUNG_FRAGEN, type Kuerzungsfrage } from "../immobilienvergleich/format.ts";
 import { FEWO_VERGLEICH_NICHT_UNTERSTUETZT, FEWO_WEGE, type Ferienwohnungsvergleichsdatei, type Fewoweg } from "./format.ts";
+import { mitJahren } from "../gemeinsam/kippgrenze.ts";
 import { type Abschnitt, type Abstand, EINNAHMEN_FAKTOR, EINNAHMEN_SCHRITTE, mitEinnahmen, sucheBis, sucheNachEinnahmen, sucheNachJahren } from "./kippgrenze.ts";
 import { leseFerienwohnungsvergleich } from "./lesen.ts";
 import { ABZUEGE, type Abzug, type Grundlagen, type Wegergebnis, type Wegzahlen, gemeinsamerErtrag, ladeGrundlagen, rechneWeg, werte } from "./wege.ts";
@@ -53,6 +54,8 @@ export interface Ferienwohnungsvergleich {
   /** Was mit diesen Zahlen am meisten übrig lässt, und warum */
   ergebnis: string[];
   kippgrenzen: Kippgrenze[];
+  /** Wo ein Weg mehr übrig lässt als privat, kann ein dritter noch mehr übrig lassen. Leer: nirgends gefunden */
+  kippgrenzenDritte: string[];
   kuerzungAusgefallen: string[];
   annahmen: string[]; hinweise: string[];
   /** Was die Textausgabe weglässt: weitere Annahmen und Erklärungen */
@@ -222,6 +225,34 @@ function kippgrenze(d: Datei, weg: Fewoweg, kuerzung: Kuerzung, g: Grundlagen, n
   return { weg, name, ...gefunden, jahreGrenzen: jahre.filter(wechselt).map((a) => ({ ab: a.von, danach: vorn("dieser Weg", a) })), text: beschreibe(fund) };
 }
 
+/**
+ * Die Grenzen vergleichen nur mit privat. Liegt dort ein dritter Weg noch davor, sagt das ein Satz.
+ * Geprüft sind die angegebenen Zahlen, Anfang, Mitte und Ende jedes Abschnitts bei den Einnahmen und jede Dauer bei den Jahren, ohne erweiterte Kürzung.
+ */
+function dritteWege(d: Datei, grenzen: readonly Kippgrenze[], g: Grundlagen): string[] {
+  const gemerkt = new Map<string, { weg: Fewoweg; plus: Cent }[]>();
+  const alle = (x: Datei): { weg: Fewoweg; plus: Cent }[] => {
+    const schluessel = `${x.einnahmen.gaeste} ${x.jahre}`;
+    const werte = gemerkt.get(schluessel) ?? (Object.keys(FEWO_WEGE) as Fewoweg[]).flatMap((weg) => { const z = rechneWeg(x, weg, "keine", g).zahlen; return z ? [{ weg, plus: z.plusCent }] : []; });
+    gemerkt.set(schluessel, werte);
+    return werte;
+  };
+  return grenzen.filter((k) => !k.name.endsWith(MIT_KUERZUNG)).flatMap((k) => {
+    const stellen = [
+      d, ...k.einnahmen.filter((a) => a.mehrAls === 1).flatMap((a) => [a.von, Math.round((a.von + a.bis) / 200) * 100, a.bis].map((x) => mitEinnahmen(d, x))),
+      ...k.jahre.filter((a) => a.mehrAls === 1).flatMap((a) => Array.from({ length: a.bis - a.von + 1 }, (_, i) => mitJahren(d, a.von + i))),
+    ].map(alle).filter((w) => (w.find((x) => x.weg === k.weg)?.plus ?? -Infinity) > (w.find((x) => x.weg === "privat")?.plus ?? Infinity));
+    const davor = (weg: Fewoweg): number => stellen.filter((w) => (w.find((x) => x.weg === weg)?.plus ?? -Infinity) > w.find((x) => x.weg === k.weg)!.plus).length;
+    const andere = (Object.keys(FEWO_WEGE) as Fewoweg[]).filter((weg) => weg !== k.weg && davor(weg) > 0);
+    if (andere.length === 0) return [];
+    const teile = ([["überall, wo geprüft,", true], ["zum Teil", false]] as const).flatMap(([wo, immer]) => {
+      const namen = andere.filter((weg) => (davor(weg) === stellen.length) === immer).map((weg) => FEWO_WEGE[weg]);
+      return namen.length > 0 ? [`${wo} ${namen.join(" oder ")}`] : [];
+    });
+    return [`Wo ${k.name} mehr übrig lässt als privat, lässt ${teile.join(" und ")} noch mehr übrig.`];
+  });
+}
+
 const fristText = (ab: Tag): string => `Privat und in der GbR ist ein Verkauf sicher steuerfrei, wenn der Verkaufsvertrag ab dem ${tagAlsText(ab)} geschlossen wird.`;
 
 const antraege = (wege: readonly Fewovergleichsweg[]): Wegzahlen["antrag"] => wege.find((w) => w.zahlen && (w.weg === "ug" || w.weg === "gmbh"))?.zahlen?.antrag ?? [];
@@ -305,7 +336,7 @@ export function berechneFerienwohnungsvergleich(inhalt: string): Ferienwohnungsv
   const nurSonst: Record<string, boolean> = { kuerzungFerienwohnung: !d.gewerbe, angemesseneMiete: d.eigeneMiete !== null, ermaessigungHoechstbetrag: d.gewerbe !== null, fristWochenende: !d.gewerbe, verlustjahrKuerzung: ausfall.length === 0 };
   return {
     art: "ferienwohnungsvergleich", name: d.name, von: d.startjahr, bis: d.startjahr + d.jahre - 1, ausgangslage: d.lage.art, einordnung: d.gewerbe ? "gewerbe" : "vermietung",
-    startwertCent: startwert, verkaufspreisCent: preis, gemeinsamerErtragCent: ertrag, wege, ergebnis: ergebnisText(d, wege, g), kippgrenzen: paare, kuerzungAusgefallen: ausfall,
+    startwertCent: startwert, verkaufspreisCent: preis, gemeinsamerErtragCent: ertrag, wege, ergebnis: ergebnisText(d, wege, g), kippgrenzen: paare, kippgrenzenDritte: dritteWege(d, paare, g), kuerzungAusgefallen: ausfall,
     annahmen: [
       `Die Rechnung beginnt am 01.01.${d.startjahr} und endet mit dem Verkauf Ende ${d.startjahr + d.jahre - 1}. Dann wird der Kredit zurückgezahlt und alles Geld ausgezahlt. Verkauft wird für ${alsText(preis)}. Das ist ${d.lage.art === "kauf" ? "der Kaufpreis" : "der heutige Wert"} mit deiner Annahme, wie er sich jedes Jahr ändert, auf jedem Weg gleich.`,
       "Reicht das Geld nicht, legt ihr es nach. Was übrig bleibt, liegt ohne Zinsen auf dem Konto. „Plus“ zieht alles ab, was ihr eingezahlt oder sonst dafür gezahlt habt.",

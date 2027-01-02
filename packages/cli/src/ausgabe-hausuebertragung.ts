@@ -29,6 +29,7 @@ export function hausuebertragungText(h: Hausuebertragungsvergleich): string {
       ["Zusammen, höchstens", ...betraege((w) => w.sofortCent)],
     ], rechts),
     "„Höchstens“ nimmt die höheren Beträge, wenn das Kind beschenkt ist. Ist es die Firma selbst, ist das nicht enthalten und kann mehr sein, siehe „Offen“.",
+    ...(h.wege.some((w) => w.schenkungsteuer.vonCent !== w.schenkungsteuer.bisCent) ? ["Die Spanne bei der Schenkungsteuer kommt daher, dass erst das Finanzamt festlegt, wie viel mehr die Firma wert ist."] : []),
     `Einkommensteuer: ${h.verkaufsfrist.grund}${h.verkaufsfrist.steuerpflichtig ? " Ein so großer Gewinn kann den Steuersatz erhöhen, dann wird es mehr." : ""}`,
     "", ...tabelle([`Steuer auf die Miete im Jahr ${jahr}`, ...kopf], [
       ["Gewinn nach Abschreibung", ...betraege((w) => w.jahr.gewinnCent)],
