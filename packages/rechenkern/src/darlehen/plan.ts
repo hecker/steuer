@@ -8,6 +8,9 @@ import { type Darlehensdatei, RHYTHMUS_MONATE } from "./format.ts";
 type Zinsregeln = Pick<Darlehensdatei, "zinsmethode" | "letzterTagZaehlt"> & { zinssatz: Prozent };
 export type Auszahlungsplan = Zinsregeln & Pick<Darlehensdatei, "auszahlungen" | "rueckzahlung">;
 
+/** Zeiten ohne Zinsen, beide Tage eingeschlossen. `bis` null: bis auf Weiteres */
+export interface Pause { von: Tag; bis: Tag | null }
+
 /** So viele Zahlungen rechnet das Programm höchstens. Monatlich sind das 50 Jahre. */
 const MAX_ZAHLUNGEN = 600;
 
@@ -23,8 +26,12 @@ export class Zinslauf {
   private produkt = 0n;
   private fertig: Cent = 0;
 
-  constructor(regeln: Zinsregeln, beginn: Tag) {
+  private readonly pausen: readonly Pause[];
+
+  /** Die Pausen dürfen sich nicht überschneiden. */
+  constructor(regeln: Zinsregeln, beginn: Tag, pausen: readonly Pause[] = []) {
     this.regeln = regeln;
+    this.pausen = pausen;
     this.stand = vortag(beginn);
     this.nenner = BigInt(100 * EIN_PROZENT) * BigInt(regeln.zinsmethode === "act/365" ? 365 : 360);
   }
@@ -38,7 +45,7 @@ export class Zinslauf {
       this.produkt = 0n;
       this.stand = tag(jahrVon(silvester) + 1, 1, 1);
       // Der 1. Januar selbst zählt mit: ein Tag nach dem 31. Dezember
-      this.produkt += BigInt(this.kapital) * BigInt(tageszahl(this.stand, this.regeln.zinsmethode) - tageszahl(silvester, this.regeln.zinsmethode));
+      this.produkt += BigInt(this.kapital) * BigInt(this.tage(silvester, this.stand));
     }
     this.vor(bis);
     return this.fertig + this.gerundet();
@@ -52,8 +59,18 @@ export class Zinslauf {
 
   private vor(bis: Tag): void {
     if (bis <= this.stand) return;
-    this.produkt += BigInt(this.kapital) * BigInt(tageszahl(bis, this.regeln.zinsmethode) - tageszahl(this.stand, this.regeln.zinsmethode));
+    this.produkt += BigInt(this.kapital) * BigInt(this.tage(this.stand, bis));
     this.stand = bis;
+  }
+
+  /** Zinstage nach `nach` bis einschließlich `bis`, ohne die Pausen */
+  private tage(nach: Tag, bis: Tag): number {
+    const zahl = (a: Tag, b: Tag): number => tageszahl(b, this.regeln.zinsmethode) - tageszahl(a, this.regeln.zinsmethode);
+    return this.pausen.reduce((summe, p) => {
+      const ab = vortag(p.von) > nach ? vortag(p.von) : nach;
+      const letzter = p.bis !== null && p.bis < bis ? p.bis : bis;
+      return ab < letzter ? summe - zahl(ab, letzter) : summe;
+    }, zahl(nach, bis));
   }
 
   private gerundet(): Cent {

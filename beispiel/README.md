@@ -609,6 +609,7 @@ Die geerbte Wohnung kaufte die Großmutter am 02.10.2017. Die zehn Jahre enden a
 - Ohne Gewinn: Die Anteile kosten 50.000 + 4.500 + 625 = **55.125 €**
 - Als Tausch: Die Anteile sind 68.750 € wert, Gewinn 68.750 − 55.125 = **13.625 €**
 - Nach beiden Ansichten sind die 4.500 € Zinsen Kapitalertrag 2026
+- Die Firma: 55.125 € werden Eigenkapital, davon 625 € Stammkapital und 55.125 − 625 = **54.500 €** Kapitalrücklage
 
 **Wandeldarlehen verkauft 2026:** 26.500 − 500 Kosten − 20.000 = **6.000 €** Gewinn.
 

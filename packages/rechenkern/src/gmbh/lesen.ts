@@ -8,7 +8,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser, leseGeldstaende, leseGesellschaftsangaben, leseNebenleistung } from "../holding/lesen.ts";
 import { NICHT_EINGEFORDERT, NUR_NEGATIV, leseEinlagen, pruefeVertrag } from "../holding/einlagen.ts";
 import { anfangswerte, leseGruendung } from "../holding/gruendung.ts";
-import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN, type Darlehensverzicht, type GmbhDarlehen } from "./format.ts";
+import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN, type Darlehensverzicht, type Darlehenswandlung, type GmbhDarlehen } from "./format.ts";
 import { GMBH_KONTEN, SALDENKONTEN } from "./konten.ts";
 import { leseVerlustbescheid } from "../verluste/bescheid.ts";
 
@@ -73,6 +73,24 @@ export function leseVerzicht(l: HoldingLeser, jahr: number | null, zinsen = fals
   return v;
 }
 
+function leseWandlung(l: HoldingLeser, jahr: number): Darlehenswandlung {
+  const w = {
+    eintragung: l.tag("eintragung"), stammkapital: l.groesserNull("stammkapital"), darlehen: 0, zinsen: l.positiv("zinsen"),
+    zuzahlung: l.hat("zuzahlung") && l.roh("zuzahlung") !== null ? ((z) => {
+      const x = { datum: z.tag("datum"), betrag: z.groesserNull("betrag") };
+      z.unbekannteFelder();
+      return x;
+    })(l.abschnitt("zuzahlung")) : null,
+    beleg: l.textOderNull("beleg"),
+  };
+  if (jahrVon(w.eintragung) !== jahr) l.melde(`„eintragung“ liegt nicht in ${jahr}. Erst mit der Eintragung im Handelsregister wird aus dem Darlehen Stammkapital (§ 54 Abs. 3 GmbHG). Liegt zwischen Beschluss und Eintragung ein Jahreswechsel, wird das nicht unterstützt.`);
+  if (w.zuzahlung && (jahrVon(w.zuzahlung.datum) !== jahr || w.zuzahlung.datum > w.eintragung)) l.melde(`„zuzahlung“ muss in ${jahr} und vor der Eintragung gezahlt sein. Alles andere wird nicht unterstützt.`);
+  if (w.stammkapital % 100 !== 0) l.melde("„stammkapital“ muss auf volle Euro lauten (§ 5 Abs. 2 GmbHG).");
+  l.nur("vollWerthaltig", true, "Das Darlehen und die Zinsen waren nicht voll werthaltig. Dann ist ein Teil Gewinn, und der Nennbetrag der Anteile ist vielleicht nicht gedeckt. Das wird nicht unterstützt.");
+  l.unbekannteFelder();
+  return w;
+}
+
 function leseGmbhDarlehen(l: HoldingLeser, jahr: number, laufend: boolean): GmbhDarlehen {
   const art = l.auswahl("art", GMBH_DARLEHEN);
   const vorjahr = l.positiv("vorjahr");
@@ -83,6 +101,10 @@ function leseGmbhDarlehen(l: HoldingLeser, jahr: number, laufend: boolean): Gmbh
   }).sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0)) : null;
   const verzicht = art === "gesellschafter" && l.hat("verzicht") ? leseVerzicht(l.abschnitt("verzicht"), jahr) : null;
   const zinsverzicht = art === "gesellschafter" && l.hat("zinsverzicht") ? leseVerzicht(l.abschnitt("zinsverzicht"), jahr, true) : null;
+  const wandlung = (art === "gesellschafter" || art === "wandeldarlehen") && l.hat("wandlung") ? leseWandlung(l.abschnitt("wandlung"), jahr) : null;
+  if (wandlung !== null && bewegungen === null) l.melde("Mit „wandlung“ braucht das Darlehen auch „bewegungen“: jede Auszahlung und Tilgung mit Tag, ohne Zahlung [].");
+  if (wandlung !== null && (verzicht !== null || zinsverzicht !== null)) l.melde("„wandlung“ und ein Verzicht beim selben Darlehen werden nicht unterstützt.");
+  if (wandlung !== null && bewegungen?.some((b) => b.datum > wandlung.eintragung)) l.melde("„bewegungen“: Nach der Umwandlung kann es keine Auszahlung oder Tilgung mehr geben.");
   if (verzicht !== null && bewegungen === null) l.melde("Mit „verzicht“ braucht das Darlehen auch „bewegungen“: jede Auszahlung und Tilgung mit Tag, ohne Zahlung [].");
   let stand = vorjahr;
   let erlassen = verzicht === null;
@@ -100,10 +122,17 @@ function leseGmbhDarlehen(l: HoldingLeser, jahr: number, laufend: boolean): Gmbh
   // Im laufenden Jahr ergibt sich der Stand aus den Zahlungen.
   const fehlt = laufend && !l.hat("jahresende");
   if (fehlt && bewegungen === null) l.melde("Im laufenden Jahr fehlt „jahresende“. Dann trag jede Auszahlung und Tilgung unter „bewegungen“ ein, ohne Zahlung [].");
-  const jahresende = fehlt ? Math.max(stand, 0) : l.positiv("jahresende");
+  if (wandlung !== null) {
+    wandlung.darlehen = Math.max(stand, 0);
+    if (stand <= 0) l.melde("„wandlung“: Am Tag der Eintragung war von dem Darlehen nichts mehr offen.");
+    else if (wandlung.darlehen + wandlung.zinsen + (wandlung.zuzahlung?.betrag ?? 0) < wandlung.stammkapital) l.melde("„wandlung“: Darlehen, Zinsen und Zuzahlung sind zusammen kleiner als das neue Stammkapital. Anteile unter dem Nennbetrag gibt es nicht.");
+    if (!fehlt && l.positiv("jahresende") !== 0) l.melde("Mit „wandlung“ ist „jahresende“ 0,00. Wird nur ein Teil des Darlehens zu Anteilen, wird das nicht unterstützt.");
+    stand = 0;
+  }
+  const jahresende = fehlt || wandlung !== null ? Math.max(stand, 0) : l.positiv("jahresende");
   if (bewegungen !== null && stand >= 0 && stand !== jahresende) l.melde(`„vorjahr“${verzicht ? ", „bewegungen“ und „verzicht“" : " und „bewegungen“"} ergeben ${alsText(stand)}, „jahresende“ ist ${alsText(jahresende)}.`);
   const zinsen = art === "gesellschafter" && l.hat("zinsen") ? l.positiv("zinsen") : null;
-  return { name: l.text("name"), art, vorjahr, jahresende, bewegungen, beleg: l.textOderNull("beleg"), zinsen, ueber25Prozent: zinsen !== null && zinsen > 0 && l.antwort("ueber25Prozent"), verzicht, zinsverzicht };
+  return { name: l.text("name"), art, vorjahr, jahresende, bewegungen, beleg: l.textOderNull("beleg"), zinsen, ueber25Prozent: zinsen !== null && zinsen > 0 && l.antwort("ueber25Prozent"), verzicht, zinsverzicht, wandlung };
 }
 
 /** Liest und prüft die Abschlussdatei. Bei jedem Fehler wird abgebrochen. `laufend`: Die Werte zum 31.12. dürfen noch fehlen. `eroeffnung`: nur für die Eröffnungsbilanz, auch offene Einlagen zum 31.12. zählen nicht. */

@@ -419,7 +419,9 @@
 **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer**
 
 - Gründungsjahr mit Sacheinlage, mit einem Firmenwagen vor dem Beginn der Gewerbesteuer, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag
-- Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen und Immobilien
+- Auflösung, freiwillige Einlagen, Beteiligungen und Immobilien
+- Erhöhung des Stammkapitals, außer wenn ein voll werthaltiges Darlehen ganz zu Anteilen wird, auch mit Zinsen und Zuzahlung
+- SAFE in der Bilanz der Gesellschaft, die das Geld bekommen hat
 - Fahrzeuge, außer Autos, die eine angestellte Person laut Vertrag privat fahren darf (Firmenwagen)
 - Mietkauf von Autos, Leasing mit fest vereinbartem Kauf oder Verlängerung und eine Sonderzahlung beim Leasing, die erst in einem späteren Jahr als dem Beginn bezahlt ist
 - Ausschüttungen, die nicht im selben Jahr beschlossen, ausgezahlt und versteuert wurden, Vorabausschüttungen und Auszahlungen aus Rücklagen
@@ -442,7 +444,7 @@
 - Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.
 - In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.
 - In diesem Jahr gab es eine Ausschüttung, die nicht in „ausschuettungen“ passt: am 31.12. beschlossen, aber noch nicht ausgezahlt, in einem früheren Jahr beschlossen, Gewinn des laufenden Jahres (Vorabausschüttung), Geld aus Rücklagen, Sachwerte oder nicht nach Anteilen verteilt.
-- In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. Auch nicht gemeint ist ein Verzicht, der beim Darlehen unter „verzicht“ steht.
+- In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. Auch nicht gemeint ist ein Verzicht, der beim Darlehen unter „verzicht“ steht, und ein Darlehen, das ganz zu Anteilen wurde und dort unter „wandlung“ steht. Gemeint ist aber jeder SAFE: Ob er Schuld oder Eigenkapital ist, hängt vom Vertrag ab.
 - Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.
 - Die Gesellschaft besitzt ein Grundstück oder Gebäude.
 - Die Gesellschaft hat ein Fahrzeug gekauft oder geleast, das nicht als Firmenwagen in der Buchungsdatei steht, auch ein Fahrrad. Oder sie darf oder muss ein geleastes Auto laut Vertrag zu einem festen Preis kaufen oder weiter leasen, auch beim Mietkauf.
@@ -1313,8 +1315,8 @@
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
 - Es gibt einen Rangrücktritt, und der Befehl „darlehenskrise“ sagt nicht, dass die Schuld in der Steuerbilanz bleibt. Der Wortlaut entscheidet: Muss die Gesellschaft nur aus künftigen Gewinnen oder Einnahmen zurückzahlen, verschwindet die Schuld aus der Steuerbilanz und erhöht den Gewinn (§ 5 Abs. 2a EStG, BMF-Schreiben vom 08.09.2006).
-- Jemand verzichtet auf Zinsen oder auf ein Darlehen, auch nur teilweise oder vorübergehend. Nicht gemeint ist ein Gesellschafter, der auf das Darlehen an seine GmbH oder UG verzichtet: Das rechnet der Befehl „darlehenskrise“, und der Eintrag daraus steht hier unter „verzicht“. Den Verzicht auf Zinsen an eine GmbH oder UG rechnet „darlehenskrise“ auch, hier geht er nicht. In der Familie kann es eine Schenkung sein.
-- Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen. Den Ausfall eines Darlehens an eine GmbH oder UG rechnet der Befehl „darlehenskrise“.
+- Jemand verzichtet auf Zinsen oder auf ein Darlehen, auch nur teilweise oder vorübergehend. Nicht gemeint ist ein Gesellschafter, der auf das Darlehen an seine GmbH oder UG oder auf Zinsen dafür verzichtet: Das rechnet zuerst der Befehl „darlehenskrise“. Den Eintrag daraus trägst du hier unter „verzicht“, „zinsverzicht“ oder „zinspause“ ein. In der Familie kann es eine Schenkung sein.
+- Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen. Nicht gemeint ist ein Darlehen an eine GmbH oder UG, wenn „darlehenskrise“ den Verzicht oder den endgültigen Ausfall rechnet und der Eintrag daraus hier steht, z. B. unter „ausfall“.
 - Der Vertrag wurde nach der ersten Auszahlung geändert, z. B. Zins, Rate oder Laufzeit, oder Zahlungen wurden gestundet.
 - Es gibt gar keine Vereinbarung, das Geld läuft nur über ein Verrechnungskonto.
 - Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE. Was Wandeldarlehen und SAFE für den Geldgeber bedeuten, rechnet der Befehl „wandeldarlehen“.
@@ -1338,7 +1340,7 @@
 - Ob die Gesellschaft zahlungsunfähig oder überschuldet ist
 - Was das Darlehen noch wert ist. Diesen Wert gibst du an, mit Nachweis
 - Ob ein Verzicht, Rangrücktritt oder Besserungsschein wirksam ist, und der Text dafür
-- Wandeldarlehen und SAFE aus Sicht der Gesellschaft. Die Sicht des Geldgebers rechnet der Befehl „wandeldarlehen“
+- Wandeldarlehen und SAFE. Dafür gibt es den Befehl „wandeldarlehen“. Die Umwandlung im Abschluss der Gesellschaft rechnet der Befehl „gmbh“
 - Anfechtung von Rückzahlungen nach der Insolvenzordnung
 - Kirchensteuer und die Steuer des Geldgebers auf diese Beträge
 - Die Zeilen in der Steuererklärung des Geldgebers
@@ -1367,7 +1369,7 @@
 - Ob bei der Umwandlung ein Gewinn entsteht. Das ist nicht amtlich geklärt, das Programm zeigt beide Ansichten
 - Was ein SAFE steuerlich ist. Auch das ist nicht amtlich geklärt
 - Was die neuen Anteile wert sind. Diesen Wert gibst du an, mit Nachweis
-- Die Gesellschaft, die das Geld bekommen hat: Kapitalerhöhung, Kapitalrücklage und Zinsen in ihrem Abschluss
+- Die Gesellschaft, die das Geld bekommen hat, bei einem SAFE, bei einer Umwandlung nur zum Teil oder wenn sie Darlehen und Zinsen nicht mehr voll hätte zahlen können. Sonst nennt das Programm den Eintrag für ihren Abschluss, den rechnet der Befehl „gmbh“
 - Rückzahlung, Verzicht und Abschreibung eines Wandeldarlehens oder SAFE
 - Kirchensteuer und die Steuer des Geldgebers auf diese Beträge
 - Die Zeilen in der Steuererklärung des Geldgebers

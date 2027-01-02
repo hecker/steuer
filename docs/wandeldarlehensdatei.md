@@ -53,6 +53,7 @@ Immer `name` und `art`:
 | `wertDerAnteile` | was die neuen Anteile an diesem Tag wert waren, z. B. Zahl der Anteile mal Preis je Anteil in derselben Finanzierungsrunde. `null`, wenn du es nicht weißt. Dann hat die zweite Ansicht keinen Betrag |
 | `nachweis` | woher der Wert kommt, sonst `null` |
 | `mitAbschlag` | `true`, wenn du wegen Abschlag oder Höchstbewertung mehr Anteile bekommen hast als neue Geldgeber für dasselbe Geld |
+| `firma` | freiwillig, nur beim Wandeldarlehen: für den Abschluss der Firma, die das Geld bekommen hat. `neuesStammkapital`: Nennbetrag der neuen Anteile laut Notarvertrag. `zuzahlungAm`: Tag, an dem die Zuzahlung bei der Firma ankam, nur mit Zuzahlung. `datum` ist dann der Tag der Eintragung im Handelsregister |
 
 ### `verkauf`
 
@@ -77,7 +78,9 @@ Immer `name` und `art`:
 
 Am Ende nennt das Programm die Einträge für `vorgaenge` in der [Holdingdatei](holdingdatei.md). Geht das nicht, steht der Grund da. Bei der Umwandlung rechnet der Abschluss nur ohne Gewinn und nennt dazu den Gewinn nach der Ansicht „Tausch“.
 
-Den Abschluss der Firma, die das Geld bekommen hat, macht das Programm mit einer Umwandlung nicht.
+## Jahresabschluss der Firma
+
+Steht `firma` in der Datei, nennt das Programm neues Stammkapital und Kapitalrücklage und dazu den Abschnitt [`wandlung`](abschlussdatei.md#wandlung) für ihre Abschlussdatei. Den Abschluss rechnet der Befehl `gmbh`. Bei einem SAFE, einer Umwandlung nur zum Teil oder wenn die Firma Darlehen und Zinsen nicht mehr voll hätte zahlen können, geht das nicht.
 
 <!-- fragen:anfang -->
 

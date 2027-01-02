@@ -472,3 +472,97 @@ test("Verzicht in der Darlehensdatei: was nicht passt, bricht ab", () => {
   bricht(firma("von-gesellschaft", { zahlungen: [], verzicht: verzicht("2026-06-30", "50000,00") }), /nur, wenn ein Gesellschafter/);
   bricht(familie({ zahlungen: [], verzicht: verzicht("2026-06-30", "12000,00") }), /nur, wenn ein Gesellschafter/);
 });
+
+const zinsverzicht = (datum: string, betrag: string, werthaltig: string): Datei => ({ datum, betrag, werthaltig, ...(werthaltig === "0,00" ? {} : { kapitalruecklage: true }) });
+
+test("Verzicht auf entstandene Zinsen: nur der werthaltige Teil gilt als gezahlt", () => {
+  // 50.000 × 4 % = 2.000 im Jahr. 1.000 bis 30.06. erlassen, davon 400 werthaltig. 1.000 am Jahresende gezahlt.
+  const d = firma("an-gesellschaft", { zahlungen: [{ datum: "2026-12-31", zinsen: "1000,00", tilgung: "0,00" }], zinsverzicht: zinsverzicht("2026-06-30", "1000,00", "400,00") }, "50");
+  const e = rechne(d);
+  const j = e.jahreswerte;
+  assert.deepEqual([j.zinsenEntstandenCent, j.zinsenGezahltCent, j.zinsenErlassenCent, j.zinsenOffenEndeCent, j.kapitalEndeCent], [200_000, 100_000, 100_000, 0, 5_000_000]);
+  assert.equal(e.steuer.zinsenCent, 140_000);
+  assert.deepEqual(e.rueckstaende, []);
+  assert.deepEqual(e.abschlussdatei?.darlehen["zinsverzicht"], zinsverzicht("2026-06-30", "1000,00", "400,00"));
+  // Auch die erlassenen Zinsen stehen in der Buchungsdatei ohne Zahlungstag.
+  assert.deepEqual([e.abschlussdatei?.zinsaufwandCent, e.abschlussdatei?.davonOffenCent], [200_000, 100_000]);
+  const folge = rechne({ ...d, zahlungen: [...d["zahlungen"], { datum: "2027-06-01", zinsen: "500,00", tilgung: "0,00" }] }, 2027);
+  assert.deepEqual([folge.jahreswerte.zinsenOffenAnfangCent, folge.jahreswerte.zinsenErlassenCent, folge.steuer.zinsenCent, folge.abschlussdatei?.darlehen["zinsverzicht"]], [0, 0, 50_000, undefined]);
+});
+
+test("Verzicht auf Zinsen: mehr als entstanden und offen bricht ab", () => {
+  const mit = (z: Datei, rest: Datei = {}): Datei => firma("an-gesellschaft", { zahlungen: [], zinsverzicht: z, ...rest });
+  bricht(mit(zinsverzicht("2026-06-30", "1000,01", "0,00")), /nur 1\.000,00 € Zinsen entstanden und offen/);
+  bricht(mit(zinsverzicht("2026-06-30", "1000,00", "0,00"), { zahlungen: [{ datum: "2026-06-30", zinsen: "300,00", tilgung: "0,00" }] }), /nur 700,00 €/);
+  bricht(mit(zinsverzicht("2027-06-16", "1000,00", "0,00")), /Zukunft/);
+  bricht(mit(zinsverzicht("2026-06-30", "1000,00", "0,00"), { zinssatz: "0", rueckzahlung: { art: "endfaellig", rhythmus: "ende", ende: "2030-12-31" } }), /keine Zinsen/);
+  bricht(mit(zinsverzicht("2026-06-30", "1000,00", "0,00"), { gesellschaft: { person: "nahestehende-person", anteil: "100", geschaeftsfuehrer: false }, beherrschung: "nein" }), /nur, wenn ein Gesellschafter/);
+  bricht(familie({ zahlungen: [], zinsverzicht: zinsverzicht("2026-06-30", "10,00", "0,00") }), /nur, wenn ein Gesellschafter/);
+});
+
+test("Verzicht auf schon fällige Zinsen bei mehr als 50 %: ohne Antwort kein Betrag, bei zahlungsfähiger Firma Abbruch", () => {
+  // Fällig am 31.12.2026: 2.000 €, nie gezahlt, am 31.03.2027 erlassen, 300 € werthaltig
+  const mit = (zahlungsfaehig?: string): Datei => firma("an-gesellschaft", { zahlungen: [], zinsverzicht: zinsverzicht("2027-03-31", "2000,00", "300,00"), gesellschaft: { person: "gesellschafter", anteil: "60", geschaeftsfuehrer: false, zahlungsfaehig } });
+  assert.equal(rechne(mit(), 2027).steuer.zinsenCent, null);
+  assert.equal(rechne(mit("nein"), 2027).steuer.zinsenCent, 30_000);
+  bricht(mit("ja"), /schon fällig und damit schon versteuert/, 2027);
+  // Im Jahr der Fälligkeit zählen die vollen 2.000 €.
+  assert.equal(rechne(mit("ja"), 2026).steuer.zinsenCent, 200_000);
+  assert.equal(rechne(mit("nein"), 2026).steuer.zinsenCent, 0);
+  // Vor dem ersten Zahlungstag war nichts fällig: kein Problem.
+  const vorher = firma("an-gesellschaft", { zahlungen: [], zinsverzicht: zinsverzicht("2026-06-30", "1000,00", "300,00") });
+  assert.equal(rechne(vorher, 2026, "2026-12-30").steuer.zinsenCent, 30_000);
+});
+
+test("Ganzer Verzicht auf Darlehen und Zinsen am selben Tag: nichts bleibt offen", () => {
+  const e = rechne(firma("an-gesellschaft", { zahlungen: [], verzicht: verzicht("2026-06-30", "50000,00"), zinsverzicht: zinsverzicht("2026-06-30", "1000,00", "100,00") }));
+  assert.deepEqual([e.jahreswerte.kapitalEndeCent, e.jahreswerte.zinsenOffenEndeCent, e.steuer.zinsenCent], [0, 0, 10_000]);
+  assert.deepEqual(e.rueckstaende, []);
+});
+
+test("Verzicht auf künftige Zinsen: In der Pause entstehen keine", () => {
+  const mit = (p: Datei, rest: Datei = {}): Datei => firma("an-gesellschaft", { zahlungen: [], zinspause: { datum: "2026-06-30", ...p }, ...rest });
+  // Je Quartal 500 €
+  const e = rechne(mit({ von: "2026-07-01", bis: "2026-09-30" }));
+  assert.deepEqual([e.jahreswerte.zinsenEntstandenCent, e.abschlussdatei?.zinsaufwandCent, e.abschlussdatei?.darlehen["zinsen"]], [150_000, 150_000, "1500,00"]);
+  // Der Plan zeigt je Jahr dasselbe wie der Tilgungsplan, ohne Zinspause.
+  assert.equal(e.planjahre.reduce((s, j) => s + j.zinsenEntstandenCent, 0), e.plan.zinsenCent);
+  const ohneEnde = mit({ von: "2026-07-01", bis: null });
+  assert.deepEqual([rechne(ohneEnde).jahreswerte.zinsenEntstandenCent, rechne(ohneEnde, 2027).jahreswerte.zinsenEntstandenCent], [100_000, 0]);
+  // Über den Jahreswechsel: 2026 fehlen drei Monate, 2027 auch
+  const wechsel = mit({ von: "2026-10-01", bis: "2027-03-31" });
+  assert.deepEqual([rechne(wechsel).jahreswerte.zinsenEntstandenCent, rechne(wechsel, 2027).jahreswerte.zinsenEntstandenCent], [150_000, 150_000]);
+  // Echte Tage: 50.000 × 4 % × (365 − 92) / 365 = 1.495,89
+  assert.equal(rechne(mit({ von: "2026-07-01", bis: "2026-09-30" }, { zinsmethode: "act/365" })).jahreswerte.zinsenEntstandenCent, 149_589);
+  bricht(mit({ von: "2026-06-29", bis: null }), /„von“ liegt vor „datum“/);
+  bricht(mit({ von: "2026-07-01", bis: "2026-06-30" }), /„bis“ liegt vor „von“/);
+  bricht(mit({ von: "2026-07-01" }), /„bis“ fehlt/);
+  bricht(mit({ von: "2026-07-01", bis: null }, { rueckzahlung: { art: "gleiche-rate", rhythmus: "jahr", ersteZahlung: "2026-12-31", ende: "2030-12-31" } }), /gleichen Raten/);
+});
+
+const ausfall = (rest: Datei = {}): Datei => ({ datum: "2026-06-30", grund: "masseunzulaenglich", betrag: "50000,00", paragraf17: "10000,00", paragraf20: "40000,00", zaehltNicht: "0,00", ...rest });
+
+test("Ausfall: Zinsen enden, der Verlust steht im Jahr des Ausfalls, der Jahresabschluss bekommt nichts", () => {
+  const d = firma("an-gesellschaft", { zahlungen: [], ausfall: ausfall() }, "50");
+  const e = rechne(d);
+  assert.deepEqual([e.jahreswerte.zinsenEntstandenCent, e.jahreswerte.kapitalEndeCent, e.jahreswerte.zinsenOffenEndeCent, e.steuer.zinsenCent], [100_000, 0, 100_000, 0]);
+  assert.deepEqual([e.ausfall?.paragraf17, e.ausfall?.paragraf20, e.abschlussdatei, e.holdingdatei], [1_000_000, 4_000_000, null, null]);
+  assert.match(e.ausfall!.text, /In welchem Jahr sie zählen, musst du klären/);
+  assert.match(e.hinweise.join(" "), /1\.000,00 € Zinsen sind offen geblieben.*kein Verlust/);
+  assert.deepEqual(e.rueckstaende, []);
+  // Ein Jahr später steht der Verlust nicht noch einmal da.
+  assert.deepEqual([rechne(d, 2027).ausfall, rechne(d, 2027).jahreswerte.zinsenEntstandenCent], [null, 0]);
+  // 20.000 € sind vorher zurückgezahlt, 5.000 € kommen vielleicht noch: 50.000 × 4 % / 4 + 30.000 × 4 % / 4 = 800
+  const teil = rechne(firma("an-gesellschaft", { zahlungen: [{ datum: "2026-03-31", zinsen: "500,00", tilgung: "20000,00" }], ausfall: ausfall({ betrag: "25000,00", paragraf17: "0,00", paragraf20: "25000,00" }) }, "50"));
+  assert.deepEqual([teil.jahreswerte.zinsenEntstandenCent, teil.jahreswerte.kapitalEndeCent], [80_000, 500_000]);
+});
+
+test("Ausfall: was nicht passt, bricht ab", () => {
+  const mit = (a: Datei, rest: Datei = {}): Datei => firma("an-gesellschaft", { zahlungen: [], ausfall: a, ...rest });
+  bricht(mit(ausfall({ betrag: "50000,01", paragraf17: "10000,01" })), /nur noch 50\.000,00/);
+  bricht(mit(ausfall({ paragraf17: "9999,99" })), /zusammen nicht „betrag“/);
+  bricht(mit(ausfall({ grund: "zahlt-nicht" })), /grund/);
+  bricht(mit(ausfall(), { verzicht: verzicht("2026-06-30", "50000,00") }), /gehen nicht zusammen/);
+  bricht(mit(ausfall(), { gesellschaft: { person: "nahestehende-person", anteil: "50", geschaeftsfuehrer: false }, beherrschung: "nein" }), /eigenen Anteilen/);
+  bricht(firma("von-gesellschaft", { zahlungen: [], ausfall: ausfall() }), /nur bei einem Darlehen an eine GmbH oder UG/);
+});

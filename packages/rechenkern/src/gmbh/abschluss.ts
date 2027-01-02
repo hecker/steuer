@@ -1,4 +1,4 @@
-import type { Ausgabe, Buchhaltung } from "../buchungen/format.ts";
+import type { Ausgabe, Buchhaltung, Rechtsform } from "../buchungen/format.ts";
 import { jahrVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/geld.ts";
@@ -19,8 +19,9 @@ import { verlustabzug } from "../verluste/verlustabzug.ts";
 import { type Anlagenspiegel, anlagenspiegel } from "./anlagen.ts";
 import { stichtag } from "../fahrzeug/monate.ts";
 import { NUR_UEBERLASSEN, firmenwagen, ueberlassungsmonate } from "../fahrzeug/ueberlassung.ts";
-import { FINANZIERUNGSKONTEN, GmbhBuchhalter, NICHT_ABZIEHBAR } from "./buchen.ts";
+import { FINANZIERUNGSKONTEN, GmbhBuchhalter, NICHT_ABZIEHBAR, verzichtseinlage } from "./buchen.ts";
 import type { Abschlussangaben } from "./format.ts";
+import { geleistet, pruefeWandlungen, wandlungsruecklage, wandlungshinweise } from "./wandlung.ts";
 import { GMBH_AKTIVA, GMBH_GUV, GMBH_KONTEN, GMBH_PASSIVA, ZINSEN_FUER_DARLEHEN } from "./konten.ts";
 
 export interface Gmbhabschluss {
@@ -54,7 +55,9 @@ export interface Gmbhabschluss {
 
 export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
   "Gründungsjahr mit Sacheinlage, mit einem Firmenwagen vor dem Beginn der Gewerbesteuer, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
-  "Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen und Immobilien",
+  "Auflösung, freiwillige Einlagen, Beteiligungen und Immobilien",
+  "Erhöhung des Stammkapitals, außer wenn ein voll werthaltiges Darlehen ganz zu Anteilen wird, auch mit Zinsen und Zuzahlung",
+  "SAFE in der Bilanz der Gesellschaft, die das Geld bekommen hat",
   "Fahrzeuge, außer Autos, die eine angestellte Person laut Vertrag privat fahren darf (Firmenwagen)",
   "Mietkauf von Autos, Leasing mit fest vereinbartem Kauf oder Verlängerung und eine Sonderzahlung beim Leasing, die erst in einem späteren Jahr als dem Beginn bezahlt ist",
   "Ausschüttungen, die nicht im selben Jahr beschlossen, ausgezahlt und versteuert wurden, Vorabausschüttungen und Auszahlungen aus Rücklagen",
@@ -89,6 +92,8 @@ export function pruefeFirma(buchhaltung: Buchhaltung, a: Abschlussangaben): void
   for (const f of g ? firmenwagen(buchhaltung) : []) {
     if (g && f.ueberlassung.von < gewerbesteuerBeginn(g)) throw new SteuernFehler(`Fahrzeug „${f.id}“: Es ist ab dem ${tagAlsText(f.ueberlassung.von)} überlassen, die Gewerbesteuer beginnt aber erst am ${tagAlsText(gewerbesteuerBeginn(g))}. Wie Lohn und Umsatzsteuer aus der Zeit davor zählen, rechnet das Programm nicht. Bitte an eine Steuerberatung wenden.`);
   }
+  const wandlung = pruefeWandlungen(a, firma.rechtsform);
+  if (wandlung.length > 0) throw new SteuernFehler(wandlung);
   if (firma.ende) throw new SteuernFehler("Der Abschluss einer beendeten Gesellschaft wird nicht unterstützt.");
 }
 
@@ -143,9 +148,6 @@ function berechneGewSt(a: Abschlussangaben, j: Journal, vorauszahlungen: Cent, g
   };
 }
 
-/** Zugang zum Einlagekonto am Jahresende (§ 27 Abs. 1 KStG). Der werthaltige Teil ist eine verdeckte Einlage (H 8.9 KStH). */
-export const verzichtseinlage = (a: Abschlussangaben): Cent => summe(a.darlehen.map((d) => (d.verzicht?.werthaltig ?? 0) + (d.zinsverzicht?.werthaltig ?? 0)));
-
 function anhangspunkte(a: Abschlussangaben, j: Journal): string[] {
   const gesellschafter = j.saldo("2300");
   return [
@@ -155,6 +157,7 @@ function anhangspunkte(a: Abschlussangaben, j: Journal): string[] {
     ...(gesellschafter === 0 ? [] : [`Verbindlichkeiten gegenüber Gesellschaftern: ${alsText(gesellschafter)}`]),
     ...a.darlehen.flatMap((d) => (d.verzicht ? [`Verzicht auf „${d.name}“ über ${alsText(d.verzicht.betrag)}: ${alsText(d.verzicht.betrag - d.verzicht.werthaltig)} Ertrag, ${alsText(d.verzicht.werthaltig)} in die Kapitalrücklage${d.verzicht.besserungsschein ? ". Nach dem Besserungsschein kann die Schuld wieder aufleben" : ""}`] : [])),
     ...a.darlehen.flatMap((d) => (d.zinsverzicht ? [`Verzicht auf Zinsen für „${d.name}“ über ${alsText(d.zinsverzicht.betrag)}: ${alsText(d.zinsverzicht.betrag - d.zinsverzicht.werthaltig)} Ertrag, ${alsText(d.zinsverzicht.werthaltig)} in die Kapitalrücklage`] : [])),
+    ...a.darlehen.flatMap((d) => (d.wandlung ? [`Kapitalerhöhung durch Umwandlung von „${d.name}“, im Handelsregister eingetragen am ${tagAlsText(d.wandlung.eintragung)}: ${alsText(d.wandlung.stammkapital)} Stammkapital und ${alsText(geleistet(d.wandlung) - d.wandlung.stammkapital)} Kapitalrücklage`] : [])),
     `Durchschnittliche Zahl der Arbeitnehmer: ${a.arbeitnehmer}`,
     "Schulden mit mehr als fünf Jahren Restlaufzeit und gesicherte Schulden, mit Art der Sicherheit",
     "Kredite und Vorschüsse an die Geschäftsführung, Bürgschaften und andere Haftungen, falls vorhanden",
@@ -162,7 +165,7 @@ function anhangspunkte(a: Abschlussangaben, j: Journal): string[] {
   ];
 }
 
-function sammleHinweise(a: Abschlussangaben, j: Journal, e: { kst: Koerperschaftsteuer; gewst: Gewerbesteuer; ug: boolean; ergebnis: Cent; ruecklage: Cent; einlagen: Cent }): string[] {
+function sammleHinweise(a: Abschlussangaben, j: Journal, e: { rechtsform: Rechtsform; kst: Koerperschaftsteuer; gewst: Gewerbesteuer; ug: boolean; ergebnis: Cent; ruecklage: Cent; einlagen: Cent }): string[] {
   const { einlagen } = e;
   const umsatzsteuer = j.saldo("2410") - j.saldo("1430");
   const gewstWissen = ladeWissen("gewerbesteuer", a.jahr);
@@ -173,6 +176,7 @@ function sammleHinweise(a: Abschlussangaben, j: Journal, e: { kst: Koerperschaft
     ...(mitLizenzen > (a.gruendung ? gekuerzterFreibetrag(a.gruendung) : gewstWissen.wert("finanzierungFreibetrag")) ? [`Stecken in den Fremdleistungen von ${alsText(fremdleistungen)} Lizenzen oder andere Rechte auf Zeit? Davon zählt ein Viertel zu den Zinsen und Mieten. Liegt die Summe über dem Freibetrag, ist die Gewerbesteuer höher als hier gerechnet (§ 8 Nr. 1 Buchst. f GewStG). Das wird nicht unterstützt. Ohne Lizenzen ist nichts zu tun.`] : []),
     ...(a.ausschuettungen.length > 0 ? [`Ausgeschüttet wurden ${alsText(summe(a.ausschuettungen.map((x) => x.betrag)))}. Das mindert den Gewinnvortrag, nicht das Ergebnis und nicht die Steuer der Gesellschaft.${einlagen > 0 ? ` ${alsText(einlagen)} davon mindern das steuerliche Einlagekonto. Vergleiche das mit den Steuerbescheinigungen.` : ""}`] : []),
     ...(a.darlehen.some((d) => d.verzicht || d.zinsverzicht) ? [`Verzicht auf ein Darlehen oder Zinsen: Der Teil, der nichts mehr wert war, ist Gewinn (Konto 4130) und steuerpflichtig, soweit keine alten Verluste dagegenstehen.${verzichtseinlage(a) > 0 ? ` Der werthaltige Teil von ${alsText(verzichtseinlage(a))} ist eine Einlage und erhöht das steuerliche Einlagekonto.` : ""} Heb den Nachweis für den Wert auf. Ob nach dem Verzicht noch eine Insolvenz droht, prüft das Programm nicht.`] : []),
+    ...wandlungshinweise(a, e.rechtsform),
     ...(a.vorraete !== 0 ? ["Der Warenbestand zählt mit dem Einkaufspreis. Ist der Marktwert am 31.12. niedriger, gilt der niedrigere Wert (§ 253 Abs. 4 HGB). Trag ihn dann selbst ein."] : []),
     ...(a.rueckstellungen.every((r) => r.jahresende === 0) ? ["Es gibt keine Rückstellungen. Üblich sind Kosten für Jahresabschluss und Steuererklärungen, nicht genommener Urlaub und fehlende Rechnungen. Solche Rückstellungen sind Pflicht, kein Wahlrecht (§ 249 Abs. 1 HGB)."] : []),
     ...(a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0) && ZINSEN_FUER_DARLEHEN.every((k) => j.saldo(k) === 0) ? ["Es gibt Darlehen, aber keine Zinsen. Sind Zinsen für dieses Jahr noch offen, gehören sie als Ausgabe mit „zahlungsdatum“: null in die Buchungsdatei."] : []),
@@ -257,7 +261,9 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
     const fehler = [...new Set([...pruefeStand(einlagenstand((k) => a.vorjahr.salden.get(k) ?? 0), firma.rechtsform, a.jahr, false), ...pruefeStand(stand, firma.rechtsform, a.jahr, true)])];
     if (fehler.length > 0) throw new SteuernFehler(fehler);
   }
-  const ungedeckt = a.ausschuettungen.length > 0 ? pruefeDeckung(eigenkapital - stammkapital + stand.nichtEingefordert, 0 - (a.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0), true) : null;
+  // Einlagen nach der ersten Ausschüttung zählen nicht mit, sonst verdecken sie, dass an dem Tag zu wenig da war.
+  const spaetereEinlagen = verzichtseinlage(a, a.ausschuettungen.map((x) => x.ausgezahltAm).sort()[0] ?? null);
+  const ungedeckt = a.ausschuettungen.length > 0 ? pruefeDeckung(eigenkapital - spaetereEinlagen - stammkapital + stand.nichtEingefordert, 0 - (a.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0), true) : null;
   if (ungedeckt) throw new SteuernFehler(`ausschuettungen: ${ungedeckt}`);
   const kapitalhinweise = pruefeKapital({ jahr: a.jahr, rechtsform: firma.rechtsform, eigenkapital, stammkapital, nichtEingefordert: stand.nichtEingefordert, ruecklage: j.saldo("2015") });
   const ug = ugRegelnGelten(firma.rechtsform, stammkapital, a.jahr);
@@ -286,7 +292,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
     .filter((k) => (k.art === "aktiv" || k.art === "passiv") && k.nummer !== "2040")
     .map((k): [string, Cent] => [k.nummer, k.nummer === "2030" ? ergebnis - ruecklage : j.saldo(k.nummer)]);
 
-  const einlagekonto = a.vorjahr.einlagekonto - buchhalter.einlagenrueckgewaehr + verzichtseinlage(a);
+  const einlagekonto = a.vorjahr.einlagekonto - buchhalter.einlagenrueckgewaehr + verzichtseinlage(a) + wandlungsruecklage(a);
   const abschluss = {
     jahr: a.jahr, guv, jahresergebnisCent: ergebnis, koerperschaftsteuer: kst, gewerbesteuer: gewst, steueraufwand, steuerlichesEinlagekontoCent: einlagekonto,
   };
@@ -320,7 +326,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
       rueckstellungen: a.rueckstellungen.filter((r) => r.jahresende !== 0).map((r) => ({ name: r.name, art: r.art, vorjahr: alsEingabe(r.jahresende) })),
       darlehen: a.darlehen.filter((d) => d.jahresende !== 0).map((d) => ({ name: d.name, art: d.art, vorjahr: alsEingabe(d.jahresende) })),
     },
-    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, buchhalter.ganzVorGewerbesteuer, buchhalter.kostenAbGewerbesteuer, firma.rechtsform, "unter „abgrenzungen“") : []), ...(gruendungskosten?.hinweise ?? []), ...einlagenhinweise(stand, g ?? a.einlagen, false), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...elektrohinweise(buchhaltung), ...offenerLohn(buchhaltung), ...firmenwagenhinweise(buchhaltung, j, () => klasse(umsatz + j.saldo("4105")).ergebnis !== offenlegung.ergebnis), ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage, einlagen: buchhalter.einlagenrueckgewaehr })],
+    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, buchhalter.ganzVorGewerbesteuer, buchhalter.kostenAbGewerbesteuer, firma.rechtsform, "unter „abgrenzungen“") : []), ...(gruendungskosten?.hinweise ?? []), ...einlagenhinweise(stand, g ?? a.einlagen, false), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...elektrohinweise(buchhaltung), ...offenerLohn(buchhaltung), ...firmenwagenhinweise(buchhaltung, j, () => klasse(umsatz + j.saldo("4105")).ergebnis !== offenlegung.ergebnis), ...sammleHinweise(a, j, { rechtsform: firma.rechtsform, kst, gewst, ug, ergebnis, ruecklage, einlagen: buchhalter.einlagenrueckgewaehr })],
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
   };
 }

@@ -22,7 +22,8 @@
     "zinsenVollWert": true,
     "wertDerAnteile": "68750,00",
     "nachweis": "Preis je Anteil in derselben Finanzierungsrunde",
-    "mitAbschlag": true
+    "mitAbschlag": true,
+    "firma": { "neuesStammkapital": "625,00", "zuzahlungAm": "2026-06-15" }
   },
   "ausschluss": {
     "gewinnabhaengig": false,

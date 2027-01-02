@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { tag } from "../src/gemeinsam/datum.ts";
-import { DARLEHENSKRISE_AUSSCHLUESSE, type Krisenergebnis, berechneDarlehenskrise, berechneGmbh, berechneHolding, erstelleEBilanz, erstelleGmbhEBilanz, leseAbschlussangaben, leseBuchhaltung, leseHolding } from "../src/index.ts";
+import { DARLEHENSKRISE_AUSSCHLUESSE, DARLEHENSVERTRAG_AUSSCHLUESSE, type Krisenergebnis, berechneDarlehen, berechneDarlehenskrise, berechneGmbh, berechneHolding, erstelleEBilanz, erstelleGmbhEBilanz, leseAbschlussangaben, leseBuchhaltung, leseHolding } from "../src/index.ts";
 import { FIRMA, angaben } from "./gmbh-hilfe.ts";
 import { bricht, datei, werte } from "./hilfe.ts";
 
@@ -404,4 +404,27 @@ test("Beispiele von Hand nachgerechnet, siehe beispiel/README.md", () => {
   assert.deepEqual([z.firma.gewinnCent, z.firma.einlageCent, posten(z)], [200_000, 100_000, { zufluss: 1_000, einlage: 1_000, "zaehlt-nicht": 2_000 }]);
   const r = rechne(lies("darlehenskrise-rangruecktritt-2027.json"));
   assert.deepEqual([r.firma.stand, r.geplant], ["unveraendert", true]);
+});
+
+test("Die Darlehensdatei nimmt jeden Eintrag unverändert", () => {
+  const offen = { offenVorher: "50000,00", betrag: "50000,00", gewaehrtAm: "2026-01-01" };
+  const unter1 = { ...offen, geldgeber: gesellschafter("0,5") };
+  const darlehen = (d: Datei): ReturnType<typeof berechneDarlehen> => berechneDarlehen(JSON.stringify({
+    format: "steuern-darlehen/1", fall: "an-gesellschaft", name: "Darlehen", geber: "Ada (erfunden)", nehmer: "Probe GmbH", zinssatz: "4", zinsmethode: "30/360", letzterTagZaehlt: true,
+    auszahlungen: [{ datum: "2026-01-01", betrag: "50000,00" }], rueckzahlung: { art: "endfaellig", rhythmus: "jahr", ersteZahlung: "2026-12-31", ende: "2030-12-31" }, zahlungen: [],
+    schriftlichAm: "2025-12-01", sicherheit: null, vergleichszins: null, nehmerZiehtZinsenAb: true, gesellschaft: { person: "gesellschafter", anteil: "0,5", geschaeftsfuehrer: false },
+    ausschluss: Object.fromEntries(Object.keys(DARLEHENSVERTRAG_AUSSCHLUESSE).map((k) => [k, false])), ...rechne(d).darlehensdatei,
+  }), 2026, HEUTE);
+  const weg = darlehen(ohneKrise(ausfall("masseunzulaenglich", unter1)));
+  assert.deepEqual([weg.ausfall?.paragraf20, weg.ausfall?.paragraf17], [5_000_000, 0]);
+  assert.equal(darlehen(ohneKrise(verzicht("9000,00", unter1))).jahreswerte.kapitalEndeCent, 0);
+  // 50.000 × 4 % / 2 = 1.000, davon 250 werthaltig
+  const zinsen = darlehen(zinsverzicht("250,00", { offenVorher: "1000,00", betrag: "1000,00", geldgeber: gesellschafter("0,5") }, { von: "2026-01-01" }));
+  assert.deepEqual([zinsen.jahreswerte.zinsenErlassenCent, zinsen.steuer.zinsenCent], [100_000, 25_000]);
+  assert.equal(darlehen(vorher("2026-07-01", null, { geldgeber: gesellschafter("0,5") })).jahreswerte.zinsenEntstandenCent, 100_000);
+  // Nichts zu übernehmen: noch nicht geschehen, nicht endgültig, ohne Wert, Holding, Rangrücktritt
+  for (const d of [
+    ohneKrise(verzicht("0,00", { ...unter1, datum: "2027-12-31" })), ohneKrise(ausfall("zahlt-nicht", unter1)), ohneKrise(verzicht(null, unter1)),
+    ohneKrise(ausfall("masseunzulaenglich", { geldgeber: holding("20", { nahestehend: false }) })), ohneKrise(rang("nur-rang", {}, unter1)),
+  ]) assert.equal(rechne(d).darlehensdatei, null);
 });

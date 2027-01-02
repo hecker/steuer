@@ -191,6 +191,31 @@ test("Holding-Abschluss übernimmt die Umwandlung: Anteile 10.000 + 20.000 + 600
   assert.equal(a.koerperschaftsteuer.koerperschaftsteuer, 9_000);
 });
 
+test("Holding-Abschluss: Der Satz zur Zuzahlung steht nur da, wenn es eine gab", () => {
+  const text = (zuzahlung: string, bank: string): string => abschluss("wandeldarlehen", "5", "6", vorgaenge(wandlung({ zuzahlung }, holding("5"))), bank).a.annahmen[0]?.text ?? "";
+  assert.match(text("400,00", "69600,00"), /24\.600,00 € statt 20\.600,00 €, beides ohne die Zuzahlung, die als eigener Kauf dazukommt, und/);
+  assert.match(text("0,00", "70000,00"), /25\.000,00 € statt 20\.600,00 €, und/);
+});
+
+test("Firma: 20.000 + 600 + 400 − 500 Stammkapital = 20.500 € Kapitalrücklage", () => {
+  const firma = (mehr: Datei = {}, rest: Datei = {}): Wandelergebnis => rechne(wandlung({ firma: { neuesStammkapital: "500,00", zuzahlungAm: "2026-06-20" }, ...mehr }, privat(), rest));
+  assert.deepEqual(firma().firma, {
+    stammkapitalCent: 50_000, ruecklageCent: 2_050_000,
+    wandlung: { eintragung: "2026-07-01", stammkapital: "500,00", zinsen: "600,00", zuzahlung: { datum: "2026-06-20", betrag: "400,00" } },
+  });
+  // Bar gezahlte Zinsen werden nicht zu Kapital.
+  assert.deepEqual([firma({ zinsen: "bar" }).firma?.ruecklageCent, firma({ zinsen: "bar" }).firma?.wandlung["zinsen"]], [1_990_000, "0,00"]);
+  const ohneGeld = firma({ zuzahlung: "0,00", firma: { neuesStammkapital: "500,00" } }).firma;
+  assert.deepEqual([ohneGeld?.ruecklageCent, ohneGeld?.wandlung["zuzahlung"]], [2_010_000, undefined]);
+  assert.equal(rechne(wandlung()).firma, null);
+  // Geplant: noch kein Eintrag für den Abschluss
+  assert.equal(firma({}, { datum: "2027-06-01" }).firma, null);
+  bricht(() => firma({ firma: { neuesStammkapital: "500,50", zuzahlungAm: "2026-06-20" } }), /volle Euro/);
+  bricht(() => firma({ firma: { neuesStammkapital: "500,00", zuzahlungAm: "2026-07-02" } }), /nach der Umwandlung/);
+  bricht(() => firma({ firma: { neuesStammkapital: "21001,00", zuzahlungAm: "2026-06-20" } }), /Anteile unter dem Nennbetrag/);
+  bricht(() => firma({ ...ohneZinsen }, SAFE), /Firma mit SAFE/);
+});
+
 test("Holding-Abschluss: andere Ansicht ohne Wert, mit gleichem Wert, mit Verlust und beim SAFE", () => {
   const text = (form: string, mehr: Datei): string => {
     const [v] = vorgaenge(form === "safe" ? wandlung({ ...ohneZinsen, zuzahlung: "0,00", ...mehr }, holding("5"), SAFE) : wandlung({ zuzahlung: "0,00", ...mehr }, holding("5")));
@@ -247,6 +272,9 @@ test("Beispiele von Hand nachgerechnet, siehe beispiel/README.md", () => {
   assert.deepEqual(kurz(rechne(lies("wandeldarlehen-2026.json"))), [
     ["Ohne Gewinn", "gerechnet", { zinsen: 4_500, anschaffungskosten: 55_125 }], ["Tausch", "gerechnet", { zinsen: 4_500, gewinn: 13_625, anschaffungskosten: 68_750 }],
   ]);
+  // 50.000 + 4.500 + 625 − 625
+  const f = rechne(lies("wandeldarlehen-2026.json")).firma;
+  assert.deepEqual([f?.stammkapitalCent, f?.ruecklageCent], [62_500, 5_450_000]);
   assert.deepEqual(kurz(rechne(lies("wandeldarlehen-verkauf-2026.json"))), [["Ergebnis", "gerechnet", { gewinn: 6_000 }]]);
   const h = rechne(lies("wandeldarlehen-holding-2026.json"));
   assert.deepEqual(h.sichten[0]?.posten.map((p) => [p.teil, p.betragCent]), [["verlust", 4_000_000], ["verlust", 120_000]]);

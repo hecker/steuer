@@ -18,7 +18,7 @@ export const GMBH_AUSSCHLUESSE = {
   abweichendesWirtschaftsjahr: "Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.",
   gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.",
   ausschuettung: "In diesem Jahr gab es eine Ausschüttung, die nicht in „ausschuettungen“ passt: am 31.12. beschlossen, aber noch nicht ausgezahlt, in einem früheren Jahr beschlossen, Gewinn des laufenden Jahres (Vorabausschüttung), Geld aus Rücklagen, Sachwerte oder nicht nach Anteilen verteilt.",
-  kapital: "In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. Auch nicht gemeint ist ein Verzicht, der beim Darlehen unter „verzicht“ steht.",
+  kapital: "In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. Auch nicht gemeint ist ein Verzicht, der beim Darlehen unter „verzicht“ steht, und ein Darlehen, das ganz zu Anteilen wurde und dort unter „wandlung“ steht. Gemeint ist aber jeder SAFE: Ob er Schuld oder Eigenkapital ist, hängt vom Vertrag ab.",
   beteiligungen: "Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.",
   immobilien: "Die Gesellschaft besitzt ein Grundstück oder Gebäude.",
   fahrzeuge: "Die Gesellschaft hat ein Fahrzeug gekauft oder geleast, das nicht als Firmenwagen in der Buchungsdatei steht, auch ein Fahrrad. Oder sie darf oder muss ein geleastes Auto laut Vertrag zu einem festen Preis kaufen oder weiter leasen, auch beim Mietkauf.",
@@ -62,10 +62,10 @@ export interface Rueckstellung {
   beleg: string | null;
 }
 
-export const GMBH_DARLEHEN = ["bank", "gesellschafter", "kaution"] as const;
+export const GMBH_DARLEHEN = ["bank", "gesellschafter", "wandeldarlehen", "kaution"] as const;
 export interface GmbhDarlehen {
   name: string;
-  /** kaution: von der Gesellschaft hinterlegt */
+  /** wandeldarlehen: von jemandem, der noch kein Gesellschafter ist. kaution: von der Gesellschaft hinterlegt */
   art: (typeof GMBH_DARLEHEN)[number];
   vorjahr: Cent;
   jahresende: Cent;
@@ -80,6 +80,23 @@ export interface GmbhDarlehen {
   verzicht: Darlehensverzicht | null;
   /** Nur bei „gesellschafter“: Verzicht auf schon entstandene Zinsen, Werte aus dem Befehl „darlehenskrise“ */
   zinsverzicht: Omit<Darlehensverzicht, "besserungsschein"> | null;
+  /** Nur bei „gesellschafter“ und „wandeldarlehen“: Der ganze Rest wurde in diesem Jahr zu Anteilen */
+  wandlung: Darlehenswandlung | null;
+}
+
+/** Umwandlung in Anteile durch eine Kapitalerhöhung. Die Forderung war voll werthaltig, sonst bricht das Lesen ab. */
+export interface Darlehenswandlung {
+  /** Tag der Eintragung im Handelsregister: Erst dann wirkt die Kapitalerhöhung (§ 54 Abs. 3 GmbHG) */
+  eintragung: Tag;
+  /** Nennbetrag der neuen Anteile */
+  stammkapital: Cent;
+  /** Rest des Darlehens an diesem Tag, aus „vorjahr“ und „bewegungen“ */
+  darlehen: Cent;
+  /** Entstandene, nicht gezahlte Zinsen, die auch zu Anteilen wurden */
+  zinsen: Cent;
+  /** Geld, das der Geldgeber für die neuen Anteile dazugibt */
+  zuzahlung: { datum: Tag; betrag: Cent } | null;
+  beleg: string | null;
 }
 
 export interface Darlehensverzicht {

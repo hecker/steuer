@@ -18,13 +18,15 @@ export const TILGUNGSARTEN = ["endfaellig", "gleiche-tilgung", "gleiche-rate"] a
 export const RHYTHMUS_MONATE = { monat: 1, quartal: 3, halbjahr: 6, jahr: 12, ende: 0 } as const;
 export const BEHERRSCHUNG = ["ja", "nein", "unklar"] as const;
 export const ZAHLUNGSFAEHIG = BEHERRSCHUNG;
+/** Nur diese Gründe im Befehl „darlehenskrise“ stehen für einen Verlust, der feststeht. */
+export const ENDGUELTIGE_AUSFAELLE = ["mangels-masse-abgelehnt", "masseunzulaenglich", "beendet-ohne-rueckzahlung"] as const;
 export const PERSONEN = ["gesellschafter", "nahestehende-person"] as const;
 
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
 export const DARLEHENSVERTRAG_AUSSCHLUESSE = {
   rangruecktritt: "Es gibt einen Rangrücktritt, und der Befehl „darlehenskrise“ sagt nicht, dass die Schuld in der Steuerbilanz bleibt. Der Wortlaut entscheidet: Muss die Gesellschaft nur aus künftigen Gewinnen oder Einnahmen zurückzahlen, verschwindet die Schuld aus der Steuerbilanz und erhöht den Gewinn (§ 5 Abs. 2a EStG, BMF-Schreiben vom 08.09.2006).",
-  verzicht: "Jemand verzichtet auf Zinsen oder auf ein Darlehen, auch nur teilweise oder vorübergehend. Nicht gemeint ist ein Gesellschafter, der auf das Darlehen an seine GmbH oder UG verzichtet: Das rechnet der Befehl „darlehenskrise“, und der Eintrag daraus steht hier unter „verzicht“. Den Verzicht auf Zinsen an eine GmbH oder UG rechnet „darlehenskrise“ auch, hier geht er nicht. In der Familie kann es eine Schenkung sein.",
-  ausfall: "Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen. Den Ausfall eines Darlehens an eine GmbH oder UG rechnet der Befehl „darlehenskrise“.",
+  verzicht: "Jemand verzichtet auf Zinsen oder auf ein Darlehen, auch nur teilweise oder vorübergehend. Nicht gemeint ist ein Gesellschafter, der auf das Darlehen an seine GmbH oder UG oder auf Zinsen dafür verzichtet: Das rechnet zuerst der Befehl „darlehenskrise“. Den Eintrag daraus trägst du hier unter „verzicht“, „zinsverzicht“ oder „zinspause“ ein. In der Familie kann es eine Schenkung sein.",
+  ausfall: "Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen. Nicht gemeint ist ein Darlehen an eine GmbH oder UG, wenn „darlehenskrise“ den Verzicht oder den endgültigen Ausfall rechnet und der Eintrag daraus hier steht, z. B. unter „ausfall“.",
   geaendert: "Der Vertrag wurde nach der ersten Auszahlung geändert, z. B. Zins, Rate oder Laufzeit, oder Zahlungen wurden gestundet.",
   ohneVertrag: "Es gibt gar keine Vereinbarung, das Geld läuft nur über ein Verrechnungskonto.",
   gewinnabhaengig: "Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE. Was Wandeldarlehen und SAFE für den Geldgeber bedeuten, rechnet der Befehl „wandeldarlehen“.",
@@ -45,6 +47,22 @@ export type DarlehenAusschluss = keyof typeof DARLEHENSVERTRAG_AUSSCHLUESSE;
 
 export interface Auszahlung { datum: Tag; betrag: Cent }
 export interface Darlehenszahlung { datum: Tag; zinsen: Cent; tilgung: Cent }
+
+/** Verzicht auf Zinsen, die schon entstanden sind */
+export type Zinsverzicht = Omit<Darlehensverzicht, "besserungsschein">;
+/** Verzicht vor der Entstehung: Von `von` bis `bis`, beide Tage eingeschlossen, gibt es keine Zinsen. `bis` null: bis auf Weiteres */
+export interface Zinspause { datum: Tag; von: Tag; bis: Tag | null }
+/** Endgültiger Ausfall. Die drei Teile ergeben zusammen `betrag`. */
+export interface Darlehensausfall {
+  datum: Tag;
+  grund: (typeof ENDGUELTIGE_AUSFAELLE)[number];
+  betrag: Cent;
+  /** Erhöht die Anschaffungskosten der Anteile (§ 17 Abs. 2a EStG) */
+  paragraf17: Cent;
+  /** Verlust bei den Kapitalerträgen (§ 20 Abs. 2 EStG) */
+  paragraf20: Cent;
+  zaehltNicht: Cent;
+}
 
 export interface Rueckzahlung {
   art: (typeof TILGUNGSARTEN)[number];
@@ -72,6 +90,11 @@ export interface Darlehensdatei {
   zahlungen: Darlehenszahlung[] | null;
   /** Nur beim Darlehen eines Gesellschafters an seine Gesellschaft: Werte aus dem Befehl „darlehenskrise“ */
   verzicht: Darlehensverzicht | null;
+  /** Wie `verzicht` vom Gesellschafter, aus dem Befehl „darlehenskrise“ */
+  zinsverzicht: Zinsverzicht | null;
+  zinspause: Zinspause | null;
+  /** Darlehen eines Gesellschafters oder einer nahestehenden Person an die Gesellschaft, aus dem Befehl „darlehenskrise“ */
+  ausfall: Darlehensausfall | null;
   schriftlichAm: Tag | null;
   sicherheit: string | null;
   vergleichszins: { satz: Prozent; quelle: string; vom: Tag } | null;

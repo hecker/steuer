@@ -7,7 +7,7 @@ import { leseVerzicht } from "../gmbh/lesen.ts";
 import { ZINSMETHODEN } from "../holding/format.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  BEHERRSCHUNG, DARLEHENSFAELLE, DARLEHENSFORMAT, DARLEHENSVERTRAG_AUSSCHLUESSE, type Darlehensdatei, type Darlehensfall, type DarlehenAusschluss, PERSONEN, RHYTHMUS_MONATE, type Rueckzahlung, TILGUNGSARTEN, ZAHLUNGSFAEHIG,
+  BEHERRSCHUNG, DARLEHENSFAELLE, ENDGUELTIGE_AUSFAELLE, DARLEHENSFORMAT, DARLEHENSVERTRAG_AUSSCHLUESSE, type Darlehensdatei, type Darlehensfall, type DarlehenAusschluss, PERSONEN, RHYTHMUS_MONATE, type Rueckzahlung, TILGUNGSARTEN, ZAHLUNGSFAEHIG,
 } from "./format.ts";
 
 /** Ein Feld, das null sein darf, aber nicht fehlen. */
@@ -42,6 +42,58 @@ function leseRueckzahlung(l: HoldingLeser, zinslos: boolean): Rueckzahlung {
   } else if (zinslos && rhythmus !== "ende") l.melde("Ohne Zinsen und mit Rückzahlung in einer Summe ist „rhythmus“ \"ende\".");
   l.unbekannteFelder();
   return { art, rhythmus, ersteZahlung, immerMonatsende, ende, betrag };
+}
+
+/** Abschnitte aus dem Befehl „darlehenskrise“. Sie fehlen meistens. */
+function leseKrise(l: HoldingLeser): Pick<Darlehensdatei, "verzicht" | "zinsverzicht" | "zinspause" | "ausfall"> {
+  const wenn = <T>(feld: string, lies: (a: HoldingLeser) => T): T | null => (l.hat(feld) && l.roh(feld) !== null ? lies(l.abschnitt(feld)) : null);
+  return {
+    verzicht: wenn("verzicht", (a) => leseVerzicht(a, null)),
+    zinsverzicht: wenn("zinsverzicht", (a) => leseVerzicht(a, null, true)),
+    zinspause: wenn("zinspause", (a) => {
+      const p = { datum: a.tag("datum"), von: a.tag("von"), bis: oderNull(a, "bis", () => a.tag("bis"), "Trag den letzten Tag ohne Zinsen ein, null wenn der Verzicht bis auf Weiteres gilt.") };
+      if (p.von < p.datum) a.melde("„von“ liegt vor „datum“. Zinsen bis zum Tag des Verzichts sind schon entstanden und gehören unter „zinsverzicht“.");
+      if (p.bis !== null && p.bis < p.von) a.melde("„bis“ liegt vor „von“.");
+      a.unbekannteFelder();
+      return p;
+    }),
+    ausfall: wenn("ausfall", (a) => {
+      const x = { datum: a.tag("datum"), grund: a.auswahl("grund", ENDGUELTIGE_AUSFAELLE), betrag: a.groesserNull("betrag"), paragraf17: a.positiv("paragraf17"), paragraf20: a.positiv("paragraf20"), zaehltNicht: a.positiv("zaehltNicht") };
+      if (x.paragraf17 + x.paragraf20 + x.zaehltNicht !== x.betrag) a.melde("„paragraf17“, „paragraf20“ und „zaehltNicht“ ergeben zusammen nicht „betrag“.");
+      a.unbekannteFelder();
+      return x;
+    }),
+  };
+}
+
+/** Passt der Eintrag aus „darlehenskrise“ zu diesem Darlehen? Die Zinsen prüft erst die Rechnung. */
+function pruefeKrise(l: HoldingLeser, d: Darlehensdatei, heute: Tag): void {
+  const { verzicht, zinsverzicht, zinspause, ausfall, rueckzahlung: { art } } = d;
+  const zahlungen = d.zahlungen ?? [];
+  const offenAm = (t: Tag): number => d.auszahlungen.filter((a) => a.datum <= t).reduce((s, a) => s + a.betrag, 0) - zahlungen.filter((z) => z.datum <= t).reduce((s, z) => s + z.tilgung, 0);
+  for (const [feld, e] of Object.entries({ verzicht, zinsverzicht, zinspause, ausfall })) {
+    if (e === null) continue;
+    if (d.fall !== "an-gesellschaft" || (feld !== "ausfall" && d.gesellschaft?.person !== "gesellschafter")) l.melde(feld === "ausfall" ? "„ausfall“ geht nur bei einem Darlehen an eine GmbH oder UG." : `„${feld}“ geht nur, wenn ein Gesellschafter ${feld === "verzicht" ? "auf das Darlehen an seine Gesellschaft" : "bei dem Darlehen an seine Gesellschaft auf Zinsen"} verzichtet.`);
+    if (d.zahlungen === null) l.melde(`Mit „${feld}“ müssen unter „zahlungen“ die echten Zahlungen stehen, [] wenn nichts gezahlt wurde.`);
+    if (e.datum > heute) l.melde(`„${feld}“ liegt in der Zukunft. Trag ${feld === "zinspause" ? "sie" : "ihn"} erst ein, wenn ${feld === "ausfall" ? "er feststeht" : "der Verzicht unterschrieben ist"}. Was ${feld === "zinspause" ? "sie" : "er"} bedeuten würde, zeigt der Befehl „darlehenskrise“.`);
+    if (feld.startsWith("zins") && d.zinssatz === 0) l.melde(`„${feld}“ passt nicht: Das Darlehen hat keine Zinsen.`);
+  }
+  if (verzicht) {
+    const offen = offenAm(verzicht.datum);
+    if (verzicht.betrag > offen) l.melde(`„verzicht“: Am ${tagAlsText(verzicht.datum)} sind nur noch ${alsText(Math.max(offen, 0))} offen.`);
+    else if (verzicht.betrag < offen && art !== "endfaellig") l.melde("„verzicht“ betrifft nur einen Teil des Darlehens, und es gibt Tilgung oder Raten. Wie sie danach weitergehen, steht im Vertrag. Das wird nicht unterstützt.");
+    if (d.auszahlungen.some((a) => a.datum > verzicht.datum)) l.melde("Nach dem Verzicht wurde noch Geld ausgezahlt. Das ist ein neues Darlehen und gehört in eine eigene Datei.");
+  }
+  if (ausfall) {
+    const offen = offenAm(ausfall.datum);
+    if (verzicht) l.melde("„verzicht“ und „ausfall“ gehen nicht zusammen. Wie der Verlust sich dann verteilt, rechnet das Programm nicht.");
+    if (zinspause && zinspause.von > ausfall.datum) l.melde("„zinspause“ beginnt nach dem Ausfall. Ab dem Ausfall rechnet das Programm ohnehin keine Zinsen mehr.");
+    if (zinsverzicht && zinsverzicht.datum > ausfall.datum) l.melde("„zinsverzicht“ liegt nach dem Ausfall. Das wird nicht unterstützt.");
+    if (ausfall.betrag > offen) l.melde(`„ausfall“: Am ${tagAlsText(ausfall.datum)} sind nur noch ${alsText(Math.max(offen, 0))} offen.`);
+    if (d.auszahlungen.some((a) => a.datum > ausfall.datum)) l.melde("Nach dem Ausfall wurde noch Geld ausgezahlt. Das ist ein neues Darlehen und gehört in eine eigene Datei.");
+    if (d.gesellschaft?.person === "nahestehende-person" && ausfall.paragraf17 > 0) l.melde("„paragraf17“ gibt es nur bei eigenen Anteilen. Eine nahestehende Person hat hier keine.");
+  }
+  if (zinspause && art === "gleiche-rate") l.melde("Mit „zinspause“ und gleichen Raten steht nicht fest, wie viel von einer Rate Tilgung ist. Das wird nicht unterstützt.");
 }
 
 export function leseDarlehensdatei(inhalt: string, heute: Tag): Darlehensdatei {
@@ -82,19 +134,10 @@ export function leseDarlehensdatei(inhalt: string, heute: Tag): Darlehensdatei {
       return wert;
     }, "Trag den Zins ein, den ein Fremder verlangt hätte, mit Beleg, sonst null."),
     nehmerZiehtZinsenAb: l.antwort("nehmerZiehtZinsenAb"),
-    verzicht: l.hat("verzicht") && l.roh("verzicht") !== null ? leseVerzicht(l.abschnitt("verzicht"), null) : null,
+    ...leseKrise(l),
     beherrschung: null,
   };
-  if (datei.verzicht) {
-    const { datum, betrag } = datei.verzicht;
-    if (fall !== "an-gesellschaft" || gesellschaft?.person !== "gesellschafter") l.melde("„verzicht“ geht nur, wenn ein Gesellschafter auf das Darlehen an seine Gesellschaft verzichtet.");
-    if (datei.zahlungen === null) l.melde("Mit „verzicht“ müssen unter „zahlungen“ die echten Zahlungen stehen, [] wenn nichts gezahlt wurde.");
-    if (datum > heute) l.melde("„verzicht“ liegt in der Zukunft. Trag ihn erst ein, wenn er unterschrieben ist. Was er bedeuten würde, zeigt der Befehl „darlehenskrise“.");
-    const offen = datei.auszahlungen.filter((a) => a.datum <= datum).reduce((s, a) => s + a.betrag, 0) - (datei.zahlungen ?? []).filter((z) => z.datum <= datum).reduce((s, z) => s + z.tilgung, 0);
-    if (betrag > offen) l.melde(`„verzicht“: Am ${tagAlsText(datum)} sind nur noch ${alsText(Math.max(offen, 0))} offen.`);
-    else if (betrag < offen && datei.rueckzahlung.art !== "endfaellig") l.melde("„verzicht“ betrifft nur einen Teil des Darlehens, und es gibt Tilgung oder Raten. Wie sie danach weitergehen, steht im Vertrag. Das wird nicht unterstützt.");
-    if (datei.auszahlungen.some((a) => a.datum > datum)) l.melde("Nach dem Verzicht wurde noch Geld ausgezahlt. Das ist ein neues Darlehen und gehört in eine eigene Datei.");
-  }
+  pruefeKrise(l, datei, heute);
   if ((familie && datei.nehmerZiehtZinsenAb) || (fall === "an-gesellschaft" && gesellschaft?.person === "nahestehende-person")) datei.beherrschung = l.auswahl("beherrschung", BEHERRSCHUNG);
   else if (l.hat("beherrschung") && l.roh("beherrschung") !== null) l.auswahl("beherrschung", BEHERRSCHUNG);
 
