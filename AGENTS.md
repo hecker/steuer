@@ -83,7 +83,7 @@ Mit der Antwort geht es in der passenden Datei aus der Tabelle oben weiter.
 9. **Fachwörter** bekommen beim ersten Mal einen Halbsatz: „Kontoauszug als XML-Datei (heißt bei der Bank oft CAMT.053)“, „Kleinunternehmer (du schreibst Rechnungen ohne Umsatzsteuer)“, „Anlage N (der Teil der Steuererklärung für Lohn)“.
 10. **Version:** Steht in der letzten Zeile „nicht freigegeben“, sag es einmal im Gespräch und gleich dazu: Das ist ein Stand zwischen zwei Versionen, das allein heißt nicht, dass etwas falsch ist. „Dateien geändert“ und „fehlerhaft“ sagst du immer, mit der Erklärung aus der README, „Welche Version habe ich?“.
 
-**Ins Netz** geht nur `pnpm abruf qonto` und `pnpm abruf stripe`. Starte das nur, wenn der Mensch es gerade ausdrücklich will, und lies vorher `docs/abruf.md`. Den Schlüssel gibt er selbst im Terminal ein. Frag nie danach und lies ihn nie aus dem Schlüsselbund.
+**Ins Netz** geht das Programm nur mit `pnpm abruf qonto` und `pnpm abruf stripe`. Starte das nur, wenn der Mensch es gerade ausdrücklich will, und lies vorher `docs/abruf.md`. Den Schlüssel gibt er selbst im Terminal ein. Frag nie danach und lies ihn nie aus dem Schlüsselbund.
 
 Schreib mit Nutzern einfach, kurz und auf Deutsch. Es ist ein Werkzeug zum Selbermachen, keine Steuerberatung.
 

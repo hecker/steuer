@@ -2,6 +2,8 @@
 
 Nur nötig, wenn dein KI-Programm die [Voranmeldung im Browser eintragen](abgabe.md#5-voranmeldung-vom-ki-programm-eintragen-lassen) soll und selbst keinen Browser bedienen kann. Es geht auch mit jedem anderen KI-Programm, das einen Browser bedienen kann. Der Weg ist immer derselbe.
 
+**Werbung**
+
 **Unsere Empfehlung: Aside.** Das ist ein eigener Browser mit KI für [macOS und Windows](https://docs.aside.com/help/get-started). Andere KI-Programme können ihn über die Kommandozeile oder als MCP-Server bedienen ([Anleitung von Aside](https://docs.aside.com/help/developers), Hilfe im Terminal: `aside --help`).
 
 **Werbung:** Das ist der Empfehlungslink von Jan Hecker, dem Inhaber dieses Projekts. Schließt du darüber ein bezahltes Abo ab, bekommt Jan zusätzliches Nutzungskontingent bei Aside: <https://aside.com/r/9H4kmzxqic>
