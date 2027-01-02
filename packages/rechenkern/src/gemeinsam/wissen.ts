@@ -10,6 +10,8 @@ import anlageKap2026 from "../../wissen/2026/anlage-kap.json" with { type: "json
 import anlageKapInv2026 from "../../wissen/2026/anlage-kap-inv.json" with { type: "json" };
 import anlageN2025 from "../../wissen/2025/anlage-n.json" with { type: "json" };
 import anlageN2026 from "../../wissen/2026/anlage-n.json" with { type: "json" };
+import rente2025 from "../../wissen/2025/rente.json" with { type: "json" };
+import rente2026 from "../../wissen/2026/rente.json" with { type: "json" };
 import ausland2025 from "../../wissen/2025/ausland.json" with { type: "json" };
 import ausland2026 from "../../wissen/2026/ausland.json" with { type: "json" };
 import ausschuettung2025 from "../../wissen/2025/ausschuettung.json" with { type: "json" };
@@ -173,6 +175,17 @@ export interface Staatenregel {
   status: string;
 }
 
+/** Werte, die vom Jahr des Beginns abhängen und danach gleich bleiben */
+export interface Kohortentabelle {
+  einheit: string;
+  text: string;
+  quelle: string;
+  stelle: string;
+  geprueft: string;
+  status: string;
+  jahre: Readonly<Record<string, readonly number[]>>;
+}
+
 /** Eine Wissensdatei: ein Thema in einem Steuerjahr. Neue Themen sind neue Dateien. */
 export interface Wissensdatei {
   jahr: number;
@@ -193,6 +206,8 @@ export interface Wissensdatei {
   verbraucherpreisindex?: Readonly<Record<string, number>>;
   /** Nur im Thema „ausland“ */
   staaten?: Record<string, Staatenregel>;
+  /** Nur im Thema „rente“ */
+  kohorten?: Record<"besteuerungsanteil" | "altersentlastung" | "versorgung", Kohortentabelle>;
 }
 
 export const wissensdateien: readonly Wissensdatei[] = [
@@ -224,6 +239,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   krypto2025, krypto2026,
   aktienvergleich2027, auszahlungsvergleich2027, immobilienvergleich2027, altersvorsorgedepot2027, finanzierungsvergleich2027,
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026, anlageKapInv2025, anlageKapInv2026, anlageAv2025, anlageAv2026, anlageAv2027,
+  rente2025, rente2026,
   ausland2025, ausland2026,
   // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
   { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
@@ -296,6 +312,15 @@ export class Wissen {
     return w.wert;
   }
 
+  /** Werte für das Jahr des Beginns. Alles vor dem ersten Jahr der Tabelle zählt wie das erste. */
+  kohorte(tabelle: keyof NonNullable<Wissensdatei["kohorten"]>, beginn: number): readonly number[] {
+    const t = this.datei.kohorten?.[tabelle];
+    const jahre = Object.keys(t?.jahre ?? {}).map(Number);
+    const werte = t?.status === "belegt" ? t.jahre[String(Math.max(beginn, Math.min(...jahre)))] : undefined;
+    if (!werte) throw new SteuernFehler(`In der Tabelle „${tabelle}“ ist das Jahr ${beginn} nicht belegt. Es wird nichts berechnet.`);
+    return werte;
+  }
+
   zeile(schluessel: string): Formularzeile {
     const z = this.datei.zeilen[schluessel];
     if (!z || z.status !== "belegt") {
@@ -342,7 +367,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", finanzierungsvergleich: "Vergleich für Geld von den Eltern", auszahlungsvergleich: "Auszahlungsvergleich", immobilienvergleich: "Immobilienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
   gewerbesteuererklaerung: "Gewerbesteuererklärung", feststellung: "Feststellungserklärung",
-  "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP", "anlage-kap-inv": "Anlage KAP-INV", "anlage-av": "Anlage AV",
+  "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP", "anlage-kap-inv": "Anlage KAP-INV", "anlage-av": "Anlage AV", rente: "Anlage R",
   koerperschaftsteuer: "Jahresabschluss", gewerbesteuer: "Jahresabschluss", jahresabschluss: "Jahresabschluss", ausschuettung: "Gewinnausschüttung", ebilanz: "E-Bilanz",
   gruendung: "Jahresabschluss im Jahr der Gründung", wertpapiere: "Depot im Jahresabschluss",
 };

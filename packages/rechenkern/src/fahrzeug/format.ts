@@ -68,7 +68,7 @@ export const FAHRZEUG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Autos in einer GbR, UG oder GmbH und Autos, die Angestellte nutzen",
   "Lastwagen, Werkstattwagen und andere Fahrzeuge, die nach ihrer Bauart nicht für private Fahrten taugen, Motorräder, Fahrräder, E-Bikes und Anhänger",
   "Elektroautos und Hybride, für die noch der Batterieabzug gilt: Kauf vor 2019, Hybride ohne genug Reichweite auch bis Ende 2022",
-  "Ein privates Auto in den Betrieb einlegen, Kauf im Ausland, nur teilweise Zuordnung in der Umsatzsteuer",
+  "Ein privates Auto in den Betrieb einlegen, auch weil du damit mehr als die Hälfte für den Betrieb fährst, Kauf im Ausland, nur teilweise Zuordnung in der Umsatzsteuer",
   "Degressive Abschreibung und die Abschreibung von 75 % im ersten Jahr für Elektroautos (§ 7 Abs. 2 und 2a EStG)",
   "Fahrten zu mehreren Betriebsstätten, Wege zum Betrieb ohne Auto, z. B. mit Fahrrad oder Bahn, doppelte Haushaltsführung, Wege von Menschen mit Behinderung, Fahrten für andere Einkünfte",
   "Sonderzahlung beim Leasing zusammen mit Fahrtenbuch oder einem Anteil nach Kilometern, mit Vorsteuerabzug auch dann, wenn die 1-%-Regel höher ist als die echten Kosten",
@@ -78,5 +78,5 @@ export const FAHRZEUG_NICHT_UNTERSTUETZT: readonly string[] = [
 /** Kurze Fassung für Voranmeldung und Jahreserklärung: nur, was die Umsatzsteuer betrifft */
 export const FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT: readonly string[] = [
   "Autos in einer GbR, UG oder GmbH, Autos für Angestellte, Lastwagen, Motorräder und Fahrräder",
-  "Bei Autos: Einlage, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel",
+  "Bei Autos: Einlage, auch weil ein privates Auto mehr als zur Hälfte für den Betrieb fährt, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel",
 ];

@@ -28,6 +28,23 @@ test("Einkommensteuer: Familie mit drei Anlagen", () => {
   assert.match(stdout, /^Nach dem Splittingtarif +6\.666,00 €$/m);
 });
 
+test("Rente und Betriebsrente: eigene Befehle und Einkommensteuer", () => {
+  const r = cli("anlage-r", join(ORDNER, "anlage-r-2025.json"));
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^Altersrente +19\.200,00 € +76 % +3\.744,00 € +15\.456,00 €$/m);
+  assert.match(r.stdout, /^ +1 +5 +102 +Altersrente: Rentenanpassungsbetrag +3\.600,00 €$/m);
+  assert.equal(JSON.parse(cli("anlage-r", join(ORDNER, "anlage-r-2025.json"), "--json").stdout).einkuenfteCent, 1535400);
+  const n = cli("anlage-n", join(ORDNER, "rente-betriebsrente-2025.json")).stdout;
+  assert.match(n, /^Versorgungsfreibetrag +-922,00 €$/m);
+  assert.doesNotMatch(n, /Arbeitnehmer-Pauschbetrag/);
+  const e = cli("est", join(ORDNER, "rente-einkommensteuer-2025.json"), ...mit("anlage-r-2025.json", "rente-betriebsrente-2025.json", "rente-lohn-2025.json", "vermietung-2025.json"));
+  assert.equal(e.status, 0, e.stderr);
+  assert.match(e.stdout, /^Helga Beispiel \(erfunden\): Rente +15\.354,00 €$/m);
+  assert.match(e.stdout, /^Altersentlastungsbetrag +-117,00 €$/m);
+  assert.doesNotMatch(e.stdout, /^Kapitalerträge/m);
+  assert.match(e.stdout, /^Nachzahlung: 634,00 €$/m);
+});
+
 test("Einkommensteuer: falsche Aufrufe", () => {
   assert.match(cli("est").stderr, /Die Einkommensteuerdatei fehlt/);
   assert.match(cli("est", angaben).stderr, /Es fehlt die Buchungsdatei/);
