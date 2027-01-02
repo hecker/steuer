@@ -1,6 +1,7 @@
 /** Die Aktendatei: eine Person, ein Betrieb oder eine Gesellschaft, mit dem Stand je Jahr. Sie liegt im Ordner dieser Person oder Firma. */
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Prozent } from "../holding/format.ts";
 
 export const AKTE_FORMAT = "steuern-akte/1";
 
@@ -163,6 +164,38 @@ export interface Aktenzahlung {
   betrag: Cent;
 }
 
+/** Einkünfte ohne eigenen Betrieb. Jede gehört in eine eigene Anlage der Einkommensteuererklärung. */
+export const EINKUNFTSARTEN = {
+  lohn: "Lohn oder Gehalt", rente: "Rente", vermietung: "Vermietung", kapital: "Zinsen, Dividenden oder Fonds", krypto: "Kryptowerte", gbr: "Anteil an einer GbR oder gemeinsame Vermietung",
+} as const;
+export type Einkunftsart = keyof typeof EINKUNFTSARTEN;
+
+export const TAETIGKEITEN = ["freier-beruf", "gewerbe"] as const;
+export const FIRMENARTEN = ["holding", "laufend"] as const;
+export type Firmenart = (typeof FIRMENARTEN)[number];
+
+/** Steht nur in der Akte der Person: Was gehört ihr, und wie hängt es zusammen? Alle Namen sind die der anderen Akten. */
+export interface Gesamtbildangaben {
+  einkuenfte: Einkunftsart[];
+  /** Was in keine Liste passt, in eigenen Worten */
+  anderes: string[];
+  /** gleichesFinanzamt: Ist für den Betrieb dasselbe Finanzamt zuständig wie für die Wohnung? */
+  betriebe: { akte: string; taetigkeit: (typeof TAETIGKEITEN)[number]; gleichesFinanzamt: boolean }[];
+  firmen: { akte: string; art: Firmenart }[];
+  beteiligungen: { von: string; an: string; anteil: Prozent }[];
+  darlehen: { von: string; an: string; zinsen: boolean }[];
+}
+
+export const GESAMTBILD_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Die Summe aller Steuern und was am Ende übrig bleibt. Jede Steuer rechnet der genannte Befehl einzeln",
+  "Zwei Personen auf einmal. Bei einem Paar steht im Gesamtbild nur, was einer Person gehört. Die gemeinsame Einkommensteuer rechnet der Befehl „est“",
+  "Entscheiden, ob eine Tätigkeit freier Beruf oder Gewerbe ist. Das entscheidet das Finanzamt",
+  "Prüfen, ob Preis, Gehalt, Miete oder Zins zwischen dir und deiner Firma angemessen ist",
+  "Prüfen, ob eine Betriebsaufspaltung vorliegt, z. B. weil du deiner GmbH Räume oder Rechte überlässt, oder eine Organschaft",
+  "Alles, was niemand eingetragen hat, z. B. weitere Betriebe, Anteile, Darlehen oder Schenkungen",
+  "Prüfen, ob die genannten Dateien vollständig sind. Das Programm sieht nur, ob es sie gibt",
+];
+
 export interface Akte {
   /** Pfad der Datei ab dem durchsuchten Ordner */
   pfad: string;
@@ -177,6 +210,8 @@ export interface Akte {
   erledigt: { frist: string; am: Tag }[];
   weitere: { was: string; bis: Tag; erledigtAm: Tag | null }[];
   zahlungen: Aktenzahlung[];
+  /** Nur bei Personen und nur, wenn es eingetragen ist */
+  gesamtbild: Gesamtbildangaben | null;
 }
 
 /** Woran sich im Kalender und in der Liste erkennen lässt, worum es geht */

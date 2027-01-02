@@ -93,6 +93,7 @@ import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: 
 import vorauszahlungen2026 from "../../wissen/2026/vorauszahlungen.json" with { type: "json" };
 import vorauszahlungen2027 from "../../wissen/2027/vorauszahlungen.json" with { type: "json" };
 import vorjahr2027 from "../../wissen/2027/vorjahr.json" with { type: "json" };
+import gesamtbild2027 from "../../wissen/2027/gesamtbild.json" with { type: "json" };
 import uebersicht2027 from "../../wissen/2027/uebersicht.json" with { type: "json" };
 import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2026 from "../../wissen/2026/zusammenfassende-meldung.json" with { type: "json" };
@@ -296,6 +297,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...vorjahr2027, jahr: 2025 }, { ...vorjahr2027, jahr: 2026 }, vorjahr2027,
   // Die Fristen sind für alle drei Jahre gleich, die längeren Übergangsfristen für Erklärungen endeten mit 2024 (Art. 97 § 36 EGAO).
   { ...uebersicht2027, jahr: 2025 }, { ...uebersicht2027, jahr: 2026 }, uebersicht2027,
+  // Die Regeln, auf die das Gesamtbild hinweist, sind für alle drei Jahre gleich. § 19 UStG gilt in dieser Fassung seit 2025.
+  { ...gesamtbild2027, jahr: 2025 }, { ...gesamtbild2027, jahr: 2026 }, gesamtbild2027,
   // Das Jahr des Beginns. Was je Jahr anders ist, steht im Wissen zur Umsatzsteuer.
   { ...anmeldung2027, jahr: 2026 }, anmeldung2027,
 ];
@@ -361,7 +364,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   "freibetrag-anteile": "Freibetrag für Anteile", steuertarif: "Steuertarif",
   lohn: "Lohn vorbereiten", lohnsteuer: "Lohnsteuer-Anmeldung",
   vorjahr: "Vorjahr übernehmen",
-  uebersicht: "Übersicht aller Fristen",
+  uebersicht: "Übersicht aller Fristen", gesamtbild: "Gesamtbild",
   anmeldung: "Anmeldung beim Finanzamt",
   buecher: "Journal und Konten", datev: "Buchungsstapel im DATEV-Format",
   vermietung: "Anlage V", immobilienkauf: "Immobilienkauf",

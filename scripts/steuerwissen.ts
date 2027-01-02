@@ -318,7 +318,7 @@ ${auftrag(wurzel)}
 - [Eignungsdatei](${REPO}/docs/eignungsdatei.md): Format der Antworten auf den Fragebogen, ob sich ein Fall zum Selbermachen eignet
 - [Ausschüttungsdatei](${REPO}/docs/ausschuettungsdatei.md): Format der Eingabedatei für eine Gewinnausschüttung
 - [Erbfalldatei](${REPO}/docs/erbfalldatei.md): Format der Eingabedatei für die Liste mit Fristen nach einem Todesfall
-- [Aktendatei](${REPO}/docs/aktendatei.md): Format der Akte je Person und Firma für die Übersicht mit allen Fristen
+- [Aktendatei](${REPO}/docs/aktendatei.md): Format der Akte je Person und Firma für die Übersicht mit allen Fristen und das Gesamtbild eines Jahres
 - [Belegablage](${REPO}/docs/belegablage.md): Belege nummerieren, mit Buchungen und Kontoumsätzen verbinden, Lücken finden
 - [Vor der Abgabe prüfen](${REPO}/docs/abgabe.md): Schätzungen markieren, offene Punkte finden
 - [Kontoabgleich](${REPO}/docs/kontoabgleich.md): Kontoauszug mit den Buchungen vergleichen

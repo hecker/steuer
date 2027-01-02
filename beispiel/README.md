@@ -14,6 +14,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `eu-kunden-2026.json` | Keramikwerkstatt mit Firmenkunden in Wien und Lyon, Zusammenfassende Meldung |
 | `steuerordner/` | Fotostudio, Januar bis September 2026, mit Belegen und offenen Punkten. Zum Ansehen: `pnpm app --beispiel` |
 | `fristen/` | Gründerin mit Beratung, GmbH und Holding: vier Akten, eine Übersicht aller Fristen. `pnpm steuern uebersicht beispiel/fristen` |
+| `gesamtbild/` | Illustratorin mit Teilzeitjob, freiem Beruf, Holding und GmbH: was 2026 für wen abzugeben ist. `pnpm steuern gesamtbild beispiel/gesamtbild --jahr 2026` |
 | `monatlich-2027.json` | Tonstudio, Meldung je Monat mit Dauerfristverlängerung und Sondervorauszahlung |
 | `e-rechnung-2026.xml` | erhaltene XRechnung mit Rabatt: `pnpm steuern rechnung beispiel/e-rechnung-2026.xml` |
 | [`konto/`](../packages/cli/beispiel/konto) | Webstudio, März 2026: Buchungen und derselbe Kontoauszug als CAMT.053 und CSV, mit eingebauten Fehlern, dazu eine Kreditkarte, aus einem PDF übertragen |
