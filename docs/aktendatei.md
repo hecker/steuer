@@ -16,7 +16,7 @@ Das Programm liest nur. Ob etwas abgegeben oder bezahlt ist, weiß es allein aus
 Jede Person und Firma bekommt einen eigenen Ordner:
 
 ```text
-Steuern/
+Steuerunterlagen/
   mira/akte.json
   mira/2026/schenkung.json
   beratung/akte.json

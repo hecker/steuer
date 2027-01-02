@@ -46,7 +46,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht
 | `verschiedeneWohnungen` | nur, wenn das Programm danach fragt: Namen aus Vermietungs- und Feststellungsdatei, z. B. `["Wohnung 1", "Wohnung 2"]`. Damit bestätigst du, dass es nicht dieselbe Wohnung ist. Ohne diese Bestätigung sagt `abgabe` Nein. Sonst weglassen |
 | `kinder` | siehe unten |
 | `spenden` | Spenden und Mitgliedsbeiträge an gemeinnützige Empfänger in Deutschland, mit Bestätigung, von beiden |
-| `kirchensteuer` | `gezahlt` und `erstattet` in diesem Jahr, auch vom Lohn einbehaltene. Nicht die auf Kapitalerträge, egal ob die Bank sie einbehalten oder das Finanzamt sie festgesetzt hat. Zählen die Erträge im normalen Tarif, rechnet das Programm den Betrag der Bank selbst dazu |
+| `kirchensteuer` | `gezahlt` und `erstattet` in diesem Jahr, auch vom Lohn einbehaltene. Nicht die auf Kapitalerträge mit festem Satz, egal ob die Bank sie einbehalten oder das Finanzamt sie festgesetzt hat (§ 10 Abs. 1 Nr. 4 EStG). Zählen die Erträge dieses Jahres im normalen Tarif, rechnet das Programm den Betrag der Bank selbst dazu. Zählten Erträge eines früheren Jahres im normalen Tarif und du zahlst die Kirchensteuer darauf erst jetzt nach, gehört sie hierher |
 | `belastungen` | je `art` ein Eintrag mit `aufwendungen` und `erstattet`: `krankheit`, `pflege`, `behinderung`, `sonstige` |
 | `pflege` | wen du zu Hause unbezahlt pflegst: `pflegegrad` (2 bis 5), `hilflos` (Merkzeichen H), `pflegende` (wie viele pflegen, mit dir) |
 | `haushalt` | `minijob`, `dienste` (z. B. Putzhilfe, Garten), `handwerker`. Nur Arbeitskosten, mit Rechnung und überwiesen. Auch aus der Nebenkostenabrechnung. Wohnen zwei Alleinstehende zusammen, gelten die Höchstbeträge für beide zusammen nur einmal |
