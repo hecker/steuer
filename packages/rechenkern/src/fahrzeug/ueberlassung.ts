@@ -1,6 +1,7 @@
 import type { Anlage, Ausgabe, Buchhaltung } from "../buchungen/format.ts";
 import type { Wertabgabe } from "../buchungen/gemischt.ts";
 import { frueherer, jahrVon, monatsende, plusTage, spaeterer, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, anteil } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Firmenwagen } from "./format.ts";
@@ -109,6 +110,33 @@ export function monatsumsatz(f: Firmenwagen, jahr: number): { grundCent: Cent; b
 export function ueberlassungsumsaetze(b: Buchhaltung): (Wertabgabe & { id: string })[] {
   const { monate } = zaehleFirmenwagenmonate(b);
   return firmenwagen(b).flatMap((f) => (monate.get(f.id) ?? []).map((m) => ({ id: f.id, datum: monatsende(tag(b.jahr, m, 1)), betrag: monatsumsatz(f, b.jahr).nettoCent })));
+}
+
+export interface Ueberlassungsmonat {
+  fahrzeug: string;
+  text: string;
+  /** letzter Tag des Monats */
+  datum: string;
+  /** Wert für den Lohn, derselbe wie im Befehl „firmenwagen“ */
+  lohnCent: Cent;
+  umsatzsteuerCent: Cent;
+}
+
+/**
+ * Werte für die Buchführung. Der Lohn ist Personalaufwand, die Umsatzsteuer darin eine Schuld, der Rest ein Ertrag in gleicher Höhe:
+ * Das Auto kostet über Abschreibung, Raten und laufende Kosten schon Gewinn. Zusätzlich mindert ihn nur die Umsatzsteuer.
+ */
+export function ueberlassungsmonate(b: Buchhaltung): Ueberlassungsmonat[] {
+  const { monate } = zaehleFirmenwagenmonate(b);
+  return firmenwagen(b).flatMap((f) => {
+    const t = lohnTeiler(b, f);
+    if (typeof t === "string") throw new SteuernFehler(`Fahrzeug „${f.id}“: ${t}`);
+    const { privatCent, wegeCent } = monatswerte(f, grundwert(f.listenpreis, t, ladeWissen("fahrzeug", b.jahr)), b.jahr);
+    const { bruttoCent, nettoCent } = monatsumsatz(f, b.jahr);
+    const werte = { lohnCent: privatCent + wegeCent, umsatzsteuerCent: bruttoCent - nettoCent };
+    if (werte.lohnCent < werte.umsatzsteuerCent) throw new SteuernFehler(`Fahrzeug „${f.id}“: Der Wert für den Lohn ist kleiner als die Umsatzsteuer darauf. Stimmt „listenpreis“? Gemeint ist der Neupreis bei der ersten Zulassung, nicht der Kaufpreis.`);
+    return (monate.get(f.id) ?? []).map((m) => ({ fahrzeug: f.id, text: f.text, datum: monatsende(tag(b.jahr, m, 1)), ...werte }));
+  });
 }
 
 export function pruefeFirmenwagen(b: Buchhaltung, kosten: readonly (Ausgabe | Anlage)[], fehler: string[], hinweise: string[]): void {

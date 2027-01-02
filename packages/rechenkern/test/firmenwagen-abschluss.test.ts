@@ -1,0 +1,197 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { type Gmbhabschluss, berechneBuecher, berechneFirmenwagen, berechneGmbh, berechneJahreserklaerung, erstelleGmbhEBilanz, leseAbschlussangaben, leseBuchhaltung, leseJahresdateien, monatsstand } from "../src/index.ts";
+import { UEBERLASSUNG_AUSSCHLUESSE } from "../src/fahrzeug/format.ts";
+import { FIRMA, angaben } from "./gmbh-hilfe.ts";
+import { am, ausgabe, bricht, einnahme, werte } from "./hilfe.ts";
+
+type Felder = Record<string, unknown>;
+
+const beispiel = (name: string): string => readFileSync(new URL(`../../../beispiel/${name}`, import.meta.url), "utf8");
+const DATEI = beispiel("firmenwagen-2026.json");
+const ABSCHLUSS = beispiel("firmenwagen-abschluss-2026.json");
+const NEIN = Object.fromEntries(Object.keys(UEBERLASSUNG_AUSSCHLUESSE).map((k) => [k, false]));
+const VERTRAG: Felder = { person: "A", gesellschafter: true, vereinbartAm: "2025-12-15", von: "2026-01-01", bis: null, imLohn: true, wege: { entfernung: 10 }, ausschluss: NEIN };
+/** Verbrenner, 30.000 €, 10 km: 390 € Lohn im Monat, darin 390 × 19 / 119 = 62,27 € Umsatzsteuer */
+const wagen = (rest: Felder = {}, vertrag: Felder = {}): Felder => ({ id: "w", text: "Kombi", zuordnung: "ueberlassen", antrieb: "verbrenner", listenpreis: "30000,00", ...rest, ueberlassung: { ...VERTRAG, ...vertrag } });
+const ALT: Felder = { id: "kauf", text: "Kombi", art: "anlage", gruppe: "kfz", abschreibung: "linear", nutzungsdauerJahre: 6, fahrzeug: "w", steuerfall: "inland-19", netto: "24000,00", steuer: "4560,00", ...am("2025-12-01"), buchwertVorjahr: "23666,67" };
+const MIT_AUTO = { salden: { "1025": "23666,67", "1500": "30000,00", "2000": "25000,00", "2020": "28666,67" } };
+const lies = (autos: Felder[], buchungen: Felder[]) => leseBuchhaltung(JSON.stringify({ format: "steuern-buchungen/1", jahr: 2026, firma: FIRMA, fahrzeuge: autos, buchungen })).buchhaltung;
+const rechne = (autos: Felder[], buchungen: Felder[], a: string): Gmbhabschluss => berechneGmbh(lies(autos, buchungen), leseAbschlussangaben(a));
+/** Soll positiv, Haben negativ */
+const saldo = (a: Gmbhabschluss, konto: string): number => a.saldenliste.find((s) => s.konto === konto)?.saldoCent ?? 0;
+
+test("Beispiel: Elektroauto ab Monatsmitte im Abschluss, von Hand gerechnet", () => {
+  const { buchhaltung } = leseBuchhaltung(DATEI);
+  const a = berechneGmbh(buchhaltung, leseAbschlussangaben(ABSCHLUSS));
+  // 35.000 / 72 × 10 = 4.861,11
+  assert.equal(saldo(a, "6100"), 4_861_11);
+  assert.equal(saldo(a, "1025"), 30_138_89);
+  // 100 Strom + 720 Versicherung, 2 von 12 Monaten für 2027
+  assert.equal(saldo(a, "6397"), 700_00);
+  assert.equal(saldo(a, "1600"), 120_00);
+  // 10 × 155,04 Lohn, darin 10 × 99,67 Umsatzsteuer vom vollen Listenpreis
+  assert.equal(saldo(a, "6005"), 1_550_40);
+  assert.equal(saldo(a, "4105"), -553_70);
+  assert.equal(saldo(a, "6000"), 12_000_00);
+  // 30.000 − 12.000 − 4.861,11 − 700 − 996,70
+  assert.equal(a.ergebnisVorSteuernCent, 11_442_19);
+  assert.equal(a.koerperschaftsteuer.koerperschaftsteuer, 1_716_00);
+  assert.equal(a.koerperschaftsteuer.solidaritaetszuschlag, 94_38);
+  // 11.400 × 3,5 % × 440 %
+  assert.equal(a.gewerbesteuer.gewerbesteuer, 1_755_60);
+  assert.equal(a.jahresergebnisCent, 7_876_21);
+  // 30.138,89 + 25.282,70 + 120
+  assert.equal(a.bilanz.summeCent, 55_541_59);
+  // 5.700 + 996,70 − 6.669 + 4.650,44 − 279,87 − 298,87
+  assert.equal(saldo(a, "2410"), -4_099_40);
+  const [f] = berechneFirmenwagen(buchhaltung).fahrzeuge;
+  assert.equal(saldo(a, "6005"), f!.lohnCent);
+  assert.equal(saldo(a, "6005") + saldo(a, "4105"), f!.umsatzsteuerCent);
+  assert.match(a.hinweise.join("\n"), /1\.550,40 € stehen als Lohn.*553,70 € als Ertrag.*996,70 € als Umsatzsteuer/);
+});
+
+test("Umsatzsteuerkonto passt zu Voranmeldungen und Jahreserklärung, auch in jedem Zwischenstand", () => {
+  const d = leseJahresdateien([DATEI, ABSCHLUSS]);
+  const b = berechneBuecher(d);
+  const jahr = b.umsatzsteuer.find((z) => z.zeitraum === "2026-jahr") ?? assert.fail();
+  // Konten 5.700 + 996,70 − 6.669. Die Erklärung rundet auf volle Euro.
+  assert.equal(jahr.kontoCent, 27_70);
+  assert.equal(jahr.berechnetCent, 27_55);
+  assert.equal(jahr.berechnetCent, berechneJahreserklaerung(leseBuchhaltung(DATEI).buchhaltung).jahressteuerCent);
+  for (const monat of ["02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]) {
+    const z = berechneBuecher(d, { stand: monatsstand(`2026-${monat}`) });
+    assert.deepEqual(z.pruefungen.filter((p) => p.stand === "passt-nicht"), [], monat);
+    const lohn = z.konten.find((k) => k.konto === "6005")?.endeCent ?? 0;
+    assert.equal(lohn, Math.max(Number(monat) - 2, 0) * 155_04, monat);
+  }
+  // Fehlt ein Monat in der Meldung, findet ihn der Abgleich.
+  const falsch = JSON.parse(DATEI) as { umsatzsteuerjahr: { voranmeldungen: Record<string, Felder> } };
+  // 2 × 524,57 = 1.049 × 19 % = 199,31
+  falsch.umsatzsteuerjahr.voranmeldungen["2026-Q3"] = { betrag: "199,31" };
+  const q3 = berechneBuecher(leseJahresdateien([JSON.stringify(falsch), ABSCHLUSS])).umsatzsteuer.find((z) => z.zeitraum === "2026-Q3");
+  assert.equal(q3?.stand, "passt-nicht");
+  assert.match(q3?.text ?? "", /Elektro-Kombi, private Nutzung 07\/2026/);
+});
+
+test("E-Bilanz: Auto, Sachbezug und Autokosten in eigenen Feldern", () => {
+  const { buchhaltung } = leseBuchhaltung(DATEI);
+  const a = leseAbschlussangaben(ABSCHLUSS);
+  const w = werte(erstelleGmbhEBilanz(buchhaltung, a, berechneGmbh(buchhaltung, a), "2027-03-01"));
+  const guv = "is.netIncome.regular.operatingTC";
+  assert.equal(w("bs.ass.fixAss.tan.otherEquipm.passengerCars"), "30138.89");
+  assert.equal(w(`${guv}.staff.salaries.inKind`), "1550.40");
+  assert.equal(w(`${guv}.otherOpRevenue.ownConsumption.nonCashBenefitsCompCar`), "553.70");
+  assert.equal(w(`${guv}.otherCost.vehicles`), "700.00");
+  assert.equal(w("is.netIncome"), "7876.21");
+});
+
+test("Folgejahr: Das Auto läuft mit Restwert und zwölf Monaten weiter", () => {
+  const vorher = berechneGmbh(leseBuchhaltung(DATEI).buchhaltung, leseAbschlussangaben(ABSCHLUSS));
+  const daten = JSON.parse(DATEI) as { jahr: number; umsatzsteuerjahr?: unknown; fahrzeuge: Felder[]; buchungen: Felder[] };
+  delete daten.umsatzsteuerjahr;
+  const kauf = { ...daten.buchungen.find((b) => b["id"] === "kauf"), buchwertVorjahr: "30138,89" };
+  const buchungen = [kauf, { id: "u", art: "umsatzsteuer", text: "Umsatzsteuer 4. Quartal 2026", richtung: "gezahlt", betrag: "4098,87", zahlungsdatum: "2027-01-11", fuer: "2026-Q4" }];
+  const a = { ...JSON.parse(ABSCHLUSS) as Felder, jahr: 2027, vorjahr: { ...vorher.folgejahr.vorjahr, steuernErledigt: false }, ebilanz: undefined, abgrenzungen: [], geldkonten: [{ name: "Bank", jahresende: "21183,83" }] };
+  const e = berechneGmbh(leseBuchhaltung(JSON.stringify({ ...daten, jahr: 2027, buchungen })).buchhaltung, leseAbschlussangaben(JSON.stringify(a)));
+  // 35.000 / 6 = 5.833,33, 12 × 155,04, 12 × 99,67, dazu 120 € Versicherung aus dem Vorjahr
+  assert.equal(saldo(e, "6100"), 5_833_33);
+  assert.equal(saldo(e, "6005"), 1_860_48);
+  assert.equal(saldo(e, "6397"), 120_00);
+  assert.equal(e.ergebnisVorSteuernCent, -(5_833_33 + 120_00 + 1_196_04));
+});
+
+const LEASING = { beginn: "2026-07-01", ende: "2029-06-30", sonderzahlung: { kosten: "3600,00", bezahltAm: "2026-07-16" } };
+const RATEN: Felder[] = [
+  { id: "e", text: "Beratung", ...einnahme("regel-19", "2026-08-10", { netto: "20000,00", steuer: "3800,00" }) },
+  { id: "raten", text: "Leasingraten Juli bis Dezember", ...ausgabe("inland-19", "2026-12-15", { kategorie: "kfzLeasing", fahrzeug: "w", netto: "1800,00", steuer: "342,00" }) },
+  { id: "sonder", text: "Sonderzahlung", ...ausgabe("inland-19", "2026-07-16", { kategorie: "kfzLeasing", fahrzeug: "w", netto: "3600,00", steuer: "684,00" }) },
+];
+const VERTEILT = [{ buchung: "sonder", von: "2026-07-01", bis: "2029-06-30" }];
+
+test("Leasing: Raten, verteilte Sonderzahlung und Überlassung ab dem 16.", () => {
+  const auto = wagen({ leasing: LEASING }, { von: "2026-07-16" });
+  // 30.000 + 23.800 − 2.142 − 4.284
+  const a = rechne([auto], RATEN, angaben("47374,00", { abgrenzungen: VERTEILT }));
+  // 1.800 + 3.600 × 6 / 36
+  assert.equal(saldo(a, "6396"), 2_400_00);
+  assert.equal(saldo(a, "1600"), 3_000_00);
+  // 6 × 390, darin 6 × 62,27
+  assert.equal(saldo(a, "6005"), 2_340_00);
+  assert.equal(saldo(a, "4105"), -1_966_38);
+  // 20.000 − 2.400 − 373,62
+  assert.equal(a.ergebnisVorSteuernCent, 17_226_38);
+  // 3.800 + 373,62 − 342 − 684
+  assert.equal(saldo(a, "2410"), -3_147_62);
+  assert.equal(saldo(a, "1025"), 0);
+  assert.match(a.hinweise.join("\n"), /Mietkauf/);
+  assert.deepEqual(a.folgejahr.vorjahr["abgegrenzt"], [{ text: "Sonderzahlung", art: "kfzLeasing", betrag: "3000,00", bis: "2029-06-30" }]);
+
+  bricht(() => rechne([auto], RATEN, angaben("47374,00")), /Trag „sonder“ mit genau diesen beiden Tagen unter „abgrenzungen“ ein/);
+  bricht(() => rechne([auto], RATEN, angaben("47374,00", { abgrenzungen: [{ ...VERTEILT[0], bis: "2029-05-31" }] })), /vom 01\.07\.2026 bis zum 30\.06\.2029/);
+  bricht(() => rechne([auto], RATEN.slice(0, 2), angaben("51658,00")), /fehlt die Ausgabe vom 16\.07\.2026 über 3\.600,00 €/);
+  const frueher = wagen({ leasing: { ...LEASING, beginn: "2025-07-01", sonderzahlung: { kosten: "3600,00", bezahltAm: "2025-07-01" } } });
+  bricht(() => rechne([frueher], [], angaben("30000,00")), /Der Rest aus dem Vorjahr fehlt/);
+});
+
+test("Gewerbesteuer: Leasingraten zählen beim Freibetrag mit, geprüft wird mit vollen Beträgen", () => {
+  const auto = (antrieb: Felder): Felder => wagen({ leasing: { ...LEASING, sonderzahlung: null }, ...antrieb }, { von: "2026-07-01" });
+  const mit = (netto: string, steuer: string, bank: string, antrieb: Felder = {}) => rechne([auto(antrieb)], [
+    { ...RATEN[0], netto: "300000,00", steuer: "57000,00" }, { ...RATEN[1], netto, steuer },
+  ], angaben(bank));
+  // 30.000 + 357.000 − 238.000
+  assert.equal(mit("200000,00", "38000,00", "149000,00").gewerbesteuer.hinzurechnungFinanzierung, 0);
+  bricht(() => mit("200001,00", "38000,19", "148998,81"), /Leasing und Lizenzen können zusammen über dem Freibetrag von 200\.000,00 €/);
+});
+
+test("Verkauf im Jahr: Abschreibung, Verlust und sechs Monate private Nutzung", () => {
+  const verkauft = { ...ALT, abgang: { art: "verkauf", datum: "2026-06-30", steuerfall: "regel-19", zahlungsdatum: "2026-06-30", netto: "20000,00", steuer: "3800,00" } };
+  const a = rechne([wagen({}, { bis: "2026-06-30" })], [verkauft], angaben("53800,00", {}, MIT_AUTO));
+  assert.equal(saldo(a, "1025"), 0);
+  // Abschreibung und Verlust sind zusammen 23.666,67 − 20.000
+  assert.equal(saldo(a, "6100") + saldo(a, "6420"), 3_666_67);
+  assert.equal(saldo(a, "6005"), 2_340_00);
+  assert.equal(a.ergebnisVorSteuernCent, -(3_666_67 + 373_62));
+  assert.equal(saldo(a, "2410"), -(3_800_00 + 373_62));
+});
+
+test("Fahrtkosten: Mit Auto sind es Autokosten, ohne bleiben es Fahrtkosten", () => {
+  const kosten = (rest: Felder): Felder => ({ text: "Fahrt", ...ausgabe("inland-19", "2026-03-10", { kategorie: "fahrtkosten", netto: "100,00", steuer: "19,00", ...rest }) });
+  const a = rechne([wagen()], [ALT, kosten({ id: "tanken", fahrzeug: "w" }), kosten({ id: "bahn" })], angaben("29762,00", {}, MIT_AUTO));
+  assert.equal(saldo(a, "6397"), 100_00);
+  assert.equal(saldo(a, "6395"), 100_00);
+});
+
+test("Der Wert der privaten Nutzung darf nicht noch einmal gebucht sein", () => {
+  const lohn = (text: string): Felder => ({ id: "l", text, ...ausgabe("ohne-umsatzsteuer", "2026-12-31", { kategorie: "personal", netto: "4680,00", steuer: "0,00" }), zahlungsdatum: null });
+  for (const text of ["Sachbezug PKW", "Geldwerter Vorteil Kombi", "Private Kfz-Nutzung 2026", "Firmenwagenüberlassung"]) {
+    bricht(() => rechne([wagen()], [ALT, lohn(text)], angaben("30000,00", {}, MIT_AUTO)), /Buchung „l“: .*hier wäre er doppelt/);
+  }
+  const verrechnet = { id: "s", text: "Verrechneter Sachbezug", ...einnahme("regel-19", "2026-12-31", { netto: "3932,77", steuer: "747,23" }), zahlungsdatum: null };
+  bricht(() => rechne([wagen()], [ALT, verrechnet], angaben("30000,00", {}, MIT_AUTO)), /Buchung „s“/);
+  assert.equal(saldo(rechne([wagen()], [ALT, lohn("Gehalt Dezember")], angaben("30000,00", {}, MIT_AUTO)), "6000"), 4_680_00);
+});
+
+test("Gründungsjahr: nur, wenn die Überlassung nach dem Beginn der Gewerbesteuer anfängt", () => {
+  const daten = JSON.parse(beispiel("gmbh-gruendung-2026.json")) as { fahrzeuge?: Felder[] };
+  const gruendung = leseAbschlussangaben(beispiel("gmbh-gruendung-abschluss-2026.json"));
+  const ab = (von: string): Gmbhabschluss => {
+    daten.fahrzeuge = [wagen({ leasing: { beginn: von, ende: "2029-04-30", sonderzahlung: null } }, { von, vereinbartAm: von })];
+    return berechneGmbh(leseBuchhaltung(JSON.stringify(daten)).buchhaltung, gruendung);
+  };
+  const ohne = berechneGmbh(leseBuchhaltung(beispiel("gmbh-gruendung-2026.json")).buchhaltung, gruendung);
+  // Eingetragen am 18.05., das ist vor dem Geschäftsbeginn am 01.06.
+  bricht(() => ab("2026-05-17"), /die Gewerbesteuer beginnt aber erst am 18\.05\.2026/);
+  const a = ab("2026-05-18");
+  // Mai bis Dezember: 8 × 62,27
+  assert.equal(a.ergebnisVorSteuernCent, ohne.ergebnisVorSteuernCent - 498_16);
+  assert.equal(a.gewerbesteuer.kostenVorBeginn, ohne.gewerbesteuer.kostenVorBeginn);
+});
+
+test("Andere Fahrzeuge und verdeckte Gewinnausschüttung brechen weiter ab", () => {
+  const mit = (frage: string): string => ABSCHLUSS.replace(`"${frage}": false`, `"${frage}": true`);
+  bricht(() => leseAbschlussangaben(mit("fahrzeuge")), /nicht als Firmenwagen in der Buchungsdatei/);
+  bricht(() => leseAbschlussangaben(mit("verdeckteAusschuettung")), /ohne Vereinbarung/);
+  bricht(() => lies([wagen({}, { vereinbartAm: null })], [ALT]), /verdeckte Gewinnausschüttung/);
+});

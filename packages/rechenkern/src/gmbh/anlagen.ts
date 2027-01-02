@@ -15,7 +15,7 @@ export interface Anlagenspiegel {
 }
 
 const ANZAHLUNGEN = ["1015", "1030"];
-const ANLAGEN = ["1010", "1020", ...ANZAHLUNGEN];
+const ANLAGEN = ["1010", "1020", "1025", ...ANZAHLUNGEN];
 const ABSCHREIBUNG = ["6100", "6105"];
 const GWG = "6110";
 /** Verlust und Forderung aus dem Verkauf: die Gegenkonten eines Abgangs */

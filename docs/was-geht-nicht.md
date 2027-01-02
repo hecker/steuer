@@ -144,7 +144,7 @@
 
 **EÜR (Gewinn für das Finanzamt)**
 
-- Autos in einer GbR und Autos, die Angestellte privat fahren. Für UG und GmbH gibt es den Firmenwagen in der Umsatzsteuer, aber nicht im Abschluss
+- Autos in einer GbR und Autos, die Angestellte privat fahren. Für UG und GmbH gibt es den Firmenwagen
 - Lastwagen, Werkstattwagen und andere Fahrzeuge, die nach ihrer Bauart nicht für private Fahrten taugen, Motorräder, Fahrräder, E-Bikes und Anhänger
 - Elektroautos und Hybride, für die noch der Batterieabzug gilt: Kauf vor 2019, Hybride ohne genug Reichweite auch bis Ende 2022
 - Ein privates Auto in den Betrieb einlegen, auch weil du damit mehr als die Hälfte für den Betrieb fährst, Kauf im Ausland, nur teilweise Zuordnung in der Umsatzsteuer
@@ -403,9 +403,10 @@
 
 **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer**
 
-- Gründungsjahr mit Sacheinlage, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag
+- Gründungsjahr mit Sacheinlage, mit einem Firmenwagen vor dem Beginn der Gewerbesteuer, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag
 - E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz
-- Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen, Immobilien und Fahrzeuge
+- Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen und Immobilien
+- Fahrzeuge, außer Autos, die eine angestellte Person laut Vertrag privat fahren darf (Firmenwagen), Mietkauf und Leasing mit fest vereinbartem Kauf oder Verlängerung
 - Ausschüttungen, die nicht im selben Jahr beschlossen, ausgezahlt und versteuert wurden, Vorabausschüttungen und Auszahlungen aus Rücklagen
 - Ausschüttungen mit nicht eingefordertem Stammkapital, wenn danach Rücklagen und Gewinnvortrag kleiner sind als der Teil, der am 1. Januar nicht eingefordert war
 - Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt
@@ -429,7 +430,7 @@
 - In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“.
 - Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.
 - Die Gesellschaft besitzt ein Grundstück oder Gebäude.
-- Die Gesellschaft hat Fahrzeuge gekauft oder geleast, auch Fahrräder.
+- Die Gesellschaft hat ein Fahrzeug gekauft oder geleast, das nicht als Firmenwagen in der Buchungsdatei steht, auch ein Fahrrad. Oder sie darf oder muss ein geleastes Auto laut Vertrag zu einem festen Preis kaufen oder weiter leasen, auch beim Mietkauf.
 - Die Gesellschaft hat Zinsen oder andere Kapitalerträge bekommen, von denen Steuer einbehalten wurde.
 - Geschäftsleitung oder Betriebsstätte im Ausland, ausländischer Gesellschafter oder Steuern, die im Ausland gezahlt wurden.
 - Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.
@@ -442,7 +443,7 @@
 - Rückstellungen für drohende Verluste aus Aufträgen, für Schadenersatz oder mit mehr als zwölf Monaten Laufzeit. Steuerlich gelten dafür eigene Regeln.
 - Eine Rechnung oder Zahlung betrifft einen Zeitraum über den 31.12. hinaus und steht nicht in „abgrenzungen“.
 - Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab.
-- Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung).
+- Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum ohne Vereinbarung (verdeckte Gewinnausschüttung).
 
 </details>
 
@@ -1420,7 +1421,6 @@
 - Firmenwagen ohne vereinbarte private Nutzung, für mehrere Personen, für Angehörige von Gesellschaftern, im Minijob oder im Ausland
 - Firmenwagen bei Einzelunternehmen, GbR und Kleinunternehmern, Autos der UG oder GmbH ohne private Nutzung
 - Elektroautos und Hybride als Firmenwagen, für die noch der Batterieabzug gilt, und nach dem Leasing gekaufte Elektroautos, wenn Leasing und Kauf zu verschiedenen Kürzungen führen
-- Jahresabschluss, Zwischenstand und Offenlegung einer UG oder GmbH mit Auto
 - Der geringere Wert, wenn die echten Kosten des Autos im Jahr kleiner sind als die Werte nach der 1-%-Regel (Kostendeckelung)
 - Lohnabrechnung, Lohnsteuer, Pauschalsteuer von 15 % für Wege zur Arbeit und Beiträge zur Sozialversicherung. Das macht dein Lohnprogramm
 - Ob Gehalt und Auto zusammen angemessen sind. Das entscheidet das Finanzamt im Einzelfall

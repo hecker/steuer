@@ -1,0 +1,63 @@
+{
+  "format": "steuern-abschluss/1",
+  "jahr": 2026,
+  "sitz": "Kassel",
+  "hebesatz": 440,
+  "arbeitnehmer": 0,
+  "ausschluss": {
+    "zahlungsprobleme": false,
+    "organschaft": false,
+    "umwandlung": false,
+    "liquidation": false,
+    "abweichendesWirtschaftsjahr": false,
+    "gesellschafterwechsel": false,
+    "ausschuettung": false,
+    "kapital": false,
+    "beteiligungen": false,
+    "immobilien": false,
+    "fahrzeuge": false,
+    "kapitalertraege": false,
+    "ausland": false,
+    "mehrereBetriebsstaetten": false,
+    "konzernabschluss": false,
+    "unfertigeLeistungen": false,
+    "forderungsausfall": false,
+    "fremdwaehrung": false,
+    "pensionen": false,
+    "foerderung": false,
+    "besondereRueckstellungen": false,
+    "weitereAbgrenzungen": false,
+    "andereSteuerwerte": false,
+    "verdeckteAusschuettung": false
+  },
+  "vorjahr": {
+    "salden": { "1500": "40000,00", "2000": "25000,00", "2020": "15000,00" },
+    "stammkapitalLautVertrag": "25000,00",
+    "verlustvortragKoerperschaftsteuer": "0,00",
+    "verlustvortragGewerbesteuer": "0,00",
+    "einlagekonto": "0,00",
+    "umsatz": "24000,00",
+    "arbeitnehmer": 0,
+    "abgegrenzt": []
+  },
+  "geldkonten": [
+    { "name": "Geschäftskonto", "jahresende": "25282,70", "art": "bank" }
+  ],
+  "vorraete": "0,00",
+  "sozialabgaben": "0,00",
+  "abgrenzungen": [
+    { "buchung": "versicherung", "von": "2026-03-01", "bis": "2027-02-28" }
+  ],
+  "rueckstellungen": [],
+  "darlehen": [],
+  "steuern": [],
+  "ebilanz": {
+    "steuernummer": "9999012345678",
+    "strasse": "Musterstraße",
+    "hausnummer": "3",
+    "plz": "34117",
+    "ort": "Kassel",
+    "geschaeftstaetigkeit": "Herstellung und Verkauf von Lenkdrachen",
+    "vorjahrBeginn": "2025-01-01"
+  }
+}

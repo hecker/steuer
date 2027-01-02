@@ -36,7 +36,7 @@ Frag zuerst nur, worum es geht, mit der Liste vom Anfang der Ausgabe, und nach d
 - Zinsen und Dividenden: Frag, ob die Bank Steuer und bei Mitgliedern einer Kirche auch Kirchensteuer abgezogen hat. Wenn ja und nichts zurückgeholt werden soll, lass `anlage-kap` weg. Sonst geht es hier, auch mit Kirchensteuer und mit Fonds oder ETFs im Depot im Ausland.
 - Riester oder Altersvorsorgedepot: Wer Beiträge absetzen will, braucht `anlage-av` und `est`.
 - Rente: gesetzliche Rente, Versorgungswerk und Basisrente brauchen `anlage-r` und `est`, Pension und Betriebsrente mit Lohnsteuerbescheinigung `anlage-n` und `est`. Frag, woher das Geld kommt. Private Renten, Riester, Pensionskasse und Direktversicherung gehen nicht.
-- Auto im Betrieb: Das geht mit `euer`, `ustva` und `ust-jahr`, wenn jemand allein selbstständig ist. Für ein Auto der UG oder GmbH, das Angestellte oder die Geschäftsführung privat fahren, nimm `firmenwagen`, der Abschluss geht damit nicht. Was nicht geht, fragt Schritt 2.
+- Auto im Betrieb: Das geht mit `euer`, `ustva` und `ust-jahr`, wenn jemand allein selbstständig ist. Für ein Auto der UG oder GmbH, das Angestellte oder die Geschäftsführung privat fahren, nimm `firmenwagen`, für den Abschluss dazu `gmbh`. Was nicht geht, fragt Schritt 2.
 - CSV von Depot, Broker oder Börse: `depotimport` übernimmt nur die Daten. Nimm das Thema dazu, das die Steuer rechnet: `anlage-kap`, `krypto` oder `holding`.
 
 ## 2. Fragen stellen

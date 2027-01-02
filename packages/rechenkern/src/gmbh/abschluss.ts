@@ -15,6 +15,7 @@ import type { Buchungssatz, Journal } from "../holding/konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "../holding/offenlegung.ts";
 import { gewerbesteuer, koerperschaftsteuer, ugRegelnGelten, ugRuecklage, verlustabzug } from "../holding/steuern.ts";
 import { type Anlagenspiegel, anlagenspiegel } from "./anlagen.ts";
+import { NUR_UEBERLASSEN, firmenwagen } from "../fahrzeug/ueberlassung.ts";
 import { FINANZIERUNGSKONTEN, GmbhBuchhalter, NICHT_ABZIEHBAR } from "./buchen.ts";
 import type { Abschlussangaben } from "./format.ts";
 import { GMBH_AKTIVA, GMBH_GUV, GMBH_KONTEN, GMBH_PASSIVA, ZINSEN_FUER_DARLEHEN } from "./konten.ts";
@@ -49,9 +50,10 @@ export interface Gmbhabschluss {
 }
 
 export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Gründungsjahr mit Sacheinlage, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
+  "Gründungsjahr mit Sacheinlage, mit einem Firmenwagen vor dem Beginn der Gewerbesteuer, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
   "E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz",
-  "Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen, Immobilien und Fahrzeuge",
+  "Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen und Immobilien",
+  "Fahrzeuge, außer Autos, die eine angestellte Person laut Vertrag privat fahren darf (Firmenwagen), Mietkauf und Leasing mit fest vereinbartem Kauf oder Verlängerung",
   "Ausschüttungen, die nicht im selben Jahr beschlossen, ausgezahlt und versteuert wurden, Vorabausschüttungen und Auszahlungen aus Rücklagen",
   "Ausschüttungen mit nicht eingefordertem Stammkapital, wenn danach Rücklagen und Gewinnvortrag kleiner sind als der Teil, der am 1. Januar nicht eingefordert war",
   "Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt",
@@ -80,7 +82,10 @@ export function pruefeFirma(buchhaltung: Buchhaltung, a: Abschlussangaben): void
   } else if (firma.gruendung && jahrVon(firma.gruendung) >= jahr) {
     throw new SteuernFehler(`Laut Buchungsdatei begann die Gesellschaft am ${tagAlsText(firma.gruendung)}. Im Jahr der Gründung braucht die Abschlussdatei den Abschnitt „gruendung“ statt „vorjahr“. Ein Beispiel steht in docs/abschlussdatei.md.`);
   }
-  if (buchhaltung.fahrzeuge?.length) throw new SteuernFehler("In der Buchungsdatei steht ein Auto unter „fahrzeuge“. Umsatzsteuer und Werte für den Lohn rechnet das Programm, den Jahresabschluss mit Auto noch nicht: Abschreibung, Kosten und private Nutzung als Lohn fehlen dort. Bitte an eine Steuerberatung wenden.");
+  if (buchhaltung.fahrzeuge?.some((f) => f.zuordnung !== "ueberlassen")) throw new SteuernFehler(NUR_UEBERLASSEN);
+  for (const f of g ? firmenwagen(buchhaltung) : []) {
+    if (g && f.ueberlassung.von < gewerbesteuerBeginn(g)) throw new SteuernFehler(`Fahrzeug „${f.id}“: Es ist ab dem ${tagAlsText(f.ueberlassung.von)} überlassen, die Gewerbesteuer beginnt aber erst am ${tagAlsText(gewerbesteuerBeginn(g))}. Wie Lohn und Umsatzsteuer aus der Zeit davor zählen, rechnet das Programm nicht. Bitte an eine Steuerberatung wenden.`);
+  }
   if (firma.ende) throw new SteuernFehler("Der Abschluss einer beendeten Gesellschaft wird nicht unterstützt.");
 }
 
@@ -169,6 +174,24 @@ function sammleHinweise(a: Abschlussangaben, j: Journal, e: { kst: Koerperschaft
   ];
 }
 
+function firmenwagenhinweise(b: Buchhaltung, j: Journal, andereKlasse: () => boolean): string[] {
+  const lohn = j.saldo("6005");
+  if (lohn === 0) return [];
+  const ertrag = j.saldo("4105");
+  let anders: boolean;
+  try {
+    anders = andereKlasse();
+  } catch (fehler) {
+    if (!(fehler instanceof SteuernFehler)) throw fehler;
+    anders = true;
+  }
+  return [
+    `Privat genutzte Firmenwagen: ${alsText(lohn)} stehen als Lohn im Abschluss (Konto 6005), dafür ${alsText(ertrag)} als Ertrag (Konto 4105) und ${alsText(lohn - ertrag)} als Umsatzsteuer. Den Gewinn mindert davon nur die Umsatzsteuer. Dazu kommen die echten Kosten der Autos. Buch den Wert nicht noch einmal unter „personal“. Im Lohnjournal muss derselbe Betrag stehen.`,
+    ...(firmenwagen(b).some((f) => f.leasing) ? ["Geleaste Autos zählen hier mit ihren Raten als Kosten, sie gehören der Leasingfirma. Das gilt nicht beim Mietkauf oder wenn Kauf oder Verlängerung zu einem festen Preis vereinbart sind. Sieh im Leasingvertrag nach."] : []),
+    ...(anders ? [`Ob der Ertrag aus der privaten Nutzung (${alsText(ertrag)}) zum Umsatz zählt, ist nicht eindeutig. Hier zählt er nicht dazu. Mit ihm käme bei der Größe der Gesellschaft etwas anderes heraus (§ 267, § 267a HGB).`] : []),
+  ];
+}
+
 /** Jahresabschluss und Steuern einer kleinen GmbH oder UG mit laufendem Geschäft */
 export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmbhabschluss {
   pruefeFirma(buchhaltung, a);
@@ -217,14 +240,15 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
     g, buchhaltung.buchungen.flatMap((b) => (b.art === "ausgabe" ? [{ name: `Buchung „${b.id}“`, text: b.text, bruttoCent: b.netto + b.steuer, gruendungskosten: g.kosten.includes(b.id) }] : [])),
     "trag die „id“ in „gruendung“ unter „kosten“ ein",
   );
-  const offenlegung = pruefeOffenlegung(
+  const klasse = (umsatzCent: Cent): ReturnType<typeof pruefeOffenlegung> => pruefeOffenlegung(
     { jahr: a.jahr, zweck: { lautVertrag: "auch-anderes", tatsaechlich: "auch-anderes", imJahrGeaendert: false } },
-    { bilanzsummeCent: bilanz.summeCent, umsatzCent: umsatz, arbeitnehmer: a.arbeitnehmer },
+    { bilanzsummeCent: bilanz.summeCent, umsatzCent, arbeitnehmer: a.arbeitnehmer },
     g
-      ? { bilanzsummeCent: bilanz.summeCent, umsatzCent: hochgerechneterUmsatz(g, umsatz), arbeitnehmer: a.arbeitnehmer }
+      ? { bilanzsummeCent: bilanz.summeCent, umsatzCent: hochgerechneterUmsatz(g, umsatzCent), arbeitnehmer: a.arbeitnehmer }
       : { bilanzsummeCent: summe(plan.filter((k) => k.art === "aktiv").map((k) => salden.get(k.nummer) ?? 0)), umsatzCent: a.vorjahr.umsatz, arbeitnehmer: a.vorjahr.arbeitnehmer },
     g !== null,
   );
+  const offenlegung = klasse(umsatz);
   const schlusssalden = plan
     .filter((k) => (k.art === "aktiv" || k.art === "passiv") && k.nummer !== "2040")
     .map((k): [string, Cent] => [k.nummer, k.nummer === "2030" ? ergebnis - ruecklage : j.saldo(k.nummer)]);
@@ -263,7 +287,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
       rueckstellungen: a.rueckstellungen.filter((r) => r.jahresende !== 0).map((r) => ({ name: r.name, art: r.art, vorjahr: alsEingabe(r.jahresende) })),
       darlehen: a.darlehen.filter((d) => d.jahresende !== 0).map((d) => ({ name: d.name, art: d.art, vorjahr: alsEingabe(d.jahresende) })),
     },
-    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, buchhalter.ganzVorGewerbesteuer, buchhalter.kostenAbGewerbesteuer, firma.rechtsform, "unter „abgrenzungen“") : []), ...(gruendungskosten?.hinweise ?? []), ...einlagenhinweise(stand, g ?? a.einlagen, false), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage, einlagen: buchhalter.einlagenrueckgewaehr })],
+    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, buchhalter.ganzVorGewerbesteuer, buchhalter.kostenAbGewerbesteuer, firma.rechtsform, "unter „abgrenzungen“") : []), ...(gruendungskosten?.hinweise ?? []), ...einlagenhinweise(stand, g ?? a.einlagen, false), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...firmenwagenhinweise(buchhaltung, j, () => klasse(umsatz + j.saldo("4105")).ergebnis !== offenlegung.ergebnis), ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage, einlagen: buchhalter.einlagenrueckgewaehr })],
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
   };
 }

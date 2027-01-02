@@ -214,7 +214,7 @@ export const VORFRAGEN: readonly Vorfrage[] = [
   ] },
   { id: "firma-vermoegen", frage: "Hat die GmbH etwas davon?", mit: ["gmbh"], teile: [
     ["Anteile an Firmen, Wertpapiere, Krypto oder vergebene Darlehen", "Anteile an anderen Firmen, Wertpapiere"],
-    ["Grundstück, Gebäude oder Fahrzeug, auch Fahrrad oder geleast", "Grundstück, Gebäude oder Fahrzeug"],
+    ["Grundstück, Gebäude oder Fahrzeug, auch Fahrrad oder geleast, außer einem Auto, das jemand laut Arbeitsvertrag privat fahren darf", "Grundstück, Gebäude oder Fahrzeug"],
     ["Zinsen oder Erträge, von denen Steuer abging", "Zinsen oder Kapitalerträge, von"],
     ["am 31.12. Guthaben, Rechnungen oder Darlehen in fremder Währung", "Guthaben, Rechnungen oder Darlehen in"],
     ["Zuschüsse, Zulagen oder Spenden", "Zuschüsse, Zulagen"],

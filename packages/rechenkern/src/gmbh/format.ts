@@ -20,7 +20,7 @@ export const GMBH_AUSSCHLUESSE = {
   kapital: "In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“.",
   beteiligungen: "Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.",
   immobilien: "Die Gesellschaft besitzt ein Grundstück oder Gebäude.",
-  fahrzeuge: "Die Gesellschaft hat Fahrzeuge gekauft oder geleast, auch Fahrräder.",
+  fahrzeuge: "Die Gesellschaft hat ein Fahrzeug gekauft oder geleast, das nicht als Firmenwagen in der Buchungsdatei steht, auch ein Fahrrad. Oder sie darf oder muss ein geleastes Auto laut Vertrag zu einem festen Preis kaufen oder weiter leasen, auch beim Mietkauf.",
   kapitalertraege: "Die Gesellschaft hat Zinsen oder andere Kapitalerträge bekommen, von denen Steuer einbehalten wurde.",
   ausland: "Geschäftsleitung oder Betriebsstätte im Ausland, ausländischer Gesellschafter oder Steuern, die im Ausland gezahlt wurden.",
   mehrereBetriebsstaetten: "Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.",
@@ -33,7 +33,7 @@ export const GMBH_AUSSCHLUESSE = {
   besondereRueckstellungen: "Rückstellungen für drohende Verluste aus Aufträgen, für Schadenersatz oder mit mehr als zwölf Monaten Laufzeit. Steuerlich gelten dafür eigene Regeln.",
   weitereAbgrenzungen: "Eine Rechnung oder Zahlung betrifft einen Zeitraum über den 31.12. hinaus und steht nicht in „abgrenzungen“.",
   andereSteuerwerte: "Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab.",
-  verdeckteAusschuettung: "Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung).",
+  verdeckteAusschuettung: "Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum ohne Vereinbarung (verdeckte Gewinnausschüttung).",
 } as const;
 export type GmbhAusschluss = keyof typeof GMBH_AUSSCHLUESSE;
 

@@ -16,7 +16,7 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR, zur privaten Geldanlage
 ## Auto im Betrieb 2027
 
 - [Auto im Betrieb auch privat fahren: Was zählt 2027 in der EÜR?](auto-im-betrieb-privat-fahren-2027.md): 1-%-Regel, Fahrtenbuch, Wege zum Betrieb, Elektroauto und Umsatzsteuer auf private Fahrten bei Selbstständigen 2027.
-- [Firmenwagen der GmbH oder UG privat fahren: Was zählt 2027?](firmenwagen-gmbh-privat-fahren-2027.md): 1-%-Regel beim Lohn, Wege zur Arbeit, Elektroauto, Umsatzsteuer und verdeckte Gewinnausschüttung beim Firmenwagen 2027.
+- [Firmenwagen der GmbH oder UG privat fahren: Was zählt 2027?](firmenwagen-gmbh-privat-fahren-2027.md): 1-%-Regel beim Lohn, Wege zur Arbeit, Elektroauto, Umsatzsteuer, Jahresabschluss und verdeckte Gewinnausschüttung beim Firmenwagen 2027.
 
 ## Aktien privat oder in der Holding 2027
 
@@ -57,7 +57,7 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR, zur privaten Geldanlage
 ## Auto im Betrieb 2026
 
 - [Auto im Betrieb auch privat fahren: Was zählt 2026 in der EÜR?](auto-im-betrieb-privat-fahren-2026.md): 1-%-Regel, Fahrtenbuch, Wege zum Betrieb, Elektroauto und Umsatzsteuer auf private Fahrten bei Selbstständigen 2026.
-- [Firmenwagen der GmbH oder UG privat fahren: Was zählt 2026?](firmenwagen-gmbh-privat-fahren-2026.md): 1-%-Regel beim Lohn, Wege zur Arbeit, Elektroauto, Umsatzsteuer und verdeckte Gewinnausschüttung beim Firmenwagen 2026.
+- [Firmenwagen der GmbH oder UG privat fahren: Was zählt 2026?](firmenwagen-gmbh-privat-fahren-2026.md): 1-%-Regel beim Lohn, Wege zur Arbeit, Elektroauto, Umsatzsteuer, Jahresabschluss und verdeckte Gewinnausschüttung beim Firmenwagen 2026.
 
 ## Krypto im Privatvermögen 2026
 
@@ -90,7 +90,7 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR, zur privaten Geldanlage
 ## Auto im Betrieb 2025
 
 - [Auto im Betrieb auch privat fahren: Was zählt 2025 in der EÜR?](auto-im-betrieb-privat-fahren-2025.md): 1-%-Regel, Fahrtenbuch, Wege zum Betrieb, Elektroauto und Umsatzsteuer auf private Fahrten bei Selbstständigen 2025.
-- [Firmenwagen der GmbH oder UG privat fahren: Was zählt 2025?](firmenwagen-gmbh-privat-fahren-2025.md): 1-%-Regel beim Lohn, Wege zur Arbeit, Elektroauto, Umsatzsteuer und verdeckte Gewinnausschüttung beim Firmenwagen 2025.
+- [Firmenwagen der GmbH oder UG privat fahren: Was zählt 2025?](firmenwagen-gmbh-privat-fahren-2025.md): 1-%-Regel beim Lohn, Wege zur Arbeit, Elektroauto, Umsatzsteuer, Jahresabschluss und verdeckte Gewinnausschüttung beim Firmenwagen 2025.
 
 ## Krypto im Privatvermögen 2025
 

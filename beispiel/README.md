@@ -55,6 +55,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `lohn-minijob-2027.json` | Fahrradwerkstatt stellt zum ersten Mal jemanden an, Minijob mit 8 Stunden in der Woche |
 | `lohn-geschaeftsfuehrung-2027.json` | Lampenladen plant ein Gehalt für die Geschäftsführung mit 60 % der Anteile, der Vertrag fehlt noch |
 | `firmenwagen-2026.json` | Drachenwerkstatt als GmbH überlässt ihrer Geschäftsführung ab dem 16. März ein Elektroauto, auch privat |
+| `firmenwagen-abschluss-2026.json` | Der Jahresabschluss dazu |
 | `lohnsteuer-2027.json` | Lohnsteuer-Anmeldung der Fahrradwerkstatt, 1. Quartal 2027 |
 | `vorjahr-gmbh-2025.json` | Abschluss 2025 des Lampenladens, Werte mit Datei und Seite. Ergibt den Abschnitt `vorjahr` in `gmbh-abschluss-2026.json` |
 | `vorjahr-euer-2025.json` | EÜR 2025 der Filmwerkstatt, zum Vergleich mit `abgang-2026.json` |
@@ -214,8 +215,18 @@ Der [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerbere
 - **Lohn:** ein Viertel sind 11.497,50 €, abgerundet 11.400 €. 114,00 + 11.400 × 0,03 % × 12 = 41,04, zusammen **155,04 €** im Monat, 1.550,40 € im Jahr.
 - **Umsatzsteuer:** voller Listenpreis, abgerundet 45.900 €. 459,00 + 165,24 = 624,24 € brutto, geteilt durch 1,19 sind **524,57 €** netto im Monat.
 - **1. Quartal:** 10.000 + 524,57 = 10.524 €, davon 19 % = 1.999,56 €. Minus 6.650 € Vorsteuer aus dem Kauf: **−4.650,44 €**.
-- **2. Quartal:** 3 × 524,57 = 1.573 €, davon 19 % = 298,87 €, minus 19 € Vorsteuer: **279,87 €**. 3. und 4. Quartal je 298,87 €.
-- **Jahr:** 10.000 + 10 × 524,57 = 15.245 €, davon 19 % = 2.896,55 €. Minus 6.669 €: −3.772,45 €. Angemeldet sind −3.772,83 €, es bleiben **0,38 €** aus dem Runden.
+- **2. Quartal:** 3 × 524,57 = 1.573 €, davon 19 % = 298,87 €, minus 19 € Vorsteuer: **279,87 €**. 3. Quartal 298,87 €. 4. Quartal: 20.000 + 1.573 = 21.573 €, davon 19 % = **4.098,87 €**.
+- **Jahr:** 30.000 + 10 × 524,57 = 35.245 €, davon 19 % = 6.696,55 €. Minus 6.669 €: **27,55 €**. Angemeldet sind 27,17 €, es bleiben **0,38 €** aus dem Runden.
+
+**Jahresabschluss mit Firmenwagen 2026:**
+
+- **Abschreibung:** 35.000 € ÷ 72 Monate × 10 = **4.861,11 €**, das Auto steht mit 30.138,89 € in der Bilanz.
+- **Laufende Kosten:** 100 € Strom + 720 € Versicherung, davon 2 von 12 Monaten (120 €) für 2027 = **700 €**.
+- **Private Nutzung:** 1.550,40 € Lohn. Darin 10 × 99,67 = 996,70 € Umsatzsteuer, der Rest von 553,70 € ist Ertrag.
+- **Ergebnis vor Steuern:** 30.000 + 553,70 − 12.000 − 1.550,40 − 4.861,11 − 700 = **11.442,19 €**. Gegenprobe ohne Lohn und Ertrag: 30.000 − 12.000 − 4.861,11 − 700 − 996,70 = 11.442,19 €.
+- **Steuern:** Körperschaftsteuer 15 % = 1.716,00 €, Soli 5,5 % = 94,38 €, Gewerbesteuer 11.400 × 3,5 % × 440 % = 1.755,60 €. Es bleiben **7.876,21 €**.
+- **Umsatzsteuer am 31.12.:** 5.700 + 996,70 − 6.669 = 27,70 €. Dazu 4.650,44 € Erstattung, minus 279,87 und 298,87 € Zahlung = **4.099,40 €**. Zu zahlen sind noch 4.098,87 €, der Rest von 0,53 € ist gerundet.
+- **Bilanz:** 30.138,89 Auto + 25.282,70 Bank + 120 im Voraus bezahlt = **55.541,59 €**. Dagegen 40.000 + 7.876,21 Eigenkapital + 3.565,98 Steuern + 4.099,40 Umsatzsteuer = 55.541,59 €.
 
 **Lohnsteuer, 1. Quartal 2027:** 2026 waren es 2.140 €, also jedes Quartal. 612,48 € Lohnsteuer + 75,00 € pauschal = 687,48 €. Dazu Soli 4,12 €, Kirchensteuer 5,25 € + 18,36 € + 22,05 €. Zu zahlen: **737,26 €** bis 12.04.2027, weil der 10. ein Samstag ist.
 

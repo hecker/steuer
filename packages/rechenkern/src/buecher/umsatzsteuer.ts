@@ -1,4 +1,5 @@
 import type { Buchung, Buchhaltung, Firma, GemeldeteVoranmeldung } from "../buchungen/format.ts";
+import { firmenwagen, ueberlassungsmonate } from "../fahrzeug/ueberlassung.ts";
 import { type Tag, jahrVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
@@ -59,18 +60,22 @@ interface Quelle {
 const ausBuchung = (b: Buchung): Herkunft => ({ art: "buchung", id: b.id, text: b.text, beleg: b.beleg });
 const frueher = (a: Tag, b: Tag | null): Tag => (b !== null && b < a ? b : a);
 
+/** Ein Firmenwagen hat je Monat einen eigenen Umsatz, aber nur eine „id“. Jeder Monat zählt für sich. */
+const monatsschluessel = (id: string, datum: Tag): string => `${id}\u0000${datum}`;
+
 function ausGmbh(b: Buchhaltung): Quelle {
   const { firma, jahr, umsatzsteuerjahr: a } = b;
+  const autos = new Set(firmenwagen(b).map((f) => f.id));
   // Kauf in einem früheren Jahr, Verkauf in diesem: Nur der Verkauf steht dieses Jahr auf dem Konto, die Vorsteuer kann trotzdem erst jetzt zählen.
   const frueherGekauft = new Set(b.buchungen.flatMap((x) => (x.art === "anlage" && x.abgang && jahrVon(x.leistungsdatum) < jahr ? [x.id] : [])));
   return {
     jahr, firma, feld: "„umsatzsteuerjahr“",
-    vorgaenge: vorgaengeAusBuchungen(b).map((v) => (frueherGekauft.has(v.id) && KAUF_KENNZAHLEN.has(v.kennzahl) ? { ...v, id: v.id + KAUF } : v)),
-    eintraege: new Map(b.buchungen.flatMap((x): [string, Eintrag][] => {
+    vorgaenge: vorgaengeAusBuchungen(b).map((v) => (autos.has(v.id) && v.datum !== null ? { ...v, id: monatsschluessel(v.id, v.datum) } : frueherGekauft.has(v.id) && KAUF_KENNZAHLEN.has(v.kennzahl) ? { ...v, id: v.id + KAUF } : v)),
+    eintraege: new Map([...ueberlassungsmonate(b).map((m): [string, Eintrag] => [monatsschluessel(m.fahrzeug, m.datum), { herkunft: { art: "programm", id: m.fahrzeug, text: `${m.text}, private Nutzung ${m.datum.slice(5, 7)}/${jahr}`, beleg: null }, gebucht: m.datum, korrektur: false }]), ...b.buchungen.flatMap((x): [string, Eintrag][] => {
       if (x.art !== "einnahme" && x.art !== "ausgabe" && x.art !== "anlage") return [];
       const eintrag = { herkunft: ausBuchung(x), gebucht: frueher(x.leistungsdatum, x.zahlungsdatum), korrektur: x.korrektur };
       return x.art === "anlage" && x.abgang && frueherGekauft.has(x.id) ? [[x.id, { ...eintrag, gebucht: x.abgang.datum }], [x.id + KAUF, eintrag]] : [[x.id, eintrag]];
-    })),
+    })]),
     zahlungen: b.buchungen.flatMap((x) => (x.art === "umsatzsteuer" ? [{ fuer: x.fuer, betrag: x.richtung === "gezahlt" ? x.betrag : -x.betrag, herkunft: ausBuchung(x) }] : [])),
     gemeldet: a?.voranmeldungen ?? null, festgesetzt: a?.festgesetzt ?? null,
     sondervorauszahlung: firma.dauerfristverlaengerung && firma.voranmeldung === "monat" ? firma.sondervorauszahlung ?? 0 : 0,
@@ -169,7 +174,7 @@ export function gleicheUmsatzsteuerAb(d: Jahresdateien, journal: readonly Journa
     if (cent === 0) continue;
     if ([z.soll, z.haben].includes(UNTERSCHIED_VORJAHR) && zahlungsquellen.has(z.herkunft.id)) ausgebucht += cent;
     else if (zahlungsquellen.has(z.herkunft.id)) gezahltJeQuelle.set(z.herkunft.id, (gezahltJeQuelle.get(z.herkunft.id) ?? 0) - cent);
-    else aufKonto.push({ id: z.herkunft.id, datum: z.datum, cent, herkunft: z.herkunft });
+    else aufKonto.push({ id: z.herkunft.art === "programm" && z.herkunft.id !== "" ? monatsschluessel(z.herkunft.id, z.datum) : z.herkunft.id, datum: z.datum, cent, herkunft: z.herkunft });
   }
   const zahlungen = q.zahlungen.flatMap((z) => (gezahltJeQuelle.has(z.herkunft.id) ? [{ ...z, betrag: gezahltJeQuelle.get(z.herkunft.id) ?? 0 }] : []));
 
@@ -263,7 +268,7 @@ export function gleicheUmsatzsteuerAb(d: Jahresdateien, journal: readonly Journa
   const inhalt = (id: string): string => (jeBuchung.get(id)?.meldung ?? []).map((v) => `${v.kennzahl}:${v.betrag}`).sort().join();
   const wieOft = new Map<string, number>();
   for (const id of jeBuchung.keys()) wieOft.set(inhalt(id), (wieOft.get(inhalt(id)) ?? 0) + 1);
-  const fehlte = (id: string, wo = "in der Meldung"): string => `Fehlte sie ${wo}${(wieOft.get(inhalt(id)) ?? 0) > 1 ? ", oder ist sie doppelt gebucht" : ""}?`;
+  const fehlte = (id: string, wo = "in der Meldung"): string => `Fehlte sie ${wo}${(wieOft.get(inhalt(id)) ?? 0) > 1 && q.eintraege.get(id)?.herkunft.art !== "programm" ? ", oder ist sie doppelt gebucht" : ""}?`;
   const DOPPELT = "Doppelt gemeldet, oder fehlt in der Datei eine zweite Buchung mit diesem Betrag?";
   const posten = (id: string, text: string, betragCent: Cent): Umsatzsteuerposten => ({ text, betragCent, herkunft: q.eintraege.get(id)?.herkunft ?? null });
   const aufzaehlung = (liste: readonly Umsatzsteuerposten[]): string => kurzliste(liste.map((g) => `${g.herkunft ? name(g.herkunft) : ""}. ${g.text}`));

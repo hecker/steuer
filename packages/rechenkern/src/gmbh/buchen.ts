@@ -2,6 +2,7 @@ import { AUSGABE_FAELLE, type Anlage, type Ausgabe, type Buchhaltung, type Einna
 import { abziehbareVorsteuer } from "../buchungen/gemischt.ts";
 import { kosten } from "../buchungen/zusammenhang.ts";
 import { afaregel, anlageAfa, erinnerungswertHinweis } from "../euer/afa.ts";
+import { firmenwagen, ueberlassungsmonate } from "../fahrzeug/ueberlassung.ts";
 import { type Tag, jahrVon, monatVon, monatsende, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
@@ -21,13 +22,19 @@ export const STEUERKONTEN: Readonly<Record<GmbhSteuer, { aufwand: string; forder
 };
 
 /** Konten, deren Anfangssaldo sich aus den einzelnen Einträgen ergeben muss. So fällt ein vergessener Eintrag auf. */
-const NACHGERECHNET = ["1010", "1015", "1020", "1030", "1110", "1200", "1300", "1310", "1320", "1330", "1600", "2110", "2200", "2210", "2300", "2350", "2420", "2430", "2600"] as const;
+const NACHGERECHNET = ["1010", "1015", "1020", "1025", "1030", "1110", "1200", "1300", "1310", "1320", "1330", "1600", "2110", "2200", "2210", "2300", "2350", "2420", "2430", "2600"] as const;
 
 /** Konten, in denen Zinsen, Mieten, Leasing oder Lizenzen stecken können (§ 8 Nr. 1 GewStG) */
-export const FINANZIERUNGSKONTEN: readonly string[] = [...ZINSEN_FUER_DARLEHEN, "7110", "7120", "6310", "6315", "6345", "6355", "6360", "6380", "6400"];
+export const FINANZIERUNGSKONTEN: readonly string[] = [...ZINSEN_FUER_DARLEHEN, "7110", "7120", "6310", "6315", "6345", "6355", "6360", "6380", "6396", "6400"];
 
 /** Konten, deren Kosten dem Einkommen wieder hinzugerechnet werden */
 export const NICHT_ABZIEHBAR: readonly string[] = ["6490", "6391", "7115", "7125", "7135"];
+
+/** So nennen viele den Lohn durch ein privat genutztes Auto. Gebucht wäre er hier doppelt. */
+const SACHBEZUG = /sachbez|geldwert|privatnutzung|private[nr]? (kfz-|pkw-|auto)?nutzung|(auto|wagen|kfz|pkw)-?überlassung/iu;
+
+/** Tanken, Strom und Werkstatt stehen in der Buchungsdatei bei den Fahrtkosten. Mit „fahrzeug“ sind es Autokosten. */
+const kostenart = (b: Ausgabe): Ausgabe["kategorie"] => (b.kategorie === "fahrtkosten" && b.fahrzeug ? "kfzSteuernVersicherung" : b.kategorie);
 
 /** Ganze Monate, wenn der Zeitraum aus ganzen Monaten besteht, sonst Tage. */
 function spanne(von: Tag, bis: Tag): number {
@@ -102,6 +109,7 @@ export class GmbhBuchhalter {
         if (this.lage(b.zahlungsdatum) === "jahr") this.journal.buche(b.zahlungsdatum, "2410", "1500", b.richtung === "gezahlt" ? b.betrag : -b.betrag, b.text);
       } else throw new SteuernFehler(`Buchung „${b.id}“: „${b.art}“ gibt es bei UG und GmbH nicht. Geld zwischen Gesellschaft und Gesellschafter ist Gehalt, Erstattung, Darlehen, Einlage oder Ausschüttung.`);
     }
+    this.firmenwagen();
     if (this.erinnerungswerte.length > 0) this.hinweise.push(erinnerungswertHinweis(this.erinnerungswerte));
     this.vorjahrAbgrenzungen();
     this.darlehen();
@@ -274,7 +282,7 @@ export class GmbhBuchhalter {
   }
 
   private ausgabe(b: Ausgabe): void {
-    const konto = this.nebenleistung(b) ?? (b.kategorie === "fremdleistungen" ? this.leistungskonto(b) : AUFWANDSKONTO[b.kategorie]);
+    const konto = this.nebenleistung(b) ?? (b.kategorie === "fremdleistungen" ? this.leistungskonto(b) : AUFWANDSKONTO[kostenart(b)]);
     const abgrenzung = this.abgrenzung(b);
     const leistungstag = abgrenzung?.leistung ?? b.leistungsdatum;
     this.eingang(b, konto, b.kategorie === "waren" ? "1110" : "1310", leistungstag);
@@ -283,7 +291,7 @@ export class GmbhBuchhalter {
     if (imJahr && abgrenzung) {
       const rest = spaeter(betrag, abgrenzung.von, abgrenzung.bis, this.jahr);
       this.journal.schliesse(this.ende, "1600", konto, rest, `Kosten für die Zeit ab 01.01.${this.jahr + 1}: ${b.text}`);
-      if (rest !== 0) this.abgegrenzt.push({ text: b.text, art: b.kategorie, betrag: rest, bis: abgrenzung.bis, beleg: b.beleg });
+      if (rest !== 0) this.abgegrenzt.push({ text: b.text, art: kostenart(b), betrag: rest, bis: abgrenzung.bis, beleg: b.beleg });
     }
     const g = this.a.gruendung;
     // Waren zählen erst mit dem Verkauf. Nicht abziehbare Kosten sind im Gewinn für die Gewerbesteuer schon wieder enthalten.
@@ -312,7 +320,7 @@ export class GmbhBuchhalter {
     }
     if (this.eigeneSteuer(b) !== 0) throw new SteuernFehler(`Buchung „${b.id}“: Anlage mit selbst geschuldeter Umsatzsteuer, die nicht abziehbar ist. Das wird nicht unterstützt.`);
     const j = this.journal;
-    const konto = b.gruppe === "immateriell" ? "1010" : "1020";
+    const konto = b.gruppe === "immateriell" ? "1010" : b.gruppe === "kfz" ? "1025" : "1020";
     const kauf = this.lage(b.leistungsdatum);
     this.eingang(b, b.abschreibung === "gwg" ? "6110" : konto, b.gruppe === "immateriell" ? "1015" : "1030", b.leistungsdatum);
     const grenzen = ladeAbzugsgrenzen(this.jahr);
@@ -367,6 +375,43 @@ export class GmbhBuchhalter {
       j.buche(v.datum, "1330", "2410", v.steuer, `Umsatzsteuer auf den Verkauf: ${b.text}`);
     }
     if (zahlung === "jahr" && v.zahlungsdatum) j.buche(v.zahlungsdatum, "1500", "1330", erloes + v.steuer, `Zahlung für den Verkauf: ${b.text}`);
+  }
+
+  /** Privat genutzte Firmenwagen: Lohn und Gegenwert je Monat. Geld fließt dabei nicht, nur die Umsatzsteuer wird geschuldet. */
+  private firmenwagen(): void {
+    const monate = ueberlassungsmonate(this.b);
+    if (monate.length > 0) this.pruefeDoppelt();
+    for (const m of monate) {
+      if (this.lage(m.datum) !== "jahr") continue;
+      const text = `${m.text}, private Nutzung ${m.datum.slice(5, 7)}/${this.jahr}`;
+      this.journal.herkunft = { art: "programm", id: m.fahrzeug, text, beleg: null };
+      this.journal.buche(m.datum, "6005", "4105", m.lohnCent - m.umsatzsteuerCent, text);
+      this.journal.buche(m.datum, "6005", "2410", m.umsatzsteuerCent, `Umsatzsteuer: ${text}`);
+    }
+    this.journal.herkunft = PROGRAMM;
+    if (this.journal.bis === null) this.pruefeSonderzahlungen();
+  }
+
+  private pruefeDoppelt(): void {
+    const doppelt = this.b.buchungen.filter((b) => (b.art === "einnahme" || (b.art === "ausgabe" && b.kategorie === "personal")) && this.lage(b.leistungsdatum) !== "vorher" && SACHBEZUG.test(b.text));
+    if (doppelt.length > 0) throw new SteuernFehler(`Buchung ${doppelt.map((b) => `„${b.id}“`).join(", ")}: Das klingt nach dem Wert der privaten Nutzung eines Firmenwagens. Den bucht das Programm aus „fahrzeuge“ selbst, hier wäre er doppelt. Nimm die Buchung heraus. Ist wirklich Geld geflossen, nenn im Text, wofür, z. B. „Lohnsteuer März“.`);
+  }
+
+  /** Eine Sonderzahlung gilt für die ganze Laufzeit (§ 250 Abs. 1 HGB). */
+  private pruefeSonderzahlungen(): void {
+    for (const f of firmenwagen(this.b)) {
+      const s = f.leasing?.sonderzahlung;
+      if (!f.leasing || !s || f.leasing.ende < tag(this.jahr, 1, 1) || jahrVon(s.bezahltAm) > this.jahr) continue;
+      const { beginn, ende } = f.leasing;
+      const melde = (text: string): never => { throw new SteuernFehler(`Fahrzeug „${f.id}“: Die Sonderzahlung für das Leasing gilt vom ${tagAlsText(beginn)} bis zum ${tagAlsText(ende)} und wird darauf verteilt (§ 250 Abs. 1 HGB). ${text}`); };
+      if (jahrVon(s.bezahltAm) < this.jahr) {
+        if (!this.a.vorjahr.abgegrenzt.some((x) => x.art === "kfzLeasing" && x.bis === ende)) melde(`Der Rest aus dem Vorjahr fehlt. Er gehört in „vorjahr“ unter „abgegrenzt“, mit „art“: „kfzLeasing“ und „bis“: „${ende}“.`);
+        continue;
+      }
+      const buchung = this.b.buchungen.find((b) => b.art === "ausgabe" && b.kategorie === "kfzLeasing" && b.fahrzeug === f.id && b.zahlungsdatum === s.bezahltAm && kosten(this.b.firma, b, this.jahr) === s.kosten);
+      if (!buchung) melde(`Dazu fehlt die Ausgabe vom ${tagAlsText(s.bezahltAm)} über ${alsText(s.kosten)} ohne Umsatzsteuer, mit „kategorie“: „kfzLeasing“. Sie braucht eine eigene Buchung, getrennt von der ersten Rate.`);
+      else if (ende > this.ende && !this.a.abgrenzungen.some((x) => x.buchung === buchung.id && x.von === beginn && x.bis === ende)) melde(`Trag „${buchung.id}“ mit genau diesen beiden Tagen unter „abgrenzungen“ ein.`);
+    }
   }
 
   private vorjahrAbgrenzungen(): void {

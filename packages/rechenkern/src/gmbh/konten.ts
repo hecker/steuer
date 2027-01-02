@@ -52,8 +52,8 @@ export const AUFWANDSKONTO: Readonly<Record<Kategorie, string>> = {
   waren: "5000", fremdleistungen: "5090", personal: "6000", miete: "6310", grundstueck: "6315", telekommunikation: "6320", reise: "6330", fortbildung: "6335",
   beratung: "6340", mieteBeweglich: "6345", reparatur: "6350", beitraege: "6355", edv: "6360", arbeitsmittel: "6365", entsorgung: "6370",
   verpackungTransport: "6375", werbung: "6380", schuldzinsenAnlage: "7000", schuldzinsenUebrige: "7000", geschenke: "6385", bewirtung: "6390",
-  // Autos lehnt schon die Prüfung der Buchungsdatei ab. Die beiden Einträge machen die Liste nur vollständig.
-  kfzLeasing: "6395", kfzSteuernVersicherung: "6395", fahrtkosten: "6395", nichtAbziehbar: "6490", uebrige: "6400",
+  // Fahrtkosten mit „fahrzeug“, z. B. Tanken, gehören auch zu den Autokosten, siehe `kostenart`.
+  kfzLeasing: "6396", kfzSteuernVersicherung: "6397", fahrtkosten: "6395", nichtAbziehbar: "6490", uebrige: "6400",
 };
 
 export const GMBH_NEBENLEISTUNGEN: Readonly<Record<Nebenleistungskonto, string>> = {
@@ -65,6 +65,7 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["1010", "Software und andere immaterielle Anlagen", "aktiv", "A.I"],
   ["1015", "Anzahlungen auf Software und andere immaterielle Anlagen", "aktiv", "A.I"],
   ["1020", "Geräte, Möbel und andere Anlagen", "aktiv", "A.II.3"],
+  ["1025", "Autos", "aktiv", "A.II.3"],
   ["1030", "Anzahlungen auf Geräte, Möbel und andere Anlagen", "aktiv", "A.II.4"],
   ["1100", "Waren und Material", "aktiv", "B.I.3"],
   ["1110", "Anzahlungen auf Waren", "aktiv", "B.I.4"],
@@ -112,6 +113,7 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["4080", "Umsatzerlöse, steuerfrei nach § 4 Nr. 2 bis 7 UStG", "ertrag", "1"],
   ["4090", "Umsatzerlöse ohne Angabe zur Umsatzsteuer", "ertrag", "1"],
   ["4100", "Andere Erträge", "ertrag", "4"],
+  ["4105", "Gegenwert für privat genutzte Firmenwagen, ohne Umsatzsteuer", "ertrag", "4"],
   ["4110", "Gewinn aus dem Verkauf von Anlagen", "ertrag", "4"],
   ["4120", "Auflösung von Rückstellungen", "ertrag", "4"],
   ["5000", "Waren und Material", "aufwand", "5a"],
@@ -121,6 +123,7 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["5040", "Fremdleistungen nach § 13b UStG ohne Vorsteuer", "aufwand", "5b"],
   ["5090", "Fremdleistungen ohne Angabe zur Umsatzsteuer", "aufwand", "5b"],
   ["6000", "Löhne und Gehälter", "aufwand", "6a"],
+  ["6005", "Lohn durch privat genutzte Firmenwagen", "aufwand", "6a"],
   ["6010", "Sozialabgaben des Arbeitgebers", "aufwand", "6b"],
   ["6100", "Abschreibungen auf Geräte, Möbel und andere Anlagen", "aufwand", "7a"],
   ["6105", "Abschreibungen auf Software und andere immaterielle Anlagen", "aufwand", "7a"],
@@ -143,6 +146,8 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["6390", "Bewirtung, abziehbar", "aufwand", "8"],
   ["6391", "Bewirtung, nicht abziehbar", "aufwand", "8"],
   ["6395", "Fahrtkosten", "aufwand", "8"],
+  ["6396", "Leasing von Autos", "aufwand", "8"],
+  ["6397", "Autos: Tanken, Strom, Werkstatt, Steuer und Versicherung", "aufwand", "8"],
   ["6400", "Übrige Kosten", "aufwand", "8"],
   ["6410", "Kosten aus Rückstellungen", "aufwand", "8"],
   ["6420", "Verlust aus dem Abgang von Anlagen", "aufwand", "8"],
