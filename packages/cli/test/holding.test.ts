@@ -98,6 +98,8 @@ test("Holding mit Depot: Text, Saldenliste, keine E-Bilanz", () => {
   assert.equal(status, 0);
   assert.match(stdout, /Jahresüberschuss: 4\.753,03 €/);
   assert.match(stdout, /Bitcoin \(Umlauf\) +0,4 +32\.746,67 € +30\.000,00 € +30\.000,00 € +32\.746,67 €/);
+  // 9.546,67 + 1.475,20 − 3.761,67 − 24 − 45
+  assert.match(stdout, /\nZusammen +9\.546,67 € +1\.475,20 € +-3\.761,67 € +-24,00 € +-45,00 € +7\.191,20 €\n/);
   assert.match(stdout, /558,83 €, zugeflossen am 02\.01\.2026/);
   assert.match(stdout, /US: einbehalten 45,00 €, anrechenbar 45,00 €, angerechnet 44,99 €/);
   assert.match(stdout, /Halbe Teilfreistellung der Fonds +1\.792,52 €/);

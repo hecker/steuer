@@ -43,7 +43,7 @@ function quelle({ r, d }: Ort, h: Herkunft): Html {
 }
 
 /** Der Beleg als Verweis, wenn er im Ordner liegt, sonst sein Name */
-function belegverweis({ r, d }: Pick<Ort, "r" | "d">, name: string): Html {
+export function belegverweis({ r, d }: Pick<Ort, "r" | "d">, name: string): Html {
   const fund = r.bestand.sucheBeleg(name, ordnerVon(d.pfad));
   return fund.pfade.length > 0 ? html`Beleg ${fund.pfade.slice(0, 5).map((p, i) => html`${i > 0 && ", "}<a href="${belegadresse(p, d)}" data-fremd>${p.slice(p.lastIndexOf("/") + 1)}</a>`)}`
     : html`Beleg <span data-fremd>${name}</span>${fund.stand === "nicht-gefunden" && html`, <span class="warnung">nicht im Ordner</span>`}`;

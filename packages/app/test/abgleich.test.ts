@@ -74,6 +74,12 @@ function erwartet(pfad: string): Felder {
     for (const [name, liste] of [["aktiva", h.bilanz.aktiva], ["passiva", h.bilanz.passiva], ["guv", h.guv]]) for (const p of liste) felder.set(`holding.${name}.${p.posten}`, p.betragCent);
     for (const steuer of ["koerperschaftsteuer", "gewerbesteuer"]) for (const [k, v] of Object.entries(h[steuer])) felder.set(`holding.${steuer}.${k}`, v as number).set(`holding.${steuer}.-${k}`, 0 - (v as number));
     for (const v of h.umsatzsteuer.voranmeldungen) felder.set(`holding.umsatzsteuer.Umsatzsteuer-Voranmeldung ${v.zeitraum}`, v.zahlungCent);
+    // Das Depot nennt jede Zahl mit ihrer Stelle in der Ausgabe, z. B. „depot.wertpapiere.0.summe.verkauf“.
+    const sammle = (name: string, wert: unknown): void => {
+      if (typeof wert === "number") felder.set(name, wert);
+      else if (typeof wert === "object" && wert !== null) for (const [k, v] of Object.entries(wert)) sammle(`${name}.${k}`, v);
+    };
+    sammle("depot", h.depot);
     return felder;
   }
   for (const { schluessel: zeitraum } of voranmeldungszeitraeume(leseBuchhaltung(inhalt).buchhaltung.firma, roh.jahr)) {

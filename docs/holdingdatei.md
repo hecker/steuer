@@ -330,6 +330,8 @@ Jede hat `art`, `datum`, `wertpapier` und `beleg` (Dateiname der Abrechnung). De
 
 Werte und Quellen stehen in [`wertpapiere.json`](../packages/rechenkern/wissen/2027/wertpapiere.json), die offenen Fragen im [Holding-Wissen](../holding/wissen/README.md#9-strittig-oder-ungeklärt).
 
+**Woher eine Zahl kommt:** Die App (`pnpm app <ordner>`) zeigt unter „Depot“ je Wertpapier Stücke, Anschaffungskosten, Buchwert und Gewinn oder Verlust. Ein Klick führt von jeder Summe zu den einzelnen Buchungen, ihrem Beleg und den Konten. Dieselben Zahlen stehen in `--json` unter `depot`: `wertpapiere` mit allen `schritte`, `summe` und `endbestand`, in Cent. `wirkung` nennt je Schritt, was er an jeder Summe ändert. Für das Depot müssen die Werte zum 31.12. in der Datei stehen. Vorher zeigt die App nur den Zwischenstand der Bücher.
+
 **Nächstes Jahr:** `--json` gibt unter `folgejahr.depot` den Anfang der neuen Datei aus. Felder mit `null` trägst du ein. Die `angaben` beantwortest du jedes Jahr neu.
 
 ### Konten des Depots

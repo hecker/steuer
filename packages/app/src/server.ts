@@ -10,6 +10,7 @@ import { ladeBestand } from "./daten.ts";
 import { leseFilter } from "./filter.ts";
 import type { Html } from "./html.ts";
 import { type Rahmen, anteilstausch, gewinn, grenzen, holding, kaputtseite, meldung, naheliegend, offenes, schenkung, startseite, uebersicht, umsatzsteuer } from "./seiten.ts";
+import { depotseite } from "./seiten-depot.ts";
 import { buecherseite, kontoseite } from "./seiten-buecher.ts";
 import { belegseite, buchung, buchungen, herkunftsseite } from "./seiten-buchungen.ts";
 import { elster } from "./seiten-elster.ts";
@@ -94,7 +95,7 @@ function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams
   if (weg === "/" && !einzige) return gut(startseite(r, fristenblock(r.bestand)));
   // Der Name aus der Adresse wird nur verglichen, nie geöffnet.
   const d = weg === "/" ? einzige : r.bestand.dateien.find((x) => x.pfad === suche.get("datei"));
-  if (!["/", "/datei", "/umsatzsteuer", "/gewinn", "/offen", "/buchungen", "/buchung", "/elster", "/herkunft", "/buecher", "/konto"].includes(weg)) return fehlt("Diese Seite gibt es nicht.");
+  if (!["/", "/datei", "/umsatzsteuer", "/gewinn", "/offen", "/buchungen", "/buchung", "/elster", "/herkunft", "/buecher", "/konto", "/depot"].includes(weg)) return fehlt("Diese Seite gibt es nicht.");
   if (!d) return fehlt("Diese Datei liegt nicht mehr im Ordner.");
   if (weg === "/buecher" || weg === "/konto") {
     if (!fuehrtBuecher(d)) return fehlt("Bücher gibt es nur bei GmbH und UG, und erst nach dem Jahr der Gründung.");
@@ -104,6 +105,10 @@ function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams
     return inhalt ? gut(inhalt) : fehlt(weg === "/buecher" ? "Diese Ansicht gibt es nicht." : "Dieses Konto hat bis zu diesem Tag weder einen Anfangswert noch Buchungen.");
   }
   if (d.art === "kaputt") return gut(kaputtseite(r, d));
+  if (weg === "/depot") {
+    const inhalt = d.art === "holding" ? depotseite(r, d, suche) : null;
+    return inhalt ? gut(inhalt) : fehlt("Dieses Depot, Wertpapier oder diese Summe gibt es in der Datei nicht.");
+  }
   if (d.art === "holding") return gut(holding(r, d));
   if (d.art === "anteilstausch") return gut(anteilstausch(r, d));
   if (d.art === "schenkung") return gut(schenkung(r, d));

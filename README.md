@@ -187,7 +187,7 @@ pnpm app --beispiel      # erfundenes Fotostudio
 pnpm app ~/Steuern       # dein Ordner
 ```
 
-Die App zeigt den nächsten Schritt mit Frist und Betrag, die Umsatzsteuer je Zeitraum, Einnahmen, Ausgaben und Gewinn. Jede Zahl führt bis zu den Buchungen und ihren Belegen. Für Holding, Anteilstausch und Schenkung oder Erbschaft gibt es je eine Seite mit Ergebnis und Fristen.
+Die App zeigt den nächsten Schritt mit Frist und Betrag, die Umsatzsteuer je Zeitraum, Einnahmen, Ausgaben und Gewinn. Jede Zahl führt bis zu den Buchungen und ihren Belegen. Für Holding, Anteilstausch und Schenkung oder Erbschaft gibt es je eine Seite mit Ergebnis und Fristen. Hat die Holding ein Depot, zeigt die App jedes Wertpapier und führt von jeder Summe zu Kauf, Verkauf und Ausschüttung.
 
 Für „Mein ELSTER“ gibt es eine Seite zum Danebenlegen oder Drucken. Unter „Offen“ steht, was fehlt und wie du es löst.
 
