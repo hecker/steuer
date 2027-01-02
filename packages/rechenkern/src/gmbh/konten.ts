@@ -118,6 +118,7 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["4105", "Gegenwert für privat genutzte Firmenwagen, ohne Umsatzsteuer", "ertrag", "4"],
   ["4110", "Gewinn aus dem Verkauf von Anlagen", "ertrag", "4"],
   ["4120", "Auflösung von Rückstellungen", "ertrag", "4"],
+  ["4130", "Ertrag aus dem Verzicht auf Darlehen", "ertrag", "4"],
   ["5000", "Waren und Material", "aufwand", "5a"],
   ["5010", "Fremdleistungen mit Vorsteuer", "aufwand", "5b"],
   ["5020", "Fremdleistungen ohne Vorsteuer", "aufwand", "5b"],

@@ -72,6 +72,13 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
   - **`est`** brach bei Verlusten aus anderen Jahren und bei einem Jahr mit Verlust immer ab. Jetzt zieht es Vortrag und Rücktrag ab (neuer Abschnitt `verlustabzug`) und nennt den neuen Verlust. Ein festgestellter Vortrag macht die Erklärung auch bei reinem Lohn zur Pflicht. Spenden, für die nach dem Verlust kein Platz ist, nennt es als Betrag für spätere Jahre. Zusammen mit Kapitalerträgen bricht es weiter ab
   - **`gmbh` und `holding`** kennen unter `vorjahr` den freiwilligen Abschnitt `verlustbescheid`. Weicht der Verlustvortrag vom Bescheid ab, brechen sie ab. Ohne den Abschnitt kommt ein Hinweis, auch wenn in der Bilanz ein alter Verlust steht und der Vortrag 0 ist. Steuern und Bilanz ändern sich nicht
   - **`gmbh` und `holding` in einem Verlustjahr:** Der Hinweis sagt jetzt, dass der Verlust ohne Verzicht zuerst in die Vorjahre zurückgeht und die Erstattung daraus in der Bilanz fehlt
+- **Darlehen in der Krise** (2025 bis 2027): `darlehenskrise <datei>` rechnet, was Verzicht, Rangrücktritt und Ausfall eines Darlehens an eine GmbH oder UG für die Steuer bedeuten.
+  - Gesellschaft: Gewinn und Einlage beim Verzicht, auch mit Besserungsschein. Beim Rangrücktritt, ob die Schuld in der Steuerbilanz bleibt.
+  - Geldgeber: Was nach § 17 und § 20 EStG zählt und wann, bei einer Holding, ob der Verlust abziehbar ist (§ 8b Abs. 3 KStG).
+  - Ganz oben steht, wann sofort rechtlicher Rat nötig ist. Ob eine Insolvenz vorliegt, prüft das Programm nicht.
+  - `gmbh` bucht den Verzicht eines Gesellschafters über das neue Feld `verzicht` beim Darlehen, `holding` den Verlust über den neuen Vorgang `darlehen-verlust`, beide auch in der E-Bilanz.
+  - Hat eine Privatperson auch Anteile über eine andere Firma, z. B. die eigene Holding, wird nur die Gesellschaft gerechnet. Beim Geldgeber steht, was ohne Betrag bleibt und warum.
+  - Noch nicht dabei: Wandeldarlehen und SAFE, Verzicht auf Zinsen, Rettungspläne mit mehreren Gläubigern.
 - **Ferienwohnung und Airbnb** (2025 und 2026), für eine ganze Wohnung oder ein Haus in Deutschland:
   - **Gewerbe oder Vermietung:** Das Programm fragt fünf Merkmale ab. Bei einem Ja oder einem Zweifel bricht es ab, statt zu raten.
   - **`anlage-v` und `est`** teilen Kosten nach eigener Nutzung und Leerstand auf (BMF-Schreiben vom 08.10.2004), schreiben Möbel ab und nennen für 2025 die Zeilen der Anlage V-FeWo. Ehepaare rechnen gemeinsam, andere Eigentümer mit `feststellung`, wenn niemand selbst dort wohnt. Das steht im neuen Abschnitt `ferienwohnung` der Vermietungsdatei

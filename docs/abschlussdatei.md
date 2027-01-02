@@ -47,7 +47,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `sozialabgaben` | Anteil des Arbeitgebers, schon in den Buchungen `personal` enthalten |
 | `abgrenzungen` | Rechnungen für einen Zeitraum über den 31.12. hinaus: `buchung` (die `id`), `von`, `bis`. Sie müssen im Jahr bezahlt sein (§ 250 HGB). Im Jahr der Gründung auch für kürzere Zeiträume, siehe [`gruendung`](#gruendung) |
 | `rueckstellungen` | `name`, `art` (`personal`, `uebrige`), `vorjahr`, `verbraucht`, `aufgeloest`, `jahresende` |
-| `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende`. Bei `gesellschafter` für die E-Bilanz auch `zinsen`: Zinsen dieses Jahres, schon in den Buchungen enthalten, `"0,00"` bei keinen. Dazu `ueber25Prozent`: `true`, wenn die Person mehr als 25 % der Anteile hält oder einer solchen Person nahesteht |
+| `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende`. Bei `gesellschafter` für die E-Bilanz auch `zinsen`: Zinsen dieses Jahres, schon in den Buchungen enthalten, `"0,00"` bei keinen. Dazu `ueber25Prozent`: `true`, wenn die Person mehr als 25 % der Anteile hält oder einer solchen Person nahesteht. Verzichtet die Person in diesem Jahr, auch [`verzicht`](#verzicht) |
 | `nebenleistungen` | freiwillig, Zinsen und Zuschläge zu Steuern, siehe [unten](#nebenleistungen) |
 | `steuern` | Zahlungen dieses Jahres: `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `datum` |
 | `ausschuettungen` | freiwillig, Ausschüttungen dieses Jahres, siehe [unten](#ausschuettungen) |
@@ -65,6 +65,20 @@ Diese Felder sind freiwillig. Sie machen die [Bücher](buecher.md) vollständig 
 | `geldkonten[].staende` | Kontostand an einem Tag laut Auszug: `datum`, `betrag` |
 
 **Im laufenden Jahr** darf für einen Zwischenstand alles fehlen, was erst am 31.12. feststeht: `jahresende`, `vorraete`, `sozialabgaben`, `verbraucht` und `aufgeloest`. Lass das Feld weg, trag nicht 0 ein. Fehlt `jahresende` bei einem Darlehen, ist `bewegungen` Pflicht, ohne Zahlung `[]`. Der Jahresabschluss selbst verlangt weiter alles.
+
+### `verzicht`
+
+Steht beim Darlehen, nur bei `gesellschafter`. Den Abschnitt liefert `pnpm steuern darlehenskrise`, siehe [Krisendatei](darlehenskrisedatei.md).
+
+| Feld | Bedeutung |
+| --- | --- |
+| `datum`, `betrag` | Tag und Höhe des Verzichts, ohne Zinsen |
+| `werthaltig` | Was der Betrag an diesem Tag noch wert war. Geht in die Kapitalrücklage (Konto 2010) und erhöht das Einlagekonto. Der Rest ist Ertrag auf Konto 4130 |
+| `kapitalruecklage` | Muss `true` sein, wenn `werthaltig` über 0 liegt |
+| `besserungsschein` | `true`, wenn die Schuld wieder aufleben kann. Steht dann im Anhang |
+| `beleg` | freiwillig |
+
+`bewegungen` ist dann Pflicht, ohne Zahlung `[]`. `jahresende` ist der Rest nach dem Verzicht.
 
 **Verteilt wird** nach Monaten, wenn der Zeitraum aus ganzen Monaten besteht, sonst nach Tagen.
 
@@ -284,7 +298,7 @@ Nicht geprüft wird, ob die offene Umsatzsteuer zu den Voranmeldungen passt. Die
 | `abweichendesWirtschaftsjahr` | Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr. |
 | `gesellschafterwechsel` | In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein. |
 | `ausschuettung` | In diesem Jahr gab es eine Ausschüttung, die nicht in „ausschuettungen“ passt: am 31.12. beschlossen, aber noch nicht ausgezahlt, in einem früheren Jahr beschlossen, Gewinn des laufenden Jahres (Vorabausschüttung), Geld aus Rücklagen, Sachwerte oder nicht nach Anteilen verteilt. |
-| `kapital` | In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. |
+| `kapital` | In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. Auch nicht gemeint ist ein Verzicht, der beim Darlehen unter „verzicht“ steht. |
 | `beteiligungen` | Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen. |
 | `immobilien` | Die Gesellschaft besitzt ein Grundstück oder Gebäude. |
 | `fahrzeuge` | Die Gesellschaft hat ein Fahrzeug gekauft oder geleast, das nicht als Firmenwagen in der Buchungsdatei steht, auch ein Fahrrad. Oder sie darf oder muss ein geleastes Auto laut Vertrag zu einem festen Preis kaufen oder weiter leasen, auch beim Mietkauf. |
@@ -299,7 +313,7 @@ Nicht geprüft wird, ob die offene Umsatzsteuer zu den Voranmeldungen passt. Die
 | `foerderung` | Zuschüsse, Zulagen, Spenden, Sonderabschreibungen oder Investitionsabzugsbetrag. |
 | `besondereRueckstellungen` | Rückstellungen für drohende Verluste aus Aufträgen, für Schadenersatz oder mit mehr als zwölf Monaten Laufzeit. Steuerlich gelten dafür eigene Regeln. |
 | `weitereAbgrenzungen` | Eine Rechnung oder Zahlung betrifft einen Zeitraum über den 31.12. hinaus und steht nicht in „abgrenzungen“. |
-| `andereSteuerwerte` | Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab. |
+| `andereSteuerwerte` | Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab, z. B. nach einem Rangrücktritt, bei dem nur aus künftigen Gewinnen oder Überschüssen zu zahlen ist. |
 | `verdeckteAusschuettung` | Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum ohne Vereinbarung (verdeckte Gewinnausschüttung). |
 
 <!-- fragen:ende -->

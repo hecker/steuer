@@ -89,7 +89,8 @@ interface Darlehenslauf {
   aenderungen: Kapitalaenderung[];
   kapital: Cent;
   zinsenOffen: Cent;
-  gewandelt: boolean;
+  /** Gewandelt, erlassen oder ausgefallen */
+  beendet: boolean;
 }
 
 /** Das Formular kann den Soli anders runden, deshalb sind je Ausschüttung wenige Cent Unterschied erlaubt. */
@@ -127,7 +128,7 @@ export class Buchhalter {
     this.beteiligungskonto = new Map(h.beteiligungen.map((b) => [b.name, b.konto]));
     for (const d of h.darlehen) {
       const kapital = this.journal.saldo(d.konto);
-      this.darlehen.set(d.name, { daten: d, kapital, aenderungen: [{ nach: tag(h.jahr - 1, 12, 31), betrag: kapital }], zinsenOffen: d.zinsenJahresbeginn, gewandelt: false });
+      this.darlehen.set(d.name, { daten: d, kapital, aenderungen: [{ nach: tag(h.jahr - 1, 12, 31), betrag: kapital }], zinsenOffen: d.zinsenJahresbeginn, beendet: false });
     }
     const vorjahr = (s: keyof typeof VORJAHRESKONTEN): Cent => {
       const { forderung, rueckstellung } = VORJAHRESKONTEN[s];
@@ -201,7 +202,7 @@ export class Buchhalter {
     if (feststellung === null && !gruendung) this.merk.hinweise.push(`Der Abschluss ${this.h.jahr - 1} ist noch nicht festgestellt. Das muss zuerst geschehen, sonst können sich die Anfangswerte noch ändern.`);
     this.bucheDepot();
     if (this.journal.bis === null) this.bucheJahresende();
-    else for (const l of this.darlehen.values()) if (!l.gewandelt) this.bucheZinsen(l, this.ende, this.ende);
+    else for (const l of this.darlehen.values()) if (!l.beendet) this.bucheZinsen(l, this.ende, this.ende);
     this.journal.saetze.sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
   }
 
@@ -285,6 +286,8 @@ export class Buchhalter {
         return this.darlehenszahlung(v);
       case "wandlung":
         return this.wandlung(v);
+      case "darlehen-verlust":
+        return this.darlehensverlust(v);
       case "bankzinsen":
         this.ertragMitSteuerabzug(v, "3310");
         return;
@@ -419,7 +422,7 @@ export class Buchhalter {
       l.zinsenOffen -= v.betrag;
       return this.journal.buche(v.datum, vomGesellschafter ? offen : "1500", vomGesellschafter ? "1500" : offen, v.betrag, v.text);
     }
-    if (l.gewandelt) this.brich(v, "Das Darlehen ist schon gewandelt.");
+    if (l.beendet) this.brich(v, "Das Darlehen ist schon gewandelt oder ausgebucht.");
     if (v.art === "darlehen-auszahlung") {
       l.kapital += v.betrag;
       l.aenderungen.push({ nach: vortag(v.datum), betrag: v.betrag });
@@ -442,7 +445,7 @@ export class Buchhalter {
   private wandlung(v: Vorgang<"wandlung">): void {
     const l = this.lauf(v.darlehen);
     if (l.daten.art !== "wandeldarlehen" && l.daten.art !== "safe") this.brich(v, "Nur Wandeldarlehen und SAFEs können gewandelt werden.");
-    if (l.gewandelt || l.kapital === 0) this.brich(v, "Es ist kein Betrag offen, der gewandelt werden könnte.");
+    if (l.beendet || l.kapital === 0) this.brich(v, "Es ist kein Betrag offen, der gewandelt werden könnte.");
     const konto = this.konto(v.beteiligung);
     this.bucheZinsen(l, l.daten.letzterTagZaehlt ? v.datum : vortag(v.datum), v.datum);
     this.journal.buche(v.datum, konto, l.daten.konto, l.kapital, v.text);
@@ -452,7 +455,33 @@ export class Buchhalter {
       l.zinsenOffen = 0;
     }
     l.kapital = 0;
-    l.gewandelt = true;
+    l.beendet = true;
+  }
+
+  /** Der werthaltige Teil wird zu Anschaffungskosten der Anteile, der Rest ist Verlust. */
+  private darlehensverlust(v: Vorgang<"darlehen-verlust">): void {
+    const l = this.lauf(v.darlehen);
+    const j = this.journal;
+    if (l.daten.art !== "darlehen") this.brich(v, "Verzicht und Ausfall werden nur bei Darlehen der Art „darlehen“ unterstützt, nicht bei Wandeldarlehen, SAFE und Darlehen mit Gesellschaftern.");
+    if (l.beendet || v.betrag > l.kapital) this.brich(v, `Offen sind nur noch ${alsText(l.kapital)}.`);
+    const ganz = v.betrag === l.kapital;
+    if (v.anlass === "ausfall" && !ganz) this.brich(v, `Ein Ausfall muss den ganzen Rest von ${alsText(l.kapital)} treffen. Ist nur ein Teil gefährdet, wird das nicht unterstützt.`);
+    if (v.werthaltig > 0 && j.saldo(this.konto(v.beteiligung)) === 0) this.brich(v, `An diesem Tag hatte die Holding laut Datei keine Anteile an „${v.beteiligung}“.`);
+    const konto = v.gegenbeweis === null ? "4207" : v.gegenbeweis ? "4206" : "4205";
+    const bis = l.daten.letzterTagZaehlt ? v.datum : vortag(v.datum);
+    if (v.werthaltig > 0) j.buche(v.datum, this.konto(v.beteiligung), l.daten.konto, v.werthaltig, `${v.text}, werthaltiger Teil`);
+    j.buche(v.datum, konto, l.daten.konto, v.betrag - v.werthaltig, v.text);
+    if (ganz) {
+      this.bucheZinsen(l, bis, v.datum);
+      if (l.zinsenOffen < 0) this.brich(v, `Es wurden ${alsText(-l.zinsenOffen)} mehr Zinsen gezahlt als berechnet.`);
+      if (l.zinsenOffen > 0) {
+        if (v.anlass === "verzicht" || v.gegenbeweis !== null) this.brich(v, `Bis zu diesem Tag sind ${alsText(l.zinsenOffen)} Zinsen offen. Ein Verzicht auf Zinsen und ausgefallene Zinsen bei mehr als 25 % Beteiligung werden nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+        j.buche(v.datum, "4150", "1200", l.zinsenOffen, `${v.text}, offene Zinsen`);
+        l.zinsenOffen = 0;
+      }
+      l.beendet = true;
+    } else l.aenderungen.push({ nach: bis, betrag: -v.betrag });
+    l.kapital -= v.betrag;
   }
 
   private ausschuettung(v: Vorgang<"ausschuettung">): void {
@@ -524,7 +553,7 @@ export class Buchhalter {
           this.merk.zinsenVorGewerbesteuer += betrag;
         }
       }
-      if (!l.gewandelt) this.bucheZinsen(l, ende, ende, true);
+      if (!l.beendet) this.bucheZinsen(l, ende, ende, true);
       if (l.zinsenOffen < 0) throw new SteuernFehler(`Darlehen „${l.daten.name}“: Es wurden ${alsText(-l.zinsenOffen)} mehr Zinsen gezahlt als berechnet. Bitte Zinssatz, „zinsmethode“ und „letzterTagZaehlt“ mit dem Vertrag vergleichen.`);
     }
     if (j.saldo("2110") !== 0) this.merk.hinweise.push(`Von der Rückstellung für den Abschluss ${this.h.jahr - 1} sind noch ${alsText(j.saldo("2110"))} übrig. Ist alles bezahlt, bei „abschlusskosten-vorjahr“ „erledigt“ auf true setzen.`);

@@ -475,7 +475,7 @@ export class GmbhBuchhalter {
     const konto = { bank: "2350", gesellschafter: "2300", kaution: "1300" } as const;
     for (const [i, d] of this.a.darlehen.entries()) {
       this.merkeAnfang(konto[d.art], d.vorjahr);
-      const mehr = d.jahresende - d.vorjahr;
+      const mehr = d.jahresende - d.vorjahr + (d.verzicht?.betrag ?? 0);
       if (d.bewegungen === null && mehr !== 0 && this.stichtag < this.ende) {
         throw new SteuernFehler(`darlehen: „${d.name}“ hat sich im Jahr um ${alsText(mehr)} geändert, der Tag fehlt. Ohne ihn stimmen Bank und Darlehen im Zwischenstand nicht. Trag jede Zahlung unter „bewegungen“ ein, siehe docs/abschlussdatei.md.`);
       }
@@ -484,6 +484,12 @@ export class GmbhBuchhalter {
         this.angabe(`darlehen Nr. ${i + 1}${d.bewegungen && d.bewegungen.length > 1 ? `, Zahlung ${k + 1}` : ""}`, d.name, b.beleg ?? d.beleg);
         if (d.art === "kaution") this.journal.buche(b.datum, "1300", "1500", b.betrag, `Kaution: ${d.name}`);
         else this.journal.buche(b.datum, "1500", konto[d.art], b.betrag, `Auszahlung oder Tilgung: ${d.name}`);
+      }
+      if (d.verzicht) {
+        const { datum, betrag, werthaltig, beleg } = d.verzicht;
+        this.angabe(`darlehen Nr. ${i + 1}, Verzicht`, d.name, beleg ?? d.beleg);
+        this.journal.buche(datum, "2300", "2010", werthaltig, `Verzicht, werthaltiger Teil: ${d.name}`);
+        this.journal.buche(datum, "2300", "4130", betrag - werthaltig, `Verzicht, Ertrag: ${d.name}`);
       }
     }
   }

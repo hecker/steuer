@@ -99,6 +99,9 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["4160", "Umsatzsteuer für Vorjahre", "aufwand", "8"],
   ["4190", "Steuerlich nicht abziehbare Kosten", "aufwand", "8"],
   ["4200", "Abschreibung auf Beteiligungen", "aufwand", "12"],
+  ["4205", "Verlust aus Darlehen bei mehr als 25 % Beteiligung, nicht abziehbar", "aufwand", "12"],
+  ["4206", "Verlust aus Darlehen bei mehr als 25 % Beteiligung, abziehbar", "aufwand", "12"],
+  ["4207", "Verlust aus Darlehen bei höchstens 25 % Beteiligung", "aufwand", "12"],
   ["4300", "Zinsen an Gesellschafter", "aufwand", "13"],
   ["4305", "Zinsen an Gesellschafter mit höchstens 25 % Beteiligung", "aufwand", "13"],
   ["4310", "Zinsen nach § 233a AO, abziehbar", "aufwand", "13"],
@@ -113,11 +116,15 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["4430", "Steuern für Vorjahre", "aufwand", "14"],
 ];
 
+/** Mindern das Jahresergebnis, aber nicht das Einkommen (§ 8b Abs. 3 Satz 3 und 4 KStG) */
+export const NICHT_ABZIEHBARE_ABSCHREIBUNG = ["4200", "4205"] as const;
+export const DARLEHENSVERLUST = ["4205", "4206", "4207"] as const;
+
 /** Die E-Bilanz trennt Zinsen an Gesellschafter nach der Höhe ihrer Beteiligung. Für die Steuer zählen beide gleich. */
 export const GESELLSCHAFTERZINSEN = ["4300", "4305"] as const;
 
 /** Anteil am 31.12., nach allen Käufen, Wandlungen und Verkäufen des Jahres */
-function anteilJahresende(h: Pick<Holding, "vorgaenge">, name: string, jahresbeginn: Prozent): Prozent {
+export function anteilJahresende(h: Pick<Holding, "vorgaenge">, name: string, jahresbeginn: Prozent): Prozent {
   const vorgaenge = [...h.vorgaenge].sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
   return vorgaenge.reduce((anteil, v) => {
     if ((v.art === "anteilskauf" || v.art === "wandlung") && v.beteiligung === name) return anteil + v.anteil;

@@ -135,6 +135,7 @@ test("Eignung: Jede Beispieldatei läuft über „rechnung“", () => {
     ["anlage-r", 2025, { datei: b("anlage-r-2025.json") }],
     ["anlage-av", 2025, { datei: b("anlage-av-2025.json") }],
     ["einbringung", 2027, { datei: b("einbringung-2027.json") }],
+    ["darlehenskrise", 2026, { datei: b("darlehenskrise-verzicht-2026.json") }],
     ["zugewinn", 2027, { datei: b("zugewinn-2027.json") }],
     ["anlage-kap", 2026, { datei: b("anlage-kap-2026.json") }],
     ["schenkung", 2026, { datei: b("schenkung-2026.json") }],

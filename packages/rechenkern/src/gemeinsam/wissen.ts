@@ -55,6 +55,7 @@ import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" }
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
 import fahrzeug2027 from "../../wissen/2027/fahrzeug.json" with { type: "json" };
 import darlehen2027 from "../../wissen/2027/darlehen.json" with { type: "json" };
+import darlehenskrise2027 from "../../wissen/2027/darlehenskrise.json" with { type: "json" };
 import buecher2027 from "../../wissen/2027/buecher.json" with { type: "json" };
 import datev2027 from "../../wissen/2027/datev.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
@@ -256,6 +257,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   vervielfaeltiger2025, vervielfaeltiger2026, vervielfaeltiger2027,
   // Die Vorschriften gelten 2025 bis 2027 gleich. Die Übergangsregel für Darlehen vor 2021 ist Ende 2023 ausgelaufen (§ 52 Abs. 33b EStG).
   { ...darlehen2027, jahr: 2025 }, { ...darlehen2027, jahr: 2026 }, darlehen2027,
+  { ...darlehenskrise2027, jahr: 2025 }, { ...darlehenskrise2027, jahr: 2026 }, darlehenskrise2027,
   // Seit dem 29.12.2020 unverändert (§ 5 Abs. 1 Satz 6 ErbStG). Die Tabelle der Verbraucherpreise wächst jedes Jahr.
   { ...schenkungBefreiung2027, jahr: 2025 }, { ...schenkungBefreiung2027, jahr: 2026 }, schenkungBefreiung2027,
   // Anlage 9a zum BewG und der Erlass vom 10.10.2010 sind seitdem gleich.
@@ -357,7 +359,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer", "schenkung-immobilie": "Immobilie in der Schenkung- und Erbschaftsteuer", vervielfaeltiger: "Nießbrauch und Wohnrecht",
-  darlehen: "Darlehen", fahrzeug: "Auto im Betrieb",
+  darlehen: "Darlehen", darlehenskrise: "Verzicht, Rangrücktritt und Ausfall bei Darlehen", fahrzeug: "Auto im Betrieb",
   "schenkung-befreiung": "Befreiungen in der Schenkung- und Erbschaftsteuer",
   aufgabe: "Betrieb aufgeben", einbringung: "Wechsel in eine GmbH",
   "schenkung-versorgung": "Renten für Hinterbliebene in der Erbschaftsteuer",

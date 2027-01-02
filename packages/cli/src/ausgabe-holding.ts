@@ -151,7 +151,7 @@ export function steuernText({ koerperschaftsteuer: k, gewerbesteuer: g }: Steuer
       ["Gewinn aus Anteilsverkäufen nach Kosten", k.steuerfreierVerkaufsgewinn],
       ["5 % davon", k.nichtAbziehbarVerkaufsgewinn],
       ["Verlust aus Anteilsverkäufen", k.nichtAbziehbarerVerkaufsverlust],
-      ["Abschreibung auf Beteiligungen", k.nichtAbziehbareAbschreibung],
+      ["Abschreibung auf Beteiligungen und Darlehen", k.nichtAbziehbareAbschreibung],
       ["Nicht abziehbare Kosten", k.nichtAbziehbareKosten],
       ["Andere Abgrenzung als in der Handelsbilanz", k.andereAbgrenzung],
       ["Korrekturen aus dem Depot, einzeln oben", k.korrekturDepot ?? 0],

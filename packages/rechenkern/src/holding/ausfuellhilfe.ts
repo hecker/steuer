@@ -53,7 +53,7 @@ export function ausfuellhilfe({ jahr, jahresergebnisCent, koerperschaftsteuer: k
     eintrag("verkaufsgewinn", "Anlage GK", "Steuerfreier Gewinn aus Anteilsverkäufen, nach Verkaufskosten", -k.steuerfreierVerkaufsgewinn, abschnitt8b),
     eintrag("verkaufsgewinnPauschal", "Anlage GK", "5 % dieses Gewinns, nicht abziehbar", k.nichtAbziehbarVerkaufsgewinn, abschnitt8b),
     eintrag("verkaufsverlust", "Anlage GK", "Nicht abziehbarer Verlust aus Anteilsverkäufen", k.nichtAbziehbarerVerkaufsverlust, abschnitt8b),
-    eintrag("abschreibung", "Anlage GK", "Nicht abziehbare Abschreibung auf Beteiligungen", k.nichtAbziehbareAbschreibung, abschnitt8b),
+    eintrag("abschreibung", "Anlage GK", "Nicht abziehbare Abschreibung auf Beteiligungen und Darlehen", k.nichtAbziehbareAbschreibung, abschnitt8b),
     eintrag("steuernJahr", "Anlage GK", `Körperschaftsteuer, Soli und Gewerbesteuer ${jahr} im Aufwand`, steueraufwand.laufendesJahr),
     eintrag("steuernVorjahre", "Anlage GK", "Körperschaftsteuer, Soli und Gewerbesteuer für Vorjahre im Aufwand", summe(Object.values(steueraufwand.vorjahre))),
     eintrag("nichtAbziehbar", "Anlage GK", "Andere nicht abziehbare Kosten", k.nichtAbziehbareKosten),

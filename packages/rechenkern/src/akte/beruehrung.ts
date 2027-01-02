@@ -117,9 +117,11 @@ function darlehen({ bild, person, sammlung }: Lageplan, w: Wissen): Beruehrung[]
   return bild.darlehen.flatMap((d): Beruehrung[] => {
     const [geber, nehmer] = [inhaber(d.von), inhaber(d.an)];
     const zwischenFirmen = gesellschaft(d.von) && gesellschaft(d.an);
+    // „darlehenskrise“ rechnet nur Geldgeber, die an der Firma beteiligt sind.
+    const krise = zwischenFirmen && beteiligtAn(d.von, bild).has(d.an);
     const neu = (text: string, grundlage: string): Beruehrung[] => [{
-      thema: "darlehen", betrifft: [d.von, d.an], grundlage, skill: zwischenFirmen ? null : "darlehen",
-      text: `Darlehen von ${d.von} an ${d.an}${d.zinsen ? "" : " ohne Zinsen"}: ${text}${zwischenFirmen ? " Ein Darlehen zwischen zwei Firmen prüft der Befehl „darlehen“ nicht." : ""}`,
+      thema: "darlehen", betrifft: [d.von, d.an], grundlage, skill: krise ? "darlehenskrise" : zwischenFirmen ? null : "darlehen",
+      text: `Darlehen von ${d.von} an ${d.an}${d.zinsen ? "" : " ohne Zinsen"}: ${text}${zwischenFirmen ? " Ein Darlehen zwischen zwei Firmen prüft der Befehl „darlehen“ nicht." : ""}${krise ? ` Was gilt, wenn ${d.von} verzichtet, im Rang zurücktritt oder das Geld nicht zurückkommt, rechnet der Befehl „darlehenskrise“.` : ""}`,
     }];
     if (!d.zinsen && gesellschaft(d.an) && beteiligtAn(geber, bild).has(d.an)) return neu("Die gesparten Zinsen zählen bei der Firma nicht als Geld, das ihr Gesellschafter einzahlt. Halte schriftlich fest, wann das Geld zurückkommt.", `H 8.9 KStH (${KSTH})`);
     if (!d.zinsen && gesellschaft(d.von) && beteiligtAn(nehmer, bild).has(d.von)) return neu("Leiht eine Firma ihrem Gesellschafter Geld ohne oder fast ohne Zinsen, ist der Vorteil eine verdeckte Gewinnausschüttung.", `§ 8 Abs. 3 Satz 2 KStG, H 8.5 KStH (${KSTH})`);
