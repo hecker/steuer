@@ -22,6 +22,7 @@
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen | 2025, 2026, 2027 |
+| **CSV von Depot, Broker oder Börse einlesen** | alle, die Käufe, Verkäufe und Erträge nicht abtippen wollen: für Anlage KAP, Krypto oder das Depot der Holding. Portfolio Performance und der Handelsverlauf von Kraken gehen direkt, andere CSV mit eigener Zuordnung der Spalten. Die Anlage KAP geht nur für deren Jahre | 2025, 2026, 2027 |
 | **Umsätze und Belege aus Qonto und Stripe holen** | alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz | 2025, 2026, 2027 |
 | **Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze** | Alle, die mit einer Datei dieses Programms etwas abgeben | 2025, 2026, 2027 |
 | **Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden** | alle mit einer Buchungsdatei und Belegen als Dateien | 2025, 2026, 2027 |
@@ -525,6 +526,16 @@
 - Einzelbeträge in Sammelumsätzen und Entgelte, die CAMT.053 extra nennt. Verglichen wird der ganze Umsatz
 - Mehrere CSV-Dateien mit verschiedenem Aufbau in einem Lauf
 - Ob eine Buchung steuerlich richtig ist. Verglichen werden nur Betrag, Tag und Nummern im Text
+
+**CSV von Depot, Broker oder Börse einlesen**
+
+- PDF-Abrechnungen und Excel-Dateien. Nur CSV
+- Anleihen, Zertifikate, Optionen, Futures und Margin-Handel
+- Kapitalmaßnahmen wie Split oder Abspaltung, Einlieferungen und Depotüberträge. Diese Zeilen trägst du selbst ein
+- Tausch zwischen zwei Kryptowerten, Staking, Ein- und Auszahlungen von Krypto
+- Fondsart, Preise des Vorjahres und frühere Vorabpauschalen für die Anlage KAP-INV. Käufe, Verkäufe und Ausschüttungen übernimmt es, den Rest trägst du ein
+- Zeile 7 und 8 der Anlage KAP aus der CSV nachrechnen. Verglichen wird nur die einbehaltene Steuer
+- Fremdwährung bei Krypto und Holding
 
 **Umsätze und Belege aus Qonto und Stripe holen**
 

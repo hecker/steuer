@@ -64,6 +64,11 @@ export { type AnlagenV, type AnlagenVObjekt, berechneAnlagenV } from "./vermietu
 export { type AnlageV, VERMIETUNG_NICHT_UNTERSTUETZT, type VermietungPosition, berechneAnlageV } from "./vermietung/anlagev.ts";
 export * from "./krypto/format.ts";
 export { leseMenge, mengeAlsText } from "./krypto/menge.ts";
+export {
+  DEPOTANGABEN_FORMAT, DEPOTIMPORT_NICHT_UNTERSTUETZT, type Depotangaben, type Depotimport, type Depotimportquelle, type Depotimportziel, type Spaltenangaben, type Depotsteuervergleich, type Tabelle, type Vorschauzeile, type Zeilenergebnis,
+} from "./depotimport/format.ts";
+export { leseDepotangaben } from "./depotimport/lesen.ts";
+export { baueDepotimport } from "./depotimport/bauen.ts";
 export { type Kryptoabgang, type Kryptobestand, type Kryptoergebnis, type Kryptotopf, type Kryptozufluss, berechneKrypto } from "./krypto/krypto.ts";
 export * from "./auszahlungsvergleich/format.ts";
 export { AUSZAHLUNGSGRUPPEN, type Auszahlungsgruppe, type Auszahlungsvergleich, type Auszahlungsweg, type Auszahlungszahlen, berechneAuszahlungsvergleich } from "./auszahlungsvergleich/auszahlungsvergleich.ts";

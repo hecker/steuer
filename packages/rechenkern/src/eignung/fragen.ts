@@ -43,6 +43,7 @@ export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: strin
   { frage: "Geht es um Geldanlage?", auswahl: [
     // § 43 Abs. 5, § 32d Abs. 3 und 4, § 51a Abs. 2d, 2e und 3 EStG
     { text: "Ich muss oder will Zinsen, Dividenden oder Gewinne mit Aktien selbst angeben, auch mit Fonds oder ETFs: Depot im Ausland, keine Steuer abgezogen, zu viel abgezogen, oder in der Kirche und keine Kirchensteuer abgezogen. Hat die Bank alles richtig abgezogen, zählt das nicht", themen: ["anlage-kap", "est"] },
+    { text: "Ich will Käufe, Verkäufe und Erträge aus der CSV von Depot, Broker oder Börse übernehmen", themen: ["depotimport"] },
     { text: "Ich habe Kryptowerte verkauft oder damit Geld verdient", themen: ["krypto", "est"] },
     { text: "Ich überlege, ob privat oder in der Holding", themen: ["aktienvergleich"] },
     { text: "Ich zahle in einen Riester-Vertrag oder ein Altersvorsorgedepot ein und will das absetzen", themen: ["anlage-av", "est"] },
@@ -121,7 +122,7 @@ const UNGEPRUEFT = "Noch keine Steuerberatung hat diese Rechnung und ihre Beispi
 const ANNAHMEN = "Das Ergebnis hängt an deinen Annahmen. Es ist keine Empfehlung.";
 /** Warum auch ohne Sonderfall Vorsicht nötig ist. Leer nur, wenn weder ein Steuerbetrag noch eine Erklärung herauskommt. Ohne Eintrag gilt: nicht gegengelesen. */
 const VORSICHT: Readonly<Record<string, readonly string[]>> = {
-  fristen: [], rechnung: [], konto: [], abruf: [], belege: [],
+  fristen: [], rechnung: [], konto: [], abruf: [], depotimport: [], belege: [],
   "anlage-av": [UNGEPRUEFT, "Mit Kindern oder Kapitalerträgen bricht die Einkommensteuer in seltenen Fällen ab. Das merkt erst die Rechnung."],
   bescheid: [UNGEPRUEFT, "Vergleich den letzten Tag für den Einspruch mit dem Text im Bescheid."],
   aktienvergleich: [UNGEPRUEFT, ANNAHMEN], altersvorsorgedepot: [UNGEPRUEFT, ANNAHMEN], auszahlungsvergleich: [UNGEPRUEFT, ANNAHMEN],
@@ -133,6 +134,7 @@ export const vorsichtBei = (thema: string): readonly string[] => VORSICHT[thema]
 export const NUR_HINWEIS: Deckt = {
   abruf: ["Der laufende Monat", "Notizen aus", "Die Rechnungen, die Stripe", "Welche Stripe", "An welchem Tag", "Buchungen anlegen"],
   abgabe: ["Belege, Einnahmen", "Eine Schätzung, die", "Ob eine Schätzung", "Geschätzte Tage", "Schätzungen in", "Kontoauszug zu", "Zahlen, die du", "Aktienvergleich,"],
+  depotimport: ["Fondsart, Preise", "Zeile 7 und 8"],
   belege: ["Ob ein Beleg", "Belege lesen", "Derselbe Beleg", "Tabellen, Kontoauszüge", "Ob bei einem", "Einen Beleg", "Schutz vor"],
   fristen: ["Feiertage"],
   sondervorauszahlung: ["Niedrigere Festsetzung"],
@@ -868,6 +870,13 @@ export const BLOECKE: readonly Block[] = [
     ["Eine Steuer steigt und eine andere sinkt, oder der Schritt wirkt nicht in jedem Jahr gleich", "Eine Steuer steigt", "Einmalige und"],
     ["Lohnsteuer, Zoll, Gemeinde oder Zusage nach einer Betriebsprüfung", "Lohnsteuer, auch", "Zusage nach"],
   ]),
+  { id: "depotcsv", titel: "CSV vom Depot oder von der Börse", punkte: [
+    p("Die Abrechnungen vom Depot gibt es nur als PDF oder Excel, nicht als CSV", { depotimport: ["PDF-Abrechnungen"] }),
+    p("In der CSV vom Depot stehen Anleihen, Zertifikate, Optionen, Futures oder Handel auf Kredit", { depotimport: ["Anleihen, Zertifikate"] }),
+    p("In der CSV vom Depot stehen Splits, Abspaltungen, Einlieferungen oder Überträge, und du willst sie nicht von Hand eintragen", { depotimport: ["Kapitalmaßnahmen"] }),
+    p("In der CSV der Börse stehen Tausch zwischen Kryptowerten, Staking oder Ein- und Auszahlungen von Krypto", { depotimport: ["Tausch zwischen"] }),
+    p("Die CSV für Krypto oder die Holding nennt Beträge, die nicht in Euro sind", { depotimport: ["Fremdwährung bei"] }),
+  ] },
   { id: "konten", titel: "Konten und Rechnungen", punkte: [
     p("Ein Konto, Guthaben oder Umsatz darauf ist nicht in Euro", { konto: ["Konten und Umsätze in"], abruf: ["Konten und Guthaben in"] }),
     p("Deine Umsätze liegen bei einer anderen Bank als Qonto oder einem anderen Dienst als Stripe", { abruf: ["Andere Banken"] }),

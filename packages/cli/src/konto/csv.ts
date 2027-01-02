@@ -7,13 +7,13 @@ import { type CsvAngaben, type Kontoauszug, SteuernFehler, type Umsatzangabe } f
 import { istKalendertag } from "./tag.ts";
 import { HOECHSTENS_ZWECK, saeubere, zuLang } from "./text.ts";
 
-interface Zeile {
+export interface Zeile {
   nummer: number;
   felder: string[];
 }
 
 /** Zerlegt CSV mit Anführungszeichen. `ab` ist die Nummer der ersten Zeile von `text`. */
-function zerlege(text: string, trenner: string, ab: number, fehler: (zeile: number, text: string) => SteuernFehler): Zeile[] {
+export function zerlege(text: string, trenner: string, ab: number, fehler: (zeile: number, text: string) => SteuernFehler): Zeile[] {
   const zeilen: Zeile[] = [];
   let nummer = ab;
   let zeile: Zeile = { nummer, felder: [] };
@@ -54,7 +54,7 @@ function zerlege(text: string, trenner: string, ab: number, fehler: (zeile: numb
   return zeilen;
 }
 
-function dekodiere(bytes: Uint8Array, zeichensatz: CsvAngaben["zeichensatz"], quelle: string): string {
+export function dekodiere(bytes: Uint8Array, zeichensatz: CsvAngaben["zeichensatz"], quelle: string): string {
   let utf8: string | null = null;
   try {
     utf8 = new TextDecoder("utf-8", { fatal: true }).decode(bytes);

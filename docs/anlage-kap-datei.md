@@ -11,6 +11,8 @@ pnpm steuern anlage-kap <datei> --json   # zur Weiterverarbeitung
 
 Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`. Jedes Feld ist Pflicht, wenn nicht anders gesagt. Alles Unbekannte bricht ab. Gibt es in einer Liste nichts, schreib `[]`, bei Beträgen `"0,00"`.
 
+**Viele Geschäfte im ausländischen Depot?** [`depotimport`](depotimport.md) macht aus einer CSV den Eintrag für `auslandsdepots`.
+
 **Geht nicht:** Kirchensteuer nur für einen Teil des Jahres, Anleihen und Optionen in ausländischen Depots, Aktien von vor 2009 und Fonds von vor 2018 dort. In einem **deutschen** Depot sind Fonds kein Problem, die Bank hat sie schon abgerechnet.
 
 ## Kopf

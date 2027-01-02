@@ -1,0 +1,5 @@
+Date,Type,Value,Transaction Currency,Gross Amount,Currency Gross Amount,Exchange Rate,Fees,Taxes,Shares,ISIN,WKN,Ticker Symbol,Security Name,Note
+2026-01-12T00:00,Buy,"-5,010.00",EUR,,,,10.00,,50,XX0000000066,,,Waldmoos AG (invented),
+2026-05-20T00:00,Dividend,736.25,EUR,,,,,263.75,50,XX0000000066,,,Waldmoos AG (invented),
+2026-08-03T00:00,Sell,"5,284.50",EUR,,,,10.00,105.50,50,XX0000000066,,,Waldmoos AG (invented),
+2026-11-16T00:00,Tax Refund,52.75,EUR,,,,,,,,,,,loss offset

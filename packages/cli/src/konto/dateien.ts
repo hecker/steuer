@@ -10,7 +10,7 @@ import { HOECHSTENS_ZWECK, saeubere, zuLang } from "./text.ts";
 /** Die Deutsche Kreditwirtschaft empfiehlt höchstens 20 MB je CAMT-Datei (Anlage 3, Version 26.11, Kapitel 7). */
 export const HOECHSTENS_BYTES = 20 * 1024 * 1024;
 
-function bytes(datei: string): Uint8Array {
+export function bytes(datei: string): Uint8Array {
   try {
     const frei = ausFreigabe(datei, HOECHSTENS_BYTES);
     if (frei) return frei;

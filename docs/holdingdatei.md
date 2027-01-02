@@ -270,7 +270,7 @@ Zinsen, Abgrenzungen, Steuern und die Rücklage der UG bucht das Programm selbst
 
 ## `depot`
 
-Nur wenn die Gesellschaft Aktien, Fonds, ETFs, Anleihen oder Kryptowerte hat oder im Jahr hatte. Anteile an einer GmbH oder UG gehören zu `beteiligungen`. Das Geld auf dem Verrechnungskonto zählt zu `bank`, im Vorjahr zu Konto 1500. Umsatzlisten der Bank liest das Programm nicht ein: Jede Abrechnung wird eine Bewegung.
+Nur wenn die Gesellschaft Aktien, Fonds, ETFs, Anleihen oder Kryptowerte hat oder im Jahr hatte. Anteile an einer GmbH oder UG gehören zu `beteiligungen`. Das Geld auf dem Verrechnungskonto zählt zu `bank`, im Vorjahr zu Konto 1500. Jede Abrechnung wird eine Bewegung. Hast du eine CSV der Bank, macht [`depotimport`](depotimport.md) daraus die Bewegungen zum Einfügen.
 
 | Feld | Inhalt |
 | --- | --- |

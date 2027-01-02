@@ -11,6 +11,8 @@ Grundlage sind [§ 22 Nr. 3](https://www.gesetze-im-internet.de/estg/__22.html) 
 
 **Ab 2027 bricht `krypto` ab.** Das Bundesfinanzministerium will die Haltefrist für neu gekaufte Kryptowerte abschaffen. Nach Stand 01.01.2027 ist das ein [Entwurf](https://www.bundesfinanzministerium.de/Content/DE/Gesetzestexte/Gesetze_Gesetzesvorhaben/Abteilungen/Abteilung_IV/21_Legislaturperiode/2026-09-30-Reform-Besteuerung-Kryptowerte-PV/0-Gesetz.html), kein Gesetz. Einen Vergleich mit Annahmen, privat oder in der Holding, rechnet [`aktienvergleich`](aktienvergleichsdatei.md) nach geltendem Recht.
 
+**Viele Käufe und Verkäufe?** [`depotimport`](depotimport.md) macht aus einer CSV der Börse die Einträge für `bewegungen`.
+
 ## Grundregeln
 
 - **Beträge** in Euro stehen in Anführungszeichen, mit zwei Nachkommastellen und ohne Tausenderpunkt: `"1234,56"`.

@@ -1,0 +1,10 @@
+Datum;Typ;Wert;Buchungswährung;Bruttobetrag;Währung Bruttobetrag;Wechselkurs;Gebühren;Steuern;Stück;ISIN;WKN;Ticker-Symbol;Wertpapiername;Notiz
+2024-03-10T00:00;Einlage;2.500,00;EUR;;;;;;;;;;;
+2024-03-11T00:00;Kauf;-804,00;EUR;1.000,00;USD;0,8000;4,00;;10;XX0000000017;;NLC;Nordlicht Corp. (erfunden);
+2025-06-02T00:00;Kauf;-1.254,17;EUR;1.500,00;USD;0,8333;4,17;;10;XX0000000017;;NLC;Nordlicht Corp. (erfunden);
+2025-12-30T00:00;Zinsen;8,00;EUR;;;;;;;;;;;
+2026-04-20T00:00;Dividende;130,00;EUR;190,00;CHF;1,0526;;70,00;20;XX0000000025;;BBG;Bergbach AG, Schweiz (erfunden);
+2026-05-15T00:00;Dividende;85,00;EUR;110,00;USD;0,9091;;15,00;20;XX0000000017;;NLC;Nordlicht Corp. (erfunden);
+2026-09-14T00:00;Verkauf;2.994,00;EUR;3.300,00;USD;0,9091;6,00;;15;XX0000000017;;NLC;Nordlicht Corp. (erfunden);
+2026-12-30T00:00;Zinsen;50,00;EUR;;;;;;;;;;;
+2026-12-31T00:00;Gebühren;-12,00;EUR;;;;;;;;;;;Depotgebühr

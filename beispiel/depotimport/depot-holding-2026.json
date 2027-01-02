@@ -1,0 +1,38 @@
+{
+  "format": "depotangaben/1",
+  "ziel": "holding",
+  "quelle": "spalten",
+  "jahr": 2026,
+  "depot": "Musterbroker (erfunden)",
+  "steuerbescheinigungVorhanden": true,
+  "steuerbescheinigung": {"kapitalertragsteuer": "211,25", "solidaritaetszuschlag": "11,61"},
+  "csv": {
+    "zeichensatz": "utf-8",
+    "trennzeichen": ";",
+    "kopfzeile": 2,
+    "datum": "TT.MM.JJJJ",
+    "dezimalzeichen": ",",
+    "betragIst": "vor-abzug",
+    "abzuegeMit": "plus",
+    "spalten": {
+      "datum": "Handelstag",
+      "art": "Vorgang",
+      "kennung": "ISIN",
+      "stueck": "Anzahl",
+      "preis": "Kurs",
+      "betrag": "Betrag",
+      "gebuehren": "Gebühr",
+      "kapitalertragsteuer": "Kapitalertragsteuer",
+      "solidaritaetszuschlag": "Solidaritätszuschlag",
+      "quellensteuer": "Quellensteuer",
+      "waehrung": "Währung"
+    },
+    "arten": {"Kauf": "kauf", "Verkauf": "verkauf", "Ertrag": "dividende", "Depotgebühr": "gebuehr", "Einzahlung": "geld"},
+    "ignorieren": ["Name", "Referenz"]
+  },
+  "wertpapiere": [
+    {"kennung": "XX0000000033", "name": "Nordlicht Werke AG", "art": "aktie", "sitz": "inland"},
+    {"kennung": "XX0000000041", "name": "Bluebird Tools Inc.", "art": "aktie", "sitz": "ausland", "quellensteuerSatz": "15"},
+    {"kennung": "XX0000000058", "name": "Weltkorb Aktien ETF", "art": "fonds"}
+  ]
+}
