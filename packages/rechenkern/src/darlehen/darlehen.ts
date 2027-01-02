@@ -216,7 +216,7 @@ function mitZinstagen(d: Darlehensdatei, plan: Tilgungsplan, zahlungen: readonly
   return bewegungen;
 }
 
-function besteuere(d: Darlehensdatei, wissen: Wissen, zugerechnet: Cent | null, entstanden: Cent): Darlehenssteuer {
+function besteuere(d: Darlehensdatei, wissen: Wissen, zugerechnet: Cent | null, entstanden: Cent, nachVerzicht: boolean): Darlehenssteuer {
   const g = d.gesellschaft;
   const grenze = wissen.wert("beteiligungsgrenze");
   const abzug = d.nehmerZiehtZinsenAb;
@@ -242,7 +242,8 @@ function besteuere(d: Darlehensdatei, wissen: Wissen, zugerechnet: Cent | null, 
   else if (d.beherrschung === "ja") [weg, grund] = ["persoenlicher-satz", g ? `Der Geldgeber steht einem Gesellschafter mit ${beteiligt} nahe, und die Gesellschaft zieht die Zinsen ab: Er versteuert sie ${persoenlich}.` : `Der Geldnehmer zieht die Zinsen ab, und einer beherrscht den anderen: Der Geldgeber versteuert sie ${persoenlich}.`];
   else if (d.beherrschung === "nein") [weg, grund] = ["abgeltungsteuer", `Verwandtschaft allein reicht nicht für die Ausnahme: Der Geldgeber versteuert die Zinsen ${fest}.`];
   else [weg, grund] = ["offen", `Offen: Beherrscht einer den anderen, versteuert der Geldgeber die Zinsen ${persoenlich}. Sonst ${fest}.`];
-  if (zugerechnet === null) grund += " Offen: Zinsen waren fällig, aber nicht pünktlich gezahlt. Bei mehr als der Hälfte der Anteile zählen sie schon am Tag der Fälligkeit, wenn die Gesellschaft zahlen konnte und der Anspruch unstrittig war (BFH, Urteil vom 17.09.2025, VIII R 30/23). Sonst zählen sie erst bei der Zahlung. Kläre das und trag bei „gesellschaft“ das Feld „zahlungsfaehig“ mit \"ja\" oder \"nein\" ein. Vorher nennt das Programm keinen Betrag.";
+  if (nachVerzicht) grund += " Offen: Bis zum Verzicht sind Zinsen entstanden, die nicht gezahlt sind. Bei mehr als der Hälfte der Anteile können sie schon vor der Zahlung zählen, sobald sie fällig sind (BFH, Urteil vom 17.09.2025, VIII R 30/23). Wann das nach einem ganzen Verzicht ist, steht nicht fest. Lass das klären.";
+  else if (zugerechnet === null) grund += " Offen: Zinsen waren fällig, aber nicht pünktlich gezahlt. Bei mehr als der Hälfte der Anteile zählen sie schon am Tag der Fälligkeit, wenn die Gesellschaft zahlen konnte und der Anspruch unstrittig war (BFH, Urteil vom 17.09.2025, VIII R 30/23). Sonst zählen sie erst bei der Zahlung. Kläre das und trag bei „gesellschaft“ das Feld „zahlungsfaehig“ mit \"ja\" oder \"nein\" ein. Vorher nennt das Programm keinen Betrag.";
 
   const steuerCent = weg === "abgeltungsteuer" && zugerechnet !== null ? vomHundert(zugerechnet, wissen.wert("abgeltungsteuer")) : null;
   return {
@@ -365,6 +366,7 @@ export function berechneDarlehen(inhalt: string, jahr: number, heute: Tag): Darl
   const g = d.gesellschaft;
   const ueberHaelfte = d.fall === "an-gesellschaft" && g !== null && g.anteil > wissen.wert("beherrschung") * EIN_PROZENT;
   let zugerechnet: Cent | null = 0;
+  let nachVerzicht = false;
   if (d.fall !== "von-gesellschaft") {
     const zufluss = (faelligBis: Tag | null): Zufluss => zugeflossen(d, plan, bewegungen, jahr, wissen.wert("kurzeZeit"), faelligBis);
     let gewaehlt = zufluss(null);
@@ -379,13 +381,17 @@ export function berechneDarlehen(inhalt: string, jahr: number, heute: Tag): Darl
         else [gewaehlt, zugerechnet] = [{ cent: 0, hinweise: [] }, null];
       }
     }
+    // Nach einem ganzen Verzicht läuft der Plan nicht weiter. Wann die Zinsen bis dahin fällig werden, steht dann nicht fest.
+    if (ueberHaelfte && g.person === "gesellschafter" && g.zahlungsfaehig !== "nein" && d.verzicht && d.verzicht.datum <= stichtag && j.kapitalEndeCent === 0 && j.zinsenOffenEndeCent > 0) {
+      [gewaehlt, zugerechnet, nachVerzicht] = [{ cent: 0, hinweise: [] }, null, true];
+    }
     hinweise.push(...gewaehlt.hinweise);
     const letzter = plan.zeilen.at(-1);
     if (ueberHaelfte && d.zahlungen && letzter && (d.rueckzahlung.ende !== null || d.rueckzahlung.art !== "endfaellig") && letzter.faellig < stichtag && letzter.zahlbarBis < heute && j.zinsenOffenEndeCent > 0 && j.kapitalEndeCent > 0) {
       hinweise.push("Offen: Nach dem letzten vereinbarten Zahlungstag laufen Zinsen weiter, für die kein Tag der Fälligkeit vereinbart ist. Das Programm zählt sie erst bei der Zahlung. Bitte klären.");
     }
   }
-  const steuer = besteuere(d, wissen, zugerechnet, j.zinsenEntstandenCent);
+  const steuer = besteuere(d, wissen, zugerechnet, j.zinsenEntstandenCent, nachVerzicht);
 
   let unterschied: Cent | null = null;
   if (d.gesellschaft && d.vergleichszins) {

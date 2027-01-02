@@ -109,7 +109,7 @@ Die Wahl gilt für alle solchen Rechnungen zusammen. Hatte schon das Vorjahr abg
 
 Ob ein Kauf oder Verkauf sinnvoll ist, beantwortest du nicht.
 
-**SAFE oder Wandlung:** Das ist steuerlich nicht abschließend geklärt. Erkläre die Möglichkeiten aus `holding/wissen/README.md`, Abschnitt 9, und lass den Menschen wählen. Wähle nie selbst.
+**SAFE oder Wandlung:** Das ist amtlich nicht geklärt. Erkläre die Möglichkeiten aus `holding/wissen/README.md`, Abschnitt 9. Beim SAFE wählt der Mensch, nie du. Eine Wandlung rechnet das Programm nur ohne Gewinn. Sag das und nenn den Betrag der anderen Ansicht aus der Ausgabe. Will er ihr folgen, braucht er eine Steuerberatung.
 
 ## 4. Datei schreiben
 

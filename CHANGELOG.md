@@ -91,6 +91,7 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
   - Verkauf und Ausfall: § 20 und § 17 EStG, bei der Holding § 8b Abs. 3 KStG mit der Grenze von 25 %. Was bei einem SAFE vom offenen Streit abhängt, hat zwei Ergebnisse oder keinen Betrag.
   - `holding` übernimmt Umwandlung und Ausfall, dazu den Verkauf über den neuen Vorgang `darlehen-verkauf`, auch in der E-Bilanz. Vorher brach ein ausgefallenes Wandeldarlehen immer ab.
   - Noch nicht dabei: der Abschluss der Firma, die das Geld bekommen hat.
+  - **Text in `holding` berichtigt:** Dass eine Wandlung ohne Gewinn bleibt, nannte das Programm „die überwiegende Sicht“. Dafür gibt es keine amtliche Quelle. Jetzt steht da, dass es offen ist, und mit dem neuen freiwilligen Feld `wertDerForderung` auch, wie viel Gewinn nach der anderen Ansicht dazukäme. Gerechnet wird wie bisher. Das betrifft auch 0.1.0: Hast du dort eine Wandlung eingetragen, lass den Punkt klären
 - **Ferienwohnung und Airbnb** (2025 und 2026), für eine ganze Wohnung oder ein Haus in Deutschland:
   - **Gewerbe oder Vermietung:** Das Programm fragt fünf Merkmale ab. Bei einem Ja oder einem Zweifel bricht es ab, statt zu raten.
   - **`anlage-v` und `est`** teilen Kosten nach eigener Nutzung und Leerstand auf (BMF-Schreiben vom 08.10.2004), schreiben Möbel ab und nennen für 2025 die Zeilen der Anlage V-FeWo. Ehepaare rechnen gemeinsam, andere Eigentümer mit `feststellung`, wenn niemand selbst dort wohnt. Das steht im neuen Abschnitt `ferienwohnung` der Vermietungsdatei

@@ -87,7 +87,7 @@ Warum das zählt, steht im [Holding-Wissen, Abschnitt 7](../holding/wissen/READM
 | Feld | Nötig bei | Werte |
 | --- | --- | --- |
 | `safe` | SAFE in der Liste `darlehen` | `wie-forderung` oder `wie-anteil` |
-| `wandlung` | Vorgang `wandlung` | `ohne-gewinn` |
+| `wandlung` | Vorgang `wandlung` | `ohne-gewinn`. Anders kann das Programm nicht rechnen |
 
 Die Hintergründe stehen unter [„Strittig oder ungeklärt“](../holding/wissen/README.md#9-strittig-oder-ungeklärt). Die Wahl steht im Ergebnis ganz oben.
 
@@ -203,7 +203,7 @@ Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zus�
 | `zinsverzicht` | Verzicht auf schon entstandene Zinsen: `darlehen`, `beteiligung`, `betrag`, `werthaltig`, `hoechsterAnteil`, `nahestehend`. Der werthaltige Teil erhöht den Buchwert der Beteiligung. Ein Rest mit über 25 % oder `nahestehend` `true` bricht ab. Den Eintrag liefert `pnpm steuern darlehenskrise` |
 | `zinspause` | Verzicht auf Zinsen, die noch nicht entstanden sind: `darlehen`, `von`, `bis` (`null`: bis auf Weiteres). In dieser Zeit entstehen keine Zinsen. Gilt die Pause im nächsten Jahr weiter, trag sie dort mit dem 1. Januar wieder ein. Den Eintrag liefert `pnpm steuern darlehenskrise` |
 | `darlehen-verkauf` | Verkauf eines ganzen Darlehens oder Wandeldarlehens: `darlehen`, `preis`, `kosten`, `hoechsterAnteil`, `nahestehend`. Ein Verlust über 25 % oder mit `nahestehend` `true` bricht ab, ein SAFE immer. Den Eintrag liefert `pnpm steuern wandeldarlehen` |
-| `wandlung` | `darlehen`, `beteiligung`, `anteil`, `zinsen` (`gewandelt` oder `bar`), `mitAbschlag` |
+| `wandlung` | `darlehen`, `beteiligung`, `anteil`, `zinsen` (`gewandelt` oder `bar`), `mitAbschlag`. Freiwillig `wertDerForderung`: was Darlehen, gewandelte Zinsen und das Recht auf Anteile an diesem Tag zusammen wert waren, also der Wert der neuen Anteile ohne Zuzahlung. Damit nennt der Abschluss, wie viel Gewinn nach der anderen Ansicht entstünde |
 | `bankzinsen` | `betrag`, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung` |
 | `einlage` | `betrag`: Zuzahlung in die Kapitalrücklage, bei mehreren Gesellschaftern je Person ein Vorgang mit `gesellschafter` |
 | `ausschuettung` | `betrag` vor Steuerabzug. Nur aus dem Gewinnvortrag. Bei mehreren Gesellschaftern oder Kirchensteuer auch die einbehaltene Steuer, siehe [oben](#gesellschafter-mehrere-gesellschafter) |

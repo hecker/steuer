@@ -65,16 +65,17 @@ Immer `name` und `art`:
 ## So wird gerechnet
 
 - **Umwandlung, Ansicht „Ohne Gewinn“:** Die Anteile kosten das gezahlte Geld, gewandelte Zinsen und die Zuzahlung. Gewinn zählt erst beim Verkauf der Anteile.
-- **Umwandlung, Ansicht „Tausch“:** Du gibst eine Forderung und bekommst Anteile. Der Unterschied zwischen ihrem Wert und dem, was du gegeben hast, zählt sofort. Sind beide gleich, gibt es nur ein Ergebnis.
+- **Umwandlung, Ansicht „Tausch“:** Du gibst eine Forderung und bekommst Anteile. Der Unterschied zwischen ihrem Wert und dem, was du gegeben hast, zählt sofort. Sind beide gleich, gibt es nur ein Ergebnis. Bei einer Privatperson ab 1 % Anteil ist auch offen, ob § 20 oder § 17 EStG gilt.
+- **Woher die Ansichten kommen:** Für Wandelanleihen bleibt die Umwandlung bei Privatpersonen ohne Gewinn (§ 20 Abs. 4a Satz 3 EStG). Für eine Holding gilt diese Vorschrift nicht (§ 20 Abs. 8 EStG). Dort spricht für „Ohne Gewinn“, dass der Bundesfinanzhof Wandelanleihe und Aktien als einen Vorgang sieht (I R 37/18). Für „Tausch“ spricht § 6 Abs. 6 EStG: Es zählt der Wert der Forderung. Zum einfachen Vertrag mit einer GmbH haben wir für beide keine amtliche Aussage gefunden.
 - **Zinsen:** Werden sie gewandelt, sind sie privat trotzdem Kapitalertrag in diesem Jahr (§ 11 EStG, H 11 „Novation“ EStH).
 - **Verkauf, privat unter 1 %:** Preis minus Kosten minus gezahltes Geld ist Gewinn oder Verlust nach § 20 EStG. Ab 1 % oder mit Anteilen über eine andere Firma nennt das Programm keinen Betrag.
 - **Ausfall:** dieselben Regeln wie bei jedem Darlehen, siehe [Krisendatei](darlehenskrisedatei.md).
-- **Holding:** Ein Gewinn aus der Forderung ist voll zu versteuern. Ein Verlust mindert die Steuer, außer bei mehr als 25 % Anteil ohne Nachweis (§ 8b Abs. 3 KStG).
-- **Zinslos und privat mit Verlust:** kein Betrag. Ob die Aussicht auf Anteile reicht, damit der Verlust zählt, ist nicht amtlich belegt.
+- **Holding:** Ein Gewinn aus der Forderung ist voll zu versteuern. Ein Verlust mindert die Steuer, außer bei mehr als 25 % Anteil ohne Nachweis (§ 8b Abs. 3 KStG). Ob das auch für offene Zinsen gilt, bleibt offen.
+- **Zinslos und privat mit Verlust:** kein Betrag nach § 20 EStG. Ob die Aussicht auf Anteile reicht, damit der Verlust zählt, ist nicht amtlich belegt.
 
 ## Jahresabschluss der Holding
 
-Am Ende nennt das Programm die Einträge für `vorgaenge` in der [Holdingdatei](holdingdatei.md). Geht das nicht, steht der Grund da. Bei der Umwandlung rechnet der Abschluss nur ohne Gewinn.
+Am Ende nennt das Programm die Einträge für `vorgaenge` in der [Holdingdatei](holdingdatei.md). Geht das nicht, steht der Grund da. Bei der Umwandlung rechnet der Abschluss nur ohne Gewinn und nennt dazu den Gewinn nach der Ansicht „Tausch“.
 
 Den Abschluss der Firma, die das Geld bekommen hat, macht das Programm mit einer Umwandlung nicht.
 

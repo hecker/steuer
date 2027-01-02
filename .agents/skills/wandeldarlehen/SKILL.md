@@ -52,7 +52,7 @@ pnpm steuern wandeldarlehen ~/Steuerunterlagen/darlehen/wandeldarlehen.json
 ```
 
 1. **Beim Ausfall** zuerst den Hinweis zur Insolvenz, vollständig. Er ist wichtig, wenn die Person auch die Geschäfte der Firma führt.
-2. **Das Ergebnis**, bei zwei Ansichten beide mit ihren Beträgen. Ein Gewinn ohne Geld auf dem Konto überrascht viele.
+2. **Das Ergebnis**, bei zwei Ansichten beide mit ihren Beträgen. Die Gründe stehen in der Ausgabe und unterscheiden sich: § 20 Abs. 4a EStG gilt nur für Privatpersonen, bei einer Holding geht es um § 6 Abs. 6 EStG. Ein Gewinn ohne Geld auf dem Konto überrascht viele.
 3. **Zinsen:** Auch gewandelte Zinsen sind bei einer Privatperson Kapitalertrag, obwohl nichts überwiesen wurde.
 4. **Offenes und Hinweise.** Steht „offen“ oder „noch nicht“ da, sag den Grund und was zu klären ist, und nenn keinen eigenen Betrag.
 
@@ -60,4 +60,4 @@ Geht es um viel Geld und steht die Umwandlung noch bevor, nenn die verbindliche 
 
 ## 4. Werte übernehmen
 
-Bei einer Holding übernimm die Einträge unverändert und in dieser Reihenfolge in die Holdingdatei. Danach geht es mit `.agents/skills/jahresabschluss-holding/SKILL.md` weiter. Nennt das Programm keinen Eintrag, sag den Grund. Erfinde keinen.
+Bei einer Holding übernimm die Einträge unverändert und in dieser Reihenfolge in die Holdingdatei. Danach geht es mit `.agents/skills/jahresabschluss-holding/SKILL.md` weiter. Bei einer Umwandlung sag dazu: Der Abschluss rechnet ohne Gewinn, das ist amtlich nicht geklärt, und nach der anderen Ansicht kommt der genannte Betrag als Gewinn dazu. Nennt das Programm keinen Eintrag, sag den Grund. Erfinde keinen.

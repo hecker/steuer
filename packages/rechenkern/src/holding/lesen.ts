@@ -413,6 +413,7 @@ function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer, ge
       return {
         ...basis, art, darlehen: l.text("darlehen"), beteiligung: l.text("beteiligung"), anteil,
         zinsen: l.auswahl("zinsen", ["gewandelt", "bar"]), mitAbschlag: l.antwort("mitAbschlag"),
+        wertDerForderung: l.hat("wertDerForderung") && l.roh("wertDerForderung") !== null ? l.groesserNull("wertDerForderung") : null,
       };
     }
     case "bankzinsen": {
@@ -581,7 +582,7 @@ function pruefe(h: Holding, eroeffnung: boolean, fehler: string[]): void {
   }
 
   if (h.annahmen.wandlung === null && h.vorgaenge.some((v) => v.art === "wandlung")) {
-    fehler.push("annahmen: Ein Wandeldarlehen wurde gewandelt. Ob dabei ein Gewinn entsteht, ist nicht abschließend geklärt. Bitte bewusst wählen: \"wandlung\": \"ohne-gewinn\".");
+    fehler.push("annahmen: Ein Wandeldarlehen wurde gewandelt. Ob dabei ein Gewinn entsteht, ist amtlich nicht geklärt. Das Programm kann nur ohne Gewinn rechnen. Bitte bewusst wählen: \"wandlung\": \"ohne-gewinn\".");
   }
   if (h.annahmen.safe === null && h.darlehen.some((d) => d.art === "safe")) {
     fehler.push("annahmen: Wie ein SAFE beim Investor behandelt wird, ist nicht geklärt. Bitte bewusst wählen: \"safe\": \"wie-forderung\" oder \"wie-anteil\".");

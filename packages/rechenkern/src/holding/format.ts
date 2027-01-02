@@ -217,7 +217,7 @@ export type HoldingVorgang = Basis & (
   | { art: "abschlusskosten-vorjahr"; betrag: Cent; erledigt: boolean }
   | { art: "offene-rechnung-bezahlt"; betrag: Cent }
   | { art: "darlehen-auszahlung" | "darlehen-rueckzahlung" | "zinszahlung"; darlehen: string; betrag: Cent }
-  | { art: "wandlung"; darlehen: string; beteiligung: string; anteil: Prozent; zinsen: "gewandelt" | "bar"; mitAbschlag: boolean }
+  | { art: "wandlung"; darlehen: string; beteiligung: string; anteil: Prozent; zinsen: "gewandelt" | "bar"; mitAbschlag: boolean; /** Wert der Forderung am Tag der Wandlung, nur für den Hinweis auf die andere Ansicht */ wertDerForderung: Cent | null }
   /** Verzicht oder endgültiger Ausfall, Werte aus dem Befehl „darlehenskrise“. `gegenbeweis` nur über 25 % (§ 8b Abs. 3 Satz 7 KStG), sonst null */
   /** `beteiligung`: null, wenn die Holding an der Firma nie Anteile hatte */
   | { art: "darlehen-verlust"; darlehen: string; betrag: Cent; anlass: "verzicht" | "ausfall"; werthaltig: Cent; beteiligung: string | null; hoechsterAnteil: Prozent; gegenbeweis: boolean | null }

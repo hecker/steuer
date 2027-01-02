@@ -451,6 +451,8 @@ test("Verzicht des Gesellschafters: ganz am 30.06., Zinsen nur für ein halbes J
     bewegungen: [{ datum: "2026-01-01", betrag: "50000,00" }], verzicht: verzicht("2026-06-30", "50000,00"),
   });
   assert.match(e.hinweise.join(" "), /1\.000,00 € Zinsen sind noch offen.*zinsverzicht/);
+  assert.equal(e.steuer.zinsenCent, null);
+  assert.match(e.steuer.text, /Wann das nach einem ganzen Verzicht ist, steht nicht fest/);
 });
 
 test("Teilverzicht: danach Zinsen nur noch auf den Rest", () => {

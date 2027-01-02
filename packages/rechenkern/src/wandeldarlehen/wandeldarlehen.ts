@@ -53,9 +53,13 @@ const sichtbar = (posten: Wandelposten[]): Wandelposten[] => posten.filter((p) =
 
 const SAFE_OFFEN = "Was ein SAFE steuerlich ist, eine Forderung oder schon eine Art Anteil, haben wir amtlich nicht geklärt gefunden.";
 
-function wandlung(d: Wandeldatei, e: Extract<Wandeldatei["ereignis"], { art: "wandlung" }>, eigen: Wissen): Wandelsicht[] {
+/** Ab 1 % Anteil oder mit Anteilen über eine andere Firma kann statt § 20 auch § 17 EStG gelten. */
+const beteiligt = (g: Wandeldatei["geldgeber"], w: Wissen): boolean => g.art === "privat" && (g.mittelbar || g.hoechsterAnteil >= w.wert("wesentlicheBeteiligung") * EIN_PROZENT);
+
+function wandlung(d: Wandeldatei, e: Extract<Wandeldatei["ereignis"], { art: "wandlung" }>, w: Wissen, eigen: Wissen): Wandelsicht[] {
   const jahr = jahrVon(d.datum);
   const privat = d.geldgeber.art === "privat";
+  const paragraf17 = beteiligt(d.geldgeber, w);
   const zinsen: Wandelposten[] = [{
     teil: "zinsen", betragCent: d.zinsenOffen, jahr,
     text: privat ? `Zinsen: ${e.zinsen === "bar" ? "ausgezahlt" : "gelten mit der Umwandlung als gezahlt"}, Kapitalertrag (§ 20 Abs. 1 Nr. 7, § 11 EStG)` : "Zinsen: Ertrag in der Zeit, in der sie entstanden sind, ein Teil kann schon in früheren Abschlüssen stehen",
@@ -64,7 +68,7 @@ function wandlung(d: Wandeldatei, e: Extract<Wandeldatei["ereignis"], { art: "wa
   const kosten = d.gezahlt + gewandelt + e.zuzahlung;
   const anteile = (betragCent: Cent): Wandelposten => ({ teil: "anschaffungskosten", betragCent, jahr: null, text: "Anschaffungskosten der neuen Anteile" });
   const zusammen = `Die neuen Anteile kosten, was du dafür gegeben hast: ${alsText(d.gezahlt)} gezahlt${gewandelt > 0 ? `, ${alsText(gewandelt)} Zinsen` : ""}${e.zuzahlung > 0 ? ` und ${alsText(e.zuzahlung)} dazu in Geld` : ""}.`;
-  const ohne: Wandelsicht = { name: "Ohne Gewinn", stand: "gerechnet", text: `${zusammen} Ein Gewinn zählt erst, wenn du die Anteile verkaufst.`, posten: sichtbar([...zinsen, anteile(kosten)]) };
+  const ohne: Wandelsicht = { name: "Ohne Gewinn", stand: "gerechnet", text: `${zusammen} Ein Gewinn zählt erst, wenn du die Anteile verkaufst.${privat ? "" : " Das entspricht der Regel der Handelsbilanz: Anschaffungskosten sind, was aufgewendet wurde (§ 255 Abs. 1 HGB)."}`, posten: sichtbar([...zinsen, anteile(kosten)]) };
   if (e.wertDerAnteile === null) {
     return [ohne, { name: "Tausch", stand: "offen", posten: sichtbar(zinsen), text: "Nach dieser Ansicht tauschst du deine Forderung gegen Anteile. Sind die Anteile mehr wert als das, was du dafür gegeben hast, ist der Unterschied sofort Gewinn. Ohne den Wert der Anteile steht hier kein Betrag." }];
   }
@@ -72,15 +76,16 @@ function wandlung(d: Wandeldatei, e: Extract<Wandeldatei["ereignis"], { art: "wa
   if (unterschied === 0) return [{ ...ohne, name: ERGEBNIS, text: `${zusammen} Die Anteile sind genauso viel wert. Deshalb entsteht nach beiden Ansichten kein Gewinn.` }];
   const gewinn = unterschied > 0;
   const posten: Wandelposten = gewinn
-    ? { teil: !privat && d.form === "safe" ? "offen" : "gewinn", betragCent: unterschied, jahr, text: privat ? "Gewinn aus dem Tausch (§ 20 Abs. 2 Satz 1 Nr. 7 EStG)" : d.form === "safe" ? "Gewinn aus dem Tausch" : "Gewinn aus dem Tausch: voll zu versteuern" }
+    ? { teil: paragraf17 || (!privat && d.form === "safe") ? "offen" : "gewinn", betragCent: unterschied, jahr, text: paragraf17 ? "Gewinn aus dem Tausch: Ob § 20 oder § 17 EStG gilt, ist offen" : privat ? "Gewinn aus dem Tausch (§ 20 Abs. 2 Satz 1 Nr. 7 EStG)" : d.form === "safe" ? "Gewinn aus dem Tausch" : "Gewinn aus dem Tausch: voll zu versteuern" }
     : { teil: "offen", betragCent: -unterschied, jahr, text: "Verlust aus dem Tausch: Ob er zählt, ist offen" };
   const wie = !gewinn ? " Ob ein Verlust bei einer Umwandlung, zu der du dich selbst entschieden hast, anerkannt wird, haben wir nicht amtlich belegt."
+    : paragraf17 ? ` Du bist oder warst an der Firma beteiligt (${MIT_ANTEILEN(w)}). Dann kann der Gewinn zu § 20 oder zu § 17 EStG gehören, mit anderer Steuer. Das haben wir nicht amtlich belegt.`
     : privat ? " Dafür gilt der feste Steuersatz (BMF vom 14.05.2025, Rn. 135)."
     : d.form === "safe" ? ` Als Forderung wäre der Gewinn voll zu versteuern, als Anteil blieben ${100 - eigen.wert("pauschal")} % frei (§ 8b Abs. 2 und 3 KStG).`
     : " Die Steuerfreiheit nach § 8b Abs. 2 KStG gilt nur für Gewinne aus Anteilen, nicht aus einer Forderung.";
   return [ohne, {
     name: "Tausch", stand: posten.teil === "offen" ? "offen" : "gerechnet", posten: sichtbar([...zinsen, posten, anteile(e.wertDerAnteile)]),
-    text: `Nach dieser Ansicht tauschst du deine Forderung gegen Anteile. Es zählt, was die Anteile am Tag der Umwandlung wert sind: ${alsText(e.wertDerAnteile)}. Der Unterschied zu ${alsText(kosten)} zählt sofort, obwohl kein Geld fließt.${wie}`,
+    text: `Nach dieser Ansicht tauschst du deine Forderung gegen Anteile. ${privat ? "Es zählt, was die Anteile am Tag der Umwandlung wert sind" : `In einem Betrieb zählt dabei der Wert dessen, was du hergibst (§ 6 Abs. 6 Satz 1 EStG), hier also der Forderung mit dem Recht auf Anteile${e.zuzahlung > 0 ? " und der Zuzahlung" : ""}. Das Programm nimmt dafür den Wert der neuen Anteile`}: ${alsText(e.wertDerAnteile)}. Der Unterschied zu ${alsText(kosten)} zählt sofort, obwohl kein Geld fließt.${wie}`,
   }];
 }
 
@@ -92,8 +97,13 @@ function holdingposten(d: Wandeldatei, ergebnis: Cent, w: Wissen): { posten: Wan
   if (ergebnis >= 0) return { posten: sichtbar([{ teil: "gewinn", betragCent: ergebnis, jahr, text: "Gewinn: voll zu versteuern" }]), text: "Der Gewinn aus einer Forderung ist voll zu versteuern. Die Steuerfreiheit nach § 8b Abs. 2 KStG gilt nur für Anteile." };
   const gegenbeweis = g.art === "holding" ? g.gegenbeweis : null;
   const abziehbar = gegenbeweis === null || gegenbeweis === "ja";
+  // Der Preis deckt zuerst das Darlehen, wie im Jahresabschluss. Wie beim Ausfall ist offen, ob der Verlust aus Zinsen unter das Abzugsverbot fällt.
+  const zinsen = gegenbeweis === null ? 0 : Math.min(-ergebnis, d.zinsenOffen);
   return {
-    posten: [{ teil: abziehbar ? "verlust" : "nicht-abziehbar", betragCent: -ergebnis, jahr, text: abziehbar ? "Verlust: mindert Körperschaftsteuer und Gewerbesteuer" : "Verlust: mindert nur das Jahresergebnis, nicht die Steuer (§ 8b Abs. 3 Satz 4 KStG)" }],
+    posten: sichtbar([
+      { teil: abziehbar ? "verlust" : "nicht-abziehbar", betragCent: -ergebnis - zinsen, jahr, text: abziehbar ? "Verlust: mindert Körperschaftsteuer und Gewerbesteuer" : "Verlust: mindert nur das Jahresergebnis, nicht die Steuer (§ 8b Abs. 3 Satz 4 KStG)" },
+      { teil: "offen", betragCent: zinsen, jahr, text: "Verlust aus offenen Zinsen: Ob er die Steuer mindert, ist offen" },
+    ]),
     text: gegenbeweis === null ? `Die Holding ist und war mit höchstens ${grenze} % beteiligt. Das Abzugsverbot gilt für sie nicht.`
       : gegenbeweis === "ja" ? "Abziehbar ist der Verlust nur, weil du nachweisen kannst: Auch ein Fremder hätte das Geld so gegeben oder noch nicht zurückverlangt (§ 8b Abs. 3 Satz 7 KStG)."
       : `Die Holding ist oder war mit mehr als ${grenze} % beteiligt oder steht so jemandem nahe. Dann ist der Verlust nicht abziehbar, außer ein Fremder hätte das Geld nachweislich auch so gegeben oder noch nicht zurückverlangt (§ 8b Abs. 3 Satz 4 bis 7 KStG).`,
@@ -110,7 +120,7 @@ function verkauf(d: Wandeldatei, e: Extract<Wandeldatei["ereignis"], { art: "ver
     const ergebnis = e.preis - e.kosten - d.gezahlt - d.zinsenOffen;
     const forderung = holdingposten(d, ergebnis, w);
     const rechnung = `Gerechnet ist: Preis minus Kosten minus ${alsText(d.gezahlt)}${d.zinsenOffen > 0 ? ` minus ${alsText(d.zinsenOffen)} Zinsen, die schon Ertrag waren` : ""}.`;
-    if (d.form === "wandeldarlehen") return [{ name: ERGEBNIS, stand: "gerechnet", posten: forderung.posten, text: `${rechnung} ${forderung.text}` }];
+    if (d.form === "wandeldarlehen") return [{ name: ERGEBNIS, stand: forderung.posten.some((p) => p.teil === "offen") ? "offen" : "gerechnet", posten: forderung.posten, text: `${rechnung} ${forderung.text}` }];
     if (ergebnis === 0) return [{ name: ERGEBNIS, stand: "gerechnet", posten: [], text: `${rechnung} Es bleibt weder Gewinn noch Verlust.` }];
     return [
       { name: "SAFE als Forderung", stand: "gerechnet", posten: forderung.posten, text: `${rechnung} ${forderung.text}` },
@@ -123,7 +133,7 @@ function verkauf(d: Wandeldatei, e: Extract<Wandeldatei["ereignis"], { art: "ver
       },
     ];
   }
-  if (g.mittelbar || g.hoechsterAnteil >= w.wert("wesentlicheBeteiligung") * EIN_PROZENT) {
+  if (beteiligt(g, w)) {
     return [{ name: ERGEBNIS, stand: "offen", posten: [], text: `Ohne Betrag, weil du an der Firma beteiligt bist oder warst (${MIT_ANTEILEN(w)}). Dann kann der Verkauf zu § 20 oder zu § 17 EStG gehören, z. B. wenn die Kapitalerhöhung schon beschlossen ist (H 17 Abs. 2 EStH „Anwartschaften“). Für die Steuerberatung brauchst du den Vertrag, alle Anteile der letzten fünf Jahre und den Kaufvertrag.` }];
   }
   const ergebnis = e.preis - e.kosten - d.gezahlt;
@@ -153,7 +163,11 @@ function ausfall(d: Wandeldatei, e: Extract<Wandeldatei["ereignis"], { art: "aus
   const posten: Wandelposten[] = folge.posten.map((p) => ({ teil: KRISENTEIL[p.teil as keyof typeof KRISENTEIL] ?? "offen", betragCent: p.betragCent, text: p.text, jahr: p.jahr }));
   if (g.art === "privat") {
     if (d.form === "safe") return [{ name: ERGEBNIS, stand: "offen", posten: [], text: `${SAFE_OFFEN} Davon hängt ab, ob und wo der Verlust zählt. Deshalb steht hier kein Betrag.` }];
-    if (d.zinslos && folge.stand === "gerechnet") return [ZINSLOS];
+    if (d.zinslos && posten.some((p) => p.teil === "verlust")) {
+      const paragraf17 = posten.filter((p) => p.teil === "verlust-paragraf17");
+      if (paragraf17.length === 0) return [ZINSLOS];
+      return [{ name: ERGEBNIS, stand: "offen", text: `${folge.text.split("\n\n").at(-1)}\n\nDer Rest hat hier keinen Betrag. ${ZINSLOS.text}`, posten: paragraf17 }];
+    }
     return [{ name: ERGEBNIS, stand: folge.stand, text: folge.text, posten }];
   }
   const sicher = g.gegenbeweis === null;
@@ -181,8 +195,8 @@ function uebernahme(d: Wandeldatei, sichten: readonly Wandelsicht[], geplant: bo
   const fertig = (text: string, ...vorgaenge: Record<string, unknown>[]) => ({ uebernahme: { datei: "holdingdatei" as const, vorgaenge }, uebernahmeText: `Für den Jahresabschluss der Holding: in dieser Reihenfolge unter „vorgaenge“ in die Holdingdatei. Die Namen müssen dort genauso in „darlehen“ und „beteiligungen“ stehen.${text}` });
   if (e.art === "wandlung") {
     return fertig(
-      ` Der Abschluss rechnet nur ohne Gewinn. Dafür steht unter „annahmen“: "wandlung": "ohne-gewinn"${d.form === "safe" ? " und „safe“" : ""}. Willst du der anderen Ansicht folgen, kann ihn das Programm nicht machen.`,
-      { ...basis("wandlung", "Umwandlung"), darlehen: d.darlehen, beteiligung: d.gesellschaft, anteil: prozentEingabe(e.neuerAnteil), zinsen: e.zinsen, mitAbschlag: e.mitAbschlag },
+      ` Der Abschluss rechnet nur ohne Gewinn. Dafür steht unter „annahmen“: "wandlung": "ohne-gewinn"${d.form === "safe" ? " und „safe“" : ""}. Dort steht auch, was nach der anderen Ansicht anders wäre. Willst du ihr folgen, kann ihn das Programm nicht machen.`,
+      { ...basis("wandlung", "Umwandlung"), darlehen: d.darlehen, beteiligung: d.gesellschaft, anteil: prozentEingabe(e.neuerAnteil), zinsen: e.zinsen, mitAbschlag: e.mitAbschlag, ...(e.wertDerAnteile !== null && e.wertDerAnteile > e.zuzahlung ? { wertDerForderung: alsEingabe(e.wertDerAnteile - e.zuzahlung) } : {}) },
       ...(e.zuzahlung > 0 ? [{ ...basis("anteilskauf", "Zuzahlung zur Umwandlung"), beteiligung: d.gesellschaft, anteil: "0", betrag: alsEingabe(e.zuzahlung) }] : []),
       ...(e.zinsen === "bar" && d.zinsenOffen > 0 ? [{ ...basis("zinszahlung", "Zinsen"), darlehen: d.darlehen, betrag: alsEingabe(d.zinsenOffen) }] : []),
     );
@@ -210,19 +224,21 @@ export function berechneWandeldarlehen(inhalt: string, heute: Tag): Wandelergebn
   const e = d.ereignis;
   const g = d.geldgeber;
   const geplant = d.datum > heute;
-  const sichten = e.art === "wandlung" ? wandlung(d, e, eigen) : e.art === "verkauf" ? verkauf(d, e, w, eigen) : ausfall(d, e, w);
+  const sichten = e.art === "wandlung" ? wandlung(d, e, w, eigen) : e.art === "verkauf" ? verkauf(d, e, w, eigen) : ausfall(d, e, w);
   const privat = g.art === "privat";
   const ueberZehn = privat && g.hoechsterAnteil >= w.wert("eigenerSteuersatz") * EIN_PROZENT;
   return {
     art: "wandeldarlehen", insolvenz: e.art === "ausfall" ? insolvenzhinweis(w) : [], jahr, gesellschaft: d.gesellschaft, darlehen: d.darlehen, geldgeber: g.name, form: d.form, ereignis: e.art, datum: d.datum, geplant,
     gezahltCent: d.gezahlt, zinsenOffenCent: d.zinsenOffen, sichten, ...uebernahme(d, sichten, geplant),
     offeneRechtsfragen: [
-      ...(e.art === "wandlung" && sichten.length > 1 ? ["Entsteht bei der Umwandlung schon ein Gewinn? Für Wandelanleihen sagt § 20 Abs. 4a Satz 3 EStG nein. Ob das auch für einen einfachen Vertrag mit einer GmbH oder UG gilt, haben wir amtlich nicht gefunden. Lass es klären, bevor du die Steuererklärung abgibst, und leg dem Finanzamt offen, wie du gerechnet hast."] : []),
+      ...(e.art === "wandlung" && sichten.length > 1 ? [privat ? "Entsteht bei der Umwandlung schon ein Gewinn? Für Wandelanleihen sagt § 20 Abs. 4a Satz 3 EStG nein. Ob das auch für einen einfachen Vertrag mit einer GmbH oder UG gilt, haben wir amtlich nicht gefunden. Lass es klären, bevor du die Steuererklärung abgibst, und leg dem Finanzamt offen, wie du gerechnet hast."
+        : "Entsteht bei der Umwandlung schon ein Gewinn? Bei Wandelanleihen sieht der Bundesfinanzhof den Kauf und die späteren Aktien als einen einheitlichen Vorgang (Beschluss vom 13.10.2021, I R 37/18). Ob das auch für einen einfachen Vertrag mit einer GmbH oder UG gilt, haben wir amtlich nicht gefunden. Ist die Umwandlung ein Tausch, zählt der Wert der Forderung (§ 6 Abs. 6 EStG). Die Ausnahme in § 20 Abs. 4a EStG gilt für eine Holding nicht (§ 20 Abs. 8 EStG). Lass es klären, bevor du die Steuererklärung abgibst, und leg dem Finanzamt offen, wie du gerechnet hast."] : []),
+      ...(e.art === "wandlung" && sichten.length > 1 && e.zuzahlung > 0 ? ["Du hast zusätzlich Geld gezahlt. Bei Wandelschuldverschreibungen mit Zuzahlung hat der Bundesfinanzhof für private Verkäufe keinen einheitlichen Vorgang mehr gesehen (Urteil vom 01.10.2014, IX R 55/13, zu § 23 EStG). Was das hier bedeutet, ist offen."] : []),
       ...(d.form === "safe" ? [SAFE_OFFEN] : []),
       ...(!privat && g.gegenbeweis === "unklar" && e.art !== "wandlung" ? ["Kann die Holding nachweisen, dass auch ein Fremder das Geld so gegeben oder noch nicht zurückverlangt hätte? Solange das offen ist, rechnet das Programm einen Verlust ohne Abzug."] : []),
     ],
     hinweise: [
-      ...(e.art === "wandlung" && privat && d.zinsenOffen > 0 ? [`Die Zinsen gehören in die Steuererklärung ${jahr}, auch wenn kein Geld auf dem Konto ankam. ${ueberZehn ? `Ab ${w.wert("eigenerSteuersatz")} % Anteil gilt dafür meist dein persönlicher Steuersatz (§ 32d Abs. 2 Nr. 1 EStG).` : `Unter ${w.wert("eigenerSteuersatz")} % Anteil gilt dafür der feste Steuersatz. Hältst du nach der Umwandlung mindestens ${w.wert("eigenerSteuersatz")} %, oder steht dir ein Gesellschafter mit so viel Anteil nahe, lass das prüfen.`}`] : []),
+      ...(e.art === "wandlung" && privat && d.zinsenOffen > 0 ? [`Die Zinsen gehören in die Steuererklärung ${jahr}, auch wenn kein Geld auf dem Konto ankam. ${ueberZehn ? `Ab ${w.wert("eigenerSteuersatz")} % Anteil gilt dafür meist dein persönlicher Steuersatz (§ 32d Abs. 2 Nr. 1 EStG).` : `Unter ${w.wert("eigenerSteuersatz")} % Anteil gilt dafür der feste Steuersatz. Hältst du nach der Umwandlung mindestens ${w.wert("eigenerSteuersatz")} %, oder steht dir ein Gesellschafter mit so viel Anteil nahe, lass das prüfen.`} Hat die Firma davon keine Steuer einbehalten, zahlst du sie erst über die Steuererklärung (§ 32d Abs. 3 EStG).`] : []),
       ...(e.art === "wandlung" && e.mitAbschlag ? ["Umgewandelt wurde mit Abschlag: Du hast mehr Anteile bekommen als neue Geldgeber für dasselbe Geld. Genau dieser Vorteil ist nach der Ansicht „Tausch“ sofort Gewinn."] : []),
       ...(e.art === "wandlung" ? [`Heb Vertrag, Gesellschafterliste und den Nachweis für den Wert auf, bis die Anteile verkauft sind. ${privat ? `Ab ${w.wert("wesentlicheBeteiligung")} % Anteil zählt ein Verkauf später nach § 17 EStG.` : `Ein späterer Gewinn aus den Anteilen ist für die Holding meist zu ${100 - eigen.wert("pauschal")} % frei (§ 8b KStG).`}`] : []),
       ...(privat && e.art === "ausfall" && d.zinsenOffen > 0 ? ["Die offenen Zinsen hast du nie bekommen und nie versteuert. Sie sind kein Verlust (BMF vom 14.05.2025, Rn. 60)."] : []),

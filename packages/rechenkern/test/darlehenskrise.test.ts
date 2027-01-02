@@ -365,6 +365,7 @@ test("Holding-Abschluss übernimmt den Verzicht auf Zinsen, vor und nach der Ent
     const p = rechne(vorher("2026-07-01", bis, { datum: "2026-07-01", geldgeber: nah })).uebernahme?.werte;
     const a = schliesse(holdingdatei("20", "6", [p])).a;
     assert.deepEqual([euro(a, "1110"), euro(a, "1200"), Math.abs(euro(a, "4150"))], [20_000, offen, 0]);
+    assert.equal(a.hinweise.some((h) => /Trag ihn 2027 wieder/.test(h)), bis === null);
     bricht(() => schliesse(holdingdatei("20", "6", [p, { ...p, von: "2026-08-01" }])), /schon einen Verzicht/);
   }
 });

@@ -58,7 +58,23 @@ test("Umwandlung eines SAFE der Holding: Der Tauschgewinn bleibt offen", () => {
   const e = rechne(wandlung(ohneZinsen, holding("0"), SAFE));
   assert.deepEqual(kurz(e), [["Ohne Gewinn", "gerechnet", { anschaffungskosten: 20_400 }], ["Tausch", "offen", { offen: 4_600, anschaffungskosten: 25_000 }]]);
   assert.match(e.sichten[1]?.text ?? "", /95 % frei/);
-  assert.equal(e.offeneRechtsfragen.length, 2);
+  // Gewinn, Zuzahlung und SAFE
+  assert.equal(e.offeneRechtsfragen.length, 3);
+});
+
+test("Umwandlung einer Holding: eigene Gründe, § 20 Abs. 4a EStG gilt dort nicht", () => {
+  // 80.000 + 3.200 = 83.200 gegen 104.000
+  const e = rechne(wandlung({ zuzahlung: "0,00", wertDerAnteile: "104000,00" }, holding("0"), { gezahlt: "80000,00", zinsenOffen: "3200,00" }));
+  assert.deepEqual(kurz(e), [["Ohne Gewinn", "gerechnet", { zinsen: 3_200, anschaffungskosten: 83_200 }], ["Tausch", "gerechnet", { zinsen: 3_200, gewinn: 20_800, anschaffungskosten: 104_000 }]]);
+  assert.match(e.offeneRechtsfragen.join(), /I R 37\/18.*§ 6 Abs. 6 EStG.*gilt für eine Holding nicht \(§ 20 Abs. 8 EStG\)/);
+  assert.match(e.sichten[0]?.text ?? "", /§ 255 Abs. 1 HGB/);
+  assert.match(e.sichten[1]?.text ?? "", /§ 6 Abs. 6 Satz 1 EStG.*§ 8b Abs. 2 KStG/);
+  assert.doesNotMatch(rechne(wandlung()).offeneRechtsfragen.join(), /Holding/);
+});
+
+test("Umwandlung durch eine Privatperson ab 1 %: § 20 oder § 17 EStG bleibt offen", () => {
+  assert.equal(rechne(wandlung({}, privat("0,99"))).sichten[1]?.stand, "gerechnet");
+  for (const g of [privat("1"), privat("0", true)]) assert.deepEqual(kurz(rechne(wandlung({}, g)))[1], ["Tausch", "offen", { zinsen: 600, offen: 4_000, anschaffungskosten: 25_000 }]);
 });
 
 test("Verkauf durch eine Privatperson: § 20 EStG unter 1 %, ab 1 % oder mit Anteilen über eine andere Firma kein Betrag", () => {
@@ -73,16 +89,20 @@ test("Zinslos: Ein Gewinn zählt, ein Verlust bleibt ohne Betrag", () => {
   assert.deepEqual(kurz(rechne(verkauf("21000,00", "0,00", privat(), ohne))), [["Ergebnis", "gerechnet", { gewinn: 1_000 }]]);
   assert.deepEqual(kurz(rechne(verkauf("19000,00", "0,00", privat(), ohne))), [["Ergebnis", "offen", {}]]);
   assert.deepEqual(kurz(rechne(ausfall(privat(), ohne))), [["Ergebnis", "offen", {}]]);
+  // § 17 EStG hängt nicht an den Zinsen: ganz bei der Gründungsfinanzierung, sonst der Wert beim Eintritt der Krise
+  const krise = (k: Datei): unknown => kurz(rechne(ausfall(privat("5"), ohne, { krise: { zwischendurchErholt: false, ...k } })));
+  assert.deepEqual(krise({ art: "teil-der-gruendungsfinanzierung" }), [["Ergebnis", "gerechnet", { "verlust-paragraf17": 20_000 }]]);
+  assert.deepEqual(krise({ art: "stehen-gelassen", wert: "8000,00" }), [["Ergebnis", "offen", { "verlust-paragraf17": 8_000 }]]);
 });
 
 test("Verkauf durch die Holding: Verlust bis 25 % abziehbar, darüber nur mit Nachweis", () => {
   // 18.000 − 20.000 − 600 Zinsen, die schon Ertrag waren
   const mit = (g: Datei): unknown => kurz(rechne(verkauf("18000,00", "0,00", g)))[0];
   assert.deepEqual(mit(holding("25", { nahestehend: false })), ["Ergebnis", "gerechnet", { verlust: 2_600 }]);
-  assert.deepEqual(mit(holding("25,01", { gegenbeweis: "nein" })), ["Ergebnis", "gerechnet", { "nicht-abziehbar": 2_600 }]);
-  assert.deepEqual(mit(holding("25,01", { gegenbeweis: "unklar" })), ["Ergebnis", "gerechnet", { "nicht-abziehbar": 2_600 }]);
-  assert.deepEqual(mit(holding("25,01", { gegenbeweis: "ja" })), ["Ergebnis", "gerechnet", { verlust: 2_600 }]);
-  assert.deepEqual(mit(holding("10", { nahestehend: true, gegenbeweis: "nein" })), ["Ergebnis", "gerechnet", { "nicht-abziehbar": 2_600 }]);
+  assert.deepEqual(mit(holding("25,01", { gegenbeweis: "nein" })), ["Ergebnis", "offen", { "nicht-abziehbar": 2_000, offen: 600 }]);
+  assert.deepEqual(mit(holding("25,01", { gegenbeweis: "unklar" })), ["Ergebnis", "offen", { "nicht-abziehbar": 2_000, offen: 600 }]);
+  assert.deepEqual(mit(holding("25,01", { gegenbeweis: "ja" })), ["Ergebnis", "offen", { verlust: 2_000, offen: 600 }]);
+  assert.deepEqual(mit(holding("10", { nahestehend: true, gegenbeweis: "nein" })), ["Ergebnis", "offen", { "nicht-abziehbar": 2_000, offen: 600 }]);
   bricht(() => mit(holding("25", {})), /nahestehend/);
   bricht(() => mit(holding("25,01", {})), /gegenbeweis/);
 });
@@ -165,8 +185,21 @@ const vorgaenge = (d: Datei): Datei[] => rechne(d).uebernahme?.vorgaenge ?? asse
 test("Holding-Abschluss übernimmt die Umwandlung: Anteile 10.000 + 20.000 + 600 + 400", () => {
   const { a, euro } = abschluss("wandeldarlehen", "5", "6", vorgaenge(wandlung({}, holding("5"))), "69600,00");
   assert.deepEqual([euro("1010"), euro("1110"), euro("1200"), euro("1500")], [31_000, 0, 0, 69_600]);
+  // Die Forderung war 25.000 − 400 wert, gebucht sind 20.600.
+  assert.match(a.annahmen[0]?.text ?? "", /amtlich nicht geklärt.*§ 6 Abs. 6 EStG.*4\.000,00 € mehr Gewinn.*voll zu versteuern.*24\.600,00 € statt 20\.600,00 €/);
   // Zu versteuern sind nur die 600 € Zinsen, 15 % davon.
   assert.equal(a.koerperschaftsteuer.koerperschaftsteuer, 9_000);
+});
+
+test("Holding-Abschluss: andere Ansicht ohne Wert, mit gleichem Wert, mit Verlust und beim SAFE", () => {
+  const text = (form: string, mehr: Datei): string => {
+    const [v] = vorgaenge(form === "safe" ? wandlung({ ...ohneZinsen, zuzahlung: "0,00", ...mehr }, holding("5"), SAFE) : wandlung({ zuzahlung: "0,00", ...mehr }, holding("5")));
+    return abschluss(form, "5", form === "safe" ? "0" : "6", [v], "70000,00").a.annahmen[0]?.text ?? "";
+  };
+  assert.match(text("wandeldarlehen", { wertDerAnteile: null, nachweis: null }), /„wertDerForderung“ fehlt/);
+  assert.match(text("wandeldarlehen", { wertDerAnteile: "20600,00" }), /auch danach kein Gewinn/);
+  assert.match(text("wandeldarlehen", { wertDerAnteile: "20000,00" }), /600,00 € Verlust/);
+  assert.match(text("safe", {}), /5\.000,00 € mehr Gewinn.*blieben 95 % frei/);
 });
 
 test("Holding-Abschluss übernimmt die Umwandlung mit bar gezahlten Zinsen", () => {

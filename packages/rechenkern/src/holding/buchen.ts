@@ -67,6 +67,8 @@ export interface Merkposten {
   /** Der Teil davon, der Zinsen sind */
   zinsenVorGewerbesteuer: Cent;
   depot: Depotergebnis | null;
+  /** `kosten`: Darlehen und gewandelte Zinsen, die zu Anschaffungskosten wurden */
+  wandlungen: { darlehen: string; safe: boolean; kosten: Cent; wert: Cent | null }[];
   hinweise: string[];
 }
 
@@ -150,7 +152,7 @@ export class Buchhalter {
       + summe((h.depot?.wertpapiere ?? []).map(({ anfang: a }) => (a ? a.steuerwert - a.handelswert + a.vorabpauschalen : 0)));
     const leer = (): Guthaben => ({ einbehalten: 0, vorausgezahlt: 0 });
     this.merk = {
-      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, ganzVorGewerbesteuer: [], kostenAbGewerbesteuer: [], zinsenVorGewerbesteuer: 0, depot: null, hinweise: [],
+      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, ganzVorGewerbesteuer: [], kostenAbGewerbesteuer: [], zinsenVorGewerbesteuer: 0, depot: null, wandlungen: [], hinweise: [],
       steuernVorjahre: { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 }, umsatzsteuer: [],
       abgrenzungen: [], abgrenzungNurHandelsbilanz: h.vorjahr.abgrenzungNurHandelsbilanz,
       guthaben: { koerperschaftsteuer: leer(), solidaritaetszuschlag: leer(), gewerbesteuer: leer() },
@@ -457,6 +459,7 @@ export class Buchhalter {
     const konto = this.konto(v.beteiligung);
     this.bucheZinsen(l, l.daten.letzterTagZaehlt ? v.datum : vortag(v.datum), v.datum);
     this.journal.buche(v.datum, konto, l.daten.konto, l.kapital, v.text);
+    this.merk.wandlungen.push({ darlehen: v.darlehen, safe: l.daten.art === "safe", kosten: l.kapital + (v.zinsen === "gewandelt" ? l.zinsenOffen : 0), wert: v.wertDerForderung });
     if (v.zinsen === "gewandelt") {
       if (l.zinsenOffen < 0) this.brich(v, `Es wurden ${alsText(-l.zinsenOffen)} mehr Zinsen gezahlt als berechnet.`);
       this.journal.buche(v.datum, konto, "1200", l.zinsenOffen, `${v.text}, Zinsen`);
