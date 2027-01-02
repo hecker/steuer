@@ -52,7 +52,7 @@ quellen:
 
 ## Die Eröffnungsbilanz
 
-Sie zeigt, womit die GmbH startet. Bei einer Bargründung ist das nur das Geld, das die Gesellschafter einzahlen müssen.
+Sie zeigt, womit die GmbH startet. Bei einer Bargründung ist das nur das Geld, das die Gesellschafter einzahlen müssen. Auf welchen Tag genau sie gehört, sagt das Gesetz nicht. Wir nehmen den Tag beim Notar.
 
 **Erfundenes Beispiel:** Die Teeschule Nebelhorn GmbH war am 10. April 2026 beim Notar. Das Stammkapital ist 25.000 Euro, die Hälfte ist sofort fällig.
 
@@ -82,7 +82,7 @@ Die Teeschule wurde am 18. Mai eingetragen und hat am 1. Juni eröffnet. Bis Dez
 
 Kosten von vor dem Notartermin sind ein eigenes Thema: [Gründungskosten vor dem Start](/ratgeber/gruendungskosten-vor-dem-start).
 
-**Selbst nachrechnen:** `pnpm steuern gmbh beispiel/gmbh-gruendung-2026.json --angaben beispiel/gmbh-gruendung-abschluss-2026.json` zeigt beide Bilanzen, die Steuern und die Fristen. Für deine GmbH legst du zwei eigene Dateien an, so sind sie [aufgebaut](https://github.com/hecker/steuer/blob/main/docs/abschlussdatei.md#gruendung). Das Programm kann das Gründungsjahr nur, wenn du bar gegründet hast. Die E-Bilanz schreibt es als Entwurf, für die Eröffnungsbilanz eine eigene Datei. Mit dem Prüfprogramm des Finanzamts ist sie noch nicht geprüft.
+**Selbst nachrechnen:** `pnpm steuern gmbh beispiel/gmbh-gruendung-2026.json --angaben beispiel/gmbh-gruendung-abschluss-2026.json` zeigt beide Bilanzen, die Steuern und die Fristen. Für deine GmbH legst du zwei eigene Dateien an, so sind sie [aufgebaut](https://github.com/hecker/steuer/blob/main/docs/abschlussdatei.md#gruendung). Das Programm kann das Gründungsjahr nur, wenn du bar gegründet hast. Die E-Bilanz schreibt es als Entwurf, für die Eröffnungsbilanz eine eigene Datei. Beide Dateien sind noch nicht mit dem Prüfprogramm des Finanzamts geprüft.
 
 ## Fristen für 2026
 

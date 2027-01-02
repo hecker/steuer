@@ -2,7 +2,7 @@ import { accessSync, constants, readFileSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
 import {
-  E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnlagenV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
+  EROEFFNUNGSTAG, E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnlagenV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
   berechneFirmenwagen, bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleEroeffnungsbilanz, erstelleGmbhEBilanz, erstelleGmbhEroeffnungsbilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, istVermietungen, leseVermietung, leseVermietungen, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
   berechneAktienvergleich, berechneFinanzierungsvergleich, berechneAuszahlungsvergleich, berechneImmobilienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, berechneFeststellung, leseFeststellung, leseGrundlage, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
@@ -345,7 +345,7 @@ function vorAbgabe(dateien: readonly string[], werte: Kontowahl & { zeitraum?: s
 function sperreEroeffnung(dateien: readonly string[], angaben: string, jahr: number): void {
   const offen = offenVorEroeffnungsbilanz({ name: basename(angaben), text: liesRoh(angaben) }, offeneFragen(dateien), jahr);
   if (offen.length > 0) throw new SteuernFehler(["Die Datei der Eröffnungsbilanz gibt es erst, wenn nichts mehr offen ist.", ...offen]);
-  process.stderr.write(`Prüfung vor der Abgabe: nichts offen. ${E_BILANZ_HINWEIS}\n${FUSS}`);
+  process.stderr.write(`Prüfung vor der Abgabe: nichts offen. ${E_BILANZ_HINWEIS}\nHinweis: ${EROEFFNUNGSTAG}\n${FUSS}`);
 }
 
 /** Eine Datei zum Abgeben gibt es erst, wenn nichts mehr offen ist. */
@@ -374,7 +374,7 @@ function holding(pfad: string, werte: Kontowahl & { json: boolean; saldenliste: 
   const { json, saldenliste, ebilanz } = werte;
   const inhalt = lies(pfad);
   if (werte.eroeffnung) {
-    const daten = leseHolding(inhalt, { laufend: true });
+    const daten = leseHolding(inhalt, { eroeffnung: true });
     const datei = erstelleEroeffnungsbilanz(daten, heute());
     sperreEroeffnung([pfad], pfad, daten.jahr);
     return datei;
@@ -837,7 +837,7 @@ function starte(args: string[]): string {
 
   if (befehl === "gmbh" && values.eroeffnung) {
     const pfad = values.angaben ?? "";
-    const angaben = leseAbschlussangaben(lies(pfad), { laufend: true });
+    const angaben = leseAbschlussangaben(lies(pfad), { eroeffnung: true });
     const eroeffnung = erstelleGmbhEroeffnungsbilanz(buchhaltung, angaben, heute());
     sperreEroeffnung([datei, pfad], pfad, angaben.jahr);
     return eroeffnung;

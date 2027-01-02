@@ -79,6 +79,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Gründungsjahr: Ob der Umsatz für die Größenklasse hochzurechnen ist. Kommt es darauf an, sagt das Programm „nicht eindeutig“.
 - Gründungsjahr: Welcher Tag bei Dividenden als Beginn des Erhebungszeitraums zählt. Bei Beteiligungen ab 10 % bricht das Programm ab.
 - Gründungsjahr: Auf welchen Tag genau die Eröffnungsbilanz gehört. Das Programm nimmt den Tag des Gesellschaftsvertrags.
+- Gründungsjahr: Bis wann die Eröffnungsbilanz beim Finanzamt sein muss. § 5b EStG nennt keine eigene Frist, das Programm zeigt deshalb keine.
 - Gründungsjahr: Ob die Bilanz für das Unternehmensregister Zahlen zum Vergleich braucht, weil es kein Vorjahr gibt (§ 265 Abs. 2 HGB). Das Programm zeigt nur eine Spalte.
 - Gründungsjahr: Ob der Höchstbetrag für Gründungskosten im Gesellschaftsvertrag die Umsatzsteuer enthält. Das Programm zählt sie mit.
 - Bücher: Wie ein Zwischenstand einer kleinen GmbH auszusehen hat. Ein amtliches Muster haben wir nicht gefunden. Das Programm bucht nur, was bis zu dem Tag passiert ist, und nennt, was fehlt.

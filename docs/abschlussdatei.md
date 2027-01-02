@@ -236,7 +236,8 @@ pnpm -s steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --ebilanz > ebil
 ```
 
 - Lass `vorjahrBeginn` weg, es gibt kein Vorjahr. Im Jahr danach ist es der Tag beim Notar.
-- **Eröffnungsbilanz:** Stichtag ist der Tag beim Notar. Sie zeigt nur den Anspruch auf die sofort fälligen Einlagen und das Kapital. Die Datei geht schon während des Jahres, auch ohne die Werte zum 31.12. und ohne Kontoauszug. Eine Schätzung in `gruendung` oder eine offene Frage hält sie auf.
+- **Eröffnungsbilanz:** Als Stichtag nimmt das Programm den Tag beim Notar. Das ist eine Annahme, im Gesetz steht nur „zu Beginn seines Handelsgewerbes“ (§ 242 Abs. 1 HGB). Sie zeigt nur den Anspruch auf die sofort fälligen Einlagen und das Kapital.
+- **Wann die Datei geht:** nach der Eintragung, denn `eintragung` ist Pflicht. Sie geht schon während des Jahres, auch wenn noch Einlagen fehlen, ohne die Werte zum 31.12. und ohne Kontoauszug. Eine Schätzung in `gruendung` oder eine offene Frage hält sie auf. Eine eigene Frist für sie nennt § 5b EStG nicht.
 - **Jahresabschluss:** Er beginnt mit dem Tag beim Notar. Was erst nach der Eröffnungsbilanz eingefordert wurde, steht im Betriebsvermögensvergleich als Einlage (§ 6 Abs. 1 EStDV).
 - Beide brauchen die Steuernummer der Gesellschaft mit 13 Stellen.
 

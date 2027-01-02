@@ -48,12 +48,12 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"]
   return vorjahr;
 }
 
-function leseGmbhGruendung(l: HoldingLeser, jahr: number): NonNullable<Abschlussangaben["gruendung"]> {
+function leseGmbhGruendung(l: HoldingLeser, jahr: number, eroeffnung: boolean): NonNullable<Abschlussangaben["gruendung"]> {
   const roh = l.roh("kosten");
   const kosten = Array.isArray(roh) ? roh.filter((x): x is string => typeof x === "string") : [];
   if (!Array.isArray(roh) || kosten.length !== roh.length) l.melde("„kosten“ muss eine Liste mit der „id“ jeder Ausgabe für die Gründung sein, z. B. [\"a01\", \"a02\"]. Hat die Gesellschaft keine bezahlt, [] schreiben.");
   if (new Set(kosten).size !== kosten.length) l.melde("„kosten“: Eine Ausgabe steht mehrfach in der Liste.");
-  return { kosten, ...leseGruendung(l, jahr) };
+  return { kosten, ...leseGruendung(l, jahr, { eroeffnung }) };
 }
 
 function leseEBilanz(l: HoldingLeser, jahr: number, gruendung: boolean): Abschlussangaben["ebilanz"] {
@@ -84,8 +84,8 @@ function leseGmbhDarlehen(l: HoldingLeser, jahr: number, laufend: boolean): Gmbh
   return { name: l.text("name"), art, vorjahr, jahresende, bewegungen, beleg: l.textOderNull("beleg"), zinsen, ueber25Prozent: zinsen !== null && zinsen > 0 && l.antwort("ueber25Prozent") };
 }
 
-/** Liest und prüft die Abschlussdatei. Bei jedem Fehler wird abgebrochen. `laufend`: Die Werte zum 31.12. dürfen noch fehlen. */
-export function leseAbschlussangaben(json: string, { laufend = false }: { laufend?: boolean } = {}): Abschlussangaben {
+/** Liest und prüft die Abschlussdatei. Bei jedem Fehler wird abgebrochen. `laufend`: Die Werte zum 31.12. dürfen noch fehlen. `eroeffnung`: nur für die Eröffnungsbilanz, auch offene Einlagen zum 31.12. zählen nicht. */
+export function leseAbschlussangaben(json: string, { eroeffnung = false, laufend = eroeffnung }: { eroeffnung?: boolean; laufend?: boolean } = {}): Abschlussangaben {
   const daten = leseJson(json);
   if (!istObjekt(daten)) throw new SteuernFehler("Die Abschlussdatei muss ein JSON-Objekt enthalten.");
   if (daten["format"] !== GMBH_FORMAT) throw new SteuernFehler(`Abschlussdatei: Unbekanntes Format „${String(daten["format"])}“. Erwartet wird "format": "${GMBH_FORMAT}".`);
@@ -102,7 +102,7 @@ export function leseAbschlussangaben(json: string, { laufend = false }: { laufen
   }
   ausschluss.unbekannteFelder();
 
-  const gruendung = kopf.hat("gruendung") ? leseGmbhGruendung(kopf.abschnitt("gruendung"), jahr) : null;
+  const gruendung = kopf.hat("gruendung") ? leseGmbhGruendung(kopf.abschnitt("gruendung"), jahr, eroeffnung) : null;
   if (gruendung && kopf.hat("vorjahr")) kopf.melde("Bitte nur „gruendung“ oder nur „vorjahr“ angeben. Im Jahr der Gründung gibt es kein Vorjahr.");
   const vorjahr = gruendung ? { ...anfangswerte(gruendung), abgegrenzt: [], steuernErledigt: null } : leseVorjahr(kopf.abschnitt("vorjahr"), jahr);
   const angaben: Abschlussangaben = {
