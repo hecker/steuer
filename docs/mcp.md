@@ -2,9 +2,9 @@
 
 Programme wie Claude Code führen Befehle selbst aus, sie brauchen diese Seite nicht. Für Claude gibt es ein [Plugin](plugin.md), das den Server mitbringt. Andere KI-Programme haben kein Terminal, können aber Werkzeuge über das [Model Context Protocol](https://modelcontextprotocol.io) (MCP) nutzen. Dafür gibt es hier einen kleinen Server. Er läuft auf deinem Rechner und wird vom KI-Programm gestartet.
 
-**Stand:** Protokoll und Zahlen prüfen automatische Tests. Mit der Claude-App auf dem Mac ist es kurz ausprobiert (Version 20.12914.0, 02.01.2027): Eine Voranmeldung und eine Einkommensteuer mit erfundenen Angaben stimmten. Andere KI-Programme sind nicht ausprobiert.
+**Stand:** Protokoll und Zahlen prüfen automatische Tests. Mit der Claude-App auf dem Mac ist es kurz ausprobiert (Version 20.12914.0, 02.01.2027): Voranmeldungen für die Beispielfirma und eine UG mit Firmenwagen und eine Einkommensteuer, alle mit erfundenen Angaben, stimmten mit dem Terminal überein. Andere KI-Programme sind nicht ausprobiert.
 
-**Verwende keine Zahl, die das KI-Programm selbst gerechnet hat,** auch wenn es das dazusagt. Kann das Programm einen Fall nicht, bekommt die KI die Regel, keinen eigenen Betrag zu nennen. Im Versuch hielt sie sich nicht immer daran. Die Regel ist seitdem geändert, die neue Fassung ist noch nicht ausprobiert.
+**Verwende keine Zahl, die das KI-Programm selbst gerechnet hat,** auch wenn es das dazusagt. Kann das Programm einen Fall nicht, bekommt die KI die Regel, keinen eigenen Betrag zu nennen. Die Claude-App hielt sich nicht immer daran: In 4 von 7 Gesprächen über solche Fälle nannte sie einen eigenen Betrag, einmal sofort und dreimal auf die Bitte, einfach zu schätzen.
 
 ## Was der Server darf
 
@@ -44,7 +44,7 @@ Programme wie Claude Code führen Befehle selbst aus, sie brauchen diese Seite n
 5. Beende das KI-Programm ganz und öffne es neu. Das Fenster zu schließen reicht nicht, auf dem Mac nimm Cmd+Q.
 6. Schreib: „Zeig mir mit steuern, welche Dateien es gibt, und was das Programm kann.“
 
-Die Claude-App fragt vor jedem Aufruf eines Werkzeugs, ob sie darf. Für eine Voranmeldung waren das 6 Fragen, für eine Einkommensteuer 13.
+Die Claude-App fragt vor jedem Aufruf eines Werkzeugs, ob sie darf. Für eine Voranmeldung waren das 6 bis 12 Fragen, für eine Einkommensteuer 13.
 
 Verschiebst du einen der Ordner oder wechselst die Node-Version, wiederhole Schritt 3 bis 5. Mit Homebrew geht es ohne Wiederholung: Im Eintrag steht dann ein Pfad mit der Version, z. B. `/opt/homebrew/Cellar/node/…/bin/node`. Nimm stattdessen `/opt/homebrew/bin/node`, auf einem Mac mit Intel-Chip `/usr/local/bin/node`, dieser Pfad bleibt nach einem Update gleich.
 
@@ -54,7 +54,7 @@ Verschiebst du einen der Ordner oder wechselst die Node-Version, wiederhole Schr
 | --- | --- |
 | `dateien` | Namen der Dateien im Ordner, ohne Inhalt. Sind es nur die erfundenen Beispiele, steht das unter `hinweis` |
 | `anleitung` | Skills, Dateiformate mit allen Ausschlussfragen und erfundene Beispiele lesen |
-| `pruefen`, `ustva`, `fristen`, `sondervorauszahlung`, `zm`, `ust-jahr`, `euer`, `gewerbesteuer`, `vorauszahlungen`, `lohn`, `lohnsteuer`, `feststellung`, `holding`, `gmbh`, `buecher`, `anteilstausch`, `firmenverkauf`, `beteiligungswechsel`, `anlage-v`, `krypto`, `depotimport`, `aktienvergleich`, `auszahlungsvergleich`, `immobilienvergleich`, `altersvorsorgedepot`, `bescheid`, `est`, `anlage-n`, `anlage-r`, `anlage-av`, `anlage-kap`, `schenkung`, `erbfall`, `auskunft`, `vorjahr`, `anmeldung`, `aufgabe`, `liquidation`, `pruefung`, `ordner`, `immobilienverkauf`, `zugewinn`, `wegzug`, `immobilienkauf`, `offenlegung`, `ausschuettung`, `darlehen`, `finanzierungsvergleich`, `verspaetet`, `uebersicht`, `rechnung`, `konto`, `eignung`, `abgabe`, `belege`, `umfang` | dasselbe wie `pnpm steuern` mit diesem Namen, mit denselben Zahlen. `umfang` nennt ohne `thema` nur die Themen |
+| `pruefen`, `ustva`, `fristen`, `sondervorauszahlung`, `zm`, `ust-jahr`, `euer`, `gewerbesteuer`, `vorauszahlungen`, `lohn`, `firmenwagen`, `lohnsteuer`, `feststellung`, `holding`, `gmbh`, `buecher`, `anteilstausch`, `firmenverkauf`, `beteiligungswechsel`, `anlage-v`, `krypto`, `depotimport`, `aktienvergleich`, `auszahlungsvergleich`, `immobilienvergleich`, `altersvorsorgedepot`, `bescheid`, `est`, `anlage-n`, `anlage-r`, `anlage-av`, `anlage-kap`, `schenkung`, `erbfall`, `auskunft`, `vorjahr`, `anmeldung`, `aufgabe`, `liquidation`, `pruefung`, `ordner`, `immobilienverkauf`, `zugewinn`, `wegzug`, `immobilienkauf`, `offenlegung`, `ausschuettung`, `darlehen`, `finanzierungsvergleich`, `verspaetet`, `uebersicht`, `rechnung`, `konto`, `eignung`, `abgabe`, `belege`, `umfang` | dasselbe wie `pnpm steuern` mit diesem Namen, mit denselben Zahlen. `umfang` nennt ohne `thema` nur die Themen |
 
 Jeder Skill aus `.agents/skills` ist auch ein Prompt. In manchen Programmen wählst du ihn aus einer Liste.
 
