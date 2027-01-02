@@ -94,6 +94,7 @@ export function leseEigenheime(l: HoldingLeser, jahr: number, zusammen: boolean)
   const gebaeude = l.liste("gebaeude", (g): Eigenheim => {
     const objekt = g.text("objekt");
     const uebergang = g.tag("uebergang");
+    const einzug = g.tag("einzug");
     const a = g.abschnitt("ausschluss", `denkmal „${objekt}“, ausschluss`);
     for (const [feld, text] of Object.entries(EIGENHEIM_AUSSCHLUESSE)) if (a.antwort(feld)) a.melde(`„${feld}“: ${text} ${NICHT}`);
     a.unbekannteFelder();
@@ -109,7 +110,14 @@ export function leseEigenheime(l: HoldingLeser, jahr: number, zusammen: boolean)
       return { ...m, oeffentlicheZuschuesseImJahr: oeffentlich };
     });
     if (massnahmen.length === 0) g.melde("„massnahmen“ ist leer. Trag die Arbeiten ein oder lass das Gebäude weg.");
-    return { objekt, massnahmen };
+    // Wer vorher zur Miete dort wohnte, nutzt erst ab dem Übergang ein eigenes Gebäude.
+    const erster = einzug > uebergang ? einzug : uebergang;
+    const start = jahrVon(erster);
+    const imJahr = start === jahr && erster > `${jahr}-01-01`;
+    if (g.fehler.length === 0 && start > jahr) g.melde(`Du bist erst ${start} eingezogen oder Eigentümer geworden. Den Abzug gibt es nur für Jahre, in denen du im eigenen Haus wohnst. Lass das Gebäude für ${jahr} weg.`);
+    const frueher = massnahmen.filter((m) => jahrVon(m.abgeschlossen) < jahr);
+    if (g.fehler.length === 0 && imJahr && frueher.length > 0) g.melde(`Du bist ${jahr} eingezogen oder Eigentümer geworden, aber ${frueher.map((m) => `„${m.text}“`).join(", ")} war schon vorher fertig. Ob dann der ganze Jahresbetrag zählt, ist amtlich offen. Dafür spricht ein Urteil des Finanzgerichts Niedersachsen (06.05.2013, 9 K 279/12), die meisten Fachleute wollen nach Monaten kürzen. Lass das Jahr nicht einfach aus: Nachholen geht wohl nicht (R 10f und R 7h Abs. 3 EStR). Ab ${jahr + 1} rechnet das Programm, wenn du das ganze Jahr dort wohnst. ${NICHT}`);
+    return { objekt, massnahmen, einzugImJahr: imJahr };
   });
   if (gebaeude.length === 0) l.melde("„gebaeude“ ist leer. Gibt es kein gefördertes Haus, lass „denkmal“ weg.");
   if (new Set(gebaeude.map((g) => g.objekt)).size !== gebaeude.length) l.melde("gebaeude: Ein Name steht mehrfach in der Liste. Mehrere Arbeiten an einem Haus gehören zusammen unter „massnahmen“.");

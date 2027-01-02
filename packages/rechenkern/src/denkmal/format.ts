@@ -38,7 +38,7 @@ export interface Mietdenkmal extends Denkmalmassnahme {
 /** Je selbst bewohntem Gebäude. Jede Frage braucht ein Ja oder Nein, ein true bricht ab. */
 export const EIGENHEIM_AUSSCHLUESSE = {
   weitereEigentuemer: "Das Haus oder die Wohnung gehört auch anderen Personen. Der Ehe- oder Lebenspartner zählt bei einer gemeinsamen Erklärung nicht als andere Person.",
-  nichtGanzJahrBewohnt: "Du hast nicht das ganze Jahr dort gewohnt, z. B. weil du ein- oder ausgezogen bist. Ob dann der ganze Jahresbetrag zählt, haben wir nicht amtlich belegt gefunden.",
+  auszugImJahr: "Du bist in diesem Jahr ausgezogen, hast verkauft oder nach dem Einzug zeitweise nicht dort gewohnt. Ob dann der ganze Jahresbetrag zählt, ist amtlich offen: Das Finanzgericht Niedersachsen gab ihn nach einem Auszug ganz (06.05.2013, 9 K 279/12), die meisten Fachleute wollen nach Monaten kürzen. Lass das Jahr nicht einfach aus: Nachholen geht wohl nicht (R 10f und R 7h Abs. 3 EStR).",
   andersGenutzt: "Ein Teil ist vermietet, steht leer, wird als Arbeitszimmer oder im Betrieb genutzt oder ist eine eigene Wohnung für andere.",
   unentgeltlich: "Das Haus oder ein Anteil daran wurde geerbt oder geschenkt. Der Abzug geht meist nicht auf Erben über (BFH vom 25.03.2026, X R 23/24).",
   andereFoerderung: "Dieselben Kosten stehen auch an anderer Stelle: als Handwerker (§ 35a EStG), energetische Sanierung (§ 35c EStG), bei der Eigenheimzulage oder früher als Abschreibung bei einer Vermietung.",
@@ -46,5 +46,7 @@ export const EIGENHEIM_AUSSCHLUESSE = {
 
 export interface Eigenheim {
   objekt: string;
+  /** Im Steuerjahr eingezogen oder Eigentümer geworden, im selben Jahr wurden die Arbeiten fertig */
+  einzugImJahr: boolean;
   massnahmen: (Denkmalmassnahme & { oeffentlicheZuschuesseImJahr: Cent })[];
 }

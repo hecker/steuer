@@ -94,9 +94,10 @@
       {
         "objekt": "Haus am Markt (erfunden)",
         "uebergang": "2019-05-01",
+        "einzug": "2019-06-15",
         "ausschluss": {
           "weitereEigentuemer": false,
-          "nichtGanzJahrBewohnt": false,
+          "auszugImJahr": false,
           "andersGenutzt": false,
           "unentgeltlich": false,
           "andereFoerderung": false

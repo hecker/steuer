@@ -61,6 +61,7 @@ export function einkommensteuerText(e: Einkommensteuer): string {
     ...tabelle(["Formular", "Zeile", "Kz", "Bezeichnung", "Eintrag"], e.eintragungen.map((x) => [x.formular, x.zeile === null ? "offen" : String(x.zeile), x.kennzahl ?? "offen", x.text, x.eingabe]), [1, 2, 4]),
     ...(offen ? ["„offen“ heißt: Die Zeile ist nicht am amtlichen Vordruck geprüft. Such das Feld nach der Bezeichnung."] : []),
     ...liste("Rechenweg:", e.rechenweg),
+    ...liste("Nicht amtlich geklärt:", e.denkmal.flatMap((d) => d.offeneRechtsfragen)),
     ...liste("Hinweise:", e.hinweise),
     ...nichtUnterstuetzt(e.nichtUnterstuetzt),
     ...SCHLUSS,

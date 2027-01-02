@@ -78,6 +78,8 @@ export interface Eigenheimabzug {
   neuCent: Cent;
   oeffentlicheZuschuesseCent: Cent;
   massnahmen: Denkmalabzug[];
+  /** Hält die Abgabe nicht auf, muss aber sichtbar sein */
+  offeneRechtsfragen: string[];
 }
 
 /** § 10f EStG: jedes Jahr derselbe Teil der Kosten, wie Sonderausgaben */
@@ -93,6 +95,7 @@ export function eigenheimabzuege(liste: readonly Eigenheim[], jahr: number): Eig
     return {
       objekt: g.objekt, massnahmen, abzugCent: auf(summe(massnahmen.map((m) => m.betragCent))), basisCent: summe(massnahmen.map((m) => m.basisCent)),
       neuCent: summe(massnahmen.filter((m) => m.nummer === 1).map((m) => m.basisCent)), oeffentlicheZuschuesseCent: summe(g.massnahmen.map((m) => m.oeffentlicheZuschuesseImJahr)),
+      offeneRechtsfragen: g.einzugImJahr ? [`„${g.objekt}“: Du hast ${jahr} nicht das ganze Jahr im eigenen Haus gewohnt. Gerechnet ist trotzdem der ganze Jahresbetrag, weil die Arbeiten im selben Jahr fertig wurden. Gesetz und amtliches Handbuch sagen dazu nichts Klares. Das Finanzgericht Niedersachsen gab den ganzen Betrag nach einem Auszug und sieht es für das erste Jahr genauso (06.05.2013, 9 K 279/12). Der Bundesfinanzhof hat darüber nicht entschieden, soweit wir wissen. Das Finanzamt kann nach Monaten kürzen. Nenn ihm den Tag des Einzugs. Lass das Jahr nicht einfach aus: Nachholen geht wohl nicht (R 10f und R 7h Abs. 3 EStR).`] : [],
     };
   });
 }
@@ -133,5 +136,5 @@ export function eigenheimEintragungen(liste: readonly Eigenheimabzug[], jahr: nu
 
 export const DENKMAL_NICHT_UNTERSTUETZT = {
   vermietung: "Denkmal und Sanierungsgebiet: Objekte ohne Bescheinigung, gemeinsame Vermietung mit eigener Feststellungserklärung, Gebäude im Ausland, Arbeiten vor dem Kaufvertrag und der Rest nach zwölf Jahren. Die Steuerersparnis hängt am übrigen Einkommen und steht nur in der Einkommensteuer",
-  eigenheim: "Eigenes Denkmal oder Haus im Sanierungsgebiet (§ 10f EStG): Häuser ohne Bescheinigung, Jahre mit Einzug oder Auszug, teilweise vermietete oder anders genutzte Häuser, Miteigentum mit anderen, geerbte Häuser, spätere Zuschüsse, Wechsel zwischen Vermietung und eigener Nutzung und der alte Satz von 10 % bei einem Bauantrag vor 2004",
+  eigenheim: "Eigenes Denkmal oder Haus im Sanierungsgebiet (§ 10f EStG): Häuser ohne Bescheinigung, das Jahr des Auszugs, Einzug in einem späteren Jahr als dem der Fertigstellung (nur für dieses Jahr), teilweise vermietete oder anders genutzte Häuser, Miteigentum mit anderen, geerbte Häuser, spätere Zuschüsse, Wechsel zwischen Vermietung und eigener Nutzung und der alte Satz von 10 % bei einem Bauantrag vor 2004",
 } as const;

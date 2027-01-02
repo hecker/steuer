@@ -68,7 +68,9 @@ Lies `docs/auslandsdatei.md`. Dort steht, welche Staaten gehen. Alle anderen bre
 Wohnt der Mensch selbst in einem Denkmal oder im Sanierungsgebiet und hat dort bauen lassen, lies `denkmal` in `docs/einkommensteuerdatei.md`.
 
 - **Bescheinigung zuerst.** Ohne sie rechnet das Programm nicht. Nenn, was fehlt und wer sie ausstellt: die Denkmalbehörde oder die Gemeinde.
-- Geh die Fragen aus `EIGENHEIM_AUSSCHLUESSE` in `packages/rechenkern/src/denkmal/format.ts` einzeln durch. Einzug im selben Jahr und ein vermieteter Teil kommen oft vor und brechen ab.
+- Geh die Fragen aus `EIGENHEIM_AUSSCHLUESSE` in `packages/rechenkern/src/denkmal/format.ts` einzeln durch. Ein Auszug im selben Jahr und ein vermieteter Teil brechen ab.
+- Frag nach dem Tag des Einzugs. Liegt er im Steuerjahr, zeigt die Ausgabe „Nicht amtlich geklärt“: Gib das weiter, das Finanzamt kann den Betrag kürzen.
+- Bricht das Programm wegen Einzug oder Auszug ab, rate nie dazu, das Jahr auszulassen. Es lässt sich wohl nicht nachholen.
 - Frag nach Zuschüssen, dem Jahr der Bewilligung und ob sie aus öffentlichen Mitteln kamen.
 - Frag, ob dieser Abzug schon einmal für ein anderes Haus genutzt wurde.
 

@@ -157,7 +157,7 @@
 - Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
 - Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
 - Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)
-- Eigenes Denkmal oder Haus im Sanierungsgebiet (§ 10f EStG): Häuser ohne Bescheinigung, Jahre mit Einzug oder Auszug, teilweise vermietete oder anders genutzte Häuser, Miteigentum mit anderen, geerbte Häuser, spätere Zuschüsse, Wechsel zwischen Vermietung und eigener Nutzung und der alte Satz von 10 % bei einem Bauantrag vor 2004
+- Eigenes Denkmal oder Haus im Sanierungsgebiet (§ 10f EStG): Häuser ohne Bescheinigung, das Jahr des Auszugs, Einzug in einem späteren Jahr als dem der Fertigstellung (nur für dieses Jahr), teilweise vermietete oder anders genutzte Häuser, Miteigentum mit anderen, geerbte Häuser, spätere Zuschüsse, Wechsel zwischen Vermietung und eigener Nutzung und der alte Satz von 10 % bei einem Bauantrag vor 2004
 - Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest
 - Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005
 - Beiträge an Versicherer im Ausland
@@ -203,7 +203,7 @@
 - Der andere Staat lässt die Einkünfte wegen des Abkommens frei, besteuert sie nur ermäßigt oder ordnet sie anders ein als Deutschland.
 - Jemand ist Staatsbürger der USA oder hat eine Green Card.
 - Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Das Haus oder die Wohnung gehört auch anderen Personen. Der Ehe- oder Lebenspartner zählt bei einer gemeinsamen Erklärung nicht als andere Person.
-- Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Du hast nicht das ganze Jahr dort gewohnt, z. B. weil du ein- oder ausgezogen bist. Ob dann der ganze Jahresbetrag zählt, haben wir nicht amtlich belegt gefunden.
+- Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Du bist in diesem Jahr ausgezogen, hast verkauft oder nach dem Einzug zeitweise nicht dort gewohnt. Ob dann der ganze Jahresbetrag zählt, ist amtlich offen: Das Finanzgericht Niedersachsen gab ihn nach einem Auszug ganz (06.05.2013, 9 K 279/12), die meisten Fachleute wollen nach Monaten kürzen. Lass das Jahr nicht einfach aus: Nachholen geht wohl nicht (R 10f und R 7h Abs. 3 EStR).
 - Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Ein Teil ist vermietet, steht leer, wird als Arbeitszimmer oder im Betrieb genutzt oder ist eine eigene Wohnung für andere.
 - Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Das Haus oder ein Anteil daran wurde geerbt oder geschenkt. Der Abzug geht meist nicht auf Erben über (BFH vom 25.03.2026, X R 23/24).
 - Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Dieselben Kosten stehen auch an anderer Stelle: als Handwerker (§ 35a EStG), energetische Sanierung (§ 35c EStG), bei der Eigenheimzulage oder früher als Abschreibung bei einer Vermietung.

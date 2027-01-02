@@ -152,7 +152,7 @@ test("Ehepaar: Die erhöhte Abschreibung folgt den Anteilen und steht im Verglei
 
 // Selbst bewohnt, § 10f EStG
 const eigen = (fertig = 2023, mehr: Roh = {}): Roh => { const { bisherAbgezogen: _, ...m } = arbeit(fertig); return { ...m, ...mehr }; };
-const gebaeude = (massnahmen: Roh[], mehr: Roh = {}): Roh => ({ objekt: "Haus", uebergang: "2010-01-01", ausschluss: Object.fromEntries(Object.keys(EIGENHEIM_AUSSCHLUESSE).map((k) => [k, false])), massnahmen, ...mehr });
+const gebaeude = (massnahmen: Roh[], mehr: Roh = {}): Roh => ({ objekt: "Haus", uebergang: "2010-01-01", einzug: "2010-02-01", ausschluss: Object.fromEntries(Object.keys(EIGENHEIM_AUSSCHLUESSE).map((k) => [k, false])), massnahmen, ...mehr });
 function est(liste: Roh[], andereGebaeude = 0, aendern: (d: Roh) => void = () => {}): Einkommensteuer {
   const d = JSON.parse(lies("denkmal-einkommensteuer-2025.json")) as Roh;
   d["denkmal"] = { andereGebaeude, gebaeude: liste };
@@ -201,6 +201,28 @@ test("Eigenes Haus: fehlende Bescheinigung und jede Ausschlussfrage brechen ab",
   bricht(() => est([gebaeude([])]), /„massnahmen“ ist leer/);
 });
 
+test("Eigenes Haus, Einzug im Jahr: ganzer Betrag nur, wenn die Arbeiten im selben Jahr fertig wurden", () => {
+  const e = est([gebaeude([eigen(2025)], { einzug: "2025-12-31" })]);
+  assert.equal(e.denkmal[0]?.abzugCent, euro(9000)); // 9 % × 100.000, nicht 1/12
+  assert.match(e.denkmal[0]?.offeneRechtsfragen.join() ?? "", /9 K 279\/12.*nach Monaten kürzen/);
+  // Das ganze Jahr bewohnt: keine offene Frage
+  assert.deepEqual(est([gebaeude([eigen(2024)], { einzug: "2024-12-31" })]).denkmal[0]?.offeneRechtsfragen, []);
+  for (const fertig of [2024, 2025]) assert.deepEqual(est([gebaeude([eigen(fertig)], { einzug: "2025-01-01" })]).denkmal[0]?.offeneRechtsfragen, []); // ab dem 1. Januar ist es das ganze Jahr
+  assert.equal(est([gebaeude([eigen(2025)], { einzug: "2025-01-02" })]).denkmal[0]?.offeneRechtsfragen.length, 1);
+  // Später eingezogen als fertig: Abbruch, auch wenn nur ein Teil früher fertig war
+  const spaet = /„Dach“ war schon vorher fertig.*9 K 279\/12.*Nachholen geht wohl nicht.*Ab 2026 rechnet/;
+  bricht(() => est([gebaeude([eigen(2024)], { einzug: "2025-01-15" })]), spaet);
+  bricht(() => est([gebaeude([eigen(2024), eigen(2025, { text: "Bad" })], { einzug: "2025-01-15" })]), spaet);
+  bricht(() => est([gebaeude([eigen(2025)], { einzug: "2026-01-01" })]), /erst 2026 eingezogen/);
+  bricht(() => est([gebaeude([eigen(2025)], { einzug: undefined })]), /einzug/);
+  // Vorher zur Miete dort gewohnt: Es zählt der Übergang
+  const mieter = est([gebaeude([eigen(2025, { abstimmung: "2025-03-01", beginn: "2025-04-01" })], { einzug: "2015-01-01", uebergang: "2025-03-01" })]);
+  assert.deepEqual([mieter.denkmal[0]?.abzugCent, mieter.denkmal[0]?.offeneRechtsfragen.length], [euro(9000), 1]);
+  const g = gebaeude([eigen()]);
+  g["ausschluss"].auszugImJahr = true;
+  bricht(() => est([g]), /9 K 279\/12.*Nachholen geht wohl nicht/);
+});
+
 test("Ein Haus im Leben, bei einem Ehepaar zwei", () => {
   const zwei = [gebaeude([eigen()]), gebaeude([eigen()], { objekt: "Haus 2" })];
   bricht(() => est(zwei), /nur für ein Gebäude/);
@@ -226,4 +248,10 @@ test("Vor der Abgabe: Fehlt die Bescheinigung, gibt es kein Ja", () => {
   const pruefe = (text: string) => pruefeAbgabe({ dateien: [{ name: "v.json", text }], fragen: [], zeitraum: null, jahr: null, konto: null, heute: HEUTE });
   assert.equal(pruefe(lies("denkmal-vermietung-2025.json")).offen.some((p) => /Bescheinigung/.test(p.text)), false);
   bricht(() => pruefe(haus([arbeit(2018, { bescheinigung: null })])), /Bescheinigung fehlt/);
+  // Einzug im Jahr: sichtbar, hält aber nicht auf, weil niemand die Rechtsfrage klären kann
+  const d = JSON.parse(lies("denkmal-einkommensteuer-2025.json")) as Roh;
+  d["denkmal"] = { andereGebaeude: 0, gebaeude: [gebaeude([eigen(2025)], { einzug: "2025-09-01" })] };
+  const a = pruefeAbgabe({ dateien: [{ name: "e.json", text: JSON.stringify(d) }, { name: "m.json", text: lies("maklerin-2025.json") }], fragen: [], zeitraum: null, jahr: null, konto: null, heute: HEUTE });
+  assert.equal(a.hinweise.filter((h) => /^Nicht amtlich geklärt: .*9 K 279\/12/.test(h)).length, 1);
+  assert.equal(a.offen.some((p) => /9 K 279/.test(p.text)), false);
 });
