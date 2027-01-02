@@ -22,12 +22,18 @@ test("Einbringung: Text, JSON und Vorlagen", () => {
   assert.match(stdout, /Vertrag beurkunden \(Notariat\).*Letzter Tag: 31\.08\.2027/);
   assert.match(stdout, /sendet nichts/);
   assert.match(stdout, /Ansatz bei der GmbH 29/);
+  // Was Geld kostet, wenn man es übersieht, steht im Text
+  assert.match(stdout, /jeder Vertrag muss einzeln übergehen.*Buchwert für den ganzen Betrieb weg/);
+  assert.match(stdout, /Verkauft die Holding in der ersten Frist die GmbH oder verkaufst du dann Anteile an der Holding, versteuerst du/);
+  assert.match(stdout, /Gewerbeverlust deines Betriebs geht nicht auf die GmbH über/);
+  assert.match(stdout, /33\.000,00 €, schon abgezogen\./);
+  assert.match(stdout, /mit vollem Wert fällt bei dir als Person keine Gewerbesteuer an/);
   // Was im Text fehlt, steht im JSON
   const json = JSON.parse(cli("einbringung", beispiel("einbringung-2027.json"), "--json").stdout);
   assert.equal(json.einbringung.reservenCent, 14_700_000);
   assert.equal(json.einbringung.jahre.length, 7);
-  assert.ok(json.quellen.length > 0 && json.einzelheiten.some((x: string) => /Gewerbeverlust/.test(x)));
-  assert.doesNotMatch(stdout, /Gewerbeverlust|\nQuellen:|https:/);
+  assert.ok(json.quellen.length > 0 && json.einzelheiten.some((x: string) => /nur einen Teil der Anteile/.test(x)));
+  assert.doesNotMatch(stdout, /\nQuellen:|https:|Tabelle oben/);
   assert.match(cli("einbringung", beispiel("einbringung-2027.json"), "--schreiben").stdout, /--- Antrag der GmbH ---/);
 });
 

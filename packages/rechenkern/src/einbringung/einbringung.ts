@@ -291,8 +291,7 @@ function rechneEinzeln(d: Einbringungsdatei, e: Einzeln, wissen: Wissen): Einzel
 const KETTE: readonly string[] = [
   "Die neuen Anteile dürfen in der Sperrfrist in deine Holding, wenn sie gegen neue Anteile an der Holding und zum Buchwert übergehen und die Grenzen für andere Gegenleistungen eingehalten sind. Du musst das nachweisen können (§ 22 Abs. 1 Satz 6 Nr. 2 UmwStG). Sonst zählt der Schritt als Verkauf.",
   "Die erste Sperrfrist läuft danach weiter und beginnt nicht neu. Dazu kommt eine zweite von sieben Jahren ab dem Tausch. Für beide ist jedes Jahr ein Nachweis nötig.",
-  "Verkauft die Holding die GmbH in der ersten Frist, versteuerst du den Einbringungsgewinn I aus der Tabelle oben. Dazu kommt der Einbringungsgewinn II aus dem Tausch (§ 22 Abs. 2 UmwStG). Ihn rechnet das Programm hier nicht.",
-  "Verkaufst du Anteile an der Holding in der ersten Frist, löst auch das den Einbringungsgewinn I aus (§ 22 Abs. 1 Satz 6 Nr. 5 UmwStG).",
+  "Verkauft die Holding in der ersten Frist die GmbH oder verkaufst du dann Anteile an der Holding, versteuerst du den Gewinn von damals nachträglich, mit den Beträgen der ersten Sperrfrist (§ 22 Abs. 1 Satz 6 UmwStG). Verkauft die Holding, kommt der Gewinn aus dem Tausch dazu (§ 22 Abs. 2 UmwStG). Ihn rechnet das Programm hier nicht.",
   "Den Tausch selbst erklärt der Befehl „anteilstausch“. Er rechnet nur Anteile ohne laufende Sperrfrist und bricht hier ab.",
   "Den Betrieb zuerst in die Holding und von dort in eine Tochter zu geben, ist ein anderer Weg. Ob er die Sperrfrist verletzt, ist für diesen Fall nicht sicher belegt. Nicht ohne Steuerberatung und verbindliche Auskunft.",
 ];
@@ -343,9 +342,9 @@ export function berechneEinbringung(inhalt: string, heute: Tag): Einbringungserg
     if (r.reservenCent !== null) {
       einzelheiten.push("Verkaufst du nur einen Teil der Anteile, gelten die Beträge je Jahr für diesen Teil.");
       einzelheiten.push("Der Gewinn aus dem Verkauf der Anteile selbst kommt dazu. Der Einbringungsgewinn I erhöht dafür deine Anschaffungskosten (§ 22 Abs. 1 Satz 4 UmwStG).");
-      if (r.kostenCent > 0 && r.reservenCent > 0) einzelheiten.push(`Bei einem Verkauf in der Sperrfrist zieht der Einbringungsgewinn I die Kosten ab. Der Gewinn im Jahr ${jahrVon(e.stichtag)} steigt dafür nachträglich um ${alsText(r.kostenCent)} (Umwandlungssteuererlass Rn. 22.09). In der Steuer der Tabelle ist das enthalten.`);
+      if (r.kostenCent > 0 && r.reservenCent > 0) einzelheiten.push(`Bei einem Verkauf in der Sperrfrist zieht der Einbringungsgewinn I die Kosten ab. Der Gewinn im Jahr ${jahrVon(e.stichtag)} steigt dafür nachträglich um ${alsText(r.kostenCent)} (Umwandlungssteuererlass Rn. 22.09). In der Steuer je Jahr ist das enthalten.`);
     }
-    einzelheiten.push("Ein Gewerbeverlust deines Betriebs geht nicht auf die GmbH über (§ 23 Abs. 5 UmwStG). Ein Verlustvortrag bei der Einkommensteuer bleibt bei dir.");
+    hinweise.push("Ein Gewerbeverlust deines Betriebs geht nicht auf die GmbH über (§ 23 Abs. 5 UmwStG). Ein Verlustvortrag bei der Einkommensteuer bleibt bei dir.");
     for (const n of r.nachweise) {
       if (n.landesfeiertag && (n.stand === "kuenftig" || n.stand === "faellig")) einzelheiten.push(`Der ${tagAlsText(n.frist)} ist in manchen Bundesländern ein Feiertag (${n.landesfeiertag}). Halt trotzdem diesen Tag ein.`);
     }
@@ -389,7 +388,7 @@ export function berechneEinbringung(inhalt: string, heute: Tag): Einbringungserg
     art: "einbringung", rechtsstand, heute, person: d.person, betrieb: d.betrieb, gesellschaft: d.gesellschaft,
     einbringung: r, einzeln, holding, schritte,
     hilfe: hilfeNoetig(d, holding !== null && holding.inErsterSperrfrist !== false), hinweise, einzelheiten, offeneAngaben,
-    naechsterSchritt: naechsterSchritt(d, schritte.flatMap((w) => w.schritte), r?.nachweise ?? [], heute),
+    naechsterSchritt: naechsterSchritt(d, schritte[0]?.schritte ?? [], r?.nachweise ?? [], heute),
     offeneRechtsfragen: [
       ...(r?.buchwert.sofort.some((z) => z.text.startsWith("Übergang")) ? ["uebergangVerteilen"] : []),
       ...(r ? ["fristwochenende"] : []), ...(r?.nachweise.some((n) => n.nichtEindeutig) ? ["letzterNachweis"] : []),

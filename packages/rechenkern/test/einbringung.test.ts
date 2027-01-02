@@ -210,6 +210,25 @@ test("Einbringung: nächster Schritt mit Tag", () => {
   assert.match(am("2027-03-20", nurEinzeln), /vor der Übergabe am 01\.04\.2027/);
 });
 
+test("Einbringung: eine Frist vor dem geplanten Termin kommt zuerst", () => {
+  const am = (heute: string, d: Roh) => rechne(d, heute).naechsterSchritt;
+  const danach = (termin: string) => new RegExp(`^GmbH beim Finanzamt anmelden, letzter Tag 15\\.04\\.2027, falls noch nicht geschehen\\. Danach: ${termin}`);
+  // Notartermin 15.03.2027, also Anmeldung beim Finanzamt bis 15.04.2027. „einzeln“ im Beispiel ist nur der Vergleich
+  const spaeter = beispiel((d) => { d.einbringung.uebergangAm = "2027-07-01"; });
+  assert.match(am("2027-04-01", spaeter), danach("Betrieb übergeben, geplant am 01\\.07\\.2027"));
+  assert.match(am("2027-04-15", spaeter), danach("Betrieb übergeben"));
+  assert.match(am("2027-04-16", spaeter), /^Betrieb übergeben/);
+  const ausgliederung = beispiel((d) => {
+    Object.assign(d.einbringung, { weg: "ausgliederung", imHandelsregister: true, anmeldungAm: "2027-06-01", uebergangAm: "2027-07-01" });
+    for (const feld of ["imSelbenSchritt", "bareinlage"]) delete d.einbringung[feld];
+  });
+  assert.match(am("2027-04-01", ausgliederung), danach("Zum Handelsregister anmelden, geplant am 01\\.06\\.2027"));
+  const einzeln = beispiel((d) => { Object.assign(d, { einbringung: null, holding: null }); d.einzeln.am = "2027-07-01"; });
+  assert.match(am("2027-04-01", einzeln), danach("Bewertung und Verträge mit der GmbH, vor der Übergabe am 01\\.07\\.2027"));
+  einzeln.einzeln.uebertragungen = [];
+  assert.match(am("2027-04-01", einzeln), danach("Start der GmbH am 01\\.07\\.2027"));
+});
+
 test("Einbringung: nur die passenden Quellen", () => {
   const titel = (d: Roh) => rechne(d).quellen.map((q) => q.titel).join("\n");
   assert.doesNotMatch(titel(beispiel()), /UmwG|613a|§ 56/);

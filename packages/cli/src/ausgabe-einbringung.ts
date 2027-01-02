@@ -41,7 +41,10 @@ function wege(e: Einbringungsergebnis): string[] {
       `Buchwert ${alsText(r.buchwert.buchwertCent)}, Ansatz bei der GmbH ${alsText(r.buchwert.ansatzCent)}. Mehr als ${alsText(r.buchwert.erlaubteGegenleistungCent)} Geld oder Darlehen neben den Anteilen kostet sofort Steuer.`,
       `Anschaffungskosten deiner neuen Anteile dabei: ${alsText(r.buchwert.anschaffungskostenCent)}. Heb die Zahl für einen Verkauf auf.`,
     ] : []),
-    ...(v ? [`Freibetrag beim vollen Wert: ${alsText(v.freibetragCent)}. ${v.freibetragGrund}`] : []),
+    ...(v ? [
+      `Freibetrag beim vollen Wert: ${alsText(v.freibetragCent)}${v.freibetragCent > 0 ? ", schon abgezogen" : ""}. ${v.freibetragGrund}`,
+      "Auf den Gewinn aus der Einbringung mit vollem Wert fällt bei dir als Person keine Gewerbesteuer an.",
+    ] : []),
   ];
 }
 
@@ -62,7 +65,7 @@ function sperrfrist(r: Einbringungsrechnung, heute: string): string[] {
 }
 
 const holding = (h: Holdingkette): string[] => [
-  "", `SPÄTER IN DIE HOLDING: ${h.name}${h.am ? `, ${tagAlsText(h.am)}` : ", noch ohne Tag"}`, ...h.regeln.slice(0, 2).map((x) => `- ${x}`),
+  "", `SPÄTER IN DIE HOLDING: ${h.name}${h.am ? `, ${tagAlsText(h.am)}` : ", noch ohne Tag"}`, ...h.regeln.slice(0, 3).map((x) => `- ${x}`),
   ...(h.sperrfrist ? [`- Zweite Sperrfrist: ${tagAlsText(h.sperrfrist.beginn)} bis ${tagAlsText(h.sperrfrist.ende)}. Nachweise dafür bis: ${h.nachweise.map((n) => tagAlsText(n.frist)).join(", ")}.`] : []),
 ];
 

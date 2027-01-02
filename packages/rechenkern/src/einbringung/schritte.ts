@@ -41,8 +41,8 @@ export function schritteDerEinbringung(d: Einbringungsdatei, e: Betriebseinbring
   };
   const uebergabe: Wechselschritt = {
     was: "Betrieb übergeben", wer: "du und die GmbH", bis: ganz ? null : grenze, wann: `geplant oder geschehen am ${tagAlsText(e.uebergangAm)}`,
-    text: ganz ? "Das Vermögen geht mit der Eintragung von selbst über. Verträge, die sich nicht übertragen lassen, trotzdem prüfen." : "Jedes Ding, jede Domain, jedes Recht und jeder Vertrag muss einzeln übergehen. Schreib eine Liste und halte den Tag schriftlich fest.",
-    quellen: [q("umwstg20", "Abs. 6"), ...(ganz ? [q("umwg131", "Abs. 1 Nr. 1")] : [])],
+    text: `${ganz ? "Das Vermögen geht mit der Eintragung von selbst über. Verträge, die sich nicht übertragen lassen, trotzdem prüfen." : "Jedes Ding, jede Domain, jedes Recht und jeder Vertrag muss einzeln übergehen. Schreib eine Liste und halte den Tag schriftlich fest."} Bleibt etwas Wesentliches bei dir, ist der Buchwert für den ganzen Betrieb weg.`, wichtig: true,
+    quellen: [q("umwstg20", "Abs. 6"), q("erlass", "Rn. 20.06 und 20.07"), ...(ganz ? [q("umwg131", "Abs. 1 Nr. 1")] : [])],
   };
   return [
     { was: "Betrieb bewerten lassen", wer: "Steuerberatung oder Gutachten", bis: null, wann: "vor dem Notartermin",
@@ -95,22 +95,24 @@ export function schritteEinzeln(d: Einbringungsdatei, e: Einzeln, wissen: Wissen
   ];
 }
 
-/** Was als Nächstes dran ist, mit Tag. Ob etwas ohne eigenes Feld schon erledigt ist, weiß das Programm nicht. */
+/** Was als Nächstes dran ist, mit Tag. `schritte`: nur die des Wegs, um den es geht. Ob etwas ohne eigenes Feld schon erledigt ist, weiß das Programm nicht. */
 export function naechsterSchritt(d: Einbringungsdatei, schritte: readonly Wechselschritt[], nachweise: readonly Nachweisfrist[], heute: Tag): string {
   const { einbringung: e, einzeln } = d;
   const frist = schritte.filter((s) => s.bis !== null && s.bis >= heute && !["Vertrag beurkunden", "Betrieb übergeben", "Zum Handelsregister anmelden"].includes(s.was)).sort((a, b) => ((a.bis ?? "") < (b.bis ?? "") ? -1 : 1))[0];
   const mitFrist = frist?.bis ? `${frist.was}, letzter Tag ${tagAlsText(frist.bis)}, falls noch nicht geschehen.` : null;
+  // Liegt eine Frist vor dem geplanten Termin, kommt sie zuerst.
+  const geplant = (am: Tag, text: string): string => (mitFrist && frist?.bis && frist.bis < am ? `${mitFrist} Danach: ${text}` : text);
   if (e) {
-    if (e.vertragAm >= heute) return `Bewertung und Steuerberatung, vor dem Notartermin am ${tagAlsText(e.vertragAm)}.`;
-    if (e.anmeldungAm !== null && e.anmeldungAm >= heute) return `Zum Handelsregister anmelden, geplant am ${tagAlsText(e.anmeldungAm)}.`;
-    if (e.uebergangAm >= heute) return `Betrieb übergeben, geplant am ${tagAlsText(e.uebergangAm)}.`;
+    if (e.vertragAm >= heute) return geplant(e.vertragAm, `Bewertung und Steuerberatung, vor dem Notartermin am ${tagAlsText(e.vertragAm)}.`);
+    if (e.anmeldungAm !== null && e.anmeldungAm >= heute) return geplant(e.anmeldungAm, `Zum Handelsregister anmelden, geplant am ${tagAlsText(e.anmeldungAm)}.`);
+    if (e.uebergangAm >= heute) return geplant(e.uebergangAm, `Betrieb übergeben, geplant am ${tagAlsText(e.uebergangAm)}.`);
     const fehlt = nachweise.find((n) => !["erbracht", "anerkannt"].includes(n.stand) && n.frist < heute);
     if (fehlt) return `Den Nachweis zum ${tagAlsText(fehlt.stichtag)} sofort nachholen, letzter Tag war der ${tagAlsText(fehlt.frist)}.`;
     const antrag = e.antragGestellt === null ? `Antrag auf den Buchwert, spätestens mit der Steuerbilanz der GmbH für ${jahrVon(e.stichtag)}.` : null;
     return [antrag, mitFrist].filter((x) => x !== null).join(" Außerdem: ") || "Keine Frist aus diesem Wechsel ist mehr offen.";
   }
   if (einzeln?.gruendungAm && einzeln.gruendungAm >= heute) return `GmbH oder UG gründen, Notartermin am ${tagAlsText(einzeln.gruendungAm)}.`;
-  if (einzeln && einzeln.am >= heute) return einzeln.uebertragungen.length > 0 ? `Bewertung und Verträge mit der GmbH, vor der Übergabe am ${tagAlsText(einzeln.am)}.` : `Start der GmbH am ${tagAlsText(einzeln.am)}.`;
+  if (einzeln && einzeln.am >= heute) return geplant(einzeln.am, einzeln.uebertragungen.length > 0 ? `Bewertung und Verträge mit der GmbH, vor der Übergabe am ${tagAlsText(einzeln.am)}.` : `Start der GmbH am ${tagAlsText(einzeln.am)}.`);
   return mitFrist ?? "Den alten Betrieb beenden, wenn dort nichts mehr läuft.";
 }
 
