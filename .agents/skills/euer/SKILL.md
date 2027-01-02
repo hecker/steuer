@@ -22,7 +22,7 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 
 - **UG und GmbH** brauchen eine Bilanz. Hier aufhören. Für kleine Holdings mit Beteiligungen gibt es `.agents/skills/jahresabschluss-holding/SKILL.md`.
 - **GbR:** Hier entsteht der gemeinsame Gewinn, mit `"rechtsform": "gbr"`. Aufgeteilt wird er danach mit `.agents/skills/feststellung/SKILL.md`. Homeoffice, Kilometer und eigene Kosten einzelner gehören dorthin. KG, OHG und andere Personengesellschaften sind nicht unterstützt.
-- Frag nach den häufigsten Ausschlüssen: **Auto im Betrieb? Eigenes Arbeitszimmer? Reisen mit Verpflegungspauschale?** Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich. Die volle Liste zeigt `pnpm steuern umfang`, sie steht auch am Ende jeder Ausgabe.
+- Frag nach den häufigsten Ausschlüssen: **Eigenes Arbeitszimmer? Reisen mit Verpflegungspauschale? Fahrrad oder Lastwagen im Betrieb?** Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich. Die volle Liste zeigt `pnpm steuern umfang`, sie steht auch am Ende jeder Ausgabe.
 
 Will jemand nur ausprobieren, nimm `beispiel/atelier-2025.json` und geh gleich zu Schritt 4.
 
@@ -35,6 +35,7 @@ Bitte um:
 - Anlageverzeichnis und EÜR des Vorjahres
 - Zahlungen an das Finanzamt und die Voranmeldungen
 - Liste der Homeoffice-Tage und der Fahrten mit dem privaten Auto
+- Bei einem Auto im Betrieb: Kaufvertrag oder Leasingvertrag, Listenpreis, Fahrzeugpapiere, Fahrtenbuch oder Aufzeichnungen zu den Kilometern
 
 Gibt es schon eine Buchungsdatei aus den Voranmeldungen, ergänze sie. Jede Bewegung auf dem Geschäftskonto muss erklärt sein: Buchung, privat oder Umbuchung zwischen eigenen Konten (keine Buchung). Das prüft Schritt 4, wenn der Mensch den Auszug als CAMT.053 oder CSV herunterlädt. Gibt es nur ein PDF, z. B. von der Kreditkarte, übertrag es nach `docs/auszugsdatei.md`. Liegt das Konto bei Qonto oder läuft der Verkauf über Stripe, nenn ihm `docs/abruf.md`.
 
@@ -60,9 +61,18 @@ Darauf achten und im Zweifel fragen:
   - **Geräte aus Vorjahren** brauchen den Anteil dieses Jahres. Ganz zugeordnete bleiben mit `ganz` in der Datei, bis die Verteilung endet, auch bei weniger als 10 %.
   - **Ausländische Software, auch privat genutzt:** Mit § 13b-Steuer bricht das Programm ab. Buch sie nicht, auch nicht nur mit dem betrieblichen Teil. Setz sie auf die offene Liste. Das Ergebnis ist dann vorläufig.
   - **Privates Gerät vom Geschäftskonto bezahlt?** Buch die `privatentnahme`, deren Betrag das Programm nennt.
-  - **Auto, Fahrrad, Arbeitszimmer** sind nicht unterstützt. Weich nicht auf `geraet`, `miete` oder `uebrige` aus.
+  - **Fahrrad und Arbeitszimmer** sind nicht unterstützt. Weich nicht auf `geraet`, `miete` oder `uebrige` aus.
+- **Auto?** Frag immer, ob für die Arbeit Auto gefahren wird. Lies dann „Auto im Betrieb“ in `docs/buchungsdatei.md` und frag der Reihe nach:
+  1. **Wem gehört es, seit wann, gekauft oder geleast?** War es vorher privat, ist das eine Einlage und nicht unterstützt.
+  2. **Wie viele Kilometer im Jahr, wie viele davon rein privat, und woran sieht man das?** Wege zwischen Wohnung und Betrieb sind nicht privat. Nenn selbst keine Zahl. Über 50 % für den Betrieb gehört es zum Betrieb, unter 10 % bleibt es privat, dazwischen wählt der Mensch.
+  3. **Gibt es ein lückenloses Fahrtenbuch?** Nur dann passt `fahrtenbuch`. Sonst gilt über 50 % die 1-%-Regel, darunter `anteil`. Erkläre beide Wege ohne Empfehlung. Ein Fahrtenbuch lässt sich nicht nachträglich schreiben.
+  4. **Listenpreis, Antrieb, Tag der Lieferung:** Der Listenpreis ist nicht der Kaufpreis. Er steht oft in Bestellung oder Leasingvertrag, sonst beim Hersteller oder Händler. Rate ihn nicht.
+  5. **Wege zwischen Wohnung und Betrieb:** einfache Strecke und Tage.
+  6. **Umsatzsteuer:** Wurde in den Voranmeldungen Vorsteuer aus Kauf, Leasing oder Tanken abgezogen? Dann `ganz`. Wurden private Fahrten dort versteuert? Fehlt das, sag es und rate zur Klärung.
+  7. **Alle Kosten vollständig?** Davon hängt die Deckelung ab. Alle bekommen `fahrzeug`.
+  Nach dem Rechnen zeigst du den Rechenweg aus der Ausgabe.
 - **Beim Kauf Kleinunternehmer?** Frag zuerst einmal: „Warst du je Kleinunternehmer, oder bist du es erst geworden?“ Trag die Antwort bei der Firma als `umsatzsteuerSeit` ein: `immer`, wenn es nie anders war, auch bei Gründern und nie der Gründungstag, sonst den ersten Tag der heutigen Besteuerung. Nach einem Wechsel frag, von wann bis wann, und trag bei älteren Käufen und bei Gutschriften `kaufAlsKleinunternehmer` je Buchung ein. Es zählt der Tag der Lieferung oder Leistung, bei Vorauszahlung der Tag der Zahlung, nie der Tag der Rechnung. Leite es nicht aus dem heutigen Stand ab.
-- **Verkauft, privat übernommen, kaputt oder gestohlen?** Frag das bei jedem Gut aus dem Anlageverzeichnis und bei jedem GWG. Dann kommt `abgang` in die Buchung des Kaufs. Frag nach dem Tag und beim Verkauf nach Preis, Umsatzsteuer und Zahlungstag. Kam das Geld in einem früheren Jahr als der Verkauf und reicht `umsatzsteuerSeit` nicht, trag auch `zahlungAlsKleinunternehmer` ein. Bei privater Übernahme: Was ist es heute wert, was würde es gebraucht im Einkauf kosten, und woran sieht man das? Nenn selbst keinen Wert. Frag auch: Kommt der Preis in Raten oder mehreren Teilen? Ist es ein Fahrzeug, ein Gebäude oder ein Teil davon? Das ist nicht unterstützt. Bei Unfall oder Diebstahl: Passierte es bei privater Nutzung? Zahlt eine Versicherung?
+- **Verkauft, privat übernommen, kaputt oder gestohlen?** Frag das bei jedem Gut aus dem Anlageverzeichnis und bei jedem GWG. Dann kommt `abgang` in die Buchung des Kaufs. Frag nach dem Tag und beim Verkauf nach Preis, Umsatzsteuer und Zahlungstag. Kam das Geld in einem früheren Jahr als der Verkauf und reicht `umsatzsteuerSeit` nicht, trag auch `zahlungAlsKleinunternehmer` ein. Bei privater Übernahme: Was ist es heute wert, was würde es gebraucht im Einkauf kosten, und woran sieht man das? Nenn selbst keinen Wert. Frag auch: Kommt der Preis in Raten oder mehreren Teilen? Ist es ein Gebäude oder ein Teil davon? Das ist nicht unterstützt. Ein Auto geht mit `fahrzeug`. Bei Unfall oder Diebstahl: Passierte es bei privater Nutzung? Zahlt eine Versicherung?
 - **Bewirtung** immer mit vollem Betrag buchen. Das Programm teilt 70/30. Fehlt der Bewirtungsbeleg, hilf beim Ausfüllen: <https://steuer.so/vorlagen/bewirtungsbeleg.md>.
 - **Beleg fehlt ganz?** Zuerst eine Kopie anfordern. Geht das nicht, hilf bei einem Eigenbeleg: <https://steuer.so/vorlagen/eigenbeleg.md>. Vorsteuer gibt es damit nicht.
 - **Private Zahlungen** vom Geschäftskonto (Einkommensteuer, Krankenkasse) sind `privatentnahme`.

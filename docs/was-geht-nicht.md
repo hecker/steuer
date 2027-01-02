@@ -67,7 +67,8 @@
 - Einfuhrumsatzsteuer für Waren von außerhalb der EU
 - Verkauf an Privatkunden im EU-Ausland (OSS), Dreiecksgeschäfte, neue Fahrzeuge aus dem EU-Ausland
 - Umsätze zu 0 % (z. B. Photovoltaik), Differenzbesteuerung, Reiseleistungen, Durchschnittssätze für Landwirte
-- Private Nutzung betrieblicher Fahrzeuge (1-%-Regelung, Fahrtenbuch)
+- Autos in einer GbR, UG oder GmbH, Autos für Angestellte, Lastwagen, Motorräder und Fahrräder
+- Bei Autos: Einlage, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel
 - Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
 - Verkauf unter Wert an Angehörige oder Gesellschafter (Mindestbemessungsgrundlage, § 10 Abs. 5 UStG)
 - Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war
@@ -105,6 +106,8 @@
 
 - Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Käufe vor diesem Wechsel mit Rechnung oder Gutschrift danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung
 - Berichtigung der Vorsteuer (§ 15a UStG) für Ware, Material oder Leistungen, die vor einem solchen Wechsel gekauft oder angezahlt und erst danach geliefert, verkauft oder verbraucht wurden
+- Autos in einer GbR, UG oder GmbH, Autos für Angestellte, Lastwagen, Motorräder und Fahrräder
+- Bei Autos: Einlage, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel
 - Organschaft, Anlage UN für Unternehmen mit Sitz im Ausland
 - Ist-Versteuerung nur für einen Teil des Unternehmens
 - Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt
@@ -116,7 +119,7 @@
 
 - Hast du beim Zoll Umsatzsteuer für Waren aus Ländern außerhalb der EU bezahlt (Einfuhrumsatzsteuer) und willst du sie als Vorsteuer zurückholen?
 - Trifft einer von zwei Fällen zu? Erstens: Nutzt du etwas, das du in den letzten fünf Jahren gekauft hast (Gebäude: zehn Jahre), jetzt für andere Umsätze als damals? Beispiel: Mit der Kamera hast du erst Fotos mit Umsatzsteuer verkauft, jetzt gibst du damit steuerfreien Unterricht (§ 15a UStG). Verkäufe und Entnahmen mit „abgang“ zählen hier nicht, die prüft das Programm selbst. Zweitens: Hast du in diesem Jahr Ware, Material oder Leistungen bekommen, verkauft oder verbraucht, die du gekauft oder angezahlt hast, als du anders besteuert wurdest als jetzt, also als Kleinunternehmer statt normal oder umgekehrt? Dann kann Vorsteuer zurückzuzahlen oder nachträglich abziehbar sein (§ 15a UStG). An-, Teil- und Restzahlungen für dieselbe Lieferung zählen zusammen. Geräte und andere Anlagegüter mit „art“: „anlage“ zählen hier nicht, die prüft das Programm selbst
-- Hast du Waren oder Leistungen deiner Firma privat verbraucht, verschenkt oder beim Aufhören behalten, oder ein Firmenfahrzeug privat gefahren? Antworte mit Nein, wenn es nur um diese Fälle geht: Geräte und Verträge, bei denen „gemischteNutzung“ eingetragen ist. Geräte und andere Anlagegüter, bei denen „abgang“ eingetragen ist. Kleine Geschenke für Kunden, Warenmuster und alles, wofür du beim Kauf keine Vorsteuer abziehen durftest
+- Hast du Waren oder Leistungen deiner Firma privat verbraucht, verschenkt oder beim Aufhören behalten, oder ein Firmenfahrzeug privat gefahren? Antworte mit Nein, wenn es nur um diese Fälle geht: Geräte und Verträge, bei denen „gemischteNutzung“ eingetragen ist. Geräte und andere Anlagegüter, bei denen „abgang“ eingetragen ist. Autos, die unter „fahrzeuge“ stehen. Kleine Geschenke für Kunden, Warenmuster und alles, wofür du beim Kauf keine Vorsteuer abziehen durftest
 - Hat sich in diesem Jahr geändert, wie du Umsatzsteuer zahlst? Das sind zwei Fälle: Du bist Kleinunternehmer geworden oder bist es nicht mehr. Oder du zahlst die Steuer jetzt erst, wenn der Kunde bezahlt hat (Ist), und vorher schon mit der Leistung (Soll), oder umgekehrt. War der Wechsel genau am 1. Januar, antworte nur mit Ja, wenn du freiwillig kein Kleinunternehmer mehr bist oder am 1. Januar noch Rechnungen oder Anzahlungen von vorher offen waren
 - Hast du einen ganzen Betrieb oder einen selbständigen Teil davon gekauft, verkauft, geschenkt bekommen oder abgegeben?
 - Stand auf einer deiner eigenen Rechnungen zu viel Umsatzsteuer, oder Umsatzsteuer, obwohl keine hingehört (§ 14c UStG)?
@@ -126,11 +129,18 @@
 
 **EÜR (Gewinn für das Finanzamt)**
 
-- Betriebliche Fahrzeuge, auch Fahrräder: Kauf, Leasing, laufende Kosten, private Nutzung (1-%-Regelung, Fahrtenbuch)
+- Autos in einer GbR, UG oder GmbH und Autos, die Angestellte nutzen
+- Lastwagen, Werkstattwagen und andere Fahrzeuge, die nach ihrer Bauart nicht für private Fahrten taugen, Motorräder, Fahrräder, E-Bikes und Anhänger
+- Elektroautos und Hybride, für die noch der Batterieabzug gilt: Kauf vor 2019, Hybride ohne genug Reichweite auch bis Ende 2022
+- Ein privates Auto in den Betrieb einlegen, Kauf im Ausland, nur teilweise Zuordnung in der Umsatzsteuer
+- Degressive Abschreibung und die Abschreibung von 75 % im ersten Jahr für Elektroautos (§ 7 Abs. 2 und 2a EStG)
+- Fahrten zu mehreren Betriebsstätten, Wege zum Betrieb ohne Auto, z. B. mit Fahrrad oder Bahn, doppelte Haushaltsführung, Wege von Menschen mit Behinderung, Fahrten für andere Einkünfte
+- Sonderzahlung beim Leasing zusammen mit Fahrtenbuch oder einem Anteil nach Kilometern, mit Vorsteuerabzug auch dann, wenn die 1-%-Regel höher ist als die echten Kosten
+- Volle Monate, in denen private Fahrten ausgeschlossen sind: Die 1-%-Regel rechnet sie trotzdem mit, der Gewinn ist dann zu hoch (BMF-Schreiben vom 18.11.2009, Rn. 15)
 - Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
 - Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
 - Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)
-- Verpflegungspauschalen, doppelte Haushaltsführung, Wege zur ersten Betriebsstätte
+- Verpflegungspauschalen
 - Verkauf von Anlagegütern gegen Raten oder im Tausch, nachträglicher Preisnachlass, Rücklage nach Schaden oder Diebstahl (R 6.6 EStR), Verkauf unter Wert an Angehörige
 - Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war
 - Berichtigung der Vorsteuer beim Verkauf oder nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung (§ 15a UStG)
@@ -236,7 +246,7 @@
 - Zum Betrieb gehören Anteile an anderen Firmen, z. B. an einer GmbH, GbR oder KG (§ 8 Nr. 5 und 8, § 9 Nr. 2 und 2a GewStG).
 - Am Betrieb ist jemand still beteiligt, oder der Betrieb zahlt eine Rente oder dauernde Last, z. B. für den Kauf des Betriebs (§ 8 Nr. 1 Buchst. b und c GewStG).
 - Ein eigenes Grundstück, ein Gebäude oder ein Teil davon gehört zum Betrieb (§ 9 Nr. 1 GewStG). Auch die EÜR dafür rechnet das Programm nicht.
-- Der Betrieb hat ein Fahrzeug oder Fahrrad geleast oder auf Dauer gemietet. Das rechnet schon die EÜR nicht. Ein kurz gemieteter Wagen, z. B. auf einer Dienstreise, zählt hier nicht: Er gehört in „mietfahrzeuge“.
+- Der Betrieb hat ein Fahrrad, einen Lastwagen oder ein anderes Fahrzeug geleast oder auf Dauer gemietet, das nicht unter „fahrzeuge“ in der Buchungsdatei steht. Ein geleastes Auto mit der Kategorie „kfzLeasing“ zählt hier nicht. Ein kurz gemieteter Wagen, z. B. auf einer Dienstreise, zählt hier nicht: Er gehört in „mietfahrzeuge“.
 - Du arbeitest als Hausgewerbetreibender zu Hause für andere Firmen (§ 11 Abs. 3 GewStG).
 - Du hast nur ein Reisegewerbe, z. B. mit Reisegewerbekarte (§ 35a GewStG).
 - Der Betrieb oder ein Teil davon kann von der Gewerbesteuer befreit sein, z. B. kleine Solaranlagen, Pflege oder Unterricht (§ 3 GewStG).
@@ -1401,7 +1411,7 @@
 
 - Andere Formulare als die Anlagen EÜR mit AVEÜR, V, N und KAP, z. B. Hauptvordruck, Vorsorgeaufwand, Kinder, Umsatzsteuer, Gewerbesteuer und Körperschaftsteuer
 - Formulare aus Jahren, deren Zeilen dieses Programm nicht am Vordruck geprüft hat. Sie brechen ab
-- Zeilen, die das Programm nicht kennt, z. B. Fahrzeuge oder Investitionsabzugsbetrag. Auch sie brechen ab
+- Zeilen, die das Programm nicht kennt, z. B. Sonderabschreibung oder Investitionsabzugsbetrag. Auch sie brechen ab
 - Anlage KAP-INV für Fonds in ausländischen Depots. Enthält die Datei des neuen Jahres solche Fonds, weist das Programm darauf hin
 - Anlage V mit Kürzung wegen verbilligter Vermietung
 - Summenprüfung bei den Anlagen N und KAP: Diese Vordrucke haben keine Summe über alle Zeilen. Übertragungsfehler fallen dort nicht auf

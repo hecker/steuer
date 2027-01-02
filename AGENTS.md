@@ -106,6 +106,7 @@ pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1   # Zusammenfass
 pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1 --csv --ohne-auszug "Beispiel"  # für die Importfunktion in „Mein ELSTER“
 pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json         # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
+pnpm steuern euer beispiel/auto-2026.json                         # Auto im Betrieb, auch --json
 pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json  # --anlage mehrmals möglich, auch --json
 pnpm steuern est beispiel/ausland-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json --anlage beispiel/ausland-vermietungen-2025.json --anlage beispiel/ausland-2025.json  # Ausland, auch --json
 pnpm steuern est beispiel/denkmal-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json  # selbst bewohntes Denkmal

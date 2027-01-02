@@ -201,6 +201,10 @@ export function euerText(e: Euer): string {
         [1, 3, 4, 5],
       ),
     ]),
+    ...e.fahrzeuge.flatMap((f) => [
+      "", `Auto „${f.text}“ (${f.zuordnung === "betrieb" ? "gehört zum Betrieb" : "privat"})`,
+      ...f.rechenweg.map((z) => `- ${z}`),
+    ]),
     ...liste("Hinweise:", e.hinweise),
     ...nichtUnterstuetzt(e.nichtUnterstuetzt),
     ...SCHLUSS,

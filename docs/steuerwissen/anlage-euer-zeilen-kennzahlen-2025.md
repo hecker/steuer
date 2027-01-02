@@ -27,6 +27,7 @@ Die Zeilennummern ändern sich von Jahr zu Jahr, die Kennzahlen meist nicht. Nim
 | 17 | 140 | Vereinnahmte Umsatzsteuer |
 | 18 | 141 | Vom Finanzamt erstattete Umsatzsteuer |
 | 19 | 102 | Veräußerung oder Entnahme von Anlagevermögen |
+| 20 | 106 | Private Kfz-Nutzung |
 | 21 | 108 | Sonstige Sach-, Nutzungs- und Leistungsentnahmen |
 | 23 | 159 | Summe Betriebseinnahmen |
 | 27 | 100 | Waren, Rohstoffe und Hilfsstoffe |
@@ -60,8 +61,12 @@ Die Zeilennummern ändern sich von Jahr zu Jahr, die Kennzahlen meist nicht. Nim
 | 63 | 175 | Bewirtung, abziehbar |
 | 66 | 163 | Tagespauschale für die Tätigkeit in der häuslichen Wohnung |
 | 67 | 168 | Sonstige beschränkt abziehbare Betriebsausgaben, nicht abziehbar (z. B. Gewerbesteuer, Geldbußen) |
+| 68 | 144 | Leasingkosten für Kraftfahrzeuge |
+| 69 | 145 | Steuern, Versicherungen und Maut für Kraftfahrzeuge |
 | 70 | 146 | Sonstige tatsächliche Fahrtkosten (z. B. Bahn, Flug, Taxi) |
 | 71 | 147 | Fahrtkosten für nicht zum Betriebsvermögen gehörende Fahrzeuge (Nutzungseinlage) |
+| 72 | 142 | Fahrtkosten für Wege zwischen Wohnung und Betrieb, wird abgezogen |
+| 73 | 176 | Mindestens abziehbare Fahrtkosten für Wege zwischen Wohnung und Betrieb (Entfernungspauschale) |
 | 75 | 199 | Summe Betriebsausgaben |
 | 92 | 290 | Korrigierter Gewinn/Verlust |
 | 95 | 293 | Steuerpflichtiger Gewinn/Verlust vor Anwendung des § 4 Abs. 4a EStG |
@@ -80,6 +85,13 @@ Die Zeilennummern ändern sich von Jahr zu Jahr, die Kennzahlen meist nicht. Nim
 | 37 | 324 | Immaterielle Wirtschaftsgüter: AfA |
 | 38 | 325 | Immaterielle Wirtschaftsgüter: Abgänge |
 | 39 | 326 | Immaterielle Wirtschaftsgüter: Buchwerte am Jahresende |
+| 40 | 400 | Kraftfahrzeuge: Anschaffungskosten (Bestand am Jahresanfang) |
+| 41 | 401 | Kraftfahrzeuge: Buchwerte am Jahresanfang |
+| 42 | 402 | Kraftfahrzeuge: Zugänge |
+| 44 | 404 | Kraftfahrzeuge: AfA |
+| 45 | 405 | Kraftfahrzeuge: Abgänge |
+| 46 | 406 | Kraftfahrzeuge: Buchwerte am Jahresende |
+| 47 | 407 | Elektro- oder Hybridfahrzeug vorhanden (1 = Ja, 2 = Nein) |
 | 48 | 410 | Büroausstattung: Anschaffungskosten (Bestand am Jahresanfang) |
 | 49 | 411 | Büroausstattung: Buchwerte am Jahresanfang |
 | 50 | 412 | Büroausstattung: Zugänge |

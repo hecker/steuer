@@ -288,6 +288,18 @@ test("EÜR: Beispiel, verschobene Zeilen und Anschluss des Anlageverzeichnisses"
   assert.equal(v.klaeren.length, 0);
 });
 
+test("EÜR mit Auto: Wege zum Betrieb stehen ohne Minus im Formular und mindern die Ausgaben", () => {
+  const w = ladeWissen("euer", 2025);
+  const alt = (ausgaben: string) => erklaerung("euer", "Hochzeitsplanung Beispiel (erfunden)", zeilen(...([
+    ["einnahmenSteuerpflichtig", "10000,00"], ["privatKfz", "1200,00"], ["summeEinnahmen", "11200,00"],
+    ["kfzSteuernVersicherung", "800,00"], ["kfzWege", "300,00"], ["entfernungspauschale", "400,00"], ["summeAusgaben", ausgaben], ["gewinn", "10300,00"],
+  ] as const).map(([s, betrag]): Alt => [w.zeile(s).zeile, w.zeile(s).kennzahl, betrag, "Anlage EÜR"])));
+  // 800 − 300 + 400 = 900 €
+  const wege = vergleiche(alt("900,00"), beispiel("auto-2026.json")).zeilen.find((z) => z.schluessel === "kfzWege");
+  assert.deepEqual([wege?.alt?.wert, wege?.neu?.wert, wege?.unterschied], [30_000, 49_005, 19_005]);
+  bricht(() => vergleiche(alt("1500,00"), beispiel("auto-2026.json")), /Summe der Betriebsausgaben: 900,00 € gegen 1\.500,00 €/);
+});
+
 test("EÜR: was nicht aufgeht, bricht ab", () => {
   const d = alsFelder(beispiel("vorjahr-euer-2025.json"));
   const mit = (aendere: (z: Felder[]) => Felder[]): string => JSON.stringify({ ...d, zeilen: aendere(structuredClone(d["zeilen"]) as Felder[]) });

@@ -31,7 +31,7 @@ export function frageNachSonderfaellen(b: Anlage): string[] {
   const fragen: string[] = [];
   const jahre = b.nutzungsdauerJahre ?? 0;
   const v = b.abgang?.art === "verkauf" ? b.abgang : null;
-  if (b.gruppe !== "immateriell") {
+  if (b.gruppe !== "immateriell" && b.gruppe !== "kfz") {
     const gebaeude = GEBAEUDE.test(b.text) && !KEIN_GEBAEUDE.test(b.text);
     const fahrzeug = FAHRZEUG.test(b.text) && !KEIN_FAHRZEUG.test(b.text);
     const teuer = b.gruppe === "andere" && !gebaeude && !fahrzeug;
@@ -39,7 +39,7 @@ export function frageNachSonderfaellen(b: Anlage): string[] {
       fragen.push(`„${b.id}“: Ist „${b.text}“ ein Gebäude, ein Teil davon oder ein Grundstück? Dann stimmt das Ergebnis nicht. Dafür gelten andere Abschreibungen, andere Zeilen und bei der Umsatzsteuer zehn statt fünf Jahre (§ 15a Abs. 1 UStG). Das wird nicht unterstützt. Bei Maschinen und Geräten ist nichts zu tun.`);
     }
     if (fahrzeug || (teuer && jahre === FAHRZEUG_JAHRE && b.netto >= FAHRZEUG_NETTO)) {
-      fragen.push(`„${b.id}“: Ist „${b.text}“ ein Fahrzeug, auch Fahrrad oder Anhänger? Dann stimmt das Ergebnis nicht. Fahrzeuge haben eigene Zeilen, und die private Nutzung fehlt hier. Das wird nicht unterstützt. Bei anderen Gütern ist nichts zu tun.`);
+      fragen.push(`„${b.id}“: Ist „${b.text}“ ein Fahrzeug, auch Fahrrad oder Anhänger? Dann stimmt das Ergebnis nicht. Fahrzeuge haben eigene Zeilen, und die private Nutzung fehlt hier. Ein Auto gehört mit „gruppe“: „kfz“ in die Datei, dazu der Abschnitt „fahrzeuge“. Fahrräder, Anhänger und andere Fahrzeuge werden nicht unterstützt. Bei anderen Gütern ist nichts zu tun.`);
     }
   }
   if (RATEN.test(b.text) || (v && (verkaufspreis(v) >= RATEN_PREIS || (v.zahlungsdatum !== null && (tageZwischen(v.datum, v.zahlungsdatum) > RATEN_TAGE || jahrVon(v.zahlungsdatum) !== jahrVon(v.datum)))))) {

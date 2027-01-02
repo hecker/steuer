@@ -152,9 +152,9 @@ export function berechneGewerbesteuererklaerung(buchhaltung: Buchhaltung, a: Gew
   const hinzurechnungCent = hinzurechnungFinanzierung(finanzierungCent, jahr);
   const freibetragFinanzierung = allgemein.wert("finanzierungFreibetrag");
   // Elektrische Fahrzeuge zählen nur halb (§ 8 Nr. 1 Buchst. d Satz 2 GewStG). Der volle Anteil ist die Obergrenze.
-  const { mietfahrzeuge } = a.finanzierung;
+  const mietfahrzeuge = a.finanzierung.mietfahrzeuge + stand(euer, "kfzLeasing");
   const mitFahrzeugen = finanzierungCent + vomHundert(mietfahrzeuge, w.wert("mieteBeweglichAnteil"));
-  if (mietfahrzeuge > 0 && mitFahrzeugen > freibetragFinanzierung) fehler.push(`„mietfahrzeuge“: Mit der Miete für Fahrzeuge (${alsText(mietfahrzeuge)}) können Zinsen, Mieten und Lizenzen über ${alsText(freibetragFinanzierung)} liegen. Dann kommt es auf jedes Fahrzeug an, denn elektrische zählen nur halb (§ 8 Nr. 1 Buchst. d GewStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+  if (mietfahrzeuge > 0 && mitFahrzeugen > freibetragFinanzierung) fehler.push(`„mietfahrzeuge“: Mit Miete und Leasing für Fahrzeuge (${alsText(mietfahrzeuge)}) können Zinsen, Mieten und Lizenzen über ${alsText(freibetragFinanzierung)} liegen. Dann kommt es auf jedes Fahrzeug an, denn elektrische zählen nur halb (§ 8 Nr. 1 Buchst. d GewStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
 
   const spendenCent = summe(a.spenden.map((s) => auf(s.betrag)));
   const spendenHoechstens = vomHundert(Math.max(gewinn, 0), w.wert("spendenHoechstens"));
@@ -202,7 +202,7 @@ export function berechneGewerbesteuererklaerung(buchhaltung: Buchhaltung, a: Gew
       ...posten.map((p) => eintrag(`${p.text}, voller Betrag`, p.betragCent)),
       ...a.spenden.map((s) => eintrag(`Spende an ${s.an}`, auf(s.betrag))),
     ],
-    hinweise: hinweise({ euer, a, gbr, verguetet, messbetrag: steuer.messbetrag, steuer: steuer.gewerbesteuer, mitFahrzeugen, freibetragFinanzierung, stufe: allgemein.wert("ertragAbrundung"), messbetragJeStufe: vomHundert(allgemein.wert("ertragAbrundung"), allgemein.wert("messzahl")), hinzurechnungCent, vorVerlust, abzug: verlust.abzug, rest: verlust.rest, pflicht: gruende.length > 0, buchhaltung }),
+    hinweise: hinweise({ euer, a, gbr, verguetet, messbetrag: steuer.messbetrag, steuer: steuer.gewerbesteuer, mitFahrzeugen, mietfahrzeuge, freibetragFinanzierung, stufe: allgemein.wert("ertragAbrundung"), messbetragJeStufe: vomHundert(allgemein.wert("ertragAbrundung"), allgemein.wert("messzahl")), hinzurechnungCent, vorVerlust, abzug: verlust.abzug, rest: verlust.rest, pflicht: gruende.length > 0, buchhaltung }),
     offen: gbr?.nichtZugeordnet ?? [],
     quellen,
     nichtUnterstuetzt: GEWST_NICHT_UNTERSTUETZT,
@@ -219,6 +219,8 @@ interface Lage {
   steuer: Cent;
   /** Finanzierungskosten, Mietfahrzeuge mit dem höchsten Anteil */
   mitFahrzeugen: Cent;
+  /** kurz gemietete und geleaste Fahrzeuge zusammen */
+  mietfahrzeuge: Cent;
   freibetragFinanzierung: Cent;
   /** Auf ein Vielfaches davon wird der Gewerbeertrag abgerundet */
   stufe: Cent;
@@ -241,7 +243,7 @@ function hinweise(x: Lage): string[] {
     ...(a.finanzierung.begruendung && weichtAb(a.finanzierung, euer) ? [`Bei den Finanzierungskosten weichst du von der Buchungsdatei ab. Dein Grund: ${a.finanzierung.begruendung}`] : []),
     // Obergrenze mit vollen Beträgen. Liegt auch sie im Freibetrag, kann nichts fehlen.
     ...(x.mitFahrzeugen + versteckt > x.freibetragFinanzierung && versteckt > 0 ? [`In anderen Kosten (${alsText(versteckt)}, z. B. Software, Werbung, Reisen, Fremdleistungen) können Mieten oder Lizenzen stecken. Zusammen mit den Finanzierungskosten können sie über ${alsText(x.freibetragFinanzierung)} liegen und die Steuer erhöhen. Prüf das und trag sie ein.`] : []),
-    ...(a.finanzierung.mietfahrzeuge > 0 ? [`Die Miete für Fahrzeuge (${alsText(a.finanzierung.mietfahrzeuge)}) ändert die Steuer nicht: Auch mit ihr bleiben Zinsen, Mieten und Lizenzen im Freibetrag von ${alsText(x.freibetragFinanzierung)}. Sie steht deshalb nicht in den Tabellen. Fragt „Mein ELSTER“ danach, trag sie dort selbst ein.`] : []),
+    ...(x.mietfahrzeuge > 0 ? [`Miete und Leasing für Fahrzeuge (${alsText(x.mietfahrzeuge)}) ändert die Steuer nicht: Auch damit bleiben Zinsen, Mieten und Lizenzen im Freibetrag von ${alsText(x.freibetragFinanzierung)}. Der Betrag steht deshalb nicht in den Tabellen. Fragt „Mein ELSTER“ danach, trag ihn dort selbst ein.`] : []),
     // Auch knapp unter dem Freibetrag: Das Abrunden der vier Beträge nimmt zusammen weniger als 2 € weg.
     ...(x.mitFahrzeugen + 2_00 > x.freibetragFinanzierung ? [`Offen: Wie das Finanzamt bei der Hinzurechnung die Zwischenschritte rundet, ist nicht belegt. Das Programm rundet jeden Betrag auf volle Euro ab und rechnet dann mit Cent. Liegt der Gewerbeertrag dicht an vollen ${alsText(x.stufe)}, kann der Messbetrag um rund ${alsText(x.messbetragJeStufe)} abweichen, die Steuer um rund ${alsText(vomHundert(x.messbetragJeStufe, a.hebesatz))}.`] : []),
     ...(x.hinzurechnungCent > 0 ? ["Welche Mieten genau zählen, hängt vom Vertrag ab, z. B. bei Wartungskosten und Messeständen. Auch kurze Mieten zählen (H 8.1 (4) GewStH). Lass die Beträge bei dieser Höhe von einer Steuerberatung prüfen."] : []),

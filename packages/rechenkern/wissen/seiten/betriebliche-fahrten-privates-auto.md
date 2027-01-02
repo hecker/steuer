@@ -12,7 +12,9 @@ Für betriebliche Fahrten mit deinem privaten Auto kannst du {{jahr}} pauschal {
 
 ## Wann gilt das nicht?
 
-- Das Auto gehört zum Betriebsvermögen.
-- Es geht um den Weg zwischen Wohnung und Betrieb. Dafür gilt die Entfernungspauschale.
+- Das Auto gehört zum Betrieb. Das ist Pflicht, wenn du mehr als die Hälfte für den Betrieb fährst. Dann zählen die echten Kosten, siehe unten.
+- Es geht um den Weg zwischen Wohnung und Betrieb. Dafür gilt die Entfernungspauschale: {{zeile:entfernungspauschale}}.
 
-Beides unterstützt der Rechenkern dieses Projekts nicht.
+## Siehe auch
+
+- [Auto im Betrieb](auto-im-betrieb-privat-fahren-{{jahr}}.md)
