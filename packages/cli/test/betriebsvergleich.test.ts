@@ -16,7 +16,8 @@ test("Betriebsvergleich: Ausgabe mit den Kosten des Wechsels", async () => {
   assert.match(text.split("\n")[3]!, /^B\. Brauchst du am Ende alles privat, liegt „Selbstständig bleiben“ vorn/);
   assert.match(text, /\nGmbH unter der Holding: Die Kosten des Wechsels sind in A ab Ende 2029 wieder drin, in B in den gerechneten Jahren nicht\./);
   assert.match(text, /\nWechsel, einmal +0,00 € +-3\.320,00 € +-3\.320,00 €/);
-  assert.match(text, /\nGewerbesteuer +1\.234,10 €\nEinkommensteuer mit Soli +728,00 €\nZusammen sofort nötig +6\.962,10 €\nDavon nur früher, kommt als Selbstständiger später auch +3\.642,10 €\nZählt im Vergleich +3\.320,00 €/);
+  // Die Posten gehen auf: 5.000,00 + 3.642,10 − 1.680,00 = 6.962,10
+  assert.match(text, /\nKosten, die du trägst +5\.000,00 €\nSteuer auf offene Rechnungen, Lager und offene Schulden +3\.642,10 €\nÜbrige Steuer, Minus heißt gespart +-1\.680,00 €\nZusammen sofort nötig +6\.962,10 €\nZählt im Vergleich, ohne die Steuer auf offene Rechnungen, Lager und offene Schulden +3\.320,00 €\nIn der Steuer zusammen enthalten: Gewerbesteuer: 1\.234,10 €\. Einkommensteuer mit Soli: 728,00 €\./);
   assert.match(text, /„Privat übrig“ ist noch nicht alles für dich/);
   assert.match(text, /\n2027 +13\.702,20 € +17\.856,00 € +12\.655,78 €/);
   assert.match(text, /A\. Teil des Gewinns nach Steuern, der in der Firma bleibt\. Bei dir: 60 %/);
