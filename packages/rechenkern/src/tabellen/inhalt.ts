@@ -18,6 +18,7 @@ const oder = (cent: Cent | null, text: string | null = null): Zelle => (cent ===
 const ohneNull = (cent: Cent): Zelle => (cent === 0 ? null : euro(cent));
 const am = (tag: Tag): Zelle => ({ tag });
 const zahl = (n: number): Zelle => ({ zahl: n });
+const ganzeEuro = (n: number): Zelle => ({ ganzeEuro: n });
 const wennDa = (t: Tabelle): Tabelle[] => (t.zeilen.length > 0 ? [t] : []);
 
 const quelle = (h: Herkunft): string => (h.art === "programm" ? "berechnet" : h.art === "vorgang" ? `Vorgang ${h.id}` : h.id);
@@ -102,7 +103,7 @@ export function euerMappe(e: Euer, u: Umstaende): Mappe {
 }
 
 /** Wie im Formular: volle Euro ohne Nachkommastellen */
-const eintragen = (p: Voranmeldung["positionen"][number]): Zelle => (p.eingabe.includes(",") ? euro(p.betragCent) : zahl(p.betragCent / 100));
+const eintragen = (p: Voranmeldung["positionen"][number]): Zelle => (p.eingabe.includes(",") ? euro(p.betragCent) : ganzeEuro(p.betragCent / 100));
 
 export function voranmeldungMappe(v: Voranmeldung, u: Umstaende): Mappe {
   const titel = `Umsatzsteuer-Voranmeldung ${v.zeitraum.bezeichnung}: ${v.firma}`;
@@ -252,7 +253,7 @@ export function anlageVMappe(a: AnlageV | AnlagenV, u: Umstaende): Mappe {
           ...o.positionen.map((p) => ({ ...p, genau: euro(p.betragCent), ohneZeile: frei(o) || unter(o) !== null })),
           ...o.anteile.map((t) => ({ ...t, text: `Anteil ${t.name} (${t.anteil})`, genau: null, ohneZeile: frei(o) })),
           ...[unter(o)].flatMap((x) => (x && o.anteile.length === 0 ? [{ ...x, kennzahl: x.kennzahlA, text: `Für die ${x.formular}`, genau: euro(o.ueberschussCent), ohneZeile: false }] : [])),
-        ].map((p) => [p.zeile === null ? (p.ohneZeile ? null : "offen") : zahl(p.zeile), p.kennzahl, p.text, p.genau, p.eintragenEuro === null ? null : zahl(p.eintragenEuro)])),
+        ].map((p) => [p.zeile === null ? (p.ohneZeile ? null : "offen") : zahl(p.zeile), p.kennzahl, p.text, p.genau, p.eintragenEuro === null ? null : ganzeEuro(p.eintragenEuro)])),
       },
       ...wennDa({
         name: "Ferienwohnung", titel: `${titel}: dazu zur Ferienwohnung eintragen`, kopf: ["Nr", "Objekt", "Formular", "Zeile", "Kennzahl", "Bezeichnung", "Eintrag"],

@@ -14,6 +14,7 @@ function feld(z: Zelle): string {
   if (z === null) return "";
   if (typeof z === "string") return `"${ohneFormel(zellentext(z)).replaceAll('"', '""')}"`;
   if ("cent" in z) return alsEingabe(z.cent);
+  if ("ganzeEuro" in z) return String(z.ganzeEuro);
   return "tag" in z ? tagAlsText(z.tag) : String(z.zahl).replace(".", ",");
 }
 

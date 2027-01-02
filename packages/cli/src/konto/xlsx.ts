@@ -144,12 +144,21 @@ function leseBlatt(blatt: Element, ab: number, gemeinsam: readonly Element[], fo
     if (text === undefined) bekannt.set(nummer, text = textAus(gemeinsam[nummer]));
     return text;
   };
+  /** Eine Matrixformel steht nur in der Zelle links oben. Je Spalte die letzte Zeile, in die eine rechnet. */
+  const formelBis: number[] = [];
+  const merkeMatrix = (c: Element): void => {
+    const ref = finde(c, "f")?.attribute["ref"]?.split(":").map(ort);
+    const [von, bis] = [ref?.[0], ref?.[1]];
+    if (!von || !bis || !["array", "dataTable"].includes(finde(c, "f")?.attribute["t"] ?? "")) return;
+    for (let i = von.spalte; i <= Math.min(bis.spalte, HOECHSTENS_SPALTEN); i++) formelBis[i] = Math.max(formelBis[i] ?? 0, bis.zeile);
+  };
   let zeichen = 0;
   let letzte = 0;
   for (const r of kinder(finde(blatt, "sheetData"), "row")) {
     const nummer = r.attribute["r"] === undefined ? letzte + 1 : Number(r.attribute["r"]);
     if (!Number.isSafeInteger(nummer) || nummer <= letzte) throw melde("Die Zeilen der Excel-Datei sind durcheinander.");
     letzte = nummer;
+    kinder(r, "c").forEach(merkeMatrix);
     if (nummer < ab) continue;
     const zellen = new Map<number, Zellwert>();
     let naechste = 0;
@@ -157,8 +166,9 @@ function leseBlatt(blatt: Element, ab: number, gemeinsam: readonly Element[], fo
       const wo = c.attribute["r"] === undefined ? { spalte: naechste, zeile: nummer } : ort(c.attribute["r"]);
       if (!wo || wo.zeile !== nummer || wo.spalte < naechste) throw melde(`Zeile ${nummer}: Die Zellen sind durcheinander.`);
       naechste = wo.spalte + 1;
-      const wert = leseZelle(c, texte, format, ab1904);
-      if (wert.art === "leer") continue;
+      const fest = leseZelle(c, texte, format, ab1904);
+      if (fest.art === "leer") continue;
+      const wert: Zellwert = nummer <= (formelBis[wo.spalte] ?? 0) ? { art: "fehler", text: "eine Formel" } : fest;
       if (wert.art === "text") {
         zeichen += wert.text.length;
         if (wert.text.length > HOECHSTENS_ZELLE) throw melde(`Zeile ${nummer}: In einer Zelle steht mehr Text, als Excel erlaubt. Bitte die Datei der Bank unverändert nehmen.`);
