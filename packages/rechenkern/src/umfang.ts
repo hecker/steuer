@@ -345,8 +345,8 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     id: "anlage-kap",
-    titel: "Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot",
-    fuerWen: "Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland",
+    titel: "Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer, 25 % Steuer und Kirchensteuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot",
+    fuerWen: "Privatpersonen mit und ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland",
     jahre: unterstuetzteJahre("anlage-kap"),
     nichtUnterstuetzt: ANLAGE_KAP_NICHT_UNTERSTUETZT,
     ausschluesse: [...Object.values(ANLAGE_KAP_AUSSCHLUESSE), ...Object.values(ANLAGE_KAP_INV_AUSSCHLUESSE).map((t) => `Fonds im ausländischen Depot: ${t}`)],

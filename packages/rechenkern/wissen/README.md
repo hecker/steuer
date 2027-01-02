@@ -32,7 +32,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - EÜR: Ob bei einem privaten Gerät mit weniger als 10 % betrieblicher Nutzung doch etwas abziehbar ist. R 4.7 EStR nennt keine Grenze, das BMF-Schreiben zu gemischten Kosten schon. Das Programm zieht nichts ab.
 - Einkommensteuer: Die Zeilen in Anlage S und Anlage G für 2025 stammen aus den amtlichen Vordrucken, gelesen in der Sammlung eines Verlags. Für 2026 sind die Zeilen aller Anlagen offen, weil sie sich verschoben haben.
 - Einkommensteuer: Wie das Finanzamt jeden Abzug auf volle Euro rundet. Das Programm rundet jeden Betrag zu Gunsten des Menschen, wie es die Anleitung zum Vordruck erlaubt, und weist auf Abweichungen hin.
-- Einkommensteuer: Kirchensteuer wird nicht festgesetzt. Satz, Kappung und Sonderfälle stehen in Gesetzen der Länder und Beschlüssen der Kirchen.
+- Einkommensteuer: Kirchensteuer wird nur auf Kapitalerträge gerechnet. Für das übrige Einkommen stehen Kappung und Sonderfälle in Gesetzen der Länder und Beschlüssen der Kirchen.
+- Kirchensteuer auf Kapitalerträge: Rundung der nachträglich festgesetzten Kirchensteuer. Aufteilung bei Paaren mit einem Kirchenmitglied außer in Nordrhein-Westfalen, Sachsen, Hessen und Bayern. Besonderes Kirchgeld in den Ländern, deren Tabelle nicht gelesen ist. Ob das Finanzamt die einbehaltene Kirchensteuer bei der Günstigerprüfung von selbst als Sonderausgabe abzieht.
 - Bescheid: Welche Regel gilt, wenn ein elektronischer Bescheid Ende 2025 datiert und Anfang 2026 bereitgestellt ist. Das Programm bricht ab.
 - Bescheid: Ob ein Feiertag, der nur in einzelnen Ländern gilt, am Ort des Finanzamts oder des Empfängers zählt. Das Programm verschiebt nichts und nennt den früheren, sicheren Tag.
 - E-Rechnung: Mit welchem Schlüssel eine berichtigte Rechnung zu kennzeichnen ist, ist technisch nicht abschließend festgelegt (BMF-Schreiben vom 15.10.2026, Rn. 20 und 21). Das Programm fragt nach und schlägt keine Buchung vor.
@@ -105,7 +106,6 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anlage KAP: Alle Zeilen für 2026, und die Zeilen für 2025 nur aus einem Nachdruck. Auch hier ist offen, wie auf ganze Euro zu runden ist.
 - Anlage KAP: Ob Gewinne mit Aktien deutscher Firmen im ausländischen Depot in Zeile 18 oder 19 gehören.
 - Anlage KAP: Wie das Finanzamt die Steuer von 25 % auf Cent oder Euro rundet. Das Programm rundet kaufmännisch auf Cent.
-- Anlage KAP: Kirchensteuer auf Kapitalerträge ist nicht recherchiert, das Programm bricht ab.
 - Anlage KAP-INV: Alle Zeilen für 2026, den Vordruck haben wir am 02.01.2027 nicht gefunden. Die Zeilen für 2025 stammen aus einem Nachdruck. Wie auf ganze Euro zu runden ist, steht nicht darin. Das Programm zeigt Cent.
 - Anlage KAP-INV: Ob ausländische Steuer auf Fonds auch 2026 in die Anlage KAP gehört. Für 2025 steht es im Vordruck der Anlage KAP über den Zeilen 37 bis 41.
 - Anlage KAP-INV: Wie viele Nachkommastellen die Zeilen 34 und 38 bis 43 haben und wie Zeile 42 zu runden ist. Das BMF-Schreiben nennt für den Basisertrag mindestens vier Stellen (Rz. 18.4). Das Programm zeigt vier, kaufmännisch gerundet, und rechnet ohne Zwischenrunden. Nach einem Bericht im ELSTER-Forum (nicht amtlich, nicht geprüft) erwartet „Mein ELSTER“ Zeile 42 aufgerundet.

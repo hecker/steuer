@@ -18,10 +18,12 @@ export function einkommensteuerText(e: Einkommensteuer): string {
   });
   const kapitalCent = e.summeEinkuenfteCent - einkuenfte.reduce((s, [, c]) => s + c, 0);
   const r = e.angerechnet;
+  const k = e.kirchensteuerKapital;
   return [
     `Einkommensteuer ${e.jahr}: ${e.name}`,
     "",
     `${was}: ${alsText(betrag)}`,
+    ...(k && k.restCent !== null ? ["Darin steckt die Kirchensteuer auf Kapitalerträge. Die übrige Kirchensteuer fehlt."] : []),
     `Abgabe bis ${tagAlsText(e.abgabefrist)}, ohne Steuerberatung. Was zu zahlen ist und bis wann, steht im Bescheid.`,
     ...(e.freiwilligBis ? [`Ist die Erklärung freiwillig, hast du bis ${tagAlsText(e.freiwilligBis)} Zeit.`] : []),
     ...e.warnungen.flatMap((w) => ["", `ACHTUNG: ${w}`]),
@@ -56,6 +58,11 @@ export function einkommensteuerText(e: Einkommensteuer): string {
       ["Vorauszahlungen", 0 - r.soliVorauszahlungenCent],
       abschlusszeile(e.abschluss.solidaritaetszuschlagCent),
     ]),
+    ...(k && k.betragCent !== null && k.restCent !== null ? rechnung("Kirchensteuer auf Kapitalerträge", [], [
+      [tarif ? `Kommt durch die Kapitalerträge dazu, ${k.satz} %` : `Festzusetzen, ${k.satz} % der festen Steuer`, k.betragCent],
+      ["Von der Bank einbehalten", 0 - k.einbehaltenCent],
+      abschlusszeile(k.restCent),
+    ]) : []),
     "", "Was in „Mein ELSTER“ einzutragen ist, in vollen Euro. Dazu kommen die Anlagen mit eigenem Befehl, z. B. EÜR, N, V und KAP",
     ...tabelle(["Formular", "Zeile", "Kz", "Bezeichnung", "Eintrag"], e.eintragungen.map((x) => [x.formular, x.zeile === null ? "offen" : String(x.zeile), x.kennzahl ?? "offen", x.text, x.eingabe]), [1, 2, 4]),
     ...(offen ? ["„offen“ heißt: Die Zeile ist nicht am amtlichen Vordruck geprüft. Such das Feld nach der Bezeichnung."] : []),

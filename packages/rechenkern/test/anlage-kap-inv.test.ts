@@ -24,7 +24,7 @@ const fonds = (rest: Felder = {}): Felder => ({
   vorjahr: preise("100,00", "100,00"), fruehereVorabpauschalen: [], ...rest,
 });
 const datei = (liste: Felder[], rest: Felder = {}, jahr = 2025): string => JSON.stringify({
-  format: "steuern-anlage-kap/1", jahr, name: "Test (erfunden)", veranlagung: "einzeln", ausschluss: AUSSCHLUSS, fondsAusschluss: nein(ANLAGE_KAP_INV_AUSSCHLUESSE),
+  format: "steuern-anlage-kap/1", jahr, name: "Test (erfunden)", veranlagung: "einzeln", kirchensteuer: null, ausschluss: AUSSCHLUSS, fondsAusschluss: nein(ANLAGE_KAP_INV_AUSSCHLUESSE),
   sparerPauschbetragAnderswo: "0,00", verlustvortrag: { aktien: "0,00", sonstige: "0,00" }, steuerbescheinigungen: [],
   auslandsdepots: [{ name: "Depot", wertpapiere: [], ertraege: [], fonds: liste }], ...rest,
 });
@@ -207,6 +207,25 @@ test("Amtliche Beispiele Rn. 148: ausländische Steuer höchstens 25 % nach der 
   assert.deepEqual([aktien.fonds!.steuerpflichtigCent, aktien.auslaendischeSteuerCent], [700000, 150000]);
 });
 
+test("Kirchensteuer auf Fonds: nach Teilfreistellung, Vorabpauschale und ausländischer Steuer", () => {
+  const werte = (a: AnlageKap) => [a.steuerCent, a.solidaritaetszuschlagCent, a.kirchensteuer?.kirchensteuerCent, a.nachzahlungCent];
+  const KIRCHE = (land: string): Felder => ({ kirchensteuer: { land, ganzesJahr: true } });
+  const beispiel = (land: string) => werte(berechneAnlageKap(leseAnlageKap(JSON.stringify({ ...JSON.parse(lies("anlage-kap-inv-2025.json")), ...KIRCHE(land) }))));
+  // Beispiel mit 2.966,33 zu versteuern und 30 ausländischer Steuer: 2.846,33 / 4,08 = 697,63; Soli 38,36(9); 8 % = 55,81
+  assert.deepEqual(beispiel("BY"), [69763, 3836, 5581, 79180]);
+  // 2.846,33 / 4,09 = 695,92; Soli 38,27(5); 9 % = 62,63
+  assert.deepEqual(beispiel("NW"), [69592, 3827, 6263, 79682]);
+  // Nur Vorabpauschale: 1.000 × 1,603 = 1.603, minus 1.000 = 603. 603 / 4,09 = 147,43; Soli 8,10(8); 9 % = 13,27
+  const vorjahr = preise("100,00", "200,00");
+  const kaeufe = [handel("2024-01-10", "1000", "100000,00")];
+  assert.deepEqual(werte(rechne([fonds({ vorjahr, kaeufe })], KIRCHE("NW"))), [14743, 810, 1327, 16880]);
+  // Aktienfonds: 70 % von 10.000 - 1.000 = 6.000. Mit 1.000 ausländischer Steuer: 2.000 / 4,09 = 489,00; Soli 26,89(5); 9 % = 44,01
+  const aktien = (erstattungsanspruch: string) => werte(rechne([fonds({ fondsart: "aktienfonds", ausschuettungen: [ausschuettung("10000,00", { quellensteuer: "1500,00", erstattungsanspruch })] })], KIRCHE("NW")));
+  assert.deepEqual(aktien("500,00"), [48900, 2689, 4401, 55990]);
+  // Grenze: 4 × 1.500 = 6.000, es bleibt nichts
+  assert.deepEqual(aktien("0,00"), [0, 0, 0, 0]);
+});
+
 test("Abbruch statt falscher Zahl", () => {
   for (const feld of Object.keys(ANLAGE_KAP_INV_AUSSCHLUESSE)) bricht(() => rechne([fonds()], { fondsAusschluss: { ...nein(ANLAGE_KAP_INV_AUSSCHLUESSE), [feld]: true } }), new RegExp(feld));
   bricht(() => rechne([fonds()], { fondsAusschluss: undefined }), /„fondsAusschluss“ fehlt/);
@@ -260,6 +279,10 @@ test("Einkommensteuer: Fonds zählen mit und machen die Erklärung zur Pflicht",
   // Nur Verlust: kein Pflichtgrund aus Fonds
   const verlust = { ...JSON.parse(datei([fonds({ verkaeufe: [handel("2025-07-01", "100", "8000,00")] })])), name: "Robin Beispiel (erfunden)" };
   assert.deepEqual(est(false, JSON.stringify(verlust), true).pflichtgruende, []);
+  // Mit Kirchensteuer: 2.846,33 / 4,09 = 695,92, in vollen Euro 695. 9 % = 62,55
+  const kirche = est(true, JSON.stringify({ ...JSON.parse(beispiel), kirchensteuer: { land: "NW", ganzesJahr: true } }), true);
+  assert.deepEqual([kirche.kapital?.besteuerung, kirche.kapital?.steuerCent, kirche.kirchensteuerKapital?.betragCent], ["abgeltung", 69500, 6255]);
+  // Die Dateien widersprechen sich
   bricht(() => est(true, beispiel), /anderer Steuersatz/);
 });
 

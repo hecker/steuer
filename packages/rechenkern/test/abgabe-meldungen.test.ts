@@ -55,7 +55,7 @@ const FAELLE: Fall[] = [
 const KEINE_MELDUNG = [
   "nichtUnterstuetzt", "nachrichtlich", "anlageverzeichnis", "aveuer", "gwgVerzeichnis", "rechenweg", "buchungen", "gruende", "anhang", "schritte", "vorschriften", "passend", "kennzahlen", "hebtSichAuf", "erklaerung", "abweichend", "anteile", "abgaenge", "gemischteGeraete", "beteiligungen",
   "kinder", "pflichtgruende", "eintragungen", "zellen", "auslandsrechnungen", "voranmeldungen", "ausstehendeEinlagen", "verteilung", "typischeFehler", "stichtage", "weg", "antragsteller", "immobilien", "termine", "folgen",
-  "verkaeufe", "fehlendeVorabjahre", "ausschuettungen", "ausland", "anrechnungen", "anrechnung", "annahmen", "rechnungen", "zukaeufe", "bewegungen", "abgegrenzt", "darlehen", "quellen", "arten", "einzeln", "anlagen",
+  "verkaeufe", "fehlendeVorabjahre", "ausschuettungen", "ausland", "anrechnungen", "anrechnung", "annahmen", "rechnungen", "zukaeufe", "bewegungen", "abgegrenzt", "darlehen", "quellen", "arten", "einzeln", "anlagen", "auswahl",
   // Teile davon stehen schon unter „offen“ und „hinweise“.
   "nichtZugeordnet", "gewinnhinweise",
 ];
