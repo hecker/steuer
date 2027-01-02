@@ -23,8 +23,8 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `name` | Name für die Überschrift |
 | `veranlagung` | `einzeln` oder `zusammen`. Bei `zusammen` gilt der Pauschbetrag von 2.000 € statt 1.000 €. Das geht nur, wenn eine Person allein alle Kapitalerträge hat |
 | `kirchensteuer` | `null`, wenn die Person in keiner Kirche ist, die Kirchensteuer erhebt. Sonst `{ "land": "NW", "ganzesJahr": true }`, siehe unten |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Ausnahme: `fondsImAuslandsdepot` sagt nur, dass es `fonds` gibt. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/anlage-kap/format.ts) |
-| `fondsAusschluss` | nur wenn `fondsImAuslandsdepot` unter `ausschluss` `true` ist: weitere Fragen zu Fonds, die Bedeutung steht in [`fonds-format.ts`](../packages/rechenkern/src/anlage-kap/fonds-format.ts). Auch hier bricht ein `true` ab |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Ausnahme: `fondsImAuslandsdepot` sagt nur, dass es `fonds` gibt. Die Fragen stehen [unten](#ausschlussfragen) |
+| `fondsAusschluss` | nur wenn `fondsImAuslandsdepot` unter `ausschluss` `true` ist: weitere Fragen zu Fonds, sie stehen [unten](#ausschlussfragen). Auch hier bricht ein `true` ab |
 | `sparerPauschbetragAnderswo` | Teil des Pauschbetrags, den Banken verbraucht haben, deren Bescheinigung **nicht** in dieser Datei steht |
 | `verlustvortrag` | `aktien` und `sonstige`: Verluste aus Vorjahren laut Bescheid des Finanzamts, ohne Minus. Den Verlusttopf deiner Bank nicht eintragen |
 | `kursquelle` | woher die Wechselkurse stammen. Nur bei fremder Währung Pflicht |
@@ -143,3 +143,35 @@ Hat die Bank Kapitalertragsteuer, aber keine Kirchensteuer einbehalten, musst du
 ## Ergebnis
 
 `nachzahlungCent` ist positiv bei einer Nachzahlung und negativ bei einer Erstattung. `rechnung` enthält jeden Zwischenschritt und die Verluste für kommende Jahre, `kirchensteuer` Satz, Betrag und was schon einbehalten ist, `auswahl` die Felder zum Ankreuzen, `verkaeufe` jeden Aktienverkauf mit den zugehörigen Käufen. `fonds` ist `null` oder enthält die Ausfüllhilfe für die Anlage KAP-INV und je Fonds die Nebenrechnungen. Unter `vorabpauschale.jeAnteil` und `teile` stehen die Beträge je Anteil in Euro, so wie sie in den Vordruck gehören. In die Anlage KAP-INV gehören Beträge **vor** der Teilfreistellung. Die Zeilen für 2025 stammen aus einem Nachdruck des amtlichen Vordrucks. Für 2026 haben wir ihn noch nicht gefunden, dort steht „offen“.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `andereWertpapiereImAuslandsdepot` | Anleihen, Zertifikate, Optionen, CFDs, Futures oder anderes außer Aktien und Fonds in einem ausländischen Depot, auch Hinterlegungsscheine wie ADRs. |
+| `fremdwaehrungskonto` | Geld auf einem verzinsten Fremdwährungskonto, das du umgetauscht oder ausgegeben hast. Der Kursgewinn kann steuerpflichtig sein. |
+| `kapitalmassnahmen` | Bei Aktien im ausländischen Depot gab es Aktiensplit, Abspaltung, Fusion, Umtausch, Bezugsrechte oder Dividende in Aktien. |
+| `geerbtGeschenktUebertragen` | Aktien im ausländischen Depot sind geerbt, geschenkt, vom Arbeitgeber oder aus einem anderen Depot übertragen. |
+| `beteiligung` | Du hattest in den letzten fünf Jahren mindestens 1 % an einer der Gesellschaften. |
+| `nahestehende` | Zinsen oder Gewinnanteile von Angehörigen, von der eigenen GmbH oder von jemandem, mit dem ihr verflochten seid, auch Darlehen an andere Privatpersonen. |
+| `betrieb` | Konten oder Depots gehören zu einem Betrieb oder zu einer Vermietung. |
+| `ausland` | Du hattest im Jahr deinen Wohnsitz nicht durchgehend in Deutschland oder auch einen in einem anderen Land. |
+| `partnerMitKapitalertraegen` | Ihr gebt eine gemeinsame Steuererklärung ab, und beide haben Kapitalerträge oder ein gemeinsames Konto oder Depot. |
+| `deutscheDividendeImAuslandsdepot` | Dividende einer deutschen Firma im ausländischen Depot. Für die deutsche Steuer darauf gibt es eigene Nachweise. |
+| `besondereZeilen` | Auf einer Steuerbescheinigung steht ein Betrag zu Zeile 10, 11, 14 oder 15 der Anlage KAP oder ein Hinweis auf § 36a EStG oder auf Erträge, die der tariflichen Steuer unterliegen. |
+| `steuerOhneAbkommen` | Ausländische Steuer aus einem Land ohne Doppelbesteuerungsabkommen mit Deutschland oder fiktive Quellensteuer. |
+
+Unter `fondsAusschluss`, nur bei Fonds im ausländischen Depot:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `fondsartGewechselt` | Ein Fonds hat seit deinem Kauf die Art gewechselt, z. B. vom Mischfonds zum Aktienfonds. Dann gelten die Anteile als verkauft und neu gekauft. |
+| `fondsAufgeloest` | Ein Fonds wird oder wurde aufgelöst. Ausschüttungen können dann Rückzahlung deines eigenen Geldes sein. |
+| `fondsMassnahmen` | Bei einem Fonds gab es eine Verschmelzung, einen Anteilssplit, einen Umtausch oder neue Anteile statt Geld. |
+| `fondsUebertragen` | Fondsanteile sind geerbt, geschenkt oder aus einem anderen Depot übertragen, auch aus einem deutschen. |
+| `besondererFonds` | Ein Fonds ist ein Spezialfonds, ein geschlossener Fonds oder eine Personengesellschaft (Anlage KAP-BET). |
+| `hoehereFreistellung` | Du willst für einen Fonds eine höhere Teilfreistellung einzeln nachweisen oder hast das früher getan. |
+
+<!-- fragen:ende -->

@@ -38,7 +38,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `format`, `jahr` | `"steuern-abschluss/1"`, dasselbe Jahr wie die Buchungsdatei |
 | `sitz`, `hebesatz` | Ort und Hebesatz der Gemeinde als Zahl |
 | `arbeitnehmer` | Durchschnitt im Jahr |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/gmbh/format.ts) |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen) |
 | `vorjahr` | siehe [unten](#vorjahr) |
 | `gruendung` | nur im Jahr der Gründung, statt `vorjahr`, siehe [unten](#gruendung) |
 | `geldkonten` | `name` und `jahresende` je Bankkonto, Kasse und Zahlungsdienst. Für die E-Bilanz auch `art`: `bank`, `kasse` oder `andere`, z. B. ein Zahlungsdienst ohne Banklizenz |
@@ -253,3 +253,36 @@ Nicht geprüft wird, ob die offene Umsatzsteuer zu den Voranmeldungen passt. Die
 - UG und Stammkapital: §§ [5](https://www.gesetze-im-internet.de/gmbhg/__5.html), [5a](https://www.gesetze-im-internet.de/gmbhg/__5a.html), [49](https://www.gesetze-im-internet.de/gmbhg/__49.html) GmbHG
 - Hinzurechnung: [§ 8 Nr. 1 GewStG](https://www.gesetze-im-internet.de/gewstg/__8.html)
 - Sätze und Grenzen: [`packages/rechenkern/wissen`](../packages/rechenkern/wissen/README.md)
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `zahlungsprobleme` | Die Gesellschaft kann Rechnungen nicht bezahlen, ist vielleicht überschuldet oder das ist in den nächsten 24 Monaten absehbar. Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen. |
+| `organschaft` | Organschaft oder Gewinnabführungsvertrag. |
+| `umwandlung` | Umwandlung, Verschmelzung, Spaltung oder Einbringung, auch wenn die Firma vorher ein Einzelunternehmen war und in diesem Jahr eingebracht wurde. |
+| `liquidation` | Die Gesellschaft ist aufgelöst oder wird abgewickelt. |
+| `abweichendesWirtschaftsjahr` | Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr. |
+| `gesellschafterwechsel` | In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein. |
+| `ausschuettung` | In diesem Jahr gab es eine Ausschüttung, die nicht in „ausschuettungen“ passt: am 31.12. beschlossen, aber noch nicht ausgezahlt, in einem früheren Jahr beschlossen, Gewinn des laufenden Jahres (Vorabausschüttung), Geld aus Rücklagen, Sachwerte oder nicht nach Anteilen verteilt. |
+| `kapital` | In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. |
+| `beteiligungen` | Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen. |
+| `immobilien` | Die Gesellschaft besitzt ein Grundstück oder Gebäude. |
+| `fahrzeuge` | Die Gesellschaft hat Fahrzeuge gekauft oder geleast, auch Fahrräder. |
+| `kapitalertraege` | Die Gesellschaft hat Zinsen oder andere Kapitalerträge bekommen, von denen Steuer einbehalten wurde. |
+| `ausland` | Geschäftsleitung oder Betriebsstätte im Ausland, ausländischer Gesellschafter oder Steuern, die im Ausland gezahlt wurden. |
+| `mehrereBetriebsstaetten` | Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt. |
+| `konzernabschluss` | Die Gesellschaft gehört zu einer Gruppe, die einen Konzernabschluss aufstellen muss. |
+| `unfertigeLeistungen` | Am 31.12. gab es angefangene, noch nicht fertige Aufträge, selbst hergestellte Waren oder selbst entwickelte Software, die als Vermögen gelten soll. |
+| `forderungsausfall` | Bei offenen Rechnungen ist unsicher, ob der Kunde zahlt, oder ein Kunde hat endgültig nicht gezahlt. |
+| `fremdwaehrung` | Am 31.12. gab es Guthaben, offene Rechnungen oder Darlehen in fremder Währung. |
+| `pensionen` | Zusagen für Betriebsrenten, Abfindungen oder Beteiligungsprogramme für Mitarbeitende. |
+| `foerderung` | Zuschüsse, Zulagen, Spenden, Sonderabschreibungen oder Investitionsabzugsbetrag. |
+| `besondereRueckstellungen` | Rückstellungen für drohende Verluste aus Aufträgen, für Schadenersatz oder mit mehr als zwölf Monaten Laufzeit. Steuerlich gelten dafür eigene Regeln. |
+| `weitereAbgrenzungen` | Eine Rechnung oder Zahlung betrifft einen Zeitraum über den 31.12. hinaus und steht nicht in „abgrenzungen“. |
+| `andereSteuerwerte` | Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab. |
+| `verdeckteAusschuettung` | Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung). |
+
+<!-- fragen:ende -->

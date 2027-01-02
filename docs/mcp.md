@@ -46,10 +46,12 @@ Verschiebst du einen der Ordner oder wechselst die Node-Version, wiederhole Schr
 | Werkzeug | Wofür |
 | --- | --- |
 | `dateien` | Namen der Dateien im Ordner, ohne Inhalt. Sind es nur die erfundenen Beispiele, steht das unter `hinweis` |
-| `anleitung` | Skills und Dateiformate lesen |
-| `pruefen`, `ustva`, `fristen`, `sondervorauszahlung`, `zm`, `ust-jahr`, `euer`, `gewerbesteuer`, `vorauszahlungen`, `lohn`, `lohnsteuer`, `feststellung`, `holding`, `gmbh`, `buecher`, `anteilstausch`, `firmenverkauf`, `beteiligungswechsel`, `anlage-v`, `krypto`, `depotimport`, `aktienvergleich`, `auszahlungsvergleich`, `immobilienvergleich`, `altersvorsorgedepot`, `bescheid`, `est`, `anlage-n`, `anlage-r`, `anlage-av`, `anlage-kap`, `schenkung`, `erbfall`, `auskunft`, `vorjahr`, `anmeldung`, `aufgabe`, `liquidation`, `pruefung`, `ordner`, `immobilienverkauf`, `zugewinn`, `wegzug`, `immobilienkauf`, `offenlegung`, `ausschuettung`, `darlehen`, `finanzierungsvergleich`, `verspaetet`, `uebersicht`, `rechnung`, `konto`, `eignung`, `abgabe`, `belege`, `umfang` | dasselbe wie `pnpm steuern` mit diesem Namen, mit denselben Zahlen |
+| `anleitung` | Skills, Dateiformate mit allen Ausschlussfragen und erfundene Beispiele lesen |
+| `pruefen`, `ustva`, `fristen`, `sondervorauszahlung`, `zm`, `ust-jahr`, `euer`, `gewerbesteuer`, `vorauszahlungen`, `lohn`, `lohnsteuer`, `feststellung`, `holding`, `gmbh`, `buecher`, `anteilstausch`, `firmenverkauf`, `beteiligungswechsel`, `anlage-v`, `krypto`, `depotimport`, `aktienvergleich`, `auszahlungsvergleich`, `immobilienvergleich`, `altersvorsorgedepot`, `bescheid`, `est`, `anlage-n`, `anlage-r`, `anlage-av`, `anlage-kap`, `schenkung`, `erbfall`, `auskunft`, `vorjahr`, `anmeldung`, `aufgabe`, `liquidation`, `pruefung`, `ordner`, `immobilienverkauf`, `zugewinn`, `wegzug`, `immobilienkauf`, `offenlegung`, `ausschuettung`, `darlehen`, `finanzierungsvergleich`, `verspaetet`, `uebersicht`, `rechnung`, `konto`, `eignung`, `abgabe`, `belege`, `umfang` | dasselbe wie `pnpm steuern` mit diesem Namen, mit denselben Zahlen. `umfang` nennt ohne `thema` nur die Themen |
 
 Jeder Skill aus `.agents/skills` ist auch ein Prompt. In manchen Programmen wählst du ihn aus einer Liste.
+
+Eine Antwort hat höchstens 50.000 Zeichen. Längere kommen in Teilen, der nächste mit `teil`. Der Hinweis davor sagt es.
 
 Sagt `abgabe` Nein, ist das kein Fehler: `bereit` ist dann `false`, und unter `offen` steht, was fehlt.
 

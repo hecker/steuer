@@ -27,7 +27,7 @@ Viele Lohnprogramme senden die Anmeldung selbst. Dann dient das Ergebnis nur zum
 | `lohnsteuerErsterVollerMonat` | nur, wenn `lohnSeit` in diesem Jahr liegt: Lohnsteuer des ersten vollen Kalendermonats ab diesem Tag. `null`, solange sie nicht feststeht, und in allen anderen Fällen |
 | `rhythmusLautFinanzamt` | `"monat"`, `"quartal"` oder `"jahr"`, wenn das Finanzamt etwas mitgeteilt hat, sonst `null` |
 | `anmeldungen` | je Zeitraum ein Eintrag, siehe unten |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## `anmeldungen`
 
@@ -57,3 +57,20 @@ Ob die Lohnsteuer je Person stimmt, prüft das Programm nicht. Es findet nur Bet
 ## Danach buchen
 
 Wie Lohn und Lohnsteuer in die Buchungsdatei kommen, steht unter [Löhne buchen](buchungsdatei.md#löhne-buchen). Noch keine Steuerberatung hat diesen Teil gegengelesen.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `negativeBetraege` | Ein Betrag ist negativ, z. B. weil Lohnsteuer neu berechnet oder beim Lohnsteuer-Jahresausgleich erstattet wurde. |
+| `anderesJahr` | Im Zeitraum steckt Lohnsteuer für Lohn aus einem anderen Kalenderjahr. Sie ist getrennt anzumelden (§ 41a Abs. 1 Satz 1 Nr. 1 EStG). |
+| `andereKirche` | Jemand zahlt Kirchensteuer an eine andere Gemeinschaft als die evangelische oder die römisch-katholische Kirche, z. B. alt-katholisch oder jüdisch. |
+| `kammerbeitrag` | Du behältst Beiträge zur Arbeitskammer (Saarland) oder zur Arbeitnehmerkammer (Bremen) ein. |
+| `foerderbetrag` | Du ziehst den Förderbetrag zur betrieblichen Altersversorgung ab (§ 100 EStG). |
+| `handelsschiffe` | Du betreibst Handelsschiffe und behältst Lohnsteuer der Besatzung ein (§ 41a Abs. 4 EStG). |
+| `beteiligungen` | Du gibst eine Haftungserklärung für Anteile ab, die Beschäftigte vergünstigt bekommen haben (§ 19a Abs. 4a EStG). |
+| `mehrereBetriebsstaetten` | Die Löhne werden an mehreren Orten abgerechnet. Für jede Betriebsstätte ist eine eigene Anmeldung nötig (§ 41a Abs. 1 EStG). |
+
+<!-- fragen:ende -->

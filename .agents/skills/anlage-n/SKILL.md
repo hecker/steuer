@@ -20,7 +20,7 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 
 ## 1. Passt das Werkzeug?
 
-Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/anlage-n/format.ts` unter `ANLAGE_N_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Nenn auch, was `pnpm steuern umfang` zur Anlage N unter „Nicht unterstützt“ zeigt. Bei Paaren bekommt jede Person eine eigene Datei.
+Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/anlage-n-datei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Nenn auch, was `pnpm steuern umfang --thema anlage-n` unter „Nicht unterstützt“ zeigt. Bei Paaren bekommt jede Person eine eigene Datei.
 
 ## 2. Unterlagen und Fragen
 
@@ -28,7 +28,7 @@ Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen
 - **Pension oder Betriebsrente:** Steht bei Nr. 8 etwas, übernimm Nr. 8, 29, 30 und, wenn ausgefüllt, 31 in `versorgung`. Gibt es keinen Job daneben, frag nicht nach Arbeitsweg, Homeoffice und Arbeitsmitteln, sondern nur nach Kosten zur Pension und Gewerkschaft.
 - **Arbeitsweg:** An wie vielen Tagen warst du wirklich dort? Einfache Entfernung? Womit? Rechne Urlaub oder Krankheit nicht selbst heraus, lass dir die Tage nennen.
 - **Homeoffice:** An wie vielen Tagen überwiegend zu Hause und nicht im Betrieb? Gibt es im Betrieb einen Platz für dich? Nur wenn dauerhaft keiner da ist, gilt das zweite Feld.
-- **Arbeitsmittel:** selbst bezahlt, wann, Preis mit und ohne Umsatzsteuer, wie viel Prozent beruflich? Auch Käufe aus Vorjahren, die noch verteilt werden.
+- **Arbeitsmittel:** selbst bezahlt, wann, Preis mit Umsatzsteuer, über 800 € auch ohne, wie viel Prozent beruflich? Auch Käufe aus Vorjahren, die noch verteilt werden.
 - **Telefon und Internet:** nur mit Rechnungen und beruflichem Bedarf.
 - **Fortbildung, Berufsverband, Gewerkschaft, Bewerbungen.**
 - **Dienstreisen:** Tage, Kilometer, Übernachtung, gestellte Mahlzeiten. Was hat der Arbeitgeber ersetzt?
@@ -48,7 +48,7 @@ pnpm steuern anlage-n ~/Steuerunterlagen/2026/anlage-n-2026.json
 - Zuerst: Zählen die Werbungskosten oder der Pauschbetrag? Liegen sie knapp darunter, frag noch einmal nach vergessenen Kosten, aber erfinde keine.
 - Dann die Posten mit Rechenweg und die Einkünfte.
 - Sag klar: Das ist noch nicht die Erstattung. Sie hängt vom ganzen Einkommen ab.
-- Alle Hinweise weitergeben, dazu deine offenen Punkte. Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
+- Alle Hinweise weitergeben, dazu deine offenen Punkte.
 
 Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 

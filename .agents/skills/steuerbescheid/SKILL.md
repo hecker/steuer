@@ -57,8 +57,6 @@ pnpm steuern bescheid ~/Steuerunterlagen/2025/bescheid-einkommensteuer-2025.json
 4. Prüf mit dem Menschen, ob ein Unterschied aus der eigenen Erklärung kommt: Tippfehler, vergessener Beleg, falsche Zeile.
 5. Alle Hinweise und zutreffende Einträge aus „Nicht unterstützt“ weitergeben.
 
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
-
 ## 6. Nächste Schritte
 
 - **Alles gleich:** Bescheid zu den Unterlagen legen. Zahlungstag notieren.

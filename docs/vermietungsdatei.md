@@ -33,7 +33,7 @@ Gerade gekauft? Der Befehl `immobilienkauf` rechnet die Kosten von Gebäude und 
 | `objekt` | Name für die Ausgabe |
 | `staat` | nur im Ausland, sonst weglassen: z. B. `"Spanien"`. Die Steuer von dort gehört nicht in diese Datei, sondern in die [Auslandsdatei](auslandsdatei.md). Gerechnet wird trotzdem nach deutschem Recht und in Euro |
 | `eigentumswohnung` | `true` oder `false` |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/vermietung/format.ts) |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen) |
 | `denkmal` | nur bei Denkmal oder Sanierungsgebiet mit Bescheinigung, sonst weglassen, siehe [Denkmal und Sanierungsgebiet](#denkmal-und-sanierungsgebiet). `denkmal` in `ausschluss` bleibt dann `false` |
 | `wohnflaeche` | `gesamt` und `vermietet` in Quadratmetern, z. B. `"72,50"`. Ist alles vermietet, sind beide gleich. Leer stehende Räume, die du vermieten willst, zählen zu `vermietet` |
 
@@ -172,7 +172,7 @@ Mit `"format": "steuern-vermietungen/1"` stehen alle Objekte in einer Datei. Jed
 | --- | --- |
 | `jahr` | Steuerjahr, gilt für alle Objekte |
 | `personen` | dein Name. Gebt ihr eine gemeinsame Einkommensteuererklärung ab: beide Namen, so geschrieben und in der Reihenfolge wie dort, auch wenn nur einem etwas gehört. Der erste ist „Person A“ |
-| `paar` | nur bei zwei Namen: Fragen mit `true` oder `false`. Ein `true` bricht ab. Die Bedeutung steht in [`objekte-format.ts`](../packages/rechenkern/src/vermietung/objekte-format.ts) |
+| `paar` | nur bei zwei Namen: Fragen mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 | `objekte` | je Haus oder Eigentumswohnung ein Eintrag |
 | `darlehen` | nur Darlehen, die für mehrere Objekte oder auch für anderes verwendet wurden. Sonst `[]` |
 
@@ -196,7 +196,7 @@ Zinsen zählen bei dem Objekt, für das das Geld ausgegeben wurde. Auf welchem G
 | `zahlungen` | Zinsen und Kosten der Finanzierung für das ganze Darlehen, geschrieben wie `ausgaben`. `art` ist `schuldzinsen` oder `finanzierung`. Trag sie nicht auch beim Objekt ein |
 | `verwendung` | je Objekt `objekt` (der Name) und `betrag`: was von dem Darlehen dort ausgegeben wurde. Bei teilweise vermieteten Häusern auch `zuordnung` |
 | `andereZwecke` | der Teil für alles andere, z. B. das eigene Haus oder ein Auto. Seine Zinsen zählen hier nicht |
-| `ausschluss` | Fragen mit `true` oder `false`, z. B. ob ein Teil gezielt getilgt wurde |
+| `ausschluss` | Fragen mit `true` oder `false`, [unten](#ausschlussfragen) |
 
 Das Programm teilt jedes Jahr im selben Verhältnis. Dass es bei gleichmäßiger Tilgung so bleibt, steht in den gelesenen Quellen nicht ausdrücklich.
 
@@ -209,3 +209,52 @@ Nur für Ehe- und Lebenspartner mit gemeinsamer Einkommensteuererklärung. Ihr f
 Mit `--json`: `einnahmenCent`, `werbungskostenCent`, `kuerzungCent` und `ueberschussCent` (negativ bei Verlust), dazu `positionen` mit Zeile, Kennzahl und dem Betrag in ganzen Euro zum Eintragen und `verteilung` mit dem Rest verteilter Reparaturen. `denkmal` nennt je Maßnahme die erhöhte Abschreibung, den Rest und den Plan für die nächsten Jahre.
 
 Bei mehreren Objekten: `objekte` mit denselben Feldern, `anteile` und `vorjahr`, dazu `darlehen` und `summe`. `summe.personen` geht in die Einkommensteuer.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `ferienwohnung` | Die Wohnung wird als Ferienwohnung oder nur kurz vermietet, auch zeitweise. |
+| `befristet` | Die Vermietung ist nicht auf Dauer angelegt, z. B. weil bald verkauft oder selbst eingezogen werden soll. |
+| `keineVermietungsabsicht` | Die Wohnung stand leer, und es wurde nicht ernsthaft ein Mieter gesucht. |
+| `umsatzsteuer` | Die Vermietung ist umsatzsteuerpflichtig. |
+| `keinWohnraum` | Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis. |
+| `zimmer` | Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung). |
+| `ausland` | Du wohnst im Ausland, oder die Wohnung liegt im Ausland und „staat“ steht nicht in der Datei. |
+| `miteigentum` | Die Wohnung gehört auch anderen Personen oder einer Gesellschaft. Ein Ehepaar mit gemeinsamer Erklärung nimmt am besten die Datei für mehrere Objekte. |
+| `betriebsvermoegen` | Die Wohnung gehört zu einem Betrieb. |
+| `unentgeltlich` | Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft. |
+| `niessbrauch` | Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises. |
+| `selbstGenutzt` | Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen. |
+| `endeImJahr` | Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert. |
+| `denkmal` | Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet, und „denkmal“ steht nicht in der Datei. |
+| `sonderabschreibung` | Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006. |
+| `andereNutzungsdauer` | Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt. |
+| `zuschuesse` | Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück, außer Zuschüssen, die unter „denkmal“ stehen. |
+| `einrichtung` | Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft. |
+
+Unter `paar`, nur bei zwei Namen:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `getrennteErklaerung` | Ihr seid nicht verheiratet oder verpartnert, oder ihr gebt keine gemeinsame Einkommensteuererklärung ab. Gehört euch etwas gemeinsam, braucht es dann eine eigene Erklärung für die Gemeinschaft (§ 180 Abs. 1 Satz 1 Nr. 2 Buchst. a AO). |
+| `weitereEigentuemer` | Ein Objekt gehört auch anderen Personen oder einer Gesellschaft, auch einer GbR nur aus euch beiden. |
+| `feststellung` | Das Finanzamt stellt die Einkünfte aus einem gemeinsamen Objekt gesondert fest oder hat dafür eine eigene Erklärung verlangt. |
+| `andersGeteilt` | Ihr habt vereinbart, Miete oder Kosten eines gemeinsamen Objekts anders zu teilen als nach euren Anteilen (R 21.6 EStR). |
+| `ungleichBezahlt` | Bei einem gemeinsamen Objekt hat nicht jeder Kauf oder Bau nach seinem Anteil bezahlt. Die Abschreibung bekommt nur, wer die Kosten getragen hat (R 21.6 EStR). |
+| `anteilUebertragen` | Ein Objekt oder ein Anteil daran wurde zwischen euch verschenkt oder verkauft. |
+| `fremdesDarlehen` | Für ein Objekt fallen Zinsen aus einem Darlehen an, das einer seiner Eigentümer nicht selbst mit aufgenommen hat. Solche Zinsen sind oft nicht abziehbar (H 21.2 EStH). |
+
+Je Eintrag unter `darlehen`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `vermischt` | Das geliehene Geld lief über ein Konto mit anderem Geld, und es lässt sich nicht nachweisen, was damit bezahlt wurde. |
+| `nochNichtAusgezahlt` | Das Darlehen war bei der ersten Zinszahlung dieses Jahres noch nicht ganz ausgezahlt oder noch nicht ganz verwendet. |
+| `ungleichGetilgt` | Ein Teil des Darlehens wurde gezielt für einen der Zwecke getilgt, oder es wurde später aufgestockt. |
+| `zweckGeaendert` | Etwas, das mit dem Darlehen bezahlt wurde, ist inzwischen verkauft, verschenkt oder anders genutzt. |
+| `fremdwaehrung` | Das Darlehen lautet auf eine fremde Währung oder hat ein solches Darlehen abgelöst. |
+
+<!-- fragen:ende -->

@@ -28,7 +28,7 @@ Es passt für kleine GmbH und UG im Inland, Geschäftsjahr bis zum 31.12., auch 
 
 Wurde in diesem Jahr Gewinn ausgeschüttet? Dann gehört das unter `ausschuettungen`, mit den Werten aus `.agents/skills/gewinnausschuettung/SKILL.md`.
 
-Geh dann alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/gmbh/format.ts` unter `GMBH_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` unter „Nicht unterstützt“ nennt.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/abschlussdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang --thema gmbh` unter „Nicht unterstützt“ nennt.
 
 **Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug, der Auszug ist ihr `beleg`. Dann:
 
@@ -90,7 +90,6 @@ Passen Kontostand oder Vorjahr nicht, fehlt ein Vorgang oder ein Betrag ist fals
 - **Offenlegen oder hinterlegen:** Nenne das Ergebnis und die Folgen. Bei „nicht eindeutig“ keine Empfehlung.
 - **Woher eine Zahl kommt:** `.agents/skills/buecher/SKILL.md` führt von jeder Zahl zu Buchung und Beleg und prüft die Zeilen der Steuererklärung gegen die Konten.
 - Alle Hinweise und zutreffende Einträge aus „Nicht unterstützt“ weitergeben, dazu deine offenen Punkte.
-- Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 Sind Punkte offen, sag klar: Das Ergebnis ist vorläufig. Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen. Rate dazu, den ersten echten Abschluss prüfen zu lassen.
 

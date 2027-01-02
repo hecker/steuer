@@ -19,7 +19,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst. Danach braucht es ein neues Terminal.
 
-Geh bei jeder Aufgabe zuerst alle Punkte aus `ausschluss` in Alltagssprache durch. Setz nie selbst `false`, ohne gefragt zu haben. Lies auch vor, was `pnpm steuern umfang` dazu unter „Nicht unterstützt“ nennt.
+Geh bei jeder Aufgabe zuerst alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen auf der Seite zur Datei. Setz nie selbst `false`, ohne gefragt zu haben. Nenn auch, was `pnpm steuern umfang --thema <befehl>` unter „Nicht unterstützt“ nennt.
 
 ## Krypto
 

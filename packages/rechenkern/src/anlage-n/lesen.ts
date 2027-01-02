@@ -2,7 +2,7 @@ import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { jahrVon, tag, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, prozent } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
@@ -10,10 +10,12 @@ import {
 } from "./format.ts";
 
 const MINDESTANTEIL = 10;
+/** Auf Rechnungen mit mehreren Posten ist die Umsatzsteuer je Posten gerundet. */
+const RUNDUNG_CENT = 5;
 
 const beleg = (l: HoldingLeser): Kostenbeleg => ({ name: l.text("name"), betrag: l.groesserNull("betrag") });
 
-function leseArbeitsmittel(l: HoldingLeser, jahr: number, gwgGrenze: Cent): Arbeitsmittel {
+function leseArbeitsmittel(l: HoldingLeser, jahr: number, gwgGrenze: Cent, steuersatz: number): Arbeitsmittel {
   const a: Arbeitsmittel = {
     name: l.text("name"), datum: l.tag("datum"), preis: l.groesserNull("preis"), preisNetto: l.betragOderNull("preisNetto"),
     beruflich: l.ganzeZahl("beruflich", 1, 100), abzug: l.auswahl("abzug", ARBEITSMITTEL_ABZUG), nutzungsdauer: l.hat("nutzungsdauer") ? l.ganzeZahl("nutzungsdauer", 1, 50) : null,
@@ -25,10 +27,14 @@ function leseArbeitsmittel(l: HoldingLeser, jahr: number, gwgGrenze: Cent): Arbe
   if (a.abzug === "verteilen" && a.nutzungsdauer === null) l.melde("„nutzungsdauer“ fehlt: Jahre laut amtlicher AfA-Tabelle.");
   if (a.abzug !== "verteilen" && a.nutzungsdauer !== null) l.melde("„nutzungsdauer“ gibt es nur bei „verteilen“.");
   if (a.abzug === "sofort") {
-    if (a.preisNetto === null) l.melde("„preisNetto“ fehlt: der Preis ohne Umsatzsteuer. Daran hängt, ob der volle Abzug erlaubt ist.");
-    else if (a.preisNetto > gwgGrenze) l.melde(`Der Preis ohne Umsatzsteuer liegt über ${alsText(gwgGrenze)}. Dann „verteilen“ mit „nutzungsdauer“ nehmen, bei Computern und Software „digital“.`);
+    // Ohne Umsatzsteuer ist der Preis nie höher als mit (§ 6 Abs. 2 Satz 1 EStG). Bis zur Grenze reicht deshalb der volle Preis.
+    if (a.preisNetto === null && a.preis > gwgGrenze) l.melde(`„preisNetto“ fehlt: der Preis ohne Umsatzsteuer. Der Preis mit Umsatzsteuer liegt über ${alsText(gwgGrenze)}, deshalb hängt daran, ob der volle Abzug erlaubt ist.`);
+    else if (a.preisNetto !== null && a.preisNetto > gwgGrenze) l.melde(`Der Preis ohne Umsatzsteuer liegt über ${alsText(gwgGrenze)}. Dann „verteilen“ mit „nutzungsdauer“ nehmen, bei Computern und Software „digital“.`);
   }
   if (a.preisNetto !== null && a.preisNetto > a.preis) l.melde("„preisNetto“ ist höher als „preis“.");
+  else if (a.preisNetto !== null && a.preis > a.preisNetto + prozent(a.preisNetto, steuersatz) + RUNDUNG_CENT) {
+    l.melde(`„preisNetto“ ist zu niedrig für „preis“: Mit ${steuersatz} % Umsatzsteuer werden aus ${alsText(a.preisNetto)} höchstens ${alsText(a.preisNetto + prozent(a.preisNetto, steuersatz))}, bei „preis“ steht ${alsText(a.preis)}. Vergleich beide mit der Rechnung. Stimmen sie, weil ein anderer Staat eine höhere Umsatzsteuer hat, lass „preisNetto“ weg. Über ${alsText(gwgGrenze)} geht dann nur „verteilen“, bei Computern und Software „digital“.`);
+  }
   return a;
 }
 
@@ -107,7 +113,7 @@ export function leseAnlageN(json: string): AnlageNAngaben {
       return a;
     }),
     homeoffice,
-    arbeitsmittel: kopf.liste("arbeitsmittel", (l) => leseArbeitsmittel(l, jahr, w.wert("gwgGrenzeNetto"))),
+    arbeitsmittel: kopf.liste("arbeitsmittel", (l) => leseArbeitsmittel(l, jahr, w.wert("gwgGrenzeNetto"), ladeWissen("umsatzsteuer", jahr).wert("steuersatzRegel"))),
     telefon: kopf.liste("telefon", (l) => ({ monat: l.ganzeZahl("monat", 1, 12), betrag: l.groesserNull("betrag"), ersetzt: l.positiv("ersetzt") })),
     fortbildungen: kopf.liste("fortbildungen", beleg),
     gewerkschaft: kopf.positiv("gewerkschaft"),

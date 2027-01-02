@@ -29,7 +29,7 @@ Will jemand nur ausprobieren, nimm `beispiel/liquidation-2027.json` und geh glei
 - **Schuldet die GmbH einem Gesellschafter Geld?** Das Programm rechnet nur, wenn das Darlehen ganz zurückgezahlt wird.
 - Ist der Beschluss schon gefasst? Was steht darin als Tag der Auflösung?
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/liquidation/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/liquidationsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben.
 
 ## 2. Unterlagen
 
@@ -58,8 +58,6 @@ pnpm steuern liquidation ~/Steuerunterlagen/liquidation/liquidation.json
 5. Alle Hinweise, die offenen Punkte und zutreffende Einträge aus „Nicht unterstützt“.
 
 Die drei Wege zeigst du nur, wenn der Mensch danach fragt oder noch nichts beschlossen ist.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 5. Danach
 

@@ -31,7 +31,7 @@ Das Programm entscheidet das nach `abgeschlossen` und `erklaerungNeuesRecht` (§
 | Feld | Bedeutung |
 | --- | --- |
 | `format`, `jahr` | `"steuern-anlage-av/1"`, 2025 bis 2027 |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/anlage-av/format.ts) |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen) |
 | `veranlagung` | `"einzeln"` oder `"zusammen"`, wie in der Steuererklärung |
 | `zuVersteuerndesEinkommen` | `null` oder dein zu versteuerndes Einkommen ohne diesen Abzug, für einen einfachen Vergleich. `est` nimmt seinen eigenen, genauen Wert |
 
@@ -77,3 +77,22 @@ Leben Mutter und Vater zusammen, gehört die Kinderzulage der Mutter, außer bei
 In `est` steht unter `anlageAv`, was besser ist. Ist es der Abzug, mindert er das Einkommen, und die Zulage kommt zur Steuer dazu. Ist es die Zulage, ändert sich die Steuer nicht. Verglichen wird nach allen Ermäßigungen: Wäre die Steuer mit Abzug höher, entfällt er (BFH vom 09.04.2025, X R 11/21). `ermaessigungEntscheidet` ist dann `true`. Hängt das Ergebnis an einer Regel, die nicht amtlich geklärt ist, bricht `est` ab.
 
 Die Zeilen sind für 2025 belegt. Für 2026 haben wir den Vordruck noch nicht gefunden, dort steht „offen“. Für 2027 gibt es ihn noch nicht. Deshalb sagt `abgabe` für 2027 immer Nein.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `partnerOhneAngabe` | Du bist verheiratet oder verpartnert, lebst nicht dauernd getrennt, und dein Partner steht nicht in dieser Datei. Seine Verträge und Zulagen können deinen nötigen Beitrag ändern. |
+| `besondereEinnahmen` | Im Vorjahr gab es Arbeitslosengeld, Krankengeld, Kurzarbeitergeld, Altersteilzeit, Lohn für Pflege von Angehörigen, eine Ausbildung mit sehr kleinem Lohn oder einen anderen Fall, in dem die Rentenversicherung mit einem anderen Betrag rechnet als mit dem Lohn. Elterngeld zählt nicht dazu. |
+| `landwirtschaft` | Jemand ist in der Alterssicherung der Landwirte versichert. |
+| `erwerbsminderung` | Jemand bekommt eine Rente wegen voller Erwerbsminderung oder Geld wegen Dienstunfähigkeit. |
+| `ausland` | Jemand wohnte nicht das ganze Jahr in Deutschland, war dort nicht rentenversichert oder arbeitete für eine ausländische oder zwischenstaatliche Stelle. |
+| `ueberBetrieb` | Ein geförderter Vertrag läuft über den Arbeitgeber (betriebliche Altersversorgung mit Riester-Förderung). |
+| `auszahlung` | Ein Vertrag wurde gekündigt oder wird schon ausgezahlt, oder Geld daraus ging in ein Haus oder eine Wohnung. |
+| `abzugVerzichtet` | Für einen Vertrag soll kein Abzug bei der Steuer stattfinden, oder das wurde dem Anbieter früher so erklärt. |
+| `einwilligungFehlt` | Jemand mit Besoldung oder im Versorgungswerk hat bis zum Ende des Jahres nicht eingewilligt, dass die zuständige Stelle Daten an die Zulagenstelle meldet. |
+| `kindergeldGeaendert` | Das Kindergeld für ein Kind aus dieser Datei wurde für das ganze Jahr zurückgefordert, oder im Lauf des Jahres bekam es erst die eine und dann eine andere Person. |
+
+<!-- fragen:ende -->

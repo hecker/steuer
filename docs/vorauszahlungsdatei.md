@@ -33,7 +33,7 @@ pnpm steuern vorauszahlungen <datei> --json                      # zur Weiterver
 | `grund` | ein bis zwei Sätze, warum der Gewinn niedriger ist, oder `null` |
 | `ruecklage` | So viel liegt für Steuern schon auf der Seite |
 | `weitereZahlungen` | Liste mit `was`, `betrag`, `faellig`: andere Steuern, z. B. eine Nachzahlung für ein früheres Jahr, auch Umsatzsteuer aus der Jahreserklärung, Kirchensteuer oder die Sondervorauszahlung. Ist etwas schon überfällig, trag `stand` als Tag ein. Sonst `[]` |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md). Ohne Gewerbesteuer dürfen `mehrereGemeinden`, `grundbesitz` und `hoheFinanzierungskosten` fehlen, bei GmbH und UG `weitererBetrieb`, `vermietungNeu`, `sondertarif` und `verlustAnderesJahr` |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen). Ohne Gewerbesteuer dürfen `mehrereGemeinden`, `grundbesitz` und `hoheFinanzierungskosten` fehlen, bei GmbH und UG `weitererBetrieb`, `vermietungNeu`, `sondertarif` und `verlustAnderesJahr` |
 
 ## `gewinn`
 
@@ -112,3 +112,24 @@ Einkommensteuer, Körperschaftsteuer und Soli sind am 10. März, Juni, September
 Eine Vorlage gibt es nur für Vorauszahlungen, die nach deiner Schätzung zu hoch sind. Bis 100 € Unterschied im Jahr gilt „passt“, genauer ist keine Schätzung. Bei der Einkommensteuer und Körperschaftsteuer geht sie an das Finanzamt, bei der Gewerbesteuer an Gemeinde und Finanzamt. In „Mein ELSTER“ gibt es dafür auch das Formular „Antrag auf Anpassung von Vorauszahlungen“. Seinen Inhalt haben wir nicht geprüft.
 
 Möglich ist die Anpassung bis 15 Monate nach Ende des Jahres (§ 37 Abs. 3 Satz 3 EStG, § 19 Abs. 3 GewStG). Ob Finanzamt und Gemeinde dem Antrag folgen, entscheiden sie.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `abweichendesWirtschaftsjahr` | Das Geschäftsjahr ist nicht das Kalenderjahr. Dann gelten andere Zahlungstage (§ 31 Abs. 2 KStG, § 19 Abs. 1 Satz 2 GewStG). |
+| `mehrereGemeinden` | Bei Gewerbesteuer: Der Betrieb hat Räume, Lager oder andere feste Orte in mehr als einer Gemeinde oder zieht in diesem Jahr um (§ 28 GewStG). |
+| `weitererBetrieb` | Du oder dein Partner habt noch einen weiteren Betrieb, oder ihr seid an einer GbR, KG oder OHG beteiligt (§ 35 EStG). |
+| `betriebsende` | Der Betrieb oder ein Teil davon wird in diesem Jahr verkauft, verschenkt oder aufgegeben. |
+| `ausland` | Es gibt Einkünfte aus dem Ausland, oder du wohnst nicht das ganze Jahr in Deutschland. |
+| `beteiligungen` | Zum Betrieb oder zur Gesellschaft gehören Anteile an anderen Firmen, oder sie ist eine Holding. Dividenden und Verkäufe zählen anders (§ 8b KStG, § 9 Nr. 2a GewStG). |
+| `grundbesitz` | Bei Gewerbesteuer: Ein eigenes Grundstück oder Gebäude gehört zum Betrieb (§ 9 Nr. 1 GewStG). |
+| `hoheFinanzierungskosten` | Bei Gewerbesteuer: Zinsen, Mieten, Leasing und Lizenzen des Betriebs können zusammen über 200.000 € im Jahr liegen (§ 8 Nr. 1 GewStG). |
+| `vermietungNeu` | Du erwartest einen Verlust aus einer Wohnung oder einem Haus, das du in diesem Jahr kaufst oder fertig baust. Er zählt bei Vorauszahlungen erst im nächsten Jahr (§ 37 Abs. 3 Satz 8 EStG). |
+| `sondertarif` | Du bekommst Elterngeld, Arbeitslosengeld oder anderen Lohnersatz, eine Abfindung oder nutzt eine andere Sonderregel für den Steuersatz (§§ 32b, 34, 34a EStG). |
+| `verlustAnderesJahr` | Bei der Einkommensteuer soll ein Verlust aus einem anderen Jahr zählen (§ 10d EStG). |
+| `befreiung` | Der Betrieb oder die Gesellschaft kann ganz oder zum Teil von der Steuer befreit sein, z. B. kleine Solaranlagen, Pflege, Unterricht oder Gemeinnützigkeit (§ 3 GewStG, § 5 KStG). |
+
+<!-- fragen:ende -->

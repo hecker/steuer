@@ -31,7 +31,7 @@ Frag zuerst: Von wem kommt das Geld, und welcher Brief gehört dazu?
 | private Rentenversicherung, VBL und andere Zusatzversorgung | geht nicht |
 | gesetzliche Unfallversicherung (Berufsgenossenschaft) | steuerfrei, gehört in keine Datei |
 
-Geh dann alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/anlage-r/format.ts` unter `ANLAGE_R_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Bei Paaren bekommt jede Person mit Rente eine eigene Datei. Hat nur eine Person Rente, gibt es nur eine.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/anlage-r-datei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Bei Paaren bekommt jede Person mit Rente eine eigene Datei. Hat nur eine Person Rente, gibt es nur eine.
 
 ## 2. Unterlagen und Fragen
 
@@ -55,7 +55,7 @@ pnpm steuern anlage-r ~/Steuerunterlagen/2026/anlage-r-2026.json
 
 - Zuerst: Welcher Teil der Rente zählt zum Einkommen, und warum? Das Jahr des Beginns bestimmt den Prozentsatz, Erhöhungen zählen voll.
 - Sag klar: Das ist noch nicht die Steuer. Sie hängt vom ganzen Einkommen ab. Weiter geht es mit `.agents/skills/einkommensteuer/SKILL.md`. Dort steht auch, ob eine Erklärung Pflicht ist.
-- Alle Hinweise weitergeben, dazu deine offenen Punkte. Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
+- Alle Hinweise weitergeben, dazu deine offenen Punkte.
 
 Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 

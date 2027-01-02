@@ -50,7 +50,7 @@ Lies `docs/aufgabedatei.md`. Frag nach:
 - Ist aus früheren Jahren noch Umsatzsteuer offen?
 - Geburtstag, dauernde Berufsunfähigkeit, und ob der Freibetrag schon einmal genutzt wurde.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/aufgabe/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft übersehen: Geld für Kunden oder Internetadresse, ein Arbeitszimmer im eigenen Haus, eine Kaution.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/aufgabedatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft übersehen: Geld für Kunden oder Internetadresse, ein Arbeitszimmer im eigenen Haus, eine Kaution.
 
 Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 
@@ -66,7 +66,7 @@ pnpm steuern aufgabe ~/Steuerunterlagen/2026/buchungen-2026.json --angaben ~/Ste
 4. **Freibetrag:** ob er möglich ist. Ob der Mensch ihn jetzt nutzt, entscheidet er selbst. Gib keinen Rat.
 5. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
 
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“). Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
+Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 
 ## 5. Abmelden
 

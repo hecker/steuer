@@ -30,7 +30,7 @@ Das Programm rechnet mit **deinem** Wert der Anteile und schätzt ihn nie. Es we
 | `anteile` | je Firma ein Eintrag, siehe unten |
 | `rueckkehr` | geplanter Tag der Rückkehr nach Deutschland, oder `null` |
 | `bescheid` | Tag, an dem der Steuerbescheid bekannt gegeben ist, oder eine Annahme für den Ratenplan, oder `null` |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## `anteile`
 
@@ -73,3 +73,24 @@ Für das Jahr des Umzugs. Bei Zusammenveranlagung für beide zusammen.
 Die Regeln für Beispiele und Fristen stehen im [BMF-Schreiben vom 15.12.2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Internationales_Steuerrecht/Allgemeine_Informationen/2026-12-15-grundsaetze-zur-anwendung-des-aussensteuergesetzes.pdf?__blob=publicationFile), Tz. 6.
 
 **Offen:** wie einzelne Tage bei der Sieben-Jahre-Grenze zu Monaten werden (kommt es darauf an, bricht das Programm ab), wie ein krummer Betrag auf die Raten verteilt wird, ob der Soli in Raten geht und ob sich Termine am Wochenende verschieben. Im Zweifel nennt das Programm den früheren Tag.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `wohnungBleibt` | Du behältst in Deutschland eine Wohnung oder ein Zimmer, das du jederzeit nutzen kannst, auch bei Partner oder Familie, oder du bist weiter lange am Stück hier (§§ 8 und 9 AO). Dann endet deine Steuerpflicht in Deutschland vielleicht nicht. Die Wegzugsteuer kann trotzdem anfallen, das hängt vom Abkommen mit dem anderen Staat ab (§ 6 Abs. 1 Satz 1 Nr. 3 AStG). |
+| `schonImAusland` | Du hattest schon vor dem Umzug auch im Ausland eine Wohnung. Dann kann die Steuer schon früher entstanden sein, oder ein Abkommen kann sie ausschließen (BMF-Schreiben vom 15.12.2026, Tz. 6.1.4.3 und 6.1.7). |
+| `oeffentlicherDienst` | Du ziehst für den deutschen Staat ins Ausland, z. B. als Diplomat. Dann kann deine Steuerpflicht hier weitergehen (§ 1 Abs. 2 EStG). |
+| `schenkung` | Du verschenkst oder vererbst Anteile an jemanden, der nicht in Deutschland wohnt, oder hast das rund um den Umzug vor. Das löst die Steuer auch ohne eigenen Umzug aus (§ 6 Abs. 1 Satz 1 Nr. 2 AStG). |
+| `betriebsvermoegen` | Anteile gehören zu einem Betrieb, auch im Ausland, oder du legst sie rund um den Umzug in einen ein. |
+| `andereRechte` | Du hast Optionen, Genussrechte, ein Wandeldarlehen oder andere Rechte auf Anteile, oder Anteile an einer Genossenschaft. |
+| `ueberAndere` | Du hältst Anteile über einen Treuhänder, eine GbR, eine KG oder eine Stiftung. Anteile, die deiner Holding-GmbH gehören, sind damit nicht gemeint: Dann zählt dein Anteil an der Holding. |
+| `fonds` | Du hast Fonds oder ETFs privat, und einer davon hat mindestens 500.000 € gekostet, oder dir gehörte in den letzten fünf Jahren mindestens 1 % davon, oder es ist ein Spezialfonds. Dafür gibt es eine eigene Wegzugsteuer (§ 19 Abs. 3 und § 49 Abs. 5 InvStG). |
+| `zuzugSteuer` | Als du nach Deutschland gezogen bist, hat der andere Staat den Wertzuwachs der Anteile besteuert. Dann kann ein anderer Kaufpreis gelten (§ 17 Abs. 2 Satz 3 EStG). |
+| `gemischteKaeufe` | Anteile an derselben Firma kamen zu verschiedenen Preisen zu dir, und ein Teil davon ist heute weniger wert als bezahlt. Gewinn und Verlust werden dann nicht verrechnet (BMF-Schreiben vom 15.12.2026, Tz. 6.1.4). |
+| `betriebEingebracht` | Du hast in den letzten sieben Jahren einen Betrieb, einen Teil davon oder einen Anteil an einer GbR oder KG ohne Steuer in eine GmbH eingebracht. Der Umzug kann dann weitere Steuer auslösen (§ 22 Abs. 1 UmwStG). |
+| `firmaZiehtMit` | Auch die Firma verlegt ihren Sitz laut Gesellschaftsvertrag ins Ausland, oder sie wird rund um den Umzug aufgelöst oder umgewandelt (§ 17 Abs. 4 und 5 EStG). |
+
+<!-- fragen:ende -->

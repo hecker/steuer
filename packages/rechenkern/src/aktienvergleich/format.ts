@@ -4,10 +4,13 @@ import type { Prozent } from "../holding/format.ts";
 export const AKTIENVERGLEICH_FORMAT = "steuern-aktienvergleich/1";
 
 /** Diese Fälle fragt die Datei ab. Trifft einer zu, bricht das Programm ab. */
-export const AKTIEN_AUSSCHLUESSE = {
+/** Nur bei deutschen Aktien. Andere Anlagen haben eigene Fragen in ANLAGE_AUSSCHLUESSE. */
+export const AKTIEN_DEUTSCH_AUSSCHLUESSE = {
   fonds: "Fonds und ETF. Für sie gilt das Investmentsteuergesetz mit eigenen Sätzen",
   auslaendischeAktien: "Aktien ausländischer Firmen, bei denen ein anderer Staat Steuern auf die Dividende einbehält",
   keineAktien: "Anleihen, Zertifikate, Optionen, Edelmetalle oder Krypto statt Aktien",
+} as const;
+export const AKTIEN_IMMER_AUSSCHLUESSE = {
   finanzunternehmen: "Eine Holding, die Banken oder Finanzdienstleistern gehört oder selbst eine Bank oder ein Finanzdienstleister ist (§ 8b Abs. 7 KStG)",
   andereEinkuenfteHolding: "Andere Einnahmen, Verluste oder Kosten der Holding als in dieser Datei",
   geldAusEigenerGmbh: "Geld, das noch in einer eigenen GmbH liegt und erst ausgeschüttet werden müsste. Geld, das schon in der Holding liegt, geht mit \"herkunft\": \"holding\"",
@@ -16,6 +19,7 @@ export const AKTIEN_AUSSCHLUESSE = {
   andereVerluste: "Verluste aus früheren Jahren oder aus anderen Geldanlagen",
   wegzug: "Wohnsitz oder Holding außerhalb Deutschlands, oder ein geplanter Wegzug",
 } as const;
+export const AKTIEN_AUSSCHLUESSE = { ...AKTIEN_DEUTSCH_AUSSCHLUESSE, ...AKTIEN_IMMER_AUSSCHLUESSE } as const;
 export type Aktienausschluss = keyof typeof AKTIEN_AUSSCHLUESSE;
 
 export const ANLAGEARTEN = ["aktien", "auslaendische-aktien", "aktienfonds", "mischfonds", "bitcoin"] as const;

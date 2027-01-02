@@ -29,7 +29,7 @@ Will jemand nur ausprobieren, nimm `beispiel/auskunft-2027.json` und geh gleich 
 
 Frag zuerst: **Ist der Schritt schon passiert, unterschrieben oder nicht mehr zu ändern?** Dann ist es zu spät. Muss er bald passieren, sag gleich: Das Finanzamt soll in sechs Monaten entscheiden, und so lange muss der Mensch warten.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/auskunft/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/auskunftsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben.
 
 ## 2. Beträge
 
@@ -62,8 +62,6 @@ pnpm steuern auskunft ~/Steuerunterlagen/auskunft/auskunft.json
 2. **Gebühr:** Sie fällt auch bei einem Nein an.
 3. **Was noch fehlt.**
 4. Alle Hinweise, offenen Rechtsfragen und zutreffenden Einträge aus „Nicht unterstützt“.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 5. Antrag
 

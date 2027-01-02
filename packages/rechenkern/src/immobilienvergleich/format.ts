@@ -27,7 +27,7 @@ export const KUERZUNG_FRAGEN = {
   andereTaetigkeit: "Die Firma tut noch etwas anderes, als eigene Immobilien und eigenes Kapital zu verwalten, z. B. Beratung, Handel oder bezahlte Arbeit für Tochterfirmen. Auch wenig davon schadet",
   gewerblicheBeteiligung: "Die Firma ist an einer gewerblichen oder gewerblich geprägten Personengesellschaft beteiligt, z. B. einer GmbH & Co. KG, oder es gibt eine Betriebsaufspaltung",
   fuerGesellschafterbetrieb: "Ein Teil der Immobilie dient dem Betrieb eines Gesellschafters, auch ein kleiner",
-  andereEinnahmen: "Die Firma vermietet Maschinen oder andere Betriebsvorrichtungen mit, oder Strom und andere Leistungen an Mieter liegen über den erlaubten Grenzen",
+  andereEinnahmen: "Die Firma vermietet Maschinen oder andere Betriebsvorrichtungen mit, oder hat zu hohe Einnahmen aus Strom (über 20 % der Miete) oder aus anderen Leistungen an Mieter (über 5 % der Miete)",
 } as const;
 export type Kuerzungsfrage = keyof typeof KUERZUNG_FRAGEN;
 

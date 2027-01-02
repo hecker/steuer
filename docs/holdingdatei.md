@@ -27,7 +27,7 @@ pnpm steuern holding <datei> --ebilanz --ohne-auszug "<Grund>"       # E-Bilanz 
 | `gesellschaft` | `name`, `rechtsform` (`gmbh`, `ug`), `sitz`, `hebesatz` (Zahl, von der Gemeinde), `gesellschafter` (ein Name, bei mehreren eine Liste, siehe unten), `kirchensteuer` (`true`, wenn ein Gesellschafter kirchensteuerpflichtig ist) |
 | `zweck` | siehe unten |
 | `umsatzsteuer` | siehe unten |
-| `ausschluss` | 19 Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund, außer bei `mehrereGesellschafter`: Das muss zu `gesellschafter` passen. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/holding/format.ts). |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund, außer bei `mehrereGesellschafter`: Das muss zu `gesellschafter` passen. Die Fragen stehen [unten](#ausschlussfragen). |
 | `annahmen` | nur bei SAFE oder Wandlung, siehe unten |
 | `wahlrechte` | nur bei kleinen Rechnungen über den Jahreswechsel, siehe unten |
 
@@ -274,7 +274,7 @@ Nur wenn die Gesellschaft Aktien, Fonds, ETFs, Anleihen oder Kryptowerte hat ode
 
 | Feld | Inhalt |
 | --- | --- |
-| `angaben` | 14 Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`depot/format.ts`](../packages/rechenkern/src/holding/depot/format.ts). |
+| `angaben` | jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen). |
 | `wertpapiere` | alles, was am 1. Januar da war oder im Jahr dazukam |
 | `bewegungen` | Käufe, Verkäufe und Erträge des Jahres |
 
@@ -389,3 +389,49 @@ Die Fundstelle jeder Position steht unter `belege` in [`2026/ebilanz.json`](../p
 ## Saldenliste für die E-Bilanz
 
 „Mein ELSTER“ nimmt keine E-Bilanz an. `--saldenliste` gibt je Konto `Nummer;Saldo;Name` aus, Soll positiv, Haben negativ, ohne Kopfzeile. Der Aufbau folgt dem [Handbuch von myebilanz](https://www.myebilanz.de/myebilanz.pdf) (Abschnitt 15.5.1). Die Zuordnung der Konten zu den amtlichen Posten machst du dort einmal selbst. Einen echten Import haben wir noch nicht ausprobiert.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `zahlungsprobleme` | Die Gesellschaft kann Rechnungen nicht bezahlen, ist vielleicht überschuldet oder das ist in den nächsten 24 Monaten absehbar. Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen. |
+| `organschaft` | Organschaft oder Gewinnabführungsvertrag. |
+| `umwandlung` | Umwandlung, Verschmelzung, Spaltung oder Anteilstausch. |
+| `liquidation` | Die Gesellschaft ist aufgelöst oder wird abgewickelt. |
+| `gesellschafterwechsel` | In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein. |
+| `ausland` | Ausländische Beteiligung außerhalb des Depots, ausländischer Gesellschafter oder Geschäftsleitung im Ausland. |
+| `auslandSonstiges` | Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen. |
+| `personengesellschaft` | Beteiligung an einer Personengesellschaft, z. B. GmbH & Co. KG oder GbR. |
+| `konzernabschluss` | Die Holding muss einen Konzernabschluss aufstellen. |
+| `arbeitnehmer` | Die Holding hat Arbeitnehmer oder zahlt ein Geschäftsführergehalt. |
+| `eigeneUmsaetze` | Die Holding verkauft Leistungen oder vermietet etwas. |
+| `mehrereBetriebsstaetten` | Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt. |
+| `abweichendesWirtschaftsjahr` | Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr. |
+| `anderesVermoegen` | Immobilien, Edelmetalle oder andere Anlagen. Nicht gemeint sind Beteiligungen, Darlehen und der Abschnitt „depot“ mit börsennotierten Aktien, Fonds, Anleihen und Kryptowerten. |
+| `wertaufholung` | Eine früher abgeschriebene Beteiligung ist wieder mehr wert. |
+| `ausleihungGefaehrdet` | Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden. |
+| `andereSteuerwerte` | Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“, und das Depot, das seine Steuerwerte selbst nennt. |
+| `verdeckteAusschuettung` | Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung). |
+
+Unter `angaben` im `depot`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `finanzunternehmen` | Depot: Die Gesellschaft ist Bank, Wertpapierinstitut oder gehört solchen Instituten zu mehr als 50 %, oder das ist unklar. Gewinne mit Aktien sind dann vielleicht voll steuerpflichtig (§ 8b Abs. 7 KStG). |
+| `zehnProzent` | Depot: Der Gesellschaft gehören 10 % oder mehr an einer Aktiengesellschaft aus dem Depot. |
+| `kredit` | Depot: Kredit auf das Depot, auch ein überzogenes Verrechnungskonto. |
+| `derivate` | Depot: Optionen, Futures, CFDs, Zertifikate, Leerverkäufe oder verliehene Wertpapiere. |
+| `fremdwaehrung` | Depot: Guthaben in fremder Währung am Jahresende oder Gewinne und Verluste aus dem Umtausch. |
+| `kapitalmassnahmen` | Depot: Aktiensplit, Bezugsrechte, Abspaltung, Fusion, Dividende in Aktien, Verschmelzung von Fonds, Rückzahlung von Kapital oder Dividende aus dem Einlagekonto. |
+| `reit` | Depot: Anteile an REITs. Für sie gilt die Steuerbefreiung für Aktien nicht (§ 19 Abs. 3 REITG). |
+| `sonderfonds` | Depot: Spezialfonds, geschlossene Fonds, Fonds als Personengesellschaft, vor 2018 gekaufte Fondsanteile oder ein Fonds, dessen Art sich geändert hat (§ 22 InvStG). |
+| `niedrigBesteuert` | Depot: Beteiligung an einer niedrig besteuerten ausländischen Gesellschaft, für die das Außensteuergesetz gilt. |
+| `besondereAnleihen` | Depot: Anleihen ohne laufende Zinsen, Wandelanleihen, Anleihen mit Index oder in fremder Währung, oder der Schuldner kann vielleicht nicht zahlen. |
+| `besondereKryptovorgaenge` | Depot: Staking, Lending, Mining, Airdrops, Tausch von Kryptowerten gegeneinander, NFTs oder Gebühren, die in Kryptowerten gezahlt wurden. |
+| `nahestehende` | Depot: Kauf oder Verkauf mit dem Gesellschafter oder anderen nahestehenden Personen. |
+| `umwidmung` | Depot: Wertpapiere, die zwischen Anlagevermögen und Umlaufvermögen gewechselt haben. |
+| `besondereHerkunft` | Depot: Wertpapiere aus einer Einlage, Einbringung oder Umwandlung, eine übertragene Rücklage nach § 6b EStG oder eine frühere Abschreibung auf Aktien, die die Steuer gemindert hat. |
+
+<!-- fragen:ende -->

@@ -31,7 +31,7 @@ Das Programm prüft nicht, ob deine Ansicht stimmt, und erfindet keinen Text. Es
 | `steuerarten` | Liste: `einkommensteuer`, `koerperschaftsteuer`, `gewerbesteuer`, `umsatzsteuer`, `schenkungsteuer`, `grunderwerbsteuer` |
 | `gewerbesteuer` | `"betroffen"`, `"nicht-betroffen"` oder `"ausgenommen"`. Ausgenommen heißt: Sie wäre betroffen, du fragst aber ausdrücklich nicht danach. Das steht dann auch im Antrag. Bei einer GmbH, UG oder AG ist sie meist betroffen |
 | `zeitraum` | `null`, wenn sich der Schritt einmal auswirkt, z. B. bei einem Verkauf, einer Schenkung oder einem Hauskauf. Wirkt er sich jedes Jahr aus, `von` und `bis`: die Jahre, für die die Auskunft gelten soll |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## Deine Texte
 
@@ -60,3 +60,21 @@ Er bestimmt die Gebühr: die Steuer nach deiner Ansicht gegen die Steuer, wenn d
 - Steigt eine Steuer und sinkt dafür eine andere, bricht es auch ab, z. B. bei „Freiberufler oder Gewerbe?“.
 - Unter 10.000 € gibt es keine Gebühr. Bei genau 10.000 € sind es 283 €, bei 100.000 € 1.198 €, bei 30 Millionen € und mehr 128.038 €.
 - Ohne bestimmbaren Wert kostet jede angefangene halbe Stunde 50 €. Unter zwei Stunden kostet es nichts.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `verwirklicht` | Der Schritt ist im Wesentlichen schon passiert, lässt sich nicht mehr anders machen oder muss passieren, bevor das Finanzamt entschieden hat. Dann ist eine verbindliche Auskunft ausgeschlossen (AEAO zu § 89 AO, Nr. 3.5.2). Ein Antrag kann trotzdem Gebühr kosten. Die Frage klärt sich erst mit der Steuererklärung und dem Bescheid. |
+| `varianten` | Es ist noch nicht ernsthaft geplant, oder das Finanzamt soll mehrere Varianten vergleichen. Eine Auskunft gibt es nur für einen bestimmten, ernsthaft geplanten Schritt (AEAO zu § 89 AO, Nr. 3.4.2 und 3.5.1). Entscheide dich zuerst für einen Weg. |
+| `steuervorteil` | Es geht vor allem darum, einen Steuervorteil zu erzielen, z. B. mit einem Steuersparmodell. Dass du Steuern sparst, reicht dafür nicht. Dann soll das Finanzamt keine Auskunft geben (AEAO zu § 89 AO, Nr. 3.5.4). |
+| `fremdeSteuer` | Es geht um die Steuer einer anderen Person oder Firma, die es schon gibt. Den Antrag kann nur stellen, um wessen Steuer es geht (AEAO zu § 89 AO, Nr. 3.2.2 und 3.4.3). |
+| `bereitsBeantragt` | Für denselben Fall ist schon bei einem anderen Finanzamt oder beim Bundeszentralamt für Steuern eine Auskunft beantragt. Im Antrag musst du erklären, dass das nicht so ist (§ 1 Abs. 1 Nr. 6 StAuskV). |
+| `nochNichtGegruendet` | Der Schritt soll durch eine Firma passieren, die es noch nicht gibt. Dafür gelten eigene Regeln, wer den Antrag stellen darf (§ 1 Abs. 4 StAuskV). Das wird nicht unterstützt. |
+| `gemeinsamerAntrag` | Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint. Dafür gelten teils eigene Regeln, wer den Antrag stellt und wo (§ 1 Abs. 2 und 3 StAuskV). Das wird nicht unterstützt. |
+| `ausland` | Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt. Dann ist oft das Bundeszentralamt für Steuern zuständig (§ 89 Abs. 2 Satz 3 AO). Das wird nicht unterstützt. |
+| `verrechnungspreise` | Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland. Dafür gibt es ein eigenes Verfahren (§ 89a AO). Eine verbindliche Auskunft soll es dann nicht geben (AEAO zu § 89 AO, Nr. 3.5.4). |
+
+<!-- fragen:ende -->

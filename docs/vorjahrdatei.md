@@ -30,7 +30,7 @@ Mit `--json` kommt das Ergebnis zur Weiterverarbeitung. Das Programm liest keine
 | `format`, `art`, `jahr` | `"steuern-vorjahr/1"`, `"abschluss"`, z. B. `2025` |
 | `firma`, `rechtsform` | Name, `"gmbh"` oder `"ug"` |
 | `fuer` | `"gmbh"` für die [Abschlussdatei](abschlussdatei.md), `"holding"` für die [Holdingdatei](holdingdatei.md) |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/vorjahr/format.ts) |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 | `bilanz` | `aktiva`, `summeAktiva`, `passiva`, `summePassiva` |
 | `guv` | Zeilen der Gewinn- und Verlustrechnung ohne Zwischensummen: `art`, `text`, `betrag`, `quelle` |
 | `jahresergebnis` | wie gedruckt, Verlust negativ |
@@ -93,7 +93,7 @@ Die Ausgabe nennt zuerst unter „Noch offen“, was noch fehlt, und enthält de
 | `format`, `art`, `jahr` | `"steuern-vorjahr/1"`, `"erklaerung"`, zurzeit nur `2025` |
 | `anlage` | `"euer"`, `"anlage-v"`, `"anlage-n"` oder `"anlage-kap"` |
 | `name` | genau wie in der Datei des neuen Jahres: Firma, Objekt oder Person |
-| `ausschluss` | `nichtAbgegeben`, `zusammengefasst` |
+| `ausschluss` | wie oben, mit eigenen [Fragen](#ausschlussfragen) |
 | `zeilen` | jede ausgefüllte Zeile: `zeile`, `kennzahl`, `betrag`, `quelle` |
 
 - Zeile **und** Kennzahl müssen zum Formular des alten Jahres passen. Eine Zeile, die das Programm nicht kennt, bricht ab.
@@ -116,3 +116,30 @@ Genannt wird eine Zeile, wenn sie
 Diese Grenzen hat das Programm selbst gewählt. Ab wann das Finanzamt nachfragt, ist nicht veröffentlicht (§ 88 Abs. 5 Satz 4 AO). Eine Abweichung ist kein Fehler.
 
 Außerdem prüft das Programm den Anschluss: Restwerte der Geräte am 31.12. und am 1.1. müssen gleich sein, sonst bricht es ab. Bei verteilten Reparaturen fragt es nach.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+Bei `abschluss`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `entwurf` | Der Abschluss des Vorjahres ist nur ein Entwurf oder wird noch geändert. |
+| `geaendert` | Das Finanzamt hat für das Vorjahr andere Werte in der Bilanz angesetzt, oder sie wurden nach einer Prüfung geändert. |
+| `andereSteuerwerte` | Für das Vorjahr gibt es eine eigene Steuerbilanz oder Überleitung mit anderen Werten. Bei einer Holding nicht gemeint: kleine Beträge auf Konto 1600, die nur steuerlich schon abgezogen sind. |
+| `abweichendesWirtschaftsjahr` | Das Geschäftsjahr endete nicht am 31.12. |
+| `gerundet` | Die Beträge in Bilanz oder Kontenliste sind auf volle Euro gerundet. |
+| `ueberschuldet` | In der Bilanz steht ein „nicht durch Eigenkapital gedeckter Fehlbetrag“. |
+| `einlageOffen` | Stammkapital aus einer Kapitalerhöhung war noch nicht voll eingezahlt. Nicht gemeint ist offenes Stammkapital aus der Gründung: Das geht mit den Konten 1350 und 2005. |
+| `andereRuecklagen` | Es gibt Gewinnrücklagen, die keine gesetzliche Rücklage einer UG sind. |
+| `kontoImMinus` | Ein Bankkonto war am 31.12. im Minus. |
+
+Bei `erklaerung`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `nichtAbgegeben` | Die Werte stammen aus einem Entwurf und nicht aus der Erklärung, die beim Finanzamt liegt. |
+| `zusammengefasst` | In den Zeilen stecken mehrere Betriebe, Personen oder Objekte zusammen. |
+
+<!-- fragen:ende -->

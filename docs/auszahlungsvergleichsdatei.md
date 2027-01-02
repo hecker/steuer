@@ -44,11 +44,9 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"60000,00"`, `"2,9"`. 
 | `zinssatz` | Annahme: Zins im Jahr für ein Darlehen der Firma an dich |
 | `holding` | `null`, oder `rechtsform`, `stammkapital`, `hebesatz`, `laufendeKosten` je Jahr und `gibtEsSchon`. Sie gehört dir allein. |
 | `mischungen` | Liste mit `monatsgehalt`. Der Rest wird ausgeschüttet. Ohne Mischung `[]` |
-| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
+| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 Bei Versicherungspflicht braucht `gehalt.versicherung`: `zusatzbeitrag` deiner Krankenkasse in Prozent, `kinderlosZuschlag` (keine Kinder und mindestens 23 Jahre alt), `kinderUnter25` (Zahl deiner Kinder unter 25, auch ohne Kindergeld), `sachsen` (Arbeitsort), `gesetzlichKrankenversichert` und `weitereAnstellung`.
-
-Die Fragen unter `ausschluss`: `kirchensteuer`, `kindSonderfall`, `andereKapitalertraege`, `lohnersatz`, `verluste`, `ausland`, `zahlungsprobleme`, `stammkapitalFehlt`, `nichtNachAnteilen`, `besondereStimmrechte`, `mehrAlsFestesGehalt`, `studiumOderRente`, `betrieb`, `andererGewinn`, `holdingMitAnderem`. Die genaue Bedeutung zeigt `pnpm steuern umfang`.
 
 ## So rechnet das Programm
 
@@ -79,3 +77,27 @@ In jeder Zeile ergeben Steuern, Sozialabgaben, Kosten der Holding, was in Firma 
 ## Nicht gerechnet
 
 Eigene Kosten für Kranken- und Altersvorsorge ohne Versicherungspflicht, der Wert späterer Renten, Umlagen und Berufsgenossenschaft, Kirchensteuer, Geld, das schon versteuert in Firma oder Holding liegt, und alles, was `pnpm steuern umfang` nennt. Ob Gehalt oder Zins angemessen sind, entscheidet das Finanzamt.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `kirchensteuer` | Du oder dein Ehepartner zahlen Kirchensteuer. |
+| `kindSonderfall` | Für ein Kind gibt es nicht das ganze Jahr Kindergeld, es lebt im Ausland, oder Freibeträge für Kinder wurden zwischen den Eltern übertragen. |
+| `andereKapitalertraege` | Es gibt noch andere Zinsen, Dividenden oder Gewinne aus Geldanlagen, die über dem Sparer-Pauschbetrag liegen. Ein Antrag auf den persönlichen Steuersatz gilt für alle zusammen. |
+| `lohnersatz` | Es gibt Elterngeld, Arbeitslosengeld, Krankengeld oder ähnliches, eine Abfindung oder andere Einkünfte mit besonderem Steuersatz. |
+| `verluste` | Du, die Firma oder die Holding haben Verluste aus früheren Jahren. |
+| `ausland` | Du, die Firma oder die Holding wohnen oder sitzen nicht in Deutschland, oder ein Umzug ist geplant. |
+| `zahlungsprobleme` | Nach der Auszahlung kann die Gesellschaft in den nächsten 24 Monaten vielleicht nicht alles bezahlen, oder sie ist vielleicht überschuldet. Dann darf sie nicht einfach ausschütten, und die Geschäftsführung haftet. |
+| `stammkapitalFehlt` | Das Vermögen der Firma deckt nach Abzug der Schulden das Stammkapital nicht, oder es ist nicht voll eingezahlt. Dann ist fast jede Zahlung an Gesellschafter verboten (§ 30 Abs. 1 GmbHG). |
+| `nichtNachAnteilen` | Die Gesellschafter bekommen nicht genau so viel, wie ihrem Anteil am Stammkapital entspricht, oder die Gesellschaft hält eigene Anteile. |
+| `besondereStimmrechte` | Die Stimmen richten sich nicht nach den Anteilen, oder es gibt Treuhand, Vollmachten, Absprachen über Stimmen oder ein Vetorecht außerhalb des Gesellschaftsvertrags. |
+| `mehrAlsFestesGehalt` | Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden. |
+| `studiumOderRente` | Die Person studiert oder bekommt eine Rente oder Pension. Dann gelten über der Minijob-Grenze andere Beiträge. |
+| `betrieb` | Die Anteile gehören zu einem eigenen Betrieb, oder die Firma nutzt etwas Wichtiges, das dir gehört, z. B. Räume (Betriebsaufspaltung). |
+| `andererGewinn` | Das Geschäftsjahr ist nicht das Kalenderjahr, es gibt einen Gewinnabführungsvertrag, oder Körperschaftsteuer und Gewerbesteuer gehen von verschiedenen Gewinnen aus, z. B. wegen hoher Zinsen, Mieten oder eigener Beteiligungen der Firma. |
+| `holdingMitAnderem` | Die Holding hat andere Einnahmen, gehört nicht allein dir, oder ist eine Bank oder ein Finanzdienstleister. |
+
+<!-- fragen:ende -->

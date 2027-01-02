@@ -33,7 +33,7 @@ Für jede Akte und jedes Jahr ab 2025:
 
 - **Erklärungen und Abschluss:** Was ist abgegeben, wann? Gibt es schon einen Bescheid? Macht eine Steuerberatung alle Erklärungen? Hat das Finanzamt eine Frist verlängert oder früher gesetzt?
 - **Umsatzsteuererklärung abgegeben?** Dann auch fragen: Was kam heraus, und wann ist es bezahlt? Die Nachzahlung ist ohne Bescheid einen Monat nach der Abgabe fällig.
-- **Umsatzsteuer:** Monat, Quartal oder keine Voranmeldung? Wer 2026 oder später begonnen hat, meldet 2027 in der Regel jeden Monat. Dauerfristverlängerung? Weiß es niemand und gibt es eine Buchungsdatei, hilft `pnpm steuern fristen <buchungsdatei>`.
+- **Umsatzsteuer:** Monat, Quartal oder keine Voranmeldung? Wer 2026 oder später begonnen hat, meldet 2027 in der Regel jeden Monat. Dauerfristverlängerung (jedes Mal einen Monat mehr Zeit)? Weiß es niemand und gibt es eine Buchungsdatei, hilft `pnpm steuern fristen <buchungsdatei>`.
 - **Firmen in anderen EU-Ländern als Kunden?** Dann auch die Zusammenfassende Meldung.
 - **Angestellte?** Dann Lohnsteuer je Monat, Quartal oder Jahr. Das steht im Brief vom Finanzamt.
 - **Vorauszahlungen:** Nur die Quartale, für die ein Bescheid eine Zahlung nennt. Die Gewerbesteuer kommt von der Gemeinde.
@@ -60,8 +60,6 @@ pnpm steuern uebersicht ~/Steuerunterlagen
 4. Dann die nächsten vier Wochen, mit Tag und wer gemeint ist.
 5. Zahlungen, die nicht zusammenpassen: Zeig beide Seiten. Welche stimmt, sagt der Kontoauszug.
 6. Alle Hinweise und zutreffende Einträge aus „Nicht unterstützt“ weitergeben.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 6. Kalender, wenn gewünscht
 

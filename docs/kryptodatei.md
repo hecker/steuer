@@ -31,7 +31,7 @@ Grundlage sind [§ 22 Nr. 3](https://www.gesetze-im-internet.de/estg/__22.html) 
 | `aeltesteBestaetigt` | freiwillig, nur `true`: gilt für alle Umbuchungen eines Teils, siehe [unten](#so-rechnet-das-programm) |
 | `jahre` | Angaben je Steuerjahr, siehe unten |
 | `bewegungen` | alle Käufe, Verkäufe und so weiter |
-| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
+| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## `jahre`
 
@@ -69,3 +69,23 @@ Jede Bewegung hat `art`, `am`, `wallet`, `wert` (Kürzel wie `"BTC"`) und `menge
 - **Runden:** Kosten, Erlös und Gebühren werden nach Menge aufgeteilt, kaufmännisch auf Cent. Gerundet wird die laufende Summe, deshalb geht kein Cent verloren.
 - **Umbuchung eines Teils:** Lag in der Wallet nur ein Kauf, ist klar, was mitgeht. Bei mehreren nimmt das Programm die ältesten mit: In der neuen Wallet liegt danach, was du zuerst gekauft hast, in der alten bleibt das später Gekaufte. Das BMF-Schreiben regelt diesen Fall nicht. Das Ergebnis nennt ihn als offen, und `abgabe` sagt Nein. Willst du so rechnen, trag oben in der Datei einmal `"aeltesteBestaetigt": true` ein.
 - **Zeilen der Anlage SO** nennt das Programm nicht. Sie sind nicht am amtlichen Vordruck geprüft.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `gewerblich` | Handel, der gewerblich sein kann, z. B. sehr häufig, mit Kredit oder für andere |
+| `betriebsvermoegen` | Kryptowerte, die zu einer Firma gehören |
+| `blockerstellung` | Mining, Forging, eigener Validator oder Masternode |
+| `termingeschaefte` | Futures, Optionen, Hebel- oder Margin-Handel, Leerverkäufe |
+| `defi` | Liquiditätspools, verpackte Kryptowerte (Wrapping), geliehene Kryptowerte |
+| `andereToken` | NFT, Utility-Token, Wertpapier-Token oder Kryptowerte aus einem ICO |
+| `hardFork` | Kryptowerte aus einem Hard Fork, oder ein Hard Fork bei deinem Bestand |
+| `geschenktOderGeerbt` | Geschenkte, verschenkte, geerbte, gestohlene oder verlorene Kryptowerte |
+| `airdropOhneLeistung` | Airdrop, für den du nichts getan hast |
+| `einzelzuordnung` | Verkäufe, die du einzeln bestimmten Käufen zuordnen willst |
+| `wohnsitzAusland` | Wohnsitz in den Jahren der Datei ganz oder zeitweise im Ausland |
+
+<!-- fragen:ende -->

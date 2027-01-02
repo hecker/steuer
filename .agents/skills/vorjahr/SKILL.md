@@ -35,7 +35,7 @@ Hat dieses Programm das Vorjahr gerechnet, brauchst du diesen Skill für GmbH, U
 
 Ohne Kontenliste geht die Übernahme nicht: Kleine Gesellschaften dürfen die Bilanz stark verkürzen (§ 266 Abs. 1 HGB). Der Mensch bekommt die Liste von der alten Steuerberatung.
 
-Geh alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/vorjahr/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben.
+Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/vorjahrdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben.
 
 ## 2. Abschluss übernehmen
 
@@ -71,5 +71,3 @@ Erkläre in dieser Reihenfolge:
 4. Alle Hinweise und zutreffenden Einträge aus „Nicht unterstützt“.
 
 Sag nie, ob das Finanzamt nachfragen wird. Die Grenzen für „auffällig“ hat das Programm selbst gewählt.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).

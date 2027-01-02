@@ -26,7 +26,7 @@ pnpm steuern lohn <datei> --json   # zur Weiterverarbeitung
 | `bereitsArbeitgeber` | `true`, wenn es schon Beschäftigte und eine Betriebsnummer gibt |
 | `sofortmeldung` | `true` in diesen Branchen: Bau, Gaststätten und Hotels, Personenbeförderung, Spedition, Transport, Logistik und Lieferdienste, Schausteller, Gebäudereinigung, Messebau, Fleischwirtschaft (nicht das Fleischerhandwerk, z. B. eine Metzgerei), Prostitution, Wachdienste, Friseur und Kosmetik ([§ 28a Abs. 4 SGB IV](https://www.gesetze-im-internet.de/sgb_4/__28a.html)) |
 | `beschaeftigung` | siehe unten |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## `beschaeftigung`: Minijob und Anstellung
 
@@ -65,3 +65,34 @@ Zur Sozialversicherung nennt es nur die Regel: ab 50 % der Anteile oder mit umfa
 ## Offen
 
 Die Umlagen für 2027 und eine mögliche neuere Fassung des Rundschreibens zur Sozialversicherung sind nicht belegt. Beides steht in der Ausgabe. Noch keine Steuerberatung hat diesen Teil gegengelesen.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `ausland` | Die Person wohnt oder arbeitet im Ausland. |
+| `besonderePerson` | Ausbildung oder Praktikum, auch während eines Studiums, oder die Person ist unter 18 Jahre alt. |
+| `angehoerige` | Die Person ist mit dir oder einem Gesellschafter verheiratet, verwandt oder verschwägert oder lebt mit ihm zusammen. Das eigene Gehalt als Gesellschafter ist nicht gemeint. |
+| `kurzfristig` | Die Arbeit ist von vornherein auf höchstens drei Monate oder 70 Arbeitstage im Jahr begrenzt und soll als kurzfristige Beschäftigung frei von Beiträgen sein. |
+| `privathaushalt` | Die Person arbeitet in deinem Privathaushalt, nicht im Betrieb. |
+| `leiharbeit` | Du verleihst die Person an andere Firmen, oder sie kommt von einer Zeitarbeitsfirma. |
+| `weitereMinijobs` | Die Person hat noch einen anderen Minijob oder mehrere Arbeitsverhältnisse bei dir. Minijobs werden zusammengezählt (§ 8 Abs. 2 SGB IV). Ein normaler Hauptjob woanders ist nicht gemeint. |
+| `mehrAlsFestesGehalt` | Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden. |
+
+Dazu bei `angestellt` und `geschaeftsfuehrung`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `studiumOderRente` | Die Person studiert oder bekommt eine Rente oder Pension. Dann gelten über der Minijob-Grenze andere Beiträge. |
+
+Dazu bei `geschaeftsfuehrung`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `nichtSelbstBeteiligt` | Die Person hält ihre Anteile nicht selbst, sondern z. B. über eine Holding, oder sie ist gar nicht beteiligt. |
+| `besondereStimmrechte` | Die Stimmen richten sich nicht nach den Anteilen, oder es gibt Treuhand, Vollmachten, Absprachen über Stimmen oder ein Vetorecht außerhalb des Gesellschaftsvertrags. |
+| `schonGearbeitet` | Das Gehalt soll auch für Arbeit gelten, die vor dem Vertrag lag. |
+
+<!-- fragen:ende -->

@@ -36,7 +36,7 @@ Sag gleich: Den Lohn abrechnen und an die Sozialversicherung melden kann dieses 
 
 ## 2. Anstellung vorbereiten
 
-Lies `docs/lohndatei.md`. Geh alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/lohn/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben.
+Lies `docs/lohndatei.md`. Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen dort. Setz nie selbst `false`, ohne gefragt zu haben.
 
 Frag bei Minijob und Anstellung nach Lohn, Stunden, Beginn und Branche.
 
@@ -62,7 +62,7 @@ pnpm steuern lohn ~/Steuerunterlagen/2027/lohn.json
 
 Frag zuerst: **Sendet das Lohnprogramm oder Lohnbüro die Anmeldung schon?** Dann nur vergleichen, nicht doppelt anmelden.
 
-Lies `docs/lohnsteuerdatei.md`. Du brauchst die Summen des Zeitraums aus dem Lohnprogramm, meist „Lohnsteuer-Anmeldung“ oder „Zahlungen an das Finanzamt“, und die Lohnsteuer des Vorjahres. Frag, seit wann es den Betrieb gibt und seit wann Lohn: Das ist oft nicht derselbe Tag. Bricht das Programm deshalb ab, fragt der Mensch beim Finanzamt, wie oft er anmeldet. Geh die Punkte aus `ausschluss` durch, die Texte stehen in `packages/rechenkern/src/lohn/anmeldung-format.ts`.
+Lies `docs/lohnsteuerdatei.md`. Du brauchst die Summen des Zeitraums aus dem Lohnprogramm, meist „Lohnsteuer-Anmeldung“ oder „Zahlungen an das Finanzamt“, und die Lohnsteuer des Vorjahres. Frag, seit wann es den Betrieb gibt und seit wann Lohn: Das ist oft nicht derselbe Tag. Bricht das Programm deshalb ab, fragt der Mensch beim Finanzamt, wie oft er anmeldet. Geh die Fragen aus `ausschluss` dort in kleinen Gruppen durch.
 
 Die 2 % Pauschsteuer für Minijobs gehört nicht hinein. Frag nach, wenn du sie unter „pauschal“ siehst.
 
@@ -71,8 +71,6 @@ pnpm steuern lohnsteuer ~/Steuerunterlagen/2027/lohnsteuer.json --zeitraum 2027-
 ```
 
 Nenn Betrag und Frist zuerst, dann jede Zeile. Der Mensch trägt sie in „Mein ELSTER“ unter „Lohnsteuer-Anmeldung“ ein, prüft, sendet und überweist selbst.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 5. Danach
 

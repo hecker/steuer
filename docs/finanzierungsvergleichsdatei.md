@@ -43,9 +43,7 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"60000,00"`, `"4,5"`. 
 | `weitergabe.art` | Was das Kind mit dem geliehenen Geld macht: `einlage` oder `darlehen` |
 | `weitergabe.zinssatz` | nur bei `darlehen`: Zins, den die Holding dem Kind zahlt, mindestens so hoch wie der Zins an die Eltern |
 | `kirchensteuer` | Zahlt ein Elternteil oder das Kind Kirchensteuer? Bei `true` fehlen die Darlehen, bei denen jemand Zinsen versteuert. Zinslose Darlehen und Schenkungen rechnet das Programm weiter. |
-| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
-
-Die Fragen unter `ausschluss`: `andereGesellschafter`, `minderjaehrig`, `geldUnklar`, `bank`, `besondererVertrag`, `ausfall`, `betriebsvermoegen`, `steuerUebernommen`, `gegenleistung`, `immobilie`, `ausland`, `alteVerluste`, `wirtschaftsjahr`. Die genaue Bedeutung zeigt `pnpm steuern umfang`.
+| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 **`nahestehend`:** Gemeint ist, ob einer den anderen beherrscht, z. B. weil das Kind ganz vom Geld der Eltern lebt. Verwandtschaft allein reicht nicht ([BMF-Schreiben vom 14.05.2025](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Abgeltungsteuer/2025-05-14-einzelfragen-zur-abgeltungsteuer.pdf?__blob=publicationFile&v=2), Rz. 136). Bei `unklar` zeigt das Programm beide Steuern und nimmt in der Übersicht die höhere.
 
@@ -83,3 +81,25 @@ Gewinne vor dem Jahr der Auszahlung kennt das Programm nicht. Könnte ein Verlus
 Alle Fälle zeigt `pnpm steuern umfang`.
 
 Quellen geprüft am 01.01.2027. Alle Fundstellen stehen in [`wissen/2027/finanzierungsvergleich.json`](../packages/rechenkern/wissen/2027/finanzierungsvergleich.json).
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `andereGesellschafter` | Neben dem Kind hat noch jemand Anteile an der Holding, z. B. ein Elternteil. Dann kann ein Vorteil bei mehreren ankommen |
+| `minderjaehrig` | Das Kind ist minderjährig |
+| `geldUnklar` | Es ist unklar, wem das Geld gehört, z. B. bei einem gemeinsamen Konto der Eltern, oder es kommt von jemand anderem |
+| `bank` | Eine Bank oder ein anderer Dritter leiht der Holding Geld, und die Eltern haben dort Geld angelegt oder geben eine Sicherheit (§ 32d Abs. 2 Nr. 1 Buchst. c EStG) |
+| `besondererVertrag` | Rangrücktritt, Verzicht, Zinsen nach Gewinn, stille Beteiligung oder Umwandlung in Anteile |
+| `ausfall` | Es ist schon jetzt zweifelhaft, ob das Geld zurückkommt |
+| `betriebsvermoegen` | Geld, Darlehen oder Anteile gehören zu einem Betrieb der Eltern oder des Kindes |
+| `steuerUebernommen` | Die Eltern zahlen die Schenkungsteuer |
+| `gegenleistung` | Zur Schenkung gehören eine Gegenleistung, eine Auflage, ein Nießbrauch oder ein Recht auf Rückgabe |
+| `immobilie` | Das Geld ist für eine bestimmte Immobilie oder deren Kredit bestimmt |
+| `ausland` | Jemand wohnt im Ausland, oder die Holding hat dort Sitz oder Leitung |
+| `alteVerluste` | Die Holding hat Verluste aus früheren Jahren, macht ohne diese Zinsen Verlust oder gehört zu einer Organschaft |
+| `wirtschaftsjahr` | Das Geschäftsjahr der Holding ist nicht das Kalenderjahr |
+
+<!-- fragen:ende -->

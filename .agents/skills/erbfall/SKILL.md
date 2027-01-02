@@ -53,7 +53,7 @@ Ist noch offen, ob der Mensch erben will, klär auch gleich den Auslandsbezug un
 - Gab es einen Betrieb oder eine freie Tätigkeit? Läuft er weiter oder ist er geschlossen, seit wann?
 - Musste sie Umsatzsteuer erklären? Frag auch ohne Betrieb danach, z. B. bei einem vermieteten Laden, einer Ferienwohnung oder einer Solaranlage. Weiß der Mensch es nicht, nimm `unklar`.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/erbfall/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` dort unter „Nicht unterstützt“ nennt.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/erbfalldatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang --thema erbfall` unter „Nicht unterstützt“ nennt.
 
 **Unversteuertes Geld:** Frag ohne Verdacht, z. B.: „Ist ein Konto oder Geld aufgetaucht, das in den Steuererklärungen fehlt?“ Bei Ja frag zuerst, ob der Mensch schon vor dem Tod davon wusste oder ob das Finanzamt schon prüft. Trifft eines zu, hör dort auf: keine weiteren Einzelheiten sammeln, keinen Brief entwerfen, sofort zu Steuerberatung oder Anwaltskanzlei.
 
@@ -71,8 +71,6 @@ pnpm steuern erbfall ~/Steuerunterlagen/erbfall/erbfall.json
 2. **Was später kommt**, als kurze Liste mit Tagen. Biete an, sie als Datei zu speichern.
 3. Alle Hinweise und zutreffenden Einträge aus „Nicht unterstützt“, in Alltagssprache.
 4. Bei fehlenden Einnahmen: Sag nie, ein Jahr sei verjährt. Die Tabelle nennt nur, bis wann er mindestens mit einer Nachforderung rechnen sollte.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 5. Wie es weitergeht
 

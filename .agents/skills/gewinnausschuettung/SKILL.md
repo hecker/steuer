@@ -43,7 +43,7 @@ Lies `docs/ausschuettungsdatei.md`. Frag in Alltagssprache:
 - Was hat die Abfrage der Kirchensteuer ergeben? Sie läuft über das Onlineportal des Bundeszentralamts für Steuern. Fehlt sie, trag `offen` ein und sag, dass das Ergebnis vorläufig ist. Frag nicht nach dem Glauben, nur nach der Antwort der Abfrage.
 - Nur auf Wunsch: Angaben für den privaten Vergleich.
 
-Geh alle Punkte aus `ausschluss` durch. Die Texte stehen in `packages/rechenkern/src/ausschuettung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
+Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/ausschuettungsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 
 ## 3. Rechnen und erklären
 
@@ -59,7 +59,7 @@ Nenn in dieser Reihenfolge:
 4. **Was privat folgt**, in zwei Sätzen je Person. Den Vergleich nur erklären, nicht empfehlen. Sag dazu, dass der Antrag auf das Teileinkünfteverfahren mehrere Jahre wirkt.
 5. Alle Hinweise, „Nicht amtlich belegt“ und zutreffende Einträge aus „Nicht unterstützt“.
 
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“). Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
+Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 
 ## 4. Beschluss
 

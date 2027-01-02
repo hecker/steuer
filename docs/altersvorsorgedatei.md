@@ -30,7 +30,7 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"1200,00"`, `"4,5"`. A
 | `kostenVorsorgedepot`, `kostenNormalesDepot` | laufende Kosten je Jahr in Prozent, für Depot und Fonds zusammen |
 | `aktienfonds` | `true`, wenn das normale Depot Aktienfonds im Sinn des Gesetzes enthält |
 | `freierPauschbetrag` | freier Teil des Sparer-Pauschbetrags im Alter, höchstens `"1000,00"` |
-| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
+| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 | `foerdergruppe` | Für wen ([§ 10a Abs. 1 EStG](https://www.gesetze-im-internet.de/estg/__10a.html)) |
 | --- | --- |
@@ -40,8 +40,6 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"1200,00"`, `"4,5"`. A
 | `versorgungswerk` | angestellt und Pflichtmitglied eines Versorgungswerks, mit Einwilligung, unter 67 |
 
 Passt keine Gruppe, gibt es keine eigene Förderung, und das Programm hilft nicht weiter.
-
-Die Fragen unter `ausschluss`: `alterVertrag`, `weitererVertrag`, `ehepartnerMitVertrag`, `eigenheim`, `fruehereAuszahlung`, `ausland`, `fruehstartrente`, `kirchensteuer`. Die genaue Bedeutung zeigt `pnpm steuern umfang`.
 
 ## So rechnet das Programm
 
@@ -61,3 +59,20 @@ Die Fragen unter `ausschluss`: `alterVertrag`, `weitererVertrag`, `ehepartnerMit
 ## Nicht gerechnet
 
 Die Vorabpauschale hängt vom Zins jedes künftigen Jahres ab und fehlt. Das normale Depot sieht dadurch etwas besser aus. Alles Weitere zeigt `pnpm steuern umfang`.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `alterVertrag` | Ein Riester-Vertrag oder anderer geförderter Vertrag aus der Zeit vor 2027. Für ihn gilt altes Recht, und ein neuer Vertrag stellt ihn auf neues Recht um (§ 52 Abs. 50a EStG) |
+| `weitererVertrag` | Beiträge zu einem weiteren geförderten Vertrag, auch über den Betrieb |
+| `ehepartnerMitVertrag` | Ehe- oder Lebenspartner mit eigenem geförderten Vertrag, oder Förderung nur über den Partner |
+| `eigenheim` | Geld aus dem Vertrag für ein Haus oder eine Wohnung |
+| `fruehereAuszahlung` | Kündigung, Auszahlung vor der Rente oder ein Todesfall. Dann sind Zulagen und Steuervorteile meist zurückzuzahlen (§ 93 EStG) |
+| `ausland` | Wohnsitz oder Steuerpflicht außerhalb Deutschlands, jetzt oder später |
+| `fruehstartrente` | Übertragung aus einer Frühstartrente |
+| `kirchensteuer` | Kirchensteuer |
+
+<!-- fragen:ende -->

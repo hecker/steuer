@@ -30,7 +30,7 @@ In der Buchungsdatei muss `rechtsform` `"einzelunternehmen"` oder `"gbr"` sein. 
 | `gleicheBeteiligteSeitVerlust` | nur bei einer GbR mit `verlustvortrag`, siehe unten |
 | `vomFinanzamtVerlangt` | `true`, wenn das Finanzamt dich zur Erklärung aufgefordert hat |
 | `vorauszahlungen` | Gewerbesteuer, die du für dieses Jahr schon an die Gemeinde gezahlt hast |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## `finanzierung`
 
@@ -80,3 +80,27 @@ Sind die Bescheide da, trag dort deren Werte ein.
 ## Freier Beruf oder Gewerbe?
 
 Das entscheidet das Finanzamt, nicht dieses Programm. Worauf es ankommt, steht in [§ 15 Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__15.html), [§ 18 Abs. 1 EStG](https://www.gesetze-im-internet.de/estg/__18.html) und mit vielen Beispielen im [Einkommensteuer-Handbuch, H 15.6](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/8-Die-einzelnen-Einkunftsarten-13-24b/b-Gewerbebetrieb-15-17/Paragraf-15/inhalt.html).
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `mehrereGemeinden` | Der Betrieb hatte in diesem Jahr Räume, Lager, Werkstätten oder andere feste Orte in mehr als einer Gemeinde, auch nur zeitweise. Dazu zählen ein Umzug in eine andere Gemeinde und Baustellen über sechs Monate. Die Steuer wird dann aufgeteilt (§ 28 GewStG, § 12 AO). |
+| `ausland` | Der Betrieb hat einen festen Ort im Ausland (§ 9 Nr. 3 GewStG). |
+| `mehrereBetriebe` | Du hast mehrere Betriebe, oder in der Buchungsdatei stecken auch freiberufliche Einkünfte. Ob das ein Betrieb ist oder mehrere, ist oft eine Frage des Einzelfalls (R 2.4 GewStR). |
+| `beteiligungen` | Zum Betrieb gehören Anteile an anderen Firmen, z. B. an einer GmbH, GbR oder KG (§ 8 Nr. 5 und 8, § 9 Nr. 2 und 2a GewStG). |
+| `stilleBeteiligungOderRente` | Am Betrieb ist jemand still beteiligt, oder der Betrieb zahlt eine Rente oder dauernde Last, z. B. für den Kauf des Betriebs (§ 8 Nr. 1 Buchst. b und c GewStG). |
+| `grundbesitz` | Ein eigenes Grundstück, ein Gebäude oder ein Teil davon gehört zum Betrieb (§ 9 Nr. 1 GewStG). Auch die EÜR dafür rechnet das Programm nicht. |
+| `fahrzeuge` | Der Betrieb hat ein Fahrrad, einen Lastwagen oder ein anderes Fahrzeug geleast oder auf Dauer gemietet, das nicht unter „fahrzeuge“ in der Buchungsdatei steht. Ein geleastes Auto mit der Kategorie „kfzLeasing“ zählt hier nicht. Ein kurz gemieteter Wagen, z. B. auf einer Dienstreise, zählt hier nicht: Er gehört in „mietfahrzeuge“. |
+| `hausgewerbe` | Du arbeitest als Hausgewerbetreibender zu Hause für andere Firmen (§ 11 Abs. 3 GewStG). |
+| `reisegewerbe` | Du hast nur ein Reisegewerbe, z. B. mit Reisegewerbekarte (§ 35a GewStG). |
+| `befreiung` | Der Betrieb oder ein Teil davon kann von der Gewerbesteuer befreit sein, z. B. kleine Solaranlagen, Pflege oder Unterricht (§ 3 GewStG). |
+| `betriebsende` | Der Betrieb oder ein Teil davon wurde in diesem Jahr verkauft, verpachtet, aufgegeben oder für längere Zeit eingestellt (R 2.6, R 7.1 Abs. 3 GewStR). |
+| `uebernommen` | Du hast den Betrieb oder einen Teil davon in diesem Jahr gekauft, geerbt oder geschenkt bekommen, oder die Rechtsform hat gewechselt (§ 2 Abs. 5 GewStG). |
+| `kostenVorEroeffnung` | In der Buchungsdatei stehen Kosten aus der Zeit vor der Eröffnung. Bei der Gewerbesteuer zählen sie nicht (H 2.5 (1) GewStH). |
+| `erstattungen` | Du hast Zinsen, Mieten oder Lizenzen zurückbekommen, die in einem früheren Jahr den Gewerbeertrag erhöht haben (R 7.1 Abs. 1 GewStR). |
+| `besondereSpenden` | Es gibt Spenden in das Vermögen einer Stiftung, oder aus einem früheren Jahr sind Spenden übrig, die noch nicht abgezogen sind (§ 9 Nr. 5 Satz 8 und 9 GewStG). |
+
+<!-- fragen:ende -->

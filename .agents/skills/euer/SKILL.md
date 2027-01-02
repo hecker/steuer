@@ -22,7 +22,7 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 
 - **UG und GmbH** brauchen eine Bilanz. Hier aufhören. Für kleine Holdings mit Beteiligungen gibt es `.agents/skills/jahresabschluss-holding/SKILL.md`.
 - **GbR:** Hier entsteht der gemeinsame Gewinn, mit `"rechtsform": "gbr"`. Aufgeteilt wird er danach mit `.agents/skills/feststellung/SKILL.md`. Homeoffice, Kilometer und eigene Kosten einzelner gehören dorthin. KG, OHG und andere Personengesellschaften sind nicht unterstützt.
-- Frag nach den häufigsten Ausschlüssen: **Eigenes Arbeitszimmer? Reisen mit Verpflegungspauschale? Fahrrad oder Lastwagen im Betrieb?** Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich. Die volle Liste zeigt `pnpm steuern umfang`, sie steht auch am Ende jeder Ausgabe.
+- Frag nach den häufigsten Ausschlüssen: **Eigenes Arbeitszimmer? Reisen mit Verpflegungspauschale? Fahrrad oder Lastwagen im Betrieb?** Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich. Die volle Liste zeigt `pnpm steuern umfang --thema euer`, sie steht auch am Ende jeder Ausgabe.
 
 Will jemand nur ausprobieren, nimm `beispiel/atelier-2025.json` und geh gleich zu Schritt 4.
 
@@ -37,7 +37,7 @@ Bitte um:
 - Liste der Homeoffice-Tage und der Fahrten mit dem privaten Auto
 - Bei einem Auto im Betrieb: Kaufvertrag oder Leasingvertrag, Listenpreis, Fahrzeugpapiere, Fahrtenbuch oder Aufzeichnungen zu den Kilometern
 
-Gibt es schon eine Buchungsdatei aus den Voranmeldungen, ergänze sie. Jede Bewegung auf dem Geschäftskonto muss erklärt sein: Buchung, privat oder Umbuchung zwischen eigenen Konten (keine Buchung). Das prüft Schritt 4, wenn der Mensch den Auszug als CAMT.053 oder CSV herunterlädt. Gibt es nur ein PDF, z. B. von der Kreditkarte, übertrag es nach `docs/auszugsdatei.md`. Liegt das Konto bei Qonto oder läuft der Verkauf über Stripe, nenn ihm `docs/abruf.md`.
+Gibt es schon eine Buchungsdatei aus den Voranmeldungen, ergänze sie. Jede Bewegung auf dem Geschäftskonto muss erklärt sein: Buchung, privat oder Umbuchung zwischen eigenen Konten (keine Buchung). Das prüft Schritt 4, wenn der Mensch den Auszug bei der Bank als XML-Datei (heißt dort oft CAMT.053) oder CSV herunterlädt. Gibt es nur ein PDF, z. B. von der Kreditkarte, übertrag es nach `docs/auszugsdatei.md`. Liegt das Konto bei Qonto oder läuft der Verkauf über Stripe, nenn ihm `docs/abruf.md`.
 
 ## 3. Buchungen schreiben
 
@@ -108,7 +108,6 @@ Will der Mensch die Zahlen selbst ansehen, geht das mit `pnpm app <Datenordner>`
 - Zuerst Gewinn oder Verlust in einem Satz.
 - Dann die größten Posten. Erkläre, dass die Umsatzsteuer in der EÜR Einnahme und Ausgabe ist.
 - Alle Hinweise des Programms weitergeben, dazu deine offenen Punkte und zutreffende Einträge aus „Nicht unterstützt“.
-- Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 Sind Punkte offen, sag klar: Das Ergebnis ist vorläufig.
 

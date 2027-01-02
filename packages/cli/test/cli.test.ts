@@ -172,6 +172,14 @@ test("Jedes Ergebnis nennt, was nicht unterstützt ist", () => {
   for (const befehl of ["fristen", "sondervorauszahlung"]) assert.match(cli(befehl, beispiel("monatlich-2027.json")).stdout, TITEL);
   assert.match(cli("umfang").stdout, /Einfuhrumsatzsteuer[\s\S]*Häusliches Arbeitszimmer[\s\S]*Rangrücktritt[\s\S]*Organschaft oder[\s\S]*Gar nicht enthalten/);
   assert.equal(cli("umfang", "x").status, 2);
+  const euerThema = cli("umfang", "--thema", "euer");
+  assert.equal(euerThema.status, 0);
+  assert.match(euerThema.stdout, /Häusliches Arbeitszimmer[\s\S]*Gar nicht enthalten/);
+  assert.doesNotMatch(euerThema.stdout, /Rangrücktritt/);
+  assert.match(cli("umfang", "--themen").stdout, /^euer: EÜR/m);
+  for (const falsch of [["--json"], ["--thema", "euer", "--themen"], ["--jahr", "2026"]]) assert.equal(cli("umfang", ...falsch).status, 2, falsch.join(" "));
+  assert.match(cli("umfang", "--thema", "gibt-es-nicht").stderr, /gibt es nicht\. Möglich: ustva/);
+  assert.equal(cli("euer", beispiel("atelier-2025.json"), "--themen").status, 2);
 });
 
 test("„~“ im Pfad, auch wenn die Eingabeaufforderung es nicht ersetzt", () => {
