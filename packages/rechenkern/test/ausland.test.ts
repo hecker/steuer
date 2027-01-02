@@ -59,6 +59,19 @@ test("Höchstbetrag wie im amtlichen Beispiel H 34c (3) EStH 2025", () => {
   assert.equal(rechneAn([{ ...staat, quellen: [], arten: [], einzeln: [] }], 0, 0)[0]?.angerechnetCent, 0);
 });
 
+test("Riester: Ausländische Steuer kann den Abzug entfallen lassen", () => {
+  const riester = JSON.stringify({
+    ...JSON.parse(lies("anlage-av-2025.json")), veranlagung: "einzeln", kinder: [],
+    personen: [{ name: "Ada", geburtstag: "1985-05-05", berechtigung: "pflichtversichert", vertraege: [{ abgeschlossen: "2015-04-01", beitrag: "1925,00" }], einnahmenVorjahr: { rentenversicherung: "16000,00", besoldung: NULL }, bonusSchonErhalten: true, erklaerungNeuesRecht: false }],
+  });
+  const e = rechne(2025, [person("Ada", { betrieb: "Test (erfunden)", vermietung: ["Haus"] })], [betrieb(2025, "5000,00"), wohnung("Spanien"), ausland([miete("Spanien", "1900,00")]), riester]);
+  // 5.000 + 10.000 - 36 = 14.964 → 478. Angerechnet 478 × 10.000 / 14.964, aufgerundet 320, bleiben 158
+  // Mit 2.100 weniger 12.864 → 113, angerechnet 88, bleiben 25. Nach Tarif 365 gespart, am Ende nur 133, weniger als 175
+  assert.deepEqual([e.tariflicheSteuerCent, e.auslaendischeSteuerCent, e.einkommensteuerCent], [47800, 32000, 15800]);
+  assert.deepEqual([e.anlageAv?.guenstiger, e.anlageAv?.ersparnisCent, e.anlageAv?.ermaessigungEntscheidet], ["zulage", 13300, true]);
+  assert.ok(e.hinweise.some((h) => /ausländische Steuer gilt, ist unser eigener Schluss/.test(h)));
+});
+
 test("Spanien: Anrechnung unter und über dem Höchstbetrag, Abzug", () => {
   // 50.000 + 10.000 - 36 = 59.964. z = 4,2521: (176,64 × 4,2521 + 2.397) × 4,2521 + 1.015,13 = 14.401,1
   const voll = mitHaus(miete("Spanien", "1900,00"));

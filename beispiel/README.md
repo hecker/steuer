@@ -86,6 +86,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `anlage-kap-inv-2025.json` | Privatperson mit ETF und Mischfonds im ausländischen Depot, Anlage KAP-INV |
 | `anlage-kap-kirche-2026.json` | Kirchenmitglied mit zwei deutschen Banken, eine mit Sperrvermerk, und ausländischem Depot |
 | `anlage-n-2026.json` | Angestellte mit Arbeitsweg, Homeoffice, Arbeitsmitteln und einer Dienstreise |
+| `anlage-av-2025.json` | Riester für die Familie aus `familie-einkommensteuer-2025.json`, mit zwei Kindern |
+| `anlage-av-2027.json` | Selbständige Person mit einem neuen Vertrag ab 2027, mit Vergleich |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
 
@@ -162,6 +164,15 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Zu versteuern:** 72.358 − 5.394 − 10.546,64 − 3.400 = 53.017 €. Splitting: Steuer auf die Hälfte 26.508 € ist 3.333 €, mal zwei 6.666 €.
 - **Kinder:** Der Freibetrag von 9.600 € spart 2 × (3.333 − 2.069) = 2.528 €, das Kindergeld beträgt 12 × 255 = 3.060 €. Das Kindergeld ist besser, bei beiden.
 - **Rest:** 6.666 − 200 (20 % von 1.000 € Handwerkerlohn) = 6.466 €. Minus 8.000 € Lohnsteuer: **1.534 €** Erstattung.
+
+**Familie mit Riester 2025:** Mara ist angestellt und verdiente 2024 54.000 €, Jonas ist nur über Mara gefördert.
+
+- **Zulagen:** 2 × 175 Grundzulage + 2 × 300 für Lea und Tim = 950 €.
+- **Nötiger Beitrag:** 4 % von 54.000 = 2.160 €, höchstens 2.100 €, minus 950 = 1.150 €. So viel zahlt Mara, Jonas zahlt 60 €. Nichts wird gekürzt.
+- **Abzug:** 1.150 + 60 + 950 = 2.160 €, das ist genau der Höchstbetrag von 2.100 + 60 €.
+- **Vergleich in `est`:** 53.017 − 2.160 = 50.857 €. Steuer auf die Hälfte 25.428 € ist 3.041 €, mal zwei 6.082 €. Der Abzug spart 6.666 − 6.082 = 584 €, weniger als 950 €. Die **Zulage** ist besser, die Erstattung bleibt bei 1.534 €.
+
+**Neuer Vertrag 2027:** Kim zahlt 1.800 €. Zulage 50 % von 360 + 25 % von 1.440 = 180 + 360 = 540 €. Abziehbar 1.800 + 540 = 2.340 €. Steuer auf 60.000 € nach dem Tarif 2026 14.233 €, auf 57.660 € 13.339 €. Der **Abzug** spart 894 €, das sind 354 € mehr als die Zulage.
 
 **Maklerin mit zwei Wohnungen im Ausland 2025:** Betrieb und Abzüge wie oben, 60.868 € ohne die Wohnungen.
 

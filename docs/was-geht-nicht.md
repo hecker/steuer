@@ -37,6 +37,7 @@
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
+| **Anlage AV: Riester und Altersvorsorgedepot, Zulagen und Abzug bei der Steuer, mit Vergleich** | Privatpersonen und Paare mit eigenem oder mittelbarem Anspruch auf die Zulage, auch mit Kindern | 2025, 2026, 2027 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer, 25 % Steuer und Kirchensteuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot** | Privatpersonen mit und ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
@@ -155,7 +156,7 @@
 - Verluste aus Vermietung außerhalb der EU (§ 2a EStG)
 - Ob Anrechnung oder Abzug der ausländischen Steuer besser ist. Rechne beides mit je einer eigenen Datei
 - Private Verkäufe außer Krypto und Immobilien, Land- und Forstwirtschaft, Anteile an KG, OHG, Fonds und anderen Gesellschaften ohne Feststellungsdatei
-- Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester
+- Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse
 - Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
 - Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
 - Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)
@@ -183,7 +184,7 @@
 - Eine Person ist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).
 - Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht.
 - Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig.
-- Du zahlst in einen Riester-Vertrag oder ein Altersvorsorgedepot ein und willst das absetzen.
+- Jemand von euch zahlt in einen Riester-Vertrag oder ein Altersvorsorgedepot ein, und es gibt dafür keine Datei zur Anlage AV.
 - Du bist über die Künstlersozialkasse versichert.
 - Du hast Beiträge zur Kranken- oder Pflegeversicherung für spätere Jahre im Voraus gezahlt.
 - Du willst Kosten für eine eigene erste Ausbildung, Unterhalt an geschiedene Partner oder Versorgungsleistungen absetzen.
@@ -951,6 +952,31 @@
 - Kosten für die erste Ausbildung oder das erste Studium ohne Arbeitsvertrag. Das sind keine Werbungskosten.
 - Dienstreisen ins Ausland. Dort gelten andere Verpflegungspauschalen.
 - Länger als drei Monate an demselben auswärtigen Einsatzort. Die Verpflegungspauschale endet dann.
+
+</details>
+
+**Anlage AV: Riester und Altersvorsorgedepot, Zulagen und Abzug bei der Steuer, mit Vergleich**
+
+- Ob jemand wirklich rentenversicherungspflichtig oder aus anderem Grund gefördert ist. Das sagt die Deutsche Rentenversicherung
+- Ob die Zulage beantragt und ausgezahlt wurde. Das steht in der jährlichen Bescheinigung des Anbieters
+- Der Zulageantrag selbst, Nachzahlungen in Fällen mit Kindererziehungszeiten und Korrekturen früherer Jahre
+- Steuer auf die spätere Auszahlung und Rückzahlung der Förderung nach einer Kündigung
+- Basisrente (Rürup) und betriebliche Altersversorgung ohne Riester-Förderung
+- Ob sich ein Vertrag oder ein Wechsel zum neuen Recht lohnt
+- Mehr als zwei Verträge mit Beiträgen nach neuem Recht
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du bist verheiratet oder verpartnert, lebst nicht dauernd getrennt, und dein Partner steht nicht in dieser Datei. Seine Verträge und Zulagen können deinen nötigen Beitrag ändern.
+- Im Vorjahr gab es Arbeitslosengeld, Krankengeld, Kurzarbeitergeld, Altersteilzeit, Lohn für Pflege von Angehörigen, eine Ausbildung mit sehr kleinem Lohn oder einen anderen Fall, in dem die Rentenversicherung mit einem anderen Betrag rechnet als mit dem Lohn. Elterngeld zählt nicht dazu.
+- Jemand ist in der Alterssicherung der Landwirte versichert.
+- Jemand bekommt eine Rente wegen voller Erwerbsminderung oder Geld wegen Dienstunfähigkeit.
+- Jemand wohnte nicht das ganze Jahr in Deutschland, war dort nicht rentenversichert oder arbeitete für eine ausländische oder zwischenstaatliche Stelle.
+- Ein geförderter Vertrag läuft über den Arbeitgeber (betriebliche Altersversorgung mit Riester-Förderung).
+- Ein Vertrag wurde gekündigt oder wird schon ausgezahlt, oder Geld daraus ging in ein Haus oder eine Wohnung.
+- Für einen Vertrag soll kein Abzug bei der Steuer stattfinden, oder das wurde dem Anbieter früher so erklärt.
+- Jemand mit Besoldung oder im Versorgungswerk hat bis zum Ende des Jahres nicht eingewilligt, dass die zuständige Stelle Daten an die Zulagenstelle meldet.
+- Das Kindergeld für ein Kind aus dieser Datei wurde für das ganze Jahr zurückgefordert, oder im Lauf des Jahres bekam es erst die eine und dann eine andere Person.
 
 </details>
 

@@ -1,0 +1,63 @@
+{
+  "format": "steuern-anlage-av/1",
+  "jahr": 2025,
+  "ausschluss": {
+    "partnerOhneAngabe": false,
+    "besondereEinnahmen": false,
+    "landwirtschaft": false,
+    "erwerbsminderung": false,
+    "ausland": false,
+    "ueberBetrieb": false,
+    "auszahlung": false,
+    "abzugVerzichtet": false,
+    "einwilligungFehlt": false,
+    "kindergeldGeaendert": false
+  },
+  "veranlagung": "zusammen",
+  "zuVersteuerndesEinkommen": null,
+  "personen": [
+    {
+      "name": "Mara Beispiel (erfunden)",
+      "geburtstag": "1988-03-14",
+      "berechtigung": "pflichtversichert",
+      "vertraege": [
+        {
+          "abgeschlossen": "2017-06-01",
+          "beitrag": "1150,00"
+        }
+      ],
+      "einnahmenVorjahr": {
+        "rentenversicherung": "54000,00",
+        "besoldung": "0,00"
+      },
+      "bonusSchonErhalten": true,
+      "erklaerungNeuesRecht": false
+    },
+    {
+      "name": "Jonas Beispiel (erfunden)",
+      "geburtstag": "1986-11-02",
+      "berechtigung": "mittelbar",
+      "vertraege": [
+        {
+          "abgeschlossen": "2018-02-01",
+          "beitrag": "60,00"
+        }
+      ],
+      "einnahmenVorjahr": null,
+      "bonusSchonErhalten": true,
+      "erklaerungNeuesRecht": false
+    }
+  ],
+  "kinder": [
+    {
+      "name": "Lea",
+      "geboren": "2016-05-20",
+      "zulage": "Mara Beispiel (erfunden)"
+    },
+    {
+      "name": "Tim",
+      "geboren": "2021-09-03",
+      "zulage": "Mara Beispiel (erfunden)"
+    }
+  ]
+}
