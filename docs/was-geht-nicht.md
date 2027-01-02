@@ -742,6 +742,7 @@
 
 - Im Verlust steckt einer mit eigenen Regeln: aus Kapitalerträgen, privaten Verkäufen wie Krypto oder Immobilien, sonstigen Leistungen, Termingeschäften, Steuerstundungsmodellen oder dem Ausland. Er darf nur mit Gewinnen derselben Art verrechnet werden und gehört nicht hierher.
 - In einem der Vorjahre soll noch ein anderer Verlust abgezogen werden, der nicht im Bescheid steht.
+- In einem der Jahre, auch im Verlustjahr, steckt ein Verlust aus dem Verkauf oder der Aufgabe eines Betriebs oder aus dem Verkauf von GmbH-Anteilen, auch aus der Auflösung einer GmbH (§§ 16, 17 EStG). Für ihn gelten eigene Regeln, auch bei der Anrechnung der Gewerbesteuer.
 - Ihr habt in den Jahren der Datei geheiratet oder euch getrennt, ein Partner ist gestorben, oder ihr wart nicht in jedem Jahr gleich veranlagt (§ 62d EStDV).
 - In einem der Jahre stehen Kapitalerträge im Steuerbescheid. Hat die Bank die Steuer einbehalten und stehen sie nicht im Bescheid, ist die Antwort false.
 - In einem der Vorjahre hat das Finanzamt Kinderfreibeträge oder Riester-Beiträge vom Einkommen abgezogen.

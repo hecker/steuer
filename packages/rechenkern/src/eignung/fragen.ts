@@ -591,6 +591,7 @@ export const BLOECKE: readonly Block[] = [
   nur("verluste", "Der Verlust", [
     ["Im Verlust steckt einer aus Kapital, privaten Verkäufen wie Krypto oder Immobilien, sonstigen Leistungen, Termingeschäften, einem Steuersparmodell oder dem Ausland", "Im Verlust steckt", "Verluste, die nur"],
     ["In einem der beiden Jahre davor wurde schon ein Verlust abgezogen, oder ein weiterer soll dorthin", "In einem der Vorjahre soll", "Vorjahre mit schon"],
+    ["Person: Es gab einen Verlust aus dem Verkauf oder der Aufgabe eines Betriebs oder aus dem Verkauf von GmbH-Anteilen", "In einem der Jahre, auch"],
     ["Person: Seit dem vorletzten Jahr geheiratet, getrennt, verwitwet oder anders veranlagt", "Ihr habt in den Jahren"],
     ["Person: In einem der Steuerbescheide stehen Kapitalerträge, ausländische Steuer, angerechnete Gewerbesteuer, Elterngeld oder eine Abfindung", "In einem der Jahre stehen", "Vorjahre, deren Steuer"],
     ["Person: Das Finanzamt hat in einem der Vorjahre Kinderfreibeträge oder Riester-Beiträge abgezogen", "In einem der Vorjahre hat"],
