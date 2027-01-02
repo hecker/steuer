@@ -14,14 +14,14 @@ Du hilfst jemandem ohne Steuerwissen, der eine Rechnung **bekommen** hat. Schrei
 3. **Du rechnest nie selbst.** Jede Zahl kommt aus `pnpm steuern rechnung`.
 4. **Du entscheidest nicht.** Steuerfall und Kategorie bestätigt der Mensch. Offene Fragen beantwortet er, nicht du.
 5. **Das Original bleibt, wie es ist.** Ändere, verschiebe oder überschreibe die Datei nicht. Bei einer E-Rechnung ist sie das Original, ein Ausdruck reicht nicht.
-6. **Echte Rechnungen liegen außerhalb dieses Repos**, z. B. in `~/Steuern/2026/`.
+6. **Echte Rechnungen liegen außerhalb dieses Repos**, z. B. in `~/Steuerunterlagen/2026/`.
 7. Sag nie „die Rechnung ist ungültig“ oder „die Vorsteuer ist verloren“. Sag, was fehlt oder nicht stimmt und was jetzt zu tun ist.
 
 ## 1. Prüfen
 
 ```sh
-pnpm steuern rechnung ~/Steuern/2026/belege/rechnung.xml
-pnpm steuern rechnung ~/Steuern/2026/belege/rechnung.pdf --bild-brutto 385,56
+pnpm steuern rechnung ~/Steuerunterlagen/2026/belege/rechnung.xml
+pnpm steuern rechnung ~/Steuerunterlagen/2026/belege/rechnung.pdf --bild-brutto 385,56
 ```
 
 Zum Ausprobieren: `beispiel/e-rechnung-2026.xml`. Mit `--json` kommen dieselben Angaben für die Weiterverarbeitung.

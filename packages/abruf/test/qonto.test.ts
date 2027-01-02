@@ -1,7 +1,7 @@
 /** Alle Ergebnisse von Hand gerechnet, alle Zahlen erfunden. */
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { leseAuszugsdatei } from "@steuern/rechenkern";
 import { IBAN, PDF, type Q, QONTO_SCHLUESSEL, belegId, json, ordner, qonto, welt } from "./hilfe.ts";
@@ -186,6 +186,12 @@ test("Zielordner: muss da sein, nicht im Programm, kein Verweis nach außen", as
   const { starte, anfragen } = welt([qonto(JAHRESWECHSEL)]);
   await assert.rejects(starte("qonto", "--von", "2026-01", "--ziel", join(ordner(), "fehlt")), /ist kein Ordner/);
   await assert.rejects(starte("qonto", "--von", "2026-01", "--ziel", resolve(import.meta.dirname, "..")), /im Programm selbst/);
+  const programm = resolve(import.meta.dirname, "../../..");
+  const umweg = join(ordner(), "umweg");
+  symlinkSync(programm, umweg, process.platform === "win32" ? "junction" : "dir");
+  for (const ziel of [join(umweg, "docs"), join(dirname(programm), basename(programm).toUpperCase(), "docs")].filter((p) => existsSync(p))) {
+    await assert.rejects(starte("qonto", "--von", "2026-01", "--ziel", ziel), /im Programm selbst/, ziel);
+  }
   assert.equal(anfragen.length, 0);
   if (process.platform === "win32") return;
   const [ziel, fremd] = [ordner(), ordner()];

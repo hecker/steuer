@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
-import { type ChildProcess, spawn } from "node:child_process";
-import { networkInterfaces } from "node:os";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { networkInterfaces, tmpdir } from "node:os";
 import { connect } from "node:net";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -214,6 +214,22 @@ test("Start über die Befehlszeile: Adresse im Terminal führt zur App", async (
   assert.equal(anmeldung.status, 303);
   const seite = await hole(port, String(anmeldung.kopf.location), { cookie: String(anmeldung.kopf["set-cookie"]).split(";")[0] ?? "" });
   assert.match(seite.text, /Fotostudio/);
+});
+
+test("Start ohne Ordner: Steuerunterlagen, sonst der frühere Ordner Steuern, nie der des Programms", (t) => {
+  const nutzer = mkdtempSync(join(tmpdir(), "steuern-nutzer-"));
+  t.after(() => rmSync(nutzer, { recursive: true, force: true }));
+  const meldung = (): string => spawnSync(process.execPath, [join(wurzel, "packages/app/src/main.ts"), "--ohne-browser"], { encoding: "utf8", env: { ...process.env, HOME: nutzer, USERPROFILE: nutzer } }).stderr;
+  const [neu, frueher] = [join(nutzer, "Steuerunterlagen"), join(nutzer, "Steuern")];
+  assert.ok(meldung().startsWith(`Den Ordner „${neu}“ gibt es nicht.`));
+  symlinkSync(wurzel, frueher, process.platform === "win32" ? "junction" : "dir");
+  assert.ok(meldung().startsWith(`Den Ordner „${neu}“ gibt es nicht.`));
+  unlinkSync(frueher);
+  // Dateien statt Ordner: So endet der Start mit einer Meldung, die den gewählten Namen nennt.
+  writeFileSync(frueher, "");
+  assert.ok(meldung().startsWith(`„${frueher}“ ist kein Ordner`));
+  writeFileSync(neu, "");
+  assert.ok(meldung().startsWith(`„${neu}“ ist kein Ordner`));
 });
 
 test("Dunkler Modus: Text hebt sich in beiden Modi mindestens 4,5:1 vom Grund ab, gedruckt wird hell", () => {
