@@ -1,0 +1,29 @@
+{
+  "name": "steuern",
+  "displayName": "steuern (steuer.so)",
+  "description": "Deutsche Steuermeldungen selbst vorbereiten: Umsatzsteuer, EÜR, Einkommensteuer, Jahresabschluss kleiner GmbHs. Claude liest Belege und fragt nach, gerechnet wird in getestetem Code auf deinem Rechner. Sendet nichts an das Finanzamt. Keine Steuerberatung.",
+  "author": { "name": "Jan Hecker", "email": "kontakt@steuer.so", "url": "https://steuer.so" },
+  "homepage": "https://steuer.so",
+  "repository": "https://github.com/hecker/steuer",
+  "license": "LicenseRef-PolyForm-Shield-1.0.0",
+  "keywords": ["steuern", "umsatzsteuer", "euer", "einkommensteuer", "elster"],
+  "documentationUrl": "https://github.com/hecker/steuer/blob/main/docs/plugin.md",
+  "supportUrl": "https://github.com/hecker/steuer/issues/new/choose",
+  "privacyPolicyUrl": "https://steuer.so/datenschutz",
+  "skills": ["./plugin/skills/"],
+  "userConfig": {
+    "ordner": {
+      "type": "directory",
+      "title": "Ordner mit deinen Steuerunterlagen",
+      "description": "Nur in diesem Ordner liest der MCP-Server, z. B. ~/Steuern. Leer lassen: Er kennt dann nur die erfundenen Beispiele.",
+      "required": false,
+      "default": ""
+    }
+  },
+  "mcpServers": {
+    "steuern": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs", "mcp", "${user_config.ordner}"]
+    }
+  }
+}

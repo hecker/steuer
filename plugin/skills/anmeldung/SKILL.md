@@ -1,0 +1,15 @@
+---
+name: anmeldung
+description: Ein neues Unternehmen beim Finanzamt anmelden. Fragebogen zur steuerlichen Erfassung Feld für Feld für Einzelunternehmen, freie Berufe, GmbH und UG, Frist, Umsatzsteuer-Identifikationsnummer beantragen und nachfragen, wenn sie nicht kommt. Verwenden bei „selbständig machen“, „Gewerbe anmelden“, „Fragebogen zur steuerlichen Erfassung“, „Steuernummer beantragen“, „USt-IdNr. beantragen“, „USt-IdNr. kommt nicht“.
+---
+
+Lies jetzt `${CLAUDE_PLUGIN_ROOT}/.agents/skills/anmeldung/SKILL.md` vollständig und folge der Anleitung dort.
+
+Lies vorher in `${CLAUDE_PLUGIN_ROOT}/AGENTS.md` den Abschnitt „Regeln, die immer gelten“. Im Plugin gilt außerdem:
+
+- **Befehle:** Statt `pnpm steuern …` schreibst du `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" …`, statt `pnpm app …` `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" app …`. Sie laufen in jedem Ordner. `pnpm install` ist nicht nötig. `pnpm abruf` gibt es im Plugin nicht.
+- **Pfade:** `docs/…`, `beispiel/…`, `packages/…`, `holding/…` und `.agents/…` liegen in `${CLAUDE_PLUGIN_ROOT}`.
+- **Unterlagen:** Lies nur in dem Ordner, den der Mensch nennt, z. B. `~/Steuern`. Speichere nie etwas in `${CLAUDE_PLUGIN_ROOT}`, ein Update löscht diesen Ordner.
+- **Ohne Terminal:** Nimm die Werkzeuge des MCP-Servers „steuern“, zuerst `anleitung`. Er liest nur in dem Ordner, der beim Plugin eingestellt ist. Steht bei `dateien` ein `hinweis`, sind es nur erfundene Beispiele.
+
+<!-- Erzeugt mit "pnpm skills". Nicht von Hand ändern. -->

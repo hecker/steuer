@@ -1,0 +1,15 @@
+---
+name: buecher
+description: Zahlen einer GmbH, UG oder kleinen Holding bis zur Buchung und zum Beleg zurückverfolgen, auch mitten im Jahr. Journal, Kontoblatt, Saldenliste, Belegliste, Bilanz mit Vorjahr und Prüfungen für 2025, 2026 oder 2027. Verwenden bei „Woher kommt diese Zahl?“, „Kontoblatt“, „Journal“, „Saldenliste“, „Zwischenstand“, „Wie steht die GmbH gerade?“, „Bank stimmt nicht“, „Umsatzsteuer stimmt nicht mit den Konten“, „fehlende Belege“. Den Abschluss selbst machen jahresabschluss-gmbh und jahresabschluss-holding.
+---
+
+Lies jetzt `${CLAUDE_PLUGIN_ROOT}/.agents/skills/buecher/SKILL.md` vollständig und folge der Anleitung dort.
+
+Lies vorher in `${CLAUDE_PLUGIN_ROOT}/AGENTS.md` den Abschnitt „Regeln, die immer gelten“. Im Plugin gilt außerdem:
+
+- **Befehle:** Statt `pnpm steuern …` schreibst du `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" …`, statt `pnpm app …` `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" app …`. Sie laufen in jedem Ordner. `pnpm install` ist nicht nötig. `pnpm abruf` gibt es im Plugin nicht.
+- **Pfade:** `docs/…`, `beispiel/…`, `packages/…`, `holding/…` und `.agents/…` liegen in `${CLAUDE_PLUGIN_ROOT}`.
+- **Unterlagen:** Lies nur in dem Ordner, den der Mensch nennt, z. B. `~/Steuern`. Speichere nie etwas in `${CLAUDE_PLUGIN_ROOT}`, ein Update löscht diesen Ordner.
+- **Ohne Terminal:** Nimm die Werkzeuge des MCP-Servers „steuern“, zuerst `anleitung`. Er liest nur in dem Ordner, der beim Plugin eingestellt ist. Steht bei `dateien` ein `hinweis`, sind es nur erfundene Beispiele.
+
+<!-- Erzeugt mit "pnpm skills". Nicht von Hand ändern. -->

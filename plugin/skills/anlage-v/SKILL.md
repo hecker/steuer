@@ -1,0 +1,15 @@
+---
+name: anlage-v
+description: Anlage V der Einkommensteuererklärung für vermietete Wohnungen und Häuser vorbereiten, auch mehrere Objekte, gemeinsames Eigentum von Ehepaaren und ein Darlehen für mehrere Objekte. Mieten, Nebenkosten, Abschreibung, Zinsen, Reparaturen und Fahrten sammeln, Überschuss rechnen und Zeile für Zeile erklären. Verwenden bei „Anlage V“, „Vermietung“, „Mieteinnahmen versteuern“, „Wohnung vermietet“, „AfA Wohnung“, „15-Prozent-Grenze“, „verbilligte Vermietung“.
+---
+
+Lies jetzt `${CLAUDE_PLUGIN_ROOT}/.agents/skills/anlage-v/SKILL.md` vollständig und folge der Anleitung dort.
+
+Lies vorher in `${CLAUDE_PLUGIN_ROOT}/AGENTS.md` den Abschnitt „Regeln, die immer gelten“. Im Plugin gilt außerdem:
+
+- **Befehle:** Statt `pnpm steuern …` schreibst du `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" …`, statt `pnpm app …` `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" app …`. Sie laufen in jedem Ordner. `pnpm install` ist nicht nötig. `pnpm abruf` gibt es im Plugin nicht.
+- **Pfade:** `docs/…`, `beispiel/…`, `packages/…`, `holding/…` und `.agents/…` liegen in `${CLAUDE_PLUGIN_ROOT}`.
+- **Unterlagen:** Lies nur in dem Ordner, den der Mensch nennt, z. B. `~/Steuern`. Speichere nie etwas in `${CLAUDE_PLUGIN_ROOT}`, ein Update löscht diesen Ordner.
+- **Ohne Terminal:** Nimm die Werkzeuge des MCP-Servers „steuern“, zuerst `anleitung`. Er liest nur in dem Ordner, der beim Plugin eingestellt ist. Steht bei `dateien` ein `hinweis`, sind es nur erfundene Beispiele.
+
+<!-- Erzeugt mit "pnpm skills". Nicht von Hand ändern. -->

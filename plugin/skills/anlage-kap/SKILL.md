@@ -1,0 +1,15 @@
+---
+name: anlage-kap
+description: Anlage KAP für Privatpersonen vorbereiten, 2025 oder 2026. Jahressteuerbescheinigungen deutscher Banken und Abrechnungen ausländischer Broker lesen, Zinsen, Dividenden und Aktienverkäufe erfassen, Verluste verrechnen und Abgeltungsteuer rechnen. Verwenden bei „Anlage KAP“, „Kapitalerträge“, „Abgeltungsteuer“, „Aktien versteuern“, „ausländischer Broker“, „Quellensteuer“, „Steuerbescheinigung der Bank“, „Aktienverluste verrechnen“. Nicht für Aktien in einer Holding, Kryptowährungen oder Fonds in ausländischen Depots.
+---
+
+Lies jetzt `${CLAUDE_PLUGIN_ROOT}/.agents/skills/anlage-kap/SKILL.md` vollständig und folge der Anleitung dort.
+
+Lies vorher in `${CLAUDE_PLUGIN_ROOT}/AGENTS.md` den Abschnitt „Regeln, die immer gelten“. Im Plugin gilt außerdem:
+
+- **Befehle:** Statt `pnpm steuern …` schreibst du `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" …`, statt `pnpm app …` `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" app …`. Sie laufen in jedem Ordner. `pnpm install` ist nicht nötig. `pnpm abruf` gibt es im Plugin nicht.
+- **Pfade:** `docs/…`, `beispiel/…`, `packages/…`, `holding/…` und `.agents/…` liegen in `${CLAUDE_PLUGIN_ROOT}`.
+- **Unterlagen:** Lies nur in dem Ordner, den der Mensch nennt, z. B. `~/Steuern`. Speichere nie etwas in `${CLAUDE_PLUGIN_ROOT}`, ein Update löscht diesen Ordner.
+- **Ohne Terminal:** Nimm die Werkzeuge des MCP-Servers „steuern“, zuerst `anleitung`. Er liest nur in dem Ordner, der beim Plugin eingestellt ist. Steht bei `dateien` ein `hinweis`, sind es nur erfundene Beispiele.
+
+<!-- Erzeugt mit "pnpm skills". Nicht von Hand ändern. -->
