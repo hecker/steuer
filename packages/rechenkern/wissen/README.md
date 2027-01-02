@@ -10,6 +10,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 
 **Offen ist zurzeit:**
 
+- Übersicht der Regeln, die Steuern senken: Ob und wie die Entwürfe zu Einkommensteuer (Bundestags-Drucksache 21/8235), Krypto und Grunderwerbsteuer Gesetz werden, und wie das Bundesverfassungsgericht über Firmenvermögen entscheidet (1 BvR 804/22). Am 02.01.2027 haben wir keinen Beschluss gefunden. Die Seite nennt sie als geplant.
 - Umsatzsteuer: Was genau bei einer Nullmeldung in „Mein ELSTER“ einzutragen ist.
 - Umsatzsteuer: Wie die Sondervorauszahlung auf volle Euro gerundet wird. Das Programm zeigt den Betrag mit Cent und als offen.
 - Umsatzsteuer: Was im Antrag auf Dauerfristverlängerung in Zeile 8 steht, wenn die Tätigkeit im laufenden Jahr beginnt.
