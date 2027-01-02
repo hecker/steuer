@@ -132,7 +132,7 @@ Für eine ganze Wohnung oder ein Haus in Deutschland, tage- oder wochenweise an 
 | `umsatzsteuer` | `kleinunternehmer` oder `regelbesteuert` |
 | `nutzung` | `selbstnutzung` und die Tage `vermietet`, `selbst` und `leer`. Zusammen das ganze Jahr, nach einem Kauf ab dem Übergang |
 | `gewinnabsicht` | Ergebnis einer Prognose, ob die Vermietung auf Dauer mehr einbringt als sie kostet: `positiv`, `negativ` oder `offen`. Nötig bei eigener Nutzung und wenn die Wohnung mindestens 25 % weniger vermietet war als üblich. Das Programm rechnet die Prognose nicht |
-| `auslastung` | nur ohne eigene Nutzung: je Jahr `jahr`, `vermietet`, `ortsueblich`, bis zu fünf Jahre bis zum Steuerjahr. Unbekannt: `[]` |
+| `auslastung` | nur ohne eigene Nutzung: je Jahr `jahr`, `vermietet`, `ortsueblich`, bis zu fünf Jahre bis zum Steuerjahr. Nimm alle, die du hast: Ein schwaches Jahr allein sagt wenig. Unbekannt: `[]` |
 | `nachweise` | nur ohne eigene Nutzung, mit `true` oder `false`: `vermittlerSchliesstAus` (ein fremder Vermittler, der dir eigene Nutzung im Vertrag verbietet), `inDerNaehe` (im Haus, das du sonst selbst nutzt, oder ganz in der Nähe), `andereFerienwohnung` (am selben Ort noch eine, die du selbst nutzt) |
 | `moebel` | Möbel und Geräte, sonst `[]` |
 
@@ -153,13 +153,17 @@ Für eine ganze Wohnung oder ein Haus in Deutschland, tage- oder wochenweise an 
 | `keine` | Du darfst die Wohnung nicht selbst nutzen und tust es nicht | alles |
 | `beschraenkt` | Nur in Zeiten, die vorher feststehen. Dazu `vorbehalten`: Zahl dieser Tage | alle übrigen Tage |
 | `jederzeit` | Immer, wenn sie frei ist | vermietet ÷ (vermietet + selbst) |
-| `unklar` | Die eigene Nutzung lässt sich nicht belegen | vermietete Tage und die Hälfte der leeren |
+| `unklar` | Die Tage der eigenen Nutzung lassen sich wirklich nicht klären | vermietete Tage und die Hälfte der leeren |
 
 **`zuordnung`** bei Ausgaben, Fahrten, Reparaturen und Möbeln: `gaeste` zählt ganz (Portal, Endreinigung), `wohnung` nach der Tabelle oben, `haus` zuerst nach Fläche. Ohne eigene Nutzung und bei ganz vermietetem Haus darf sie fehlen. Zinsen gehören nie nur zu den Gästen.
 
 **`moebel`:** `text`, `angeschafft`, `netto`, `umsatzsteuer` und `abschreibung`. `sofort` geht im Jahr des Kaufs bis 800 € netto je Gegenstand. `linear` braucht `nutzungsdauerJahre` und `bisherAbgeschrieben`.
 
-**`art`** bei Einnahmen: `miete` (alles, was der Gast bezahlt hat, vor Abzug der Gebühr des Portals), `garage`. Bei Ausgaben: `schuldzinsen`, `finanzierung`, `nicht-umgelegt` (Grundsteuer, Strom, Versicherung), `sonstige` (Portal, Reinigung) und `umsatzsteuer-gezahlt`, auch für die Steuer auf die Gebühr des Portals.
+**`art`** bei Einnahmen: `miete` (dein Preis für den Aufenthalt, bevor das Portal deine Gebühr abzieht), `garage`. Bei Ausgaben: `schuldzinsen`, `finanzierung`, `nicht-umgelegt` (Grundsteuer, Strom, Versicherung), `sonstige` (Portal, Reinigung) und `umsatzsteuer-gezahlt`, auch für die Steuer auf die Gebühr des Portals.
+
+**Gebühr des Gasts:** Zahlt der Gast zusätzlich eine eigene Gebühr an das Portal, gehört sie nicht in die Datei. Beispiel: Dein Preis ist 1.000 €, der Gast zahlt dem Portal dazu 150 €, und das Portal zieht dir 30 € ab. Einnahme sind 1.000 €, Ausgabe 30 €.
+
+**`datum` bei Gästen:** Zieht das Portal das Geld in deinem Auftrag ein, zählt der Tag, an dem der Gast bezahlt hat, nicht der Tag der Auszahlung und nicht die Anreise ([R 11 EStR](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/6-Vereinnahmung-und-Verausgabung-11-11b/Paragraf-11/inhalt.html)). Ob es in deinem Auftrag handelt, steht im Vertrag mit dem Portal. Eine amtliche Aussage zu Portalen haben wir nicht gefunden. `gehoertZuJahr` und `faelligkeit` gibt es bei Gästen nicht.
 
 **Bei `regelbesteuert`** nennt jede Einnahme, was darin an `umsatzsteuer` steckt, jede Ausgabe und Reparatur ihre `vorsteuer`, und jedes Möbelstück `bezahlt`. Dazu kommt die Einnahme `umsatzsteuer-erstattet`. Steckt keine Steuer darin: `"0,00"`.
 
@@ -273,7 +277,7 @@ Bei mehreren Objekten: `objekte` mit denselben Feldern, `anteile` und `vorjahr`,
 | `betriebsvermoegen` | Die Wohnung gehört zu einem Betrieb. |
 | `unentgeltlich` | Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft. |
 | `niessbrauch` | Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises. |
-| `selbstGenutzt` | Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen. |
+| `selbstGenutzt` | Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen. Eigene Nutzung einer Ferienwohnung zwischen den Gästen ist nicht gemeint. |
 | `endeImJahr` | Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert. |
 | `denkmal` | Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet, und „denkmal“ steht nicht in der Datei. |
 | `sonderabschreibung` | Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006. |

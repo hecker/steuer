@@ -27,30 +27,35 @@ Will jemand nur ausprobieren, nimm `beispiel/ferienwohnung-2025.json` und für d
 
 Stell zuerst die Fragen aus `einordnung`, sie stehen in `docs/vermietungsdatei.md` unter „Ferienwohnung“: Mahlzeiten, Service während des Aufenthalts, Rezeption, Ferienanlage mit hotelähnlicher Verwaltung, Organisation wie eine Pension. Ein Ja oder ein Zweifel heißt: Hier endet die Rechnung. Sag, welches Merkmal es ist und dass eine Steuerberatung die Einordnung klären soll.
 
-Frag dann nach dem, was das Programm nicht kann. Trifft etwas zu, hör mit diesem Objekt auf:
-
-- nur ein Zimmer der eigenen Wohnung, oder du bist selbst Mieter
-- Wohnung im Ausland
-- im selben Jahr auch fest vermietet
-- eigene Nutzung zusammen mit normaler Umsatzsteuer
-
-Setz nie selbst `false`, ohne gefragt zu haben.
-
 **Wem gehört sie?**
 
 - **Einer Person:** `steuern-vermietung/1`
 - **Ehepaar mit gemeinsamer Steuererklärung:** `steuern-vermietungen/1`, auch bei nur einer Wohnung
 - **Anderen gemeinsam:** `miteigentum` auf `true`, dann `.agents/skills/feststellung/SKILL.md`. Das geht nur ohne eigene Nutzung
 
+**Ausschlussfragen:** Geh alle durch, je Nachricht eine Gruppe als „Trifft davon etwas zu?“. Der Wortlaut steht in `docs/vermietungsdatei.md` unter „Ausschlussfragen“.
+
+1. **Wohnung:** `keinWohnraum`, `zimmer`, `ausland`, `betriebsvermoegen`, `unentgeltlich`, `niessbrauch`
+2. **Nutzung:** `befristet`, `keineVermietungsabsicht`, `selbstGenutzt`, `endeImJahr`, `auchLangfristig`, `verbilligt`
+3. **Gebäude:** `denkmal`, `sonderabschreibung`, `andereNutzungsdauer`, `zuschuesse`, `vorsteuerGebaeude`
+4. **Möbel und Umsatzsteuer:** `moebelGebraucht`, `moebelAbgang`, `wechsel`. Dazu: eigene Nutzung zusammen mit normaler Umsatzsteuer?
+5. **Nur beim Paar**, unter `paar`: `getrennteErklaerung`, `weitereEigentuemer`, `feststellung`, `andersGeteilt`, `ungleichBezahlt`, `anteilUebertragen`, `fremdesDarlehen`. Diente ein Darlehen mehreren Zwecken, danach die Fragen unter `darlehen`
+
+Ein Ja heißt: Hier endet die Rechnung für dieses Objekt. Setz nie selbst `false`, ohne gefragt zu haben. `ferienwohnung`, `umsatzsteuer` und `einrichtung` bleiben `false`, weil der Abschnitt `ferienwohnung` sie abdeckt.
+
+`selbstGenutzt` meint die Zeit vor der ersten Vermietung, z. B. zuerst selbst dort Urlaub gemacht und später vermietet. Das kann das Programm nicht. Eigene Nutzung zwischen den Gästen ist etwas anderes und gehört unter `nutzung`.
+
 ## 2. Unterlagen und Fragen
 
 Bitte um die Jahresübersicht des Portals, die Rechnungen über seine Gebühren, den Belegungskalender, Kontoauszüge, Rechnungen über Möbel und Reparaturen, Kaufvertrag und die letzte Anlage V.
 
-- **Einnahmen:** Was haben die Gäste bezahlt? Das Portal zahlt oft nur den Rest nach Abzug seiner Gebühr aus. Der ganze Preis ist die Einnahme, die Gebühr eine Ausgabe.
+- **Einnahmen:** Was war dein Preis für die Aufenthalte, bevor das Portal deine Gebühr abzog? Ausgezahlt wird oft nur der Rest. Der ganze Preis ist die Einnahme, deine Gebühr eine Ausgabe.
+- **Gebühr des Gasts:** Zahlen Gäste dem Portal zusätzlich eine eigene Gebühr? Sie gehört in keine der beiden Dateien. Nennt die Übersicht nur die Summe, die der Gast gezahlt hat, frag nach dem Preis ohne diese Gebühr.
+- **Jahreswechsel:** Hat ein Gast in einem Jahr bezahlt und das Portal im nächsten ausgezahlt, auch für einen späteren Aufenthalt? Zieht das Portal das Geld im Auftrag des Vermieters ein, zählt der Tag, an dem der Gast bezahlt hat (R 11 EStR). Das hängt vom Vertrag ab. Lies die Zahlungsbedingungen des Portals mit dem Menschen. Steht dort z. B., dass die Zahlung an das Portal als Zahlung an den Gastgeber gilt, spricht das dafür, so am 02.01.2027 [bei Airbnb](https://www.airbnb.de/terms/payments_terms), Abschnitt 4. Ist es unklar, ist das ein offener Punkt für Finanzamt oder Steuerberatung.
 - **Tage:** Wie viele Tage war die Wohnung vermietet, selbst genutzt, leer? Zusammen ergeben sie das ganze Jahr. Kostenlose Aufenthalte von Familie und Freunden sind eigene Nutzung.
-- **Durfte man sie selbst nutzen?** Gar nicht, nur in festen Zeiten oder immer, wenn sie frei war? Davon hängt ab, wie Leerstand zählt. Lässt es sich nicht belegen: `unklar`.
+- **Durfte man sie selbst nutzen?** Gar nicht, nur in festen Zeiten oder immer, wenn sie frei war? Davon hängt ab, wie Leerstand zählt. `unklar` nur, wenn sich die Tage wirklich nicht klären lassen.
 - **Lohnt es sich auf Dauer?** Bei eigener Nutzung oder zu wenig Gästen will das Finanzamt eine Prognose. Das Programm rechnet sie nicht, du auch nicht. Gibt es keine, trag `offen` ein.
-- **Ortsübliche Vermietungstage:** Die Zahl kommt z. B. von der Gemeinde oder dem Tourismusverband. Schätz sie nie. Fehlt sie, bleibt `auslastung` leer.
+- **Ortsübliche Vermietungstage:** Die Zahl kommt z. B. von der Gemeinde oder dem Tourismusverband. Schätz sie nie. Fehlt sie, bleibt `auslastung` leer. Frag nach bis zu fünf Jahren: Verglichen wird über drei bis fünf, ein schwaches Jahr allein sagt wenig.
 - **Möbel und Geräte:** Kaufdatum, Preis ohne und mit Umsatzsteuer, Nutzungsdauer, bisherige Abschreibung.
 
 Sag dazu:
@@ -62,12 +67,12 @@ Sag dazu:
 
 Die kurze Vermietung ist nicht steuerfrei wie eine normale Miete (§ 4 Nr. 12 Satz 2 UStG). Frag:
 
-1. **Noch eine andere selbständige Tätigkeit oder Vermietung?** Für die Umsatzsteuer zählt alles zusammen. Dann bricht das Programm ab.
-2. **Kleinunternehmer oder normale Umsatzsteuer?** Das steht im Schreiben des Finanzamts oder in der letzten Erklärung. Die Grenzen nennt `pnpm steuern umfang --thema ustva`. Die Entscheidung trifft der Mensch.
-3. **Sitzt das Portal im Ausland?** Steht auf der Rechnung keine deutsche Umsatzsteuer, schuldet sie, wer vermietet (§ 13b UStG), **auch als Kleinunternehmer**. Dafür braucht es eine Voranmeldung für das Quartal der Gebühr. Liegt eine Rechnung mit deutscher Umsatzsteuer vor, gilt das nicht.
-4. **Was ist im Preis dabei?** Nur bei normaler Umsatzsteuer: Übernachtung, Bettwäsche und Endreinigung haben 7 %, Internet, Parkplatz, Sauna und andere Extras 19 %.
+1. **Noch eine andere selbständige Tätigkeit oder Vermietung?** Für die Umsatzsteuer zählt alles zusammen. Dann bricht das Programm ab. Ausnahme bei normaler Umsatzsteuer: Die steuerfreie Miete einer fest vermieteten Wohnung kann mit in die Datei, siehe `docs/buchungsdatei.md`.
+2. **Kleinunternehmer oder normale Umsatzsteuer?** Das steht im Schreiben des Finanzamts oder in der letzten Erklärung. Kleinunternehmer geht nur, wenn der Umsatz im Vorjahr höchstens 25.000 € war und im laufenden Jahr höchstens 100.000 € ist. Im Jahr der Gründung sind es 25.000 €. Es zählt alles, was derselbe Unternehmer einnimmt, ohne steuerfreie Dauermiete ([§ 19 Abs. 1 und 2 UStG](https://www.gesetze-im-internet.de/ustg_1980/__19.html)). Die Entscheidung trifft der Mensch.
+3. **Sitzt das Portal im Ausland?** Steht auf der Rechnung keine deutsche Umsatzsteuer, schuldet sie, wer vermietet (§ 13b UStG), **auch als Kleinunternehmer**. Dafür braucht es eine Voranmeldung für das Quartal der Gebühr. Liegt eine Rechnung mit deutscher Umsatzsteuer vor, gilt das nicht. Wer eine USt-IdNr. hat, gibt sie dem Portal an, sonst darf es ihn als Privatperson behandeln (UStAE Abschnitt 3a.2 Abs. 9).
+4. **Was ist im Preis dabei?** Nur bei normaler Umsatzsteuer: Übernachtung, Bettwäsche und Endreinigung haben 7 %, Internet, Sauna und andere Extras 19 %. Beim Parkplatz frag nach: Ein Stellplatz nur für Gäste hat 19 % (`parkplatz`). Stehen die Plätze allen frei und kostenlos offen, lass ihn weg (BFH vom 21.05.2026, V R 11/26).
 
-Die Buchungsdatei bekommt `"rechtsform": "vermieter"`, siehe „Ferienwohnung: `vermieter` und `uebernachtung`“ in `docs/buchungsdatei.md`. Für die Abgabe folge `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md`, für das ganze Jahr `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md`.
+Die Buchungsdatei bekommt `"rechtsform": "vermieter"`, siehe „Ferienwohnung: `vermieter` und `uebernachtung`“ in `docs/buchungsdatei.md`. Für die Abgabe folge `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md`, für das ganze Jahr `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md`. Die Jahreserklärung kann das Programm erst ab 2026. Für 2025 sag das gleich: Auch Kleinunternehmer müssen sie abgeben, wenn sie Umsatzsteuer auf die Gebühr eines Portals aus dem Ausland schulden (§ 18 Abs. 4a UStG).
 
 ## 4. Datei schreiben, rechnen, erklären
 

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { type AnlageV, DARLEHEN_AUSSCHLUESSE, PAAR_AUSSCHLUESSE, SteuernFehler, berechneAnlageV, berechneAnlagenV, leseVermietung, leseVermietungen } from "../src/index.ts";
+import { type AnlageV, DARLEHEN_AUSSCHLUESSE, PAAR_AUSSCHLUESSE, SteuernFehler, VERMIETUNG_AUSSCHLUESSE, berechneAnlageV, berechneAnlagenV, leseVermietung, leseVermietungen } from "../src/index.ts";
+import { FERIENWOHNUNG_AUSSCHLUESSE } from "../src/vermietung/ferienwohnung-format.ts";
 
 const BEISPIEL = readFileSync(join(import.meta.dirname, "../../../beispiel/ferienwohnung-2025.json"), "utf8");
 type Roh = Record<string, any>;
@@ -103,6 +104,7 @@ test("Auslastung: genau 25 % unter dem Üblichen verlangt eine Prognose, ein Tag
   };
   assert.equal(mit(tage(151)).ueberschussCent, 650000);
   fehler(tage(150), /„gewinnabsicht“ fehlt/);
+  fehler(tage(150), /trag unter „auslastung“ bis zu fünf Jahre ein/);
   // Drei Jahre zusammen: 151 + 150 + 149 = 450 von 600 sind genau 75 %, 451 nicht mehr.
   const jahre = (erstes: number) => [{ jahr: 2023, vermietet: erstes, ortsueblich: 200 }, { jahr: 2024, vermietet: 150, ortsueblich: 200 }, { jahr: 2025, vermietet: 149, ortsueblich: 200 }];
   fehler(tage(149, { auslastung: jahre(151) }), /in 3 Jahren zusammen 450 von 600/);
@@ -179,4 +181,21 @@ test("Ehepaar: Anteile und gemeinsames Darlehen, auch mit eigener Nutzung", () =
   const b = berechneAnlagenV(leseVermietungen(JSON.stringify({ ...d, darlehen: [kredit("wohnung")] })));
   assert.equal(b.objekte[0]?.ueberschussCent, 635000);
   assert.throws(() => leseVermietungen(JSON.stringify({ ...d, darlehen: [kredit("gaeste")] })), /nicht nur zu den Gästen/);
+});
+
+test("Gast zahlt im alten Jahr, das Portal im neuen aus: Meldung nennt R 11 EStR, die 10-Tage-Regel gilt nicht", () => {
+  fehler((d) => { d["einnahmen"][0].datum = "2026-01-03"; }, /an dem der Gast bezahlt hat, nicht der Tag der Auszahlung \(R 11 EStR\)/);
+  fehler((d) => { Object.assign(d["einnahmen"][0], { datum: "2026-01-03", gehoertZuJahr: 2025, faelligkeit: "2026-01-02" }); }, /nicht für Zahlungen von Gästen/);
+  // Steuer vom Finanzamt ist weiter regelmäßig: 51,00 € vom 08.01.2026 zählen für 2025.
+  const spaet = mit((d) => { regel(d); Object.assign(d["ausgaben"][1], { datum: "2026-01-08", gehoertZuJahr: 2025, faelligkeit: "2026-01-10" }); });
+  // 1.070 − 2.000 Abschreibung − 119 − 51 = −1.100
+  assert.equal(spaet.ueberschussCent, -110000);
+  assert.ok(mit(() => {}).hinweise.some((h) => /R 11 EStR/.test(h)));
+  assert.ok(mit(() => {}).hinweise.some((h) => /Gebühr, die der Gast zusätzlich an das Portal zahlt, gehört nicht/.test(h)));
+});
+
+test("Die Anleitung für Agenten nennt jede Ausschlussfrage", () => {
+  const skill = readFileSync(join(import.meta.dirname, "../../../.agents/skills/ferienwohnung/SKILL.md"), "utf8");
+  const fehlt = [VERMIETUNG_AUSSCHLUESSE, FERIENWOHNUNG_AUSSCHLUESSE, PAAR_AUSSCHLUESSE].flatMap((f) => Object.keys(f)).filter((k) => !skill.includes(`\`${k}\``));
+  assert.deepEqual(fehlt, []);
 });

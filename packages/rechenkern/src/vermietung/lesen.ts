@@ -16,8 +16,9 @@ import {
 
 export const NICHT_NUR_GAESTE = "Zinsen und Kosten der Finanzierung gehören zur ganzen Wohnung, nicht nur zu den Gästen. Nimm „zuordnung“: \"wohnung\" oder \"haus\" (BMF-Schreiben vom 08.10.2004, Rn. 40).";
 
-/** Betrag mit Tag der Zahlung oder ein fester Betrag für mehrere Monate. Zählt die Zahlung zu einem anderen Jahr, ist der Betrag 0. */
-export function leseGeld<A extends string>(l: HoldingLeser, arten: readonly A[], jahr: number, tage: number, hinweise: string[]): Geldbewegung<A> {
+/** `vonGaesten`: Zahlungen von Feriengästen sind nicht regelmäßig, die 10-Tage-Regel gilt für sie nicht.
+ * Betrag mit Tag der Zahlung oder ein fester Betrag für mehrere Monate. Zählt die Zahlung zu einem anderen Jahr, ist der Betrag 0. */
+export function leseGeld<A extends string>(l: HoldingLeser, arten: readonly A[], jahr: number, tage: number, hinweise: string[], vonGaesten = false): Geldbewegung<A> {
   const text = l.text("text");
   const art = l.auswahl("art", arten);
   // Nur bei der Abrechnung der Nebenkosten fließt regelmäßig Geld an den Mieter zurück.
@@ -31,8 +32,10 @@ export function leseGeld<A extends string>(l: HoldingLeser, arten: readonly A[],
   }
   const datum = l.tag("datum");
   const regelmaessig = l.hat("gehoertZuJahr") || l.hat("faelligkeit");
+  const gast = vonGaesten && art === "miete";
+  if (gast && regelmaessig) l.melde("„gehoertZuJahr“ und „faelligkeit“ gelten nur für regelmäßige Zahlungen, nicht für Zahlungen von Gästen.");
   const w = regelmaessig ? { gehoertZuJahr: l.ganzeZahl("gehoertZuJahr", jahr - 1, jahr + 1), faelligkeit: l.tag("faelligkeit") } : null;
-  if (w === null && jahrVon(datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}. Regelmäßige Zahlungen kurz vor oder nach dem Jahreswechsel brauchen „gehoertZuJahr“ und „faelligkeit“.`);
+  if (w === null && jahrVon(datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}. ${gast ? "Zieht das Portal das Geld in deinem Auftrag ein, gehört dort der Tag hin, an dem der Gast bezahlt hat, nicht der Tag der Auszahlung (R 11 EStR). Liegt auch der in einem anderen Jahr, gehört die Einnahme in die Datei für jenes Jahr." : "Regelmäßige Zahlungen kurz vor oder nach dem Jahreswechsel brauchen „gehoertZuJahr“ und „faelligkeit“."}`);
   if (l.fehler.length > 0) return { text, art, betrag: 0 };
   const zu = jahrDerZahlung(text, datum, w, tage);
   if (zu.hinweis) hinweise.push(zu.hinweis);
@@ -145,7 +148,7 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
   };
   const einnahme = (l: HoldingLeser): Vermietung["einnahmen"][number] => {
     if (!ferienwohnung) return leseGeld(l, EINNAHME_ARTEN, jahr, tage, hinweise);
-    const e = leseGeld<MietEinnahmeArt>(l, FEWO_EINNAHMEN, jahr, tage, hinweise);
+    const e = leseGeld<MietEinnahmeArt>(l, FEWO_EINNAHMEN, jahr, tage, hinweise, true);
     if (!enthalten) {
       if (e.art === "umsatzsteuer-erstattet") l.melde("„umsatzsteuer-erstattet“ gibt es nur bei normaler Umsatzsteuer. Als Kleinunternehmer bekommst du keine Vorsteuer zurück.");
       return e;

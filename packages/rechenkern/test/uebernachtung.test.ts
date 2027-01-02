@@ -59,6 +59,8 @@ test("Fehlende und falsche Angaben brechen ab", () => {
   falsch({ enthalten: undefined }, /„enthalten“ fehlt/);
   falsch({ enthalten: ["internet"] }, /„anteilExtras“ fehlt/);
   falsch({ enthalten: ["fruehstueck"] }, /sprechen für ein Gewerbe/);
+  // Nur diese eine Meldung: kein Rat, für Frühstück einen Betrag zu schätzen.
+  falsch({ enthalten: ["fruehstueck"], anteilExtras: "pauschale" }, /^(?![\s\S]*Die Pauschale nennt)[\s\S]*sprechen für ein Gewerbe/);
   falsch({ enthalten: ["sportgeraete"], anteilExtras: "pauschale" }, /Pauschale nennt „sportgeraete“ nicht/);
   falsch({ enthalten: ["sauna"], anteilExtras: "1190,00" }, /kleiner als „brutto“/);
   falsch({ enthalten: ["sauna"], anteilExtras: "0,00" }, /größer als 0,00/);

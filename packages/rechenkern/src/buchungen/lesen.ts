@@ -622,7 +622,7 @@ export function leseBuchhaltung(json: string): Gelesen {
   const { weitereTaetigkeit, ...firmaOhne } = firmaRoh;
   const firma = leseFirma(new Leser(firmaRoh["rechtsform"] === "vermieter" ? firmaOhne : firmaRoh, "firma", fehler), jahr);
   if (firma.rechtsform === "vermieter" && typeof weitereTaetigkeit !== "boolean") {
-    fehler.push("firma: „weitereTaetigkeit“ fehlt: Bist du noch in anderer Weise selbständig oder vermietest du noch etwas, das nicht in dieser Datei steht? true oder false. Bei gemeinsamem Eigentum zählt nur, was ihr zusammen macht.");
+    fehler.push("firma: „weitereTaetigkeit“ fehlt: Bist du noch in anderer Weise selbständig oder vermietest du noch etwas, das nicht in dieser Datei steht? true oder false. Bei gemeinsamem Eigentum zählt nur, was ihr zusammen macht. Bei normaler Umsatzsteuer kann die Miete einer fest vermieteten Wohnung als Einnahme mit „steuerfall“: \"steuerfrei-ohne-vorsteuer\" in diese Datei.");
   } else if (weitereTaetigkeit === true && firma.rechtsform === "vermieter") {
     fehler.push("firma: „weitereTaetigkeit“: Für die Umsatzsteuer zählt alles zusammen, was du selbständig machst (§ 2 Abs. 1 UStG). Es gibt nur eine Voranmeldung und eine Grenze für Kleinunternehmer. Betrieb und private Vermietung in einer Meldung kann das Programm nicht. Bitte an eine Steuerberatung wenden.");
   }

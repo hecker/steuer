@@ -37,7 +37,7 @@ function pruefeGewerbe(l: HoldingLeser): void {
   const [ja, unklar] = (["ja", "unklar"] as const).map((a) => antworten.filter(([, x]) => x === a).map(([m]) => `„${m}“: ${GEWERBE_MERKMALE[m]}`));
   const weiter = `Das Programm rechnet hier nur eine Vermietung. Auch der Befehl „euer“ hilft nicht, wenn dir die Wohnung gehört: Gebäude im Betriebsvermögen gehen dort nicht. ${BERATUNG}`;
   if (ja && ja.length > 0) l.melde(`Das spricht für ein Gewerbe statt einer Vermietung (§ 15 EStG, H 15.7 (2) EStH). ${ja.join(" ")} Dann gelten andere Regeln, z. B. Gewerbesteuer und Steuer auf den Gewinn beim Verkauf. ${weiter}`);
-  else if (unklar && unklar.length > 0) l.melde(`Ob das eine Vermietung oder ein Gewerbe ist, ist unklar. Das Programm rät nicht. ${unklar.join(" ")} Entscheidend ist, ob du eine Organisation wie eine Pension brauchst (H 15.7 (2) EStH). ${weiter}`);
+  else if (unklar && unklar.length > 0) l.melde(`Ob das eine Vermietung oder ein Gewerbe ist, ist unklar. Das Programm rät nicht. ${unklar.join(" ")} Entscheidend ist das Gesamtbild (H 15.7 (2) EStH). ${weiter}`);
 }
 
 function leseAuslastung(l: HoldingLeser, jahr: number, vermietet: number, wissen: Wissen): Ferienwohnung["auslastung"] {

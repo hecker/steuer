@@ -552,15 +552,19 @@ Wer eine Ferienwohnung privat vermietet, hat keine EÜR. Den Überschuss rechnet
 
 | Feld | Bedeutung |
 | --- | --- |
-| `brutto` | was der Gast bezahlt hat, vor Abzug der Gebühr des Portals |
-| `enthalten` | Extras im Preis: `internet`, `parkplatz`, `sauna`, `fitness`, `waesche` (Kleidung der Gäste waschen), `transport`, `sportgeraete`, `andere`. Keine: `[]`. Strom, Bettwäsche, Handtücher und Endreinigung gehören zur Übernachtung |
+| `brutto` | dein Preis für den Aufenthalt, bevor das Portal deine Gebühr abzieht. Eine Gebühr, die der Gast zusätzlich an das Portal zahlt, gehört nicht dazu |
+| `enthalten` | Extras im Preis: `internet`, `parkplatz` (nur ein Stellplatz für Gäste. Parkplätze, die allen frei und kostenlos offenstehen, lässt du weg), `sauna`, `fitness`, `waesche` (Kleidung der Gäste waschen), `transport`, `sportgeraete`, `andere`. Keine: `[]`. Strom, Bettwäsche, Handtücher und Endreinigung gehören zur Übernachtung |
 | `anteilExtras` | nur mit Extras: `"pauschale"` oder ein Betrag mit Umsatzsteuer, den du geschätzt hast. Die Pauschale ist 20 % des Preises, ab Aufenthalten 2026 15 % (UStAE Abschnitt 12.16 Abs. 12). Sie gilt nicht für `sportgeraete` und `andere` |
 
 Zahlt der Gast ein Extra eigens, ist das eine `einnahme` mit `regel-19`. Behältst du Geld nach einer Stornierung, ist das meist Schadenersatz ohne Umsatzsteuer (Abschnitt 12.16 Abs. 6): `kein-umsatz`. In der Vermietungsdatei ist es trotzdem eine Einnahme. Kleinunternehmer nehmen für alles `einnahme` mit `kleinunternehmer`.
 
 **Gebühr des Portals:** Sitzt das Portal im EU-Ausland und steht auf der Rechnung keine deutsche Umsatzsteuer, nimm `13b-eu-19`, sonst im Ausland `13b-drittland-19`. Bei normaler Umsatzsteuer hebt sich das auf. Kleinunternehmer zahlen die 19 % und geben dafür eine Voranmeldung ab.
 
-**Noch offen:** Ob kostenloses Internet immer eine eigene Leistung zu 19 % ist, hat der BFH am 21.05.2026 (V R 11/26) nicht entschieden. Das Programm folgt dem Anwendungserlass.
+**Noch eine fest vermietete Wohnung?** Bei normaler Umsatzsteuer kommt ihre Miete als `einnahme` mit `steuerfrei-ohne-vorsteuer` in dieselbe Datei, und `weitereTaetigkeit` bleibt `false`. Aus Kosten dafür gibt es keine Vorsteuer. Bei Kleinunternehmern geht das nicht.
+
+**Noch offen:** Ob kostenloses Internet immer eine eigene Leistung zu 19 % ist, hat der BFH am 21.05.2026 (V R 11/26) nicht entschieden. Es kann darauf ankommen, ob es nur Gästen offensteht. Das Programm folgt dem Anwendungserlass.
+
+**Parkplatz:** Im selben Urteil sagt der BFH, dass Parkplätze, die auch allen anderen frei und kostenlos offenstehen, keine bezahlte Leistung sind (Leitsatz 1). Der Anwendungserlass nennt noch ein älteres Urteil (Abschnitt 12.16 Abs. 8).
 
 ## Später
 

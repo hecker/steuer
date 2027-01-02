@@ -64,8 +64,9 @@ function grundFuerPrognose(f: Ferienwohnung, wissen: Wissen, hinweise: string[])
   const [vermietet, ortsueblich] = [summe(f.auslastung.map((a) => a.vermietet)), summe(f.auslastung.map((a) => a.ortsueblich))];
   const grenze = wissen.wert("auslastungUnterschreitung");
   const jahre = f.auslastung.length;
+  const mehrJahre = jahre < wissen.wert("auslastungJahreHoechstens") ? " Verglichen wird über drei bis fünf Jahre. Vermietest du schon länger, trag unter „auslastung“ bis zu fünf Jahre ein." : "";
   const was = `${jahre === 1 ? "in diesem Jahr" : `in ${jahre} Jahren zusammen`} ${vermietet} von ${ortsueblich} ortsüblichen Tagen, das sind ${alsProzent(vermietet, ortsueblich)} %`;
-  if (vermietet * 100 <= ortsueblich * (100 - grenze)) return `Die Wohnung war ${was}. Das ist mindestens ${grenze} % weniger als ortsüblich.`;
+  if (vermietet * 100 <= ortsueblich * (100 - grenze)) return `Die Wohnung war ${was}. Das ist mindestens ${grenze} % weniger als ortsüblich.${mehrJahre}`;
   hinweise.push(`Auslastung: Die Wohnung war ${was}. Mindestens ${grenze} % weniger als üblich wären ein Problem.${jahre < wissen.wert("auslastungJahreMindestens") ? ` Verglichen wird über drei bis fünf Jahre. Bis dahin ist das vorläufig.` : ""}`);
   return null;
 }
@@ -84,12 +85,12 @@ export function pruefeGewinnabsicht(f: Ferienwohnung, ueberschussCent: Cent, wis
 export function fewoHinweise(f: Ferienwohnung, ust: { gezahlt: boolean }): string[] {
   return [
     "Ferienwohnung: Die Einordnung als Vermietung beruht auf deinen Antworten. Ob das Finanzamt ein Gewerbe sieht, entscheidet es nach dem Gesamtbild (H 15.7 (2) EStH).",
-    "Einnahme ist, was der Gast bezahlt hat, vor Abzug der Gebühr des Portals. Die Gebühr ist eine eigene Ausgabe.",
+    "Einnahme ist dein Preis für den Aufenthalt, bevor das Portal deine Gebühr abzieht. Deine Gebühr ist eine eigene Ausgabe. Eine Gebühr, die der Gast zusätzlich an das Portal zahlt, gehört nicht in die Datei.",
     "Buchungsportale melden deine Einnahmen, Gebühren und die Zahl der Vermietungen an die Finanzverwaltung (§§ 13 und 14 PStTG). Vergleich deine Zahlen mit der Mitteilung des Portals.",
     "Kurtaxe, Übernachtungssteuer, Registrierung und das Verbot, Wohnraum als Ferienwohnung zu nutzen, regeln Gemeinde und Land. Das prüft dieses Programm nicht. Frag bei der Gemeinde nach.",
-    "Zahlt das Portal erst im Januar aus, was der Gast im Dezember bezahlt hat, ist offen, in welches Jahr die Einnahme gehört. Dazu haben wir keine amtliche Aussage gefunden. Kläre das vor der Abgabe.",
+    "Hat ein Gast in einem Jahr bezahlt und das Portal erst im nächsten ausgezahlt? Zieht das Portal das Geld in deinem Auftrag ein, zählt der Tag, an dem der Gast bezahlt hat (R 11 EStR), auch wenn er erst später anreist. Ob das so ist, steht in deinem Vertrag mit dem Portal. Lässt es sich nicht klären, frag das Finanzamt oder eine Steuerberatung.",
     ...(f.tage.leer > 0 && f.selbstnutzung === "keine" ? ["Leere Tage zählen hier ganz zur Vermietung. Dafür darfst du die Wohnung nicht selbst nutzen. Das musst du zeigen können (BMF-Schreiben vom 08.10.2004, Rn. 17)."] : []),
-    ...(f.selbstnutzung === "unklar" ? ["Deine eigene Nutzung lässt sich nicht belegen. Deshalb zählt der Leerstand je zur Hälfte zur Vermietung und zu dir (BMF-Schreiben vom 08.10.2004, Rn. 23). Ein Kalender mit allen Tagen klärt das für das nächste Jahr."] : []),
+    ...(f.selbstnutzung === "unklar" ? ["Deine eigene Nutzung lässt sich nicht belegen. Deshalb zählt der Leerstand je zur Hälfte zur Vermietung und zu dir (BMF-Schreiben vom 08.10.2004, Rn. 23). Nimm „unklar“ nur, wenn sich die Tage wirklich nicht klären lassen."] : []),
     ...(f.selbstnutzung !== "keine" ? ["Kurze Aufenthalte für Reparaturen, Schlüsselübergabe oder Endreinigung sind keine eigene Nutzung (BMF-Schreiben vom 08.10.2004, Rn. 19)."] : []),
     ...(f.moebel.some((m) => m.nutzungsdauerJahre !== null) ? ["Möbel: Die Nutzungsdauer kommt von dir. Das Programm prüft sie nicht."] : []),
     f.umsatzsteuer === "kleinunternehmer"

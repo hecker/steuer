@@ -721,7 +721,7 @@
 - Die Wohnung gehört zu einem Betrieb.
 - Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.
 - Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises.
-- Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen.
+- Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen. Eigene Nutzung einer Ferienwohnung zwischen den Gästen ist nicht gemeint.
 - Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert.
 - Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet, und „denkmal“ steht nicht in der Datei.
 - Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006.

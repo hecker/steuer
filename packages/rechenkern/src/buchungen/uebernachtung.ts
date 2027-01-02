@@ -28,7 +28,8 @@ export function zerlegeUebernachtung(l: Leser, roh: Record<string, unknown>, id:
   if (extras.length === 0) {
     if (l.hat("anteilExtras")) l.melde("„anteilExtras“ gehört nur zu Extras unter „enthalten“.");
   } else if (l.roh("anteilExtras") === "pauschale") {
-    const ohne = extras.filter((e) => !MIT_PAUSCHALE.has(String(e)));
+    // Unbekanntes ist oben schon gemeldet.
+    const ohne = extras.filter((e) => (UEBERNACHTUNG_EXTRAS as readonly unknown[]).includes(e) && !MIT_PAUSCHALE.has(String(e)));
     if (ohne.length > 0) l.melde(`Die Pauschale nennt ${ohne.map((e) => `„${String(e)}“`).join(", ")} nicht. Trag unter „anteilExtras“ den Betrag ein, den du dafür geschätzt hast.`);
     if (l.fehler.length === vorher) {
       try {

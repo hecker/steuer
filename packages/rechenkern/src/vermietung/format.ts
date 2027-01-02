@@ -19,7 +19,7 @@ export const VERMIETUNG_AUSSCHLUESSE = {
   betriebsvermoegen: "Die Wohnung gehört zu einem Betrieb.",
   unentgeltlich: "Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.",
   niessbrauch: "Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises.",
-  selbstGenutzt: "Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen.",
+  selbstGenutzt: "Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen. Eigene Nutzung einer Ferienwohnung zwischen den Gästen ist nicht gemeint.",
   endeImJahr: "Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert.",
   denkmal: "Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet, und „denkmal“ steht nicht in der Datei.",
   sonderabschreibung: "Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006.",
