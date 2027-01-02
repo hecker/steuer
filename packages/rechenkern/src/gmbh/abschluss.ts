@@ -19,7 +19,7 @@ import { verlustabzug } from "../verluste/verlustabzug.ts";
 import { type Anlagenspiegel, anlagenspiegel } from "./anlagen.ts";
 import { stichtag } from "../fahrzeug/monate.ts";
 import { NUR_UEBERLASSEN, firmenwagen, ueberlassungsmonate } from "../fahrzeug/ueberlassung.ts";
-import { FINANZIERUNGSKONTEN, GmbhBuchhalter, NICHT_ABZIEHBAR } from "./buchen.ts";
+import { FINANZIERUNGSKONTEN, GmbhBuchhalter, NICHT_ABZIEHBAR, verzichtseinlage } from "./buchen.ts";
 import type { Abschlussangaben } from "./format.ts";
 import { geleistet, pruefeWandlungen, wandlungsruecklage, wandlungshinweise } from "./wandlung.ts";
 import { GMBH_AKTIVA, GMBH_GUV, GMBH_KONTEN, GMBH_PASSIVA, ZINSEN_FUER_DARLEHEN } from "./konten.ts";
@@ -149,7 +149,6 @@ function berechneGewSt(a: Abschlussangaben, j: Journal, vorauszahlungen: Cent, g
 }
 
 /** Zugang zum Einlagekonto am Jahresende (§ 27 Abs. 1 KStG). Der werthaltige Teil ist eine verdeckte Einlage (H 8.9 KStH). */
-export const verzichtseinlage = (a: Abschlussangaben): Cent => summe(a.darlehen.map((d) => (d.verzicht?.werthaltig ?? 0) + (d.zinsverzicht?.werthaltig ?? 0)));
 
 function anhangspunkte(a: Abschlussangaben, j: Journal): string[] {
   const gesellschafter = j.saldo("2300");
@@ -264,7 +263,9 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
     const fehler = [...new Set([...pruefeStand(einlagenstand((k) => a.vorjahr.salden.get(k) ?? 0), firma.rechtsform, a.jahr, false), ...pruefeStand(stand, firma.rechtsform, a.jahr, true)])];
     if (fehler.length > 0) throw new SteuernFehler(fehler);
   }
-  const ungedeckt = a.ausschuettungen.length > 0 ? pruefeDeckung(eigenkapital - stammkapital + stand.nichtEingefordert, 0 - (a.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0), true) : null;
+  // Einlagen nach der ersten Ausschüttung zählen nicht mit, sonst verdecken sie, dass an dem Tag zu wenig da war.
+  const spaetereEinlagen = verzichtseinlage(a, a.ausschuettungen.map((x) => x.ausgezahltAm).sort()[0] ?? null);
+  const ungedeckt = a.ausschuettungen.length > 0 ? pruefeDeckung(eigenkapital - spaetereEinlagen - stammkapital + stand.nichtEingefordert, 0 - (a.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0), true) : null;
   if (ungedeckt) throw new SteuernFehler(`ausschuettungen: ${ungedeckt}`);
   const kapitalhinweise = pruefeKapital({ jahr: a.jahr, rechtsform: firma.rechtsform, eigenkapital, stammkapital, nichtEingefordert: stand.nichtEingefordert, ruecklage: j.saldo("2015") });
   const ug = ugRegelnGelten(firma.rechtsform, stammkapital, a.jahr);

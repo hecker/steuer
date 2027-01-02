@@ -525,6 +525,8 @@ test("Verzicht auf künftige Zinsen: In der Pause entstehen keine", () => {
   // Je Quartal 500 €
   const e = rechne(mit({ von: "2026-07-01", bis: "2026-09-30" }));
   assert.deepEqual([e.jahreswerte.zinsenEntstandenCent, e.abschlussdatei?.zinsaufwandCent, e.abschlussdatei?.darlehen["zinsen"]], [150_000, 150_000, "1500,00"]);
+  // Der Plan zeigt je Jahr dasselbe wie der Tilgungsplan, ohne Zinspause.
+  assert.equal(e.planjahre.reduce((s, j) => s + j.zinsenEntstandenCent, 0), e.plan.zinsenCent);
   const ohneEnde = mit({ von: "2026-07-01", bis: null });
   assert.deepEqual([rechne(ohneEnde).jahreswerte.zinsenEntstandenCent, rechne(ohneEnde, 2027).jahreswerte.zinsenEntstandenCent], [100_000, 0]);
   // Über den Jahreswechsel: 2026 fehlen drei Monate, 2027 auch

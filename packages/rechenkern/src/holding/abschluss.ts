@@ -527,7 +527,10 @@ export function berechneHolding(h: Holding): Holdingabschluss {
     const fehler = pruefeStand(stand, rechtsform, h.jahr, true);
     if (fehler.length > 0) throw new SteuernFehler(fehler);
   }
-  const ungedeckt = h.vorgaenge.some((v) => v.art === "ausschuettung") ? pruefeDeckung(eigenkapital - stammkapital + stand.nichtEingefordert, 0 - (h.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0), true) : null;
+  const ausgeschuettet = h.vorgaenge.filter((v) => v.art === "ausschuettung").map((v) => v.datum).sort()[0];
+  // Einlagen nach der ersten Ausschüttung zählen nicht mit, sonst verdecken sie, dass an dem Tag zu wenig da war.
+  const spaetereEinlagen = summe(h.vorgaenge.map((v) => (v.art === "einlage" && ausgeschuettet !== undefined && v.datum >= ausgeschuettet ? v.betrag : 0)));
+  const ungedeckt = ausgeschuettet !== undefined ? pruefeDeckung(eigenkapital - spaetereEinlagen - stammkapital + stand.nichtEingefordert, 0 - (h.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0), true) : null;
   if (ungedeckt) throw new SteuernFehler(`Ausschüttung: ${ungedeckt}`);
   const kapitalhinweise = pruefeKapital({ jahr: h.jahr, rechtsform, eigenkapital, stammkapital, nichtEingefordert: stand.nichtEingefordert, ruecklage: j.saldo("2015") });
   const ruecklage = ugRegelnGelten(rechtsform, stammkapital, h.jahr) ? ugRuecklage(ergebnis, Math.max(-vortrag, 0), h.jahr) : 0;

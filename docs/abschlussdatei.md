@@ -106,7 +106,7 @@ Ein Darlehen wurde durch eine Kapitalerhöhung ganz zu Anteilen. Steht beim Darl
 - **Gebucht wird:** Darlehen, Zinsen und Zuzahlung zusammen, minus neues Stammkapital, gehen in die Kapitalrücklage (Konto 2010, § 272 Abs. 2 Nr. 1 HGB) und erhöhen das Einlagekonto. Ein Gewinn entsteht nicht.
 - **Zinsen** stehen in den Buchungen als offene Ausgabe: `schuldzinsenUebrige` oder `schuldzinsenAnlage` mit `zahlungsdatum` `null`. Sie bleiben Kosten.
 - **Zuzahlung vor der Eintragung:** Sie steht bis dahin als Schuld auf Konto 2330.
-- **UG unter 25.000 €**, auch nach der Erhöhung: Das neue Stammkapital muss ganz in Geld gezahlt sein, das Darlehen reicht dafür nicht (§ 5a Abs. 2 GmbHG, BGH II ZB 25/10). Sonst bricht das Programm ab.
+- **UG unter 25.000 €**, auch nach der Erhöhung: Das neue Stammkapital muss ganz in Geld gezahlt sein, das Darlehen reicht dafür nicht (§ 5a Abs. 2 GmbHG, BGH II ZB 25/10). Sonst bricht das Programm ab. Jede Eintragung zählt für sich, mehrere am selben Tag zusammen.
 - **Bricht auch ab:** Eintragung in einem anderen Jahr, Umwandlung nur zum Teil, im Jahr der Gründung, mit noch offenem Stammkapital oder einer Ausschüttung im selben Jahr, und jeder SAFE.
 
 **Verteilt wird** nach Monaten, wenn der Zeitraum aus ganzen Monaten besteht, sonst nach Tagen.

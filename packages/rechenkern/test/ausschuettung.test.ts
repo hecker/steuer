@@ -422,6 +422,18 @@ test("gmbh: „fuerAbschluss“ passt ohne Änderung, und die E-Bilanz geht auf"
   assert.equal(wert("BVV.profitLoss.withdrawalDistrib"), "6000.00");
 });
 
+test("gmbh: Eine Einlage nach der Ausschüttung deckt sie nicht", () => {
+  // Nach der Ausschüttung bleiben 16.499,99 − 4.000 = 12.499,99 €, ein Cent zu wenig. Der Verzicht bringt 1.000 € Einlage.
+  const mit = (datum: string, vortrag = "16499,99", bank = "25999,99") => () => rechneGmbh([], angaben(bank, {
+    ausschuettungen: [AUSSCHUETTUNG], einlagen: { eingefordert: "0,00", einzahlungen: [] },
+    darlehen: [{ name: "Ada", art: "gesellschafter", vorjahr: "1000,00", jahresende: "0,00", bewegungen: [], verzicht: { datum, betrag: "1000,00", werthaltig: "1000,00", kapitalruecklage: true, besserungsschein: false } }],
+  }, { salden: { "1500": vortrag === "16499,99" ? "29999,99" : "30000,00", "2000": "25000,00", "2005": "-12500,00", "2020": vortrag, "2300": "1000,00" } }));
+  assert.equal(saldo(mit("2026-05-04")(), "2010"), -1_000_00);
+  bricht(mit("2026-05-05"), /bleiben nur 12\.499,99 €/);
+  bricht(mit("2026-11-01"), /bleiben nur 12\.499,99 €/);
+  assert.equal(saldo(mit("2026-11-01", "16500,00", "26000,00")(), "2010"), -1_000_00);
+});
+
 test("gmbh: nicht eingefordertes Stammkapital, Ausschüttung nur mit voller Deckung (§ 30 Abs. 1 GmbHG)", () => {
   const offen = (anfang: string, vortrag: string, rest: Datei = {}): Datei => ({ salden: { "1500": anfang, "2000": "25000,00", "2005": "-12500,00", "2020": vortrag }, ...rest });
   const NICHTS = { eingefordert: "0,00", einzahlungen: [] };

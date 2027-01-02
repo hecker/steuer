@@ -91,6 +91,36 @@ test("UG: unter 25.000 € nur mit Geld für das ganze neue Stammkapital, ab 25.
   assert.match(gross.hinweise.join(" "), /keine gesetzliche Rücklage mehr bilden/);
 });
 
+test("UG: Jede Eintragung zählt für sich, am selben Tag zusammen", () => {
+  const ohneGeld = { zinsen: "0,00", zuzahlung: null, vollWerthaltig: true };
+  const zwei = (erste: Datei, zweite: Datei, bank = "130000,00") => (): Gmbhabschluss => {
+    const d = JSON.parse(abschluss({ ...ohneGeld, ...erste }, bank, { salden: { "1500": "130000,00", "2000": "1000,00", "2020": "29000,00", "2320": "100000,00" } }));
+    d.darlehen[0].vorjahr = "40000,00";
+    // Die spätere Eintragung steht in der Datei zuerst.
+    d.darlehen.unshift({ name: "Zweites", art: "wandeldarlehen", vorjahr: "60000,00", jahresende: "0,00", bewegungen: [], wandlung: { ...ohneGeld, ...zweite } });
+    return rechne([], JSON.stringify(d), { rechtsform: "ug" });
+  };
+  const spaeter = { eintragung: "2026-10-01", stammkapital: "14000,00" };
+  // 1.000 + 10.000 = 11.000 aus einem Darlehen, erst im Oktober 25.000
+  bricht(zwei({ eintragung: "2026-03-01", stammkapital: "10000,00" }, spaeter), /01\.03\.2026.*danach 11\.000,00 €.*§ 5a Abs\. 2 GmbHG/);
+  // Am selben Tag: 1.000 + 10.000 + 14.000 = 25.000
+  const e = zwei({ eintragung: "2026-10-01", stammkapital: "10000,00" }, spaeter)();
+  assert.deepEqual([haben(e, "2000"), haben(e, "2010")], [25_000, 76_000]);
+  // Die erste ganz in Geld: 10.000 dazu, Rücklage 110.000 − 24.000
+  const g = zwei({ eintragung: "2026-03-01", stammkapital: "10000,00", zuzahlung: { datum: "2026-02-20", betrag: "10000,00" } }, spaeter, "140000,00")();
+  assert.deepEqual([haben(g, "2000"), haben(g, "2010")], [25_000, 86_000]);
+});
+
+test("Der offene Punkt zum niedrigen Zins steht auch ohne Umwandlung da, aber nicht bei anderen Darlehen", () => {
+  const hinweise = (art: string, konto: string): string => rechne([], abschluss({}, "130000,00", {
+    darlehen: { art, jahresende: "100000,00", wandlung: undefined, ...(art === "gesellschafter" ? { zinsen: "0,00" } : {}) }, salden: { "2320": "0,00", [konto]: "100000,00" },
+  })).hinweise.join("\n");
+  assert.match(hinweise("wandeldarlehen", "2320"), /Offen bei „Wandeldarlehen Ada“: War der Zins niedrig.*§ 272 Abs\. 2 Nr\. 2 HGB/);
+  assert.doesNotMatch(hinweise("gesellschafter", "2300"), /War der Zins niedrig/);
+  // Im Jahr der Umwandlung genau einmal
+  assert.equal(rechne([zinsen()], abschluss(WANDLUNG, "140000,00")).hinweise.filter((h) => h.includes("War der Zins niedrig")).length, 1);
+});
+
 test("Was nicht sicher ist, bricht ab", () => {
   const mit = (w: Datei, mehr: Parameters<typeof abschluss>[2] = {}) => () => rechne([zinsen()], abschluss({ ...WANDLUNG, ...w }, "140000,00", mehr));
   bricht(mit({ eintragung: "2027-01-15" }), /liegt nicht in 2026.*§ 54 Abs\. 3 GmbHG/);

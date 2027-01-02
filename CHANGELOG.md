@@ -20,6 +20,7 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
 
 **Korrekturen an Teilen, die noch nicht freigegeben sind**
 
+- **Ausschüttung mit nicht eingefordertem Stammkapital** in `gmbh` und `holding`: Eine Einlage, die erst nach der Ausschüttung kam, z. B. durch einen Verzicht, zählte schon als Deckung. Jetzt bricht das Programm ab, wenn es ohne sie nicht reicht
 - **Ferienwohnung im Vergleich:** Eine geerbte Wohnung mit Kredit bricht nicht mehr ab. Schulden aus dem Erbe sind keine Gegenleistung (BMF vom 14.03.2006, Tz. 1 und 23). Die Ausgabe nennt jetzt den angenommenen Verkaufspreis, den nötigen Antrag auf das Teileinkünfteverfahren und warum eine Kippgrenze erst ab einem Betrag beginnt. Beträge ändern sich nicht
 - **`abgabe` verschluckte Hinweise und offene Punkte.** Betroffen sind nur Stände nach 0.1.0. Hast du mit einem Ja abgegeben, prüf noch einmal:
   - Bei allen Dateiarten stehen jetzt alle Hinweise und offenen Punkte der Rechnung in der Ausgabe. Vorher fehlten sie z. B. bei Anlage V, N und KAP, Krypto, `gmbh`, `holding`, Feststellung und Offenlegung.

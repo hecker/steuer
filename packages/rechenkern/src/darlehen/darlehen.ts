@@ -385,9 +385,10 @@ const NUR_AUSFALL: readonly string[] = ["estg17", "bmfDarlehensverlust"];
 function ausfalltext(a: Darlehensausfall): string {
   return [
     `Der Ausfall steht seit dem ${tagAlsText(a.datum)} fest. Er betrifft nur den Geldgeber, die Werte stammen aus dem Befehl „darlehenskrise“.`,
-    ...(a.paragraf20 > 0 ? [`${alsText(a.paragraf20)} sind ein Verlust bei den Kapitalerträgen ${jahrVon(a.datum)}. Er mindert nur andere Kapitalerträge, nicht Gehalt oder Miete (§ 20 Abs. 2 und 6 EStG).`] : []),
+    ...(a.paragraf20 > 0 ? [`${alsText(a.paragraf20)} sind ein Verlust bei den Kapitalerträgen ${jahrVon(a.datum)}. Er mindert nur Kapitalerträge mit dem festen Steuersatz, nicht Gehalt oder Miete (§ 20 Abs. 2 und 6 EStG). Zinsen der eigenen GmbH oder UG zählen ab 10 % Anteil meist nicht dazu.`] : []),
     ...(a.paragraf17 > 0 ? [`${alsText(a.paragraf17)} erhöhen die Anschaffungskosten der Anteile (§ 17 Abs. 2a EStG). ${a.grund === "beendet-ohne-rueckzahlung" ? `Sie zählen ${jahrVon(a.datum)}, im Jahr des Endes, außer der Verlust stand schon früher fest.` : "In welchem Jahr sie zählen, musst du klären."}`] : []),
     ...(a.zaehltNicht > 0 ? [`${alsText(a.zaehltNicht)} zählen bei der Steuer nicht, weil das Darlehen von vor 2009 ist.`] : []),
+    "Einzelheiten stehen in der Ausgabe von „darlehenskrise“.",
   ].join(" ");
 }
 
@@ -405,7 +406,9 @@ export function berechneDarlehen(inhalt: string, jahr: number, heute: Tag): Darl
 
   const nachPlan = plan.zeilen.map((z) => alsBewegung(d, z));
   // Ein Wochenende am Jahresende soll im Plan keine Rate ins nächste Jahr schieben.
-  const planjahr = (x: number): Darlehensjahr => jahreswerte(d, nachPlan.map((b, i) => ({ ...b, datum: plan.zeilen[i]!.faellig })), x);
+  // Der Plan zeigt das Darlehen wie vereinbart, auch hier ohne Zinspause und Ausfall.
+  const vereinbart: Darlehensdatei = { ...d, zinspause: null, ausfall: null };
+  const planjahr = (x: number): Darlehensjahr => jahreswerte(vereinbart, nachPlan.map((b, i) => ({ ...b, datum: plan.zeilen[i]!.faellig })), x);
   // Verzicht und Ausfall mindern das Darlehen wie eine Rückzahlung, nur ohne Geld.
   const erledigt = (datum: Tag, zinsen: Cent, tilgung: Cent, zufluss: Cent): Bewegung => ({ datum, zinstag: letzterZinstag(d, datum), zinsen, tilgung, ohneGeld: { zufluss } });
   const ohneGeld: Bewegung[] = [
@@ -502,7 +505,7 @@ export function berechneDarlehen(inhalt: string, jahr: number, heute: Tag): Darl
   if (d.zinspause) hinweise.push(`${d.zinspause.bis === null ? `Ab dem ${tagAlsText(d.zinspause.von)}` : `Vom ${tagAlsText(d.zinspause.von)} bis zum ${tagAlsText(d.zinspause.bis)}`} entstehen keine Zinsen, weil der Gesellschafter am ${tagAlsText(d.zinspause.datum)} vorher darauf verzichtet hat. Der Plan zeigt sie noch, die Werte für ${jahr} nicht.`);
   const ausgefallen = d.ausfall !== null && d.ausfall.datum <= stichtag ? d.ausfall : null;
   if (ausgefallen && j.zinsenOffenEndeCent > 0) hinweise.push(`${alsText(j.zinsenOffenEndeCent)} Zinsen sind offen geblieben. Wurden sie nie versteuert, sind sie auch kein Verlust (BMF-Schreiben vom 14.05.2025, Rz. 60).${ueberHaelfte && g?.person === "gesellschafter" ? " Offen: Hast du sie schon bei der Fälligkeit versteuert, lass klären, ob ihr Ausfall als Verlust zählt." : ""}`);
-  if (ausgefallen) hinweise.push("Ab dem Tag des Ausfalls rechnet das Programm keine Zinsen mehr. Kommt später doch noch Geld, lass klären, wie es zählt.");
+  if (ausgefallen) hinweise.push("Ab dem Tag des Ausfalls rechnet das Programm keine Zinsen mehr. Der Plan zeigt das Darlehen weiter, wie es vereinbart war. Kommt später doch noch Geld, lass klären, wie es zählt.");
   const imJahr = (t: Tag): boolean => jahrVon(t) === jahr;
   const mitVerzicht = d.verzicht && imJahr(d.verzicht.datum) ? {
     bewegungen: [

@@ -65,6 +65,10 @@ function spaeter(betrag: Cent, von: Tag, bis: Tag, jahr: number): Cent {
 }
 
 /** Macht aus Buchungsdatei und Abschlussangaben eine doppelte Buchführung: Erträge und Kosten zählen mit der Leistung, nicht mit der Zahlung (§ 252 Abs. 1 Nr. 4 und 5 HGB). */
+/** Werthaltiger Teil eines Verzichts, eine Einlage. `ab`: nur, was an diesem Tag oder später kam */
+export const verzichtseinlage = (a: Abschlussangaben, ab: Tag | null = null): Cent =>
+  summe(a.darlehen.flatMap((d) => [d.verzicht, d.zinsverzicht]).map((v) => (v && (ab === null || v.datum >= ab) ? v.werthaltig : 0)));
+
 export class GmbhBuchhalter {
   readonly journal: Journal;
   readonly hinweise: string[] = [];
@@ -320,7 +324,7 @@ export class GmbhBuchhalter {
     }
     if (this.journal.bis !== null) return;
     if (konto === "7000" && this.lage(leistungstag) !== "spaeter" && this.lage(b.zahlungsdatum) === "spaeter" && !this.zinsenErlassen()) {
-      this.hinweise.push(`„${b.id}“: Diese Zinsen sind am 31.12. offen und stehen bei den Rechnungen von Lieferanten. In Bilanz und E-Bilanz gehören sie zu den Schulden bei der Bank oder beim Gesellschafter. Das trennt das Programm nicht.`);
+      this.hinweise.push(`„${b.id}“: Diese Zinsen sind am 31.12. offen und stehen bei den Rechnungen von Lieferanten. In Bilanz und E-Bilanz gehören sie zu den Schulden bei dem, der das Darlehen gegeben hat, z. B. Bank oder Gesellschafter. Das trennt das Programm nicht.`);
     }
     if (!abgrenzung && this.lage(leistungstag) === "spaeter" && this.lage(b.zahlungsdatum) === "jahr" && b.kategorie !== "waren") {
       this.hinweise.push(`„${b.id}“ ist ${this.jahr} bezahlt, die Leistung kommt erst danach. Der Betrag steht als Anzahlung in der Bilanz. Gilt er für einen Zeitraum, z. B. Miete oder Versicherung, trag ihn unter „abgrenzungen“ ein.`);
@@ -584,7 +588,8 @@ export class GmbhBuchhalter {
       const ort = `ausschuettungen: ${tagAlsText(x.ausgezahltAm)}`;
       const vortrag = this.journal.saldo("2020");
       if (x.betrag > vortrag) throw new SteuernFehler(`${ort}: Ausgeschüttet sind ${alsText(x.betrag)}, der Gewinnvortrag beträgt nur ${alsText(Math.max(vortrag, 0))}. Rücklagen und Gewinn des laufenden Jahres auszuschütten wird nicht unterstützt.`);
-      const ungedeckt = pruefeDeckung(summe(["2010", "2015", "2020"].map((k) => this.journal.saldo(k))) - x.betrag, 0 - (salden.get(NICHT_EINGEFORDERT) ?? 0));
+      // Auf 2010 steht schon das ganze Jahr, eine spätere Einlage deckt diese Ausschüttung aber nicht.
+      const ungedeckt = pruefeDeckung(summe(["2010", "2015", "2020"].map((k) => this.journal.saldo(k))) - verzichtseinlage(this.a, x.ausgezahltAm) - x.betrag, 0 - (salden.get(NICHT_EINGEFORDERT) ?? 0));
       if (ungedeckt) throw new SteuernFehler(`${ort}: ${ungedeckt}`);
       const ausGewinn = Math.min(x.betrag, gewinn);
       gewinn -= ausGewinn;
