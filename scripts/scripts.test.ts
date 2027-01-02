@@ -53,11 +53,17 @@ test("Verweise: anlegen, veraltet und ohne Quelle erkennen", () => {
   const quelle = join(ordner, ".agents/skills/a");
   mkdirSync(quelle, { recursive: true });
   writeFileSync(join(quelle, "SKILL.md"), "---\r\nname: a\r\ndescription: Test\r\n---\r\n\r\nInhalt\r\n");
-  assert.equal(skills(ordner, true).length, 1);
+  // Für das Repo, für das Plugin und der Einstieg im Plugin
+  assert.equal(skills(ordner, true).length, 3);
   assert.deepEqual(skills(ordner, false), []);
   assert.deepEqual(skills(ordner, true), []);
+  const verweis = readFileSync(join(ordner, "plugin/skills/a/SKILL.md"), "utf8");
+  assert.match(verweis, /^---\nname: a\ndescription: Test\n---\n/);
+  assert.match(verweis, /`\$\{CLAUDE_PLUGIN_ROOT\}\/\.agents\/skills\/a\/SKILL\.md`/);
   mkdirSync(join(ordner, ".claude/skills/b"));
   assert.match(skills(ordner, true).join(), /b hat keine Quelle/);
+  mkdirSync(join(ordner, ".agents/skills/start"));
+  assert.throws(() => skills(ordner, true), /gehört dem Einstieg im Plugin/);
 });
 
 // Die Nummern unten sind öffentliche Beispiele oder erfunden. Zusammengesetzt, damit die Prüfung sie nicht selbst meldet.

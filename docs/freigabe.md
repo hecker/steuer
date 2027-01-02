@@ -47,6 +47,27 @@ Noch nicht geschehen. Erst danach dürfen README und Website den kurzen Weg übe
 
 Dass die Ausgaben aller Beispiele im installierten Paket dieselben sind wie im Repo, prüft `scripts/npm-paket.test.ts` bei jedem Testlauf.
 
+## Ins Plugin-Verzeichnis von Claude
+
+Noch nicht eingereicht, das macht nur der Eigentümer. Das [Plugin](plugin.md) lässt sich auch ohne Verzeichnis aus diesem Repo einrichten. Ein Paket bei npm braucht es nicht.
+
+Gelesen am 02.01.2027: [Einreichen](https://code.claude.com/docs/en/plugins/publish), [Prüfliste](https://claude.com/docs/plugins/pre-submission-checklist), [Angaben im Plugin](https://code.claude.com/docs/en/plugins/manifest-reference), [Richtlinie](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) vom 27.10.2026 und [Bedingungen](https://support.claude.com/en/articles/13145338-anthropic-software-directory-terms) vom 16.03.2026. Vor dem Einreichen neu lesen.
+
+**Fehlt noch:**
+
+- **Status „Verified“.** Ohne ihn lehnt das Verzeichnis jedes Plugin mit lokalem MCP-Server ab. Er wird unter <https://claude.ai/directory/manage> beantragt. Nötig sind ein bezahltes Claude-Konto und eine nachgewiesene Domain. Darüber entscheidet ein Mensch bei Anthropic.
+- **Name.** `steuern` ist ein allgemeines Wort, das kann bei der Prüfung auffallen.
+- **Datenschutz.** Die Erklärung auf der Website beschreibt nur Website und E-Mail. Das Formular fragt, welche Daten das Plugin liest, speichert und weitergibt.
+- **Krypto.** Die Richtlinie erlaubt Krypto-Programme in der Regel nicht. steuern rechnet nur Steuern und bewegt kein Geld. Das gehört in die Bewerbung.
+
+**Ein Mensch schaut voraussichtlich länger hin,** weil das Plugin mehr als 512 Dateien hat und Node.js startet.
+
+**Das Formular verlangt:** Repo, Ordner und Branch, E-Mail für Rückfragen, Angaben zu Daten und zu Nutzern unter 18, den Weg für Updates und vier Bestätigungen. Mit den Bedingungen sagst du zu, dass du alle Rechte hast und die Angaben stimmen. Du stellst Anthropic von Ansprüchen frei und erlaubst, Namen, Logo, Beschreibung und Doku zu zeigen.
+
+**Lizenz:** Die Seiten verlangen keine bestimmte. PolyForm Shield spricht nach ihnen nicht dagegen. Rechtlich geprüft ist das nicht.
+
+**Vor dem Einreichen prüfen:** `claude plugin validate . --profile directory`. Zwei Warnungen sind gewollt: Ohne `version` zählt jeder Commit auf `main` als Update, und `CLAUDE.md` im Hauptordner gehört zum Repo. In `.gitattributes` darf weder `export-subst` noch `export-ignore` stehen. Das prüft `scripts/plugin.test.ts`.
+
 ## Fehler nach einer Freigabe
 
 1. **Sofort warnen.** Pull Request nach `main`:

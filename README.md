@@ -106,6 +106,14 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 
 Er legt einen Ordner `steuern` an. Was der Agent liest, geht an seinen Anbieter, siehe [Datenschutz](#umsatzsteuer-voranmeldung-oder-eür-mit-eigenen-zahlen).
 
+### Als Plugin für Claude Code
+
+```text
+/plugin install steuern --marketplace hecker/steuer
+```
+
+Danach neu starten und `/steuern:start` schreiben. Programm und Anleitungen sind dieselben wie mit jedem anderen Agenten. Ordner einstellen, aktualisieren und was das Plugin darf: [docs/plugin.md](docs/plugin.md).
+
 ### Von Hand einrichten
 
 Du brauchst [Node.js](https://nodejs.org) ab Version 22.18, [Git](https://git-scm.com) und [pnpm](https://pnpm.io/installation). Fehlt pnpm, gib einmal `npx get-pnpm` im Terminal ein und öffne danach ein neues Fenster.

@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { stripTypeScriptTypes } from "node:module";
 import { dirname, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ermittleStand, standText } from "@steuern/umgebung";
+import { ARCHIVDATEI, archivtext, ermittleStand, standText } from "@steuern/umgebung";
 import { ADRESSE } from "../web/src/adresse.ts";
 
 const INHALT = [
@@ -86,8 +86,7 @@ export function bauePaket(wurzel: string, paket: string): void {
   }
   schreibe("README.md", LIESMICH);
   // Mit Änderungen gehört das Paket zu keinem Commit. Dann bleibt er offen und die Ausgabe sagt „Commit unbekannt“.
-  const commit = stand.geaendert ? "unbekannt" : stand.commit;
-  schreibe("packages/umgebung/archiv.txt", `commit ${commit}\nnamen ${stand.freigegeben ? `tag: v${stand.version}` : ""}\n`);
+  schreibe(ARCHIVDATEI, archivtext(stand));
   const { engines } = JSON.parse(readFileSync(join(wurzel, "package.json"), "utf8")) as { engines: object };
   schreibe("package.json", `${JSON.stringify({
     name: "steuern",

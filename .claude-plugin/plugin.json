@@ -9,7 +9,8 @@
   "keywords": ["steuern", "umsatzsteuer", "euer", "einkommensteuer", "elster"],
   "documentationUrl": "https://github.com/hecker/steuer/blob/main/docs/plugin.md",
   "supportUrl": "https://github.com/hecker/steuer/issues/new/choose",
-  "privacyPolicyUrl": "https://steuer.so/datenschutz",
+  "icon": "./.claude-plugin/icon.png",
+  "network": { "hosts": [] },
   "skills": ["./plugin/skills/"],
   "userConfig": {
     "ordner": {

@@ -1,6 +1,6 @@
 # KI-Programm ohne Terminal verbinden (MCP)
 
-Programme wie Claude Code führen Befehle selbst aus, sie brauchen diese Seite nicht. Andere KI-Programme haben kein Terminal, können aber Werkzeuge über das [Model Context Protocol](https://modelcontextprotocol.io) (MCP) nutzen. Dafür gibt es hier einen kleinen Server. Er läuft auf deinem Rechner und wird vom KI-Programm gestartet.
+Programme wie Claude Code führen Befehle selbst aus, sie brauchen diese Seite nicht. Für Claude gibt es ein [Plugin](plugin.md), das den Server mitbringt. Andere KI-Programme haben kein Terminal, können aber Werkzeuge über das [Model Context Protocol](https://modelcontextprotocol.io) (MCP) nutzen. Dafür gibt es hier einen kleinen Server. Er läuft auf deinem Rechner und wird vom KI-Programm gestartet.
 
 **Stand:** Protokoll und Zahlen prüfen automatische Tests. Mit einem KI-Programm ohne Terminal durchgespielt ist es noch nicht.
 
@@ -45,7 +45,7 @@ Verschiebst du einen der Ordner oder wechselst die Node-Version, wiederhole Schr
 
 | Werkzeug | Wofür |
 | --- | --- |
-| `dateien` | Namen der Dateien im Ordner, ohne Inhalt |
+| `dateien` | Namen der Dateien im Ordner, ohne Inhalt. Sind es nur die erfundenen Beispiele, steht das unter `hinweis` |
 | `anleitung` | Skills und Dateiformate lesen |
 | `pruefen`, `ustva`, `fristen`, `sondervorauszahlung`, `zm`, `ust-jahr`, `euer`, `gewerbesteuer`, `vorauszahlungen`, `lohn`, `lohnsteuer`, `feststellung`, `holding`, `gmbh`, `buecher`, `anteilstausch`, `firmenverkauf`, `beteiligungswechsel`, `anlage-v`, `krypto`, `aktienvergleich`, `auszahlungsvergleich`, `immobilienvergleich`, `altersvorsorgedepot`, `bescheid`, `est`, `anlage-n`, `anlage-kap`, `schenkung`, `erbfall`, `auskunft`, `vorjahr`, `anmeldung`, `aufgabe`, `liquidation`, `pruefung`, `ordner`, `immobilienverkauf`, `wegzug`, `immobilienkauf`, `offenlegung`, `ausschuettung`, `darlehen`, `finanzierungsvergleich`, `verspaetet`, `uebersicht`, `rechnung`, `konto`, `abgabe`, `belege`, `umfang` | dasselbe wie `pnpm steuern` mit diesem Namen, mit denselben Zahlen |
 
