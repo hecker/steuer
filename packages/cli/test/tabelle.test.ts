@@ -1,7 +1,7 @@
 /** `--tabelle`: In der Datei stehen dieselben Zahlen wie in der Ausgabe. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
@@ -24,7 +24,12 @@ function liesXlsx(pfad: string): Blatt[] {
   const xml = (n: string): Element => leseXml(z.lies(n)?.toString() ?? "");
   return kinder(kinder(xml("xl/workbook.xml"), "sheets")[0], "sheet").map((s, i) => ({
     name: s.attribute["name"] ?? "",
-    zeilen: kinder(kinder(xml(`xl/worksheets/sheet${i + 1}.xml`), "sheetData")[0], "row").map((r) => kinder(r, "c").map((c) => c.kinder[0]?.name === "is" ? c.kinder[0].kinder[0]?.text ?? "" : c.kinder[0]?.text ?? "")),
+    zeilen: kinder(kinder(xml(`xl/worksheets/sheet${i + 1}.xml`), "sheetData")[0], "row").map((r) => {
+      // Leere Zellen fehlen in der Datei. Der Ort der Zelle sagt, in welche Spalte sie gehört.
+      const zeile: string[] = [];
+      for (const c of kinder(r, "c")) zeile[(c.attribute["r"] ?? "A").charCodeAt(0) - 65] = (c.kinder[0]?.name === "is" ? c.kinder[0].kinder[0]?.text : c.kinder[0]?.text) ?? "";
+      return Array.from(zeile, (z) => z ?? "");
+    }),
   }));
 }
 const cent = (t: string | undefined): number => Math.round(Number(t) * 100);
@@ -94,6 +99,37 @@ test("buecher: Saldenliste und Journal wie im Ergebnis", () => {
   assert.deepEqual(salden.map((z) => [z[0], cent(z.at(-1))]), a.konten.map((k: any) => [k.konto, k.endeCent]));
 });
 
+test("anlage-v: Objekte, Summe, Zeilen und Rechenweg wie im Ergebnis, als Excel und als CSV", () => {
+  const o = neu();
+  const betrag = (t: string): number => Number(t.replace(",", ""));
+  for (const [n, datei] of ["vermietung-2025", "vermietungen-2025", "ferienwohnung-2025", "denkmal-vermietung-2025", "ausland-vermietungen-2025"].entries()) {
+    const args = ["anlage-v", b(`${datei}.json`)];
+    const a = JSON.parse(ok([...args, "--json"]));
+    ok([...args, "--tabelle", join(o, `${n}.xlsx`)]);
+    ok([...args, "--tabelle", join(o, `${n}.csv`)]);
+    const m = liesXlsx(join(o, `${n}.xlsx`));
+    const liste: any[] = a.objekte ?? [a];
+    const summe = a.summe ? [a.summe] : [];
+    const personen: any[] = a.summe?.personen.length > 1 ? a.summe.personen : [];
+    const soll = [...liste, ...summe].map((x) => [x.einnahmenCent, x.werbungskostenCent - x.kuerzungCent, x.ueberschussCent]);
+    const objekte = blatt(m, "Objekte").slice(4);
+    assert.deepEqual(objekte.slice(0, soll.length).map((z) => z.slice(2).map(cent)), soll, datei);
+    assert.deepEqual(objekte.slice(soll.length).map((z) => [z[1], cent(z[4])]), personen.map((p) => [`Davon ${p.name}`, p.ueberschussCent]), datei);
+    const csv = readFileSync(join(o, `${n}-objekte.csv`), "utf8").split("\r\n").slice(5, 5 + soll.length);
+    assert.deepEqual(csv.map((z) => z.split(";").slice(-3).map(betrag)), soll, datei);
+    assert.deepEqual(blatt(m, "Zeilen").slice(4).map((z) => [z[1], z[4], z[5] ? cent(z[5]) : null, z[6] ? Number(z[6]) : null]), liste.flatMap((x) => [
+      ...x.positionen.map((p: any) => [x.objekt, p.text, p.betragCent, p.eintragenEuro]),
+      ...(x.anteile ?? []).map((t: any) => [x.objekt, `Anteil ${t.name} (${t.anteil})`, null, t.eintragenEuro]),
+    ]), datei);
+    assert.deepEqual(blatt(m, "Rechenweg").slice(4).map((z) => z[2]), [...(a.darlehen ?? []).map((d: any) => d.rechenweg), ...liste.flatMap((x) => x.rechenweg)], datei);
+    const hinweise = blatt(m, "Hinweise").map((z) => z[1]);
+    for (const h of [...a.hinweise, ...a.nichtUnterstuetzt, ...(a.objekte ?? []).flatMap((x: any) => [...x.hinweise, ...(x.vorjahr?.hinweise ?? [])])]) assert.ok(hinweise.includes(h), h);
+  }
+  assert.ok(blatt(liesXlsx(join(o, "2.xlsx")), "Ferienwohnung").length > 4);
+  assert.ok(blatt(liesXlsx(join(o, "3.xlsx")), "Erhöhte Abschreibung").length > 4);
+  assert.ok(blatt(liesXlsx(join(o, "1.xlsx")), "Vorjahr").length > 4);
+});
+
 test("belege und export", () => {
   const o = neu();
   const datei = b("steuerordner/2026/buchungen-2026.json");
@@ -133,6 +169,12 @@ test("Offenes steht in jeder Tabelle: „Bitte klären“ und Fragen neben der D
   const datei = join(o, "d.json");
   const wege: [string, string[]][] = [["e", ["euer", datei]], ["u", ["ustva", datei, "--zeitraum", "2025-Q1"]], ["x", ["export", datei]], ["b", ["belege", datei]]];
   for (const [n, args] of wege) assert.doesNotMatch(vorspann(args, `${n}0.xlsx`), /offene Punkte/, n);
+  writeFileSync(join(o, "v.json"), readFileSync(b("vermietung-2025.json")));
+  const vermietung = ["anlage-v", join(o, "v.json")];
+  assert.doesNotMatch(vorspann(vermietung, "v0.xlsx"), /offene Punkte/);
+  writeFileSync(join(o, "offene-punkte-vermietung.md"), "- [ ] Wofür war die Rechnung?\n");
+  assert.match(vorspann(vermietung, "v1.xlsx"), /VORLÄUFIG.*offene Punkte/);
+  rmSync(join(o, "offene-punkte-vermietung.md"));
   // Die Frage zu einem späteren Zeitraum hält die Voranmeldung nicht auf, ein anderes Jahr gar nichts.
   writeFileSync(join(o, "offene-punkte-2024.md"), "- [ ] Altes Jahr\n");
   writeFileSync(join(o, "offene-punkte.md"), "- [x] erledigt\n- [ ] 2025-Q3: Wofür war die Fahrt?\n");

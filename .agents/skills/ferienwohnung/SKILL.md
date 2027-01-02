@@ -90,6 +90,8 @@ pnpm steuern ustva ~/Steuerunterlagen/2025/ferienwohnung-buchungen-2025.json --z
 5. **Vergleichen:** Einnahmen und Kosten müssen in beiden Dateien dieselben sein. Das prüft das Programm nicht, das prüfst du mit dem Menschen.
 6. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
 
+Will der Mensch das Ergebnis als Excel-Datei oder CSV, häng an den Befehl `--tabelle <neue Datei.xlsx>` an, siehe `docs/tabellen.md`.
+
 **Zuerst prüfen**, ob noch etwas offen ist:
 
 ```sh
