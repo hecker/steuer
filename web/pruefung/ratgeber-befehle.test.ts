@@ -85,9 +85,6 @@ const gerundet = (ausgabe: string) =>
 /** Artikel mit Tabellen in ganzen Euro, damit sie am Handy ohne Schieben passen */
 const IN_GANZEN_EURO = ['ferienwohnung-privat-oder-gmbh', 'selbststaendig-bleiben-oder-gmbh', 'neues-projekt-selbststaendig-gmbh-oder-holding']
 
-/** Unterschied zweier Beträge der Ausgabe, geprüft in „Die Posten des Wechsels gehen auf“ */
-const NUR_GERECHNET = ['1.680,00']
-
 for (const [name, befehl, weitere] of [
   ['haus-verkaufen-steuer-zehn-jahre', 'immobilienverkauf beispiel/immobilienverkauf-2025.json', ['17.06.2028']],
   ['kaufnebenkosten-grunderwerbsteuer-bundesland', 'immobilienkauf beispiel/immobilienkauf-2027.json', ['220.254,89', 'zahlen bis: 01.04.2027']],
@@ -103,7 +100,7 @@ for (const [name, befehl, weitere] of [
     const text = artikel(name)
     assert.ok(text.includes(`\`pnpm steuern ${befehl}\``))
     const { text: ausgabe } = steuern(...befehl.split(' '))
-    const werte = tabellenwerte(text).filter((w) => w !== '0,00' && !NUR_GERECHNET.includes(w))
+    const werte = tabellenwerte(text).filter((w) => w !== '0,00')
     if (IN_GANZEN_EURO.includes(name)) {
       const [euro, bekannt] = [ganzeEuro(text), gerundet(ausgabe)]
       assert.ok(euro.length >= 5)
@@ -171,9 +168,17 @@ test('Selbstständig oder GmbH: Die Posten des Wechsels gehen auf, dazu die Zahl
   const [betrieb, anlage] = ['beispiel/betriebsvergleich-2027.json', 'beispiel/einbringung-2027.json']
   const { wechsel: w } = rechne(betrieb, anlage)
   const euro = (cent: number) => (cent / 100).toLocaleString('de-DE', { minimumFractionDigits: 2 })
-  const ersparnis = w.kostenCent - w.zaehltCent
-  assert.equal(w.kostenCent + w.nurFrueherCent - ersparnis, w.gesamtCent)
-  for (const zeile of [`Notar und Beratung | ${euro(w.kostenCent)} |`, `offene Rechnungen | ${euro(w.nurFrueherCent)} |`, `sparen | − ${euro(ersparnis)} |`, `**${euro(w.gesamtCent)}** |`]) assert.ok(text.includes(zeile), zeile)
+  const [kosten, offen, uebrig] = w.posten.map((p: any) => p.betragCent)
+  assert.equal(w.posten.length, 3)
+  assert.equal(kosten + offen + uebrig, w.gesamtCent)
+  assert.equal(kosten + uebrig, w.zaehltCent)
+  for (const zeile of [`Notar und Beratung | ${euro(kosten)} |`, `Steuer auf offene Rechnungen | ${euro(offen)} |`, `${w.posten[2].text} | − ${euro(-uebrig)} |`, `**${euro(w.gesamtCent)}** |`, `der Rest, ${euro(w.zaehltCent)} Euro`]) assert.ok(text.includes(zeile), zeile)
+
+  const ohneLastenrad = rechne(betrieb, geaendert('einbringung-2027.json', (d) => {
+    d.dinge = d.dinge.filter((x: any) => x.name !== 'Altes Lastenrad')
+    d.einbringung.bleibt = []
+  })).wechsel
+  assert.ok(ohneLastenrad.posten[2].betragCent < uebrig)
 
   const ohneHolding = rechne(geaendert('betriebsvergleich-2027.json', (d) => (d.holding = null)), anlage)
   assert.equal(ohneHolding.kippgrenzen.find((k: any) => k.was === 'bleibt-in-firma').abschnitte[1].ab, 57)
