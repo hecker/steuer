@@ -7,7 +7,7 @@ import type { Saldo } from "../holding/abschluss.ts";
 import type { Gmbhabschluss } from "./abschluss.ts";
 import type { Abschlussangaben } from "./format.ts";
 
-export const E_BILANZ_HINWEIS_GMBH = "Bitte selbst prüfen: Der Anlagenspiegel kennt nur Anlagen aus der Buchungsdatei. Was ganz abgeschrieben, aber noch da ist, muss dort auch stehen, sonst sind Anschaffungskosten und Abschreibungen zu niedrig. Die Buchungsdatei trennt nicht ab: Gehalt an Gesellschafter, die die Geschäfte führen, Miete an Gesellschafter und offene Rechnungen mit ihnen. Offene Löhne, Lohnsteuer und Sozialabgaben stehen zusammen bei den übrigen Schulden. Die E-Bilanz hat dafür jeweils eigene Felder.";
+export const E_BILANZ_HINWEIS_GMBH = "Bitte selbst prüfen: Der Anlagenspiegel kennt nur Anlagen aus der Buchungsdatei. Was ganz abgeschrieben, aber noch da ist, muss dort auch stehen, sonst sind Anschaffungskosten und Abschreibungen zu niedrig. Die Buchungsdatei trennt nicht ab: Gehalt an Gesellschafter, die die Geschäfte führen, auch ihre Firmenwagen, Kfz-Steuer, Miete an Gesellschafter und offene Rechnungen mit ihnen. Offene Löhne, Lohnsteuer und Sozialabgaben stehen zusammen bei den übrigen Schulden. Die E-Bilanz hat dafür jeweils eigene Felder.";
 
 /** Das Geld steht im Hauptbuch auf einem Konto. Die E-Bilanz verlangt jedes Geldkonto einzeln, als 1501, 1502 und so weiter. */
 function einzelneGeldkonten(a: Abschlussangaben, salden: readonly Saldo[]): { salden: Saldo[]; art: Map<string, string> } {

@@ -99,6 +99,7 @@ const AUFRUFE: readonly string[][] = [
   ["lohn", "beispiel/lohn-minijob-2027.json", "--json"],
   ["lohn", "beispiel/lohn-geschaeftsfuehrung-2027.json", "--json"],
   ["firmenwagen", "beispiel/firmenwagen-2026.json", "--json"],
+  ["gmbh", "beispiel/firmenwagen-2026.json", "--angaben", "beispiel/firmenwagen-abschluss-2026.json", "--json"],
   ["lohnsteuer", "beispiel/lohnsteuer-2027.json", "--zeitraum", "2027-Q1", "--json"],
   ["vorjahr", "beispiel/vorjahr-gmbh-2025.json", "--json"],
   ["vorjahr", "beispiel/vorjahr-euer-2025.json", "--anlage", "beispiel/abgang-2026.json", "--json"],

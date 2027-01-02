@@ -130,7 +130,6 @@ export const FIRMENWAGEN_NICHT_UNTERSTUETZT: readonly string[] = [
 /** Nur für den Befehl „firmenwagen“ */
 export const FIRMENWAGEN_LOHN_NICHT_UNTERSTUETZT: readonly string[] = [
   ...FIRMENWAGEN_NICHT_UNTERSTUETZT,
-  "Jahresabschluss, Zwischenstand und Offenlegung einer UG oder GmbH mit Auto",
   "Der geringere Wert, wenn die echten Kosten des Autos im Jahr kleiner sind als die Werte nach der 1-%-Regel (Kostendeckelung)",
   "Lohnabrechnung, Lohnsteuer, Pauschalsteuer von 15 % für Wege zur Arbeit und Beiträge zur Sozialversicherung. Das macht dein Lohnprogramm",
   "Ob Gehalt und Auto zusammen angemessen sind. Das entscheidet das Finanzamt im Einzelfall",
@@ -140,7 +139,7 @@ export const FIRMENWAGEN_LOHN_NICHT_UNTERSTUETZT: readonly string[] = [
 const KURZMIETE = "Kurz gemietetes Auto, das du auch privat fährst";
 
 export const FAHRZEUG_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Autos in einer GbR und Autos, die Angestellte privat fahren. Für UG und GmbH gibt es den Firmenwagen in der Umsatzsteuer, aber nicht im Abschluss",
+  "Autos in einer GbR und Autos, die Angestellte privat fahren. Für UG und GmbH gibt es den Firmenwagen",
   "Lastwagen, Werkstattwagen und andere Fahrzeuge, die nach ihrer Bauart nicht für private Fahrten taugen, Motorräder, Fahrräder, E-Bikes und Anhänger",
   "Elektroautos und Hybride, für die noch der Batterieabzug gilt: Kauf vor 2019, Hybride ohne genug Reichweite auch bis Ende 2022",
   "Ein privates Auto in den Betrieb einlegen, auch weil du damit mehr als die Hälfte für den Betrieb fährst, Kauf im Ausland, nur teilweise Zuordnung in der Umsatzsteuer",

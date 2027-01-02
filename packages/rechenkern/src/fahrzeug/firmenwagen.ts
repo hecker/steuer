@@ -85,7 +85,7 @@ export function berechneFirmenwagen(b: Buchhaltung): Firmenwagenrechnung {
       ...(alle.some((f) => f.ueberlassung.entfernung !== null) ? ["Die Firma kann den Lohn für Wege zur Arbeit zum Teil pauschal mit 15 % versteuern (§ 40 Abs. 2 Satz 2 EStG). Das rechnet das Lohnprogramm."] : []),
       "Waren die echten Kosten des Autos im Jahr kleiner als der Lohn hier, ist er zu hoch. Dann zählen nur die Kosten, wenn sie nachgewiesen sind (BMF-Schreiben vom 03.03.2022, Rn. 8). Das rechnet das Programm nicht.",
       ...(beteiligt ? ["Bei Gesellschaftern prüft das Finanzamt, ob auch eine fremde Person das Auto zu diesen Bedingungen bekommen hätte. Heb den Vertrag, den Beschluss und die Lohnabrechnungen auf. Sonst droht eine verdeckte Gewinnausschüttung (BMF-Schreiben vom 03.04.2012)."] : []),
-      "Den Jahresabschluss mit Auto rechnet das Programm noch nicht, „gmbh“ bricht damit ab.",
+      "Der Jahresabschluss („gmbh“, „buecher“) bucht diesen Lohn und die Umsatzsteuer selbst. Trag ihn nicht noch einmal als Buchung ein.",
     ],
     quellen: Object.entries(w.datei.quellen).filter(([id]) => QUELLEN.has(id)).map(([, q]) => q),
     nichtUnterstuetzt: FIRMENWAGEN_LOHN_NICHT_UNTERSTUETZT,

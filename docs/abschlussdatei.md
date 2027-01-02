@@ -24,6 +24,7 @@ In der Bilanz zählt, wann geleistet wurde, nicht wann gezahlt wurde (§ 252 Abs
 - **Offene Rechnungen vom 1. Januar** auch, mit Leistung im Vorjahr und dem Tag der Zahlung.
 - **Alle Anlagen** mit Restwert, auch aus früheren Jahren. Für die E-Bilanz auch voll abgeschriebene, die noch da sind: Sonst fehlen sie im Anlagenspiegel.
 - **Löhne** als Kategorie `personal`, siehe [Löhne buchen](buchungsdatei.md#löhne-buchen). Was am 31.12. offen ist, z. B. die Lohnsteuer für Dezember, als eigene Buchung ohne Zahlungsdatum.
+- **Firmenwagen** stehen schon in der Buchungsdatei. Den Wert der privaten Nutzung bucht das Programm selbst, siehe [Firmenwagen in UG und GmbH](buchungsdatei.md#firmenwagen-in-ug-und-gmbh).
 - **Nicht hinein** gehören Körperschaftsteuer, Soli, Gewerbesteuer, Auszahlung und Tilgung von Darlehen und Kautionen. Sie stehen in der Abschlussdatei. Zinsen für Darlehen sind normale Ausgaben.
 - **Zinsen und Zuschläge des Finanzamts** sind Ausgaben, brauchen aber einen Eintrag unter [`nebenleistungen`](#nebenleistungen). Bußgelder, Ordnungsgelder und Geldstrafen bekommen die Kategorie `nichtAbziehbar`.
 - `privatentnahme`, `privateinlage`, `homeoffice` und `kilometer` gibt es bei einer Gesellschaft nicht.
@@ -270,7 +271,7 @@ Nicht geprüft wird, ob die offene Umsatzsteuer zu den Voranmeldungen passt. Die
 | `kapital` | In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. |
 | `beteiligungen` | Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen. |
 | `immobilien` | Die Gesellschaft besitzt ein Grundstück oder Gebäude. |
-| `fahrzeuge` | Die Gesellschaft hat Fahrzeuge gekauft oder geleast, auch Fahrräder. |
+| `fahrzeuge` | Die Gesellschaft hat ein Fahrzeug gekauft oder geleast, das nicht als Firmenwagen in der Buchungsdatei steht, auch ein Fahrrad. Oder sie darf oder muss ein geleastes Auto laut Vertrag zu einem festen Preis kaufen oder weiter leasen, auch beim Mietkauf. |
 | `kapitalertraege` | Die Gesellschaft hat Zinsen oder andere Kapitalerträge bekommen, von denen Steuer einbehalten wurde. |
 | `ausland` | Geschäftsleitung oder Betriebsstätte im Ausland, ausländischer Gesellschafter oder Steuern, die im Ausland gezahlt wurden. |
 | `mehrereBetriebsstaetten` | Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt. |
@@ -283,6 +284,6 @@ Nicht geprüft wird, ob die offene Umsatzsteuer zu den Voranmeldungen passt. Die
 | `besondereRueckstellungen` | Rückstellungen für drohende Verluste aus Aufträgen, für Schadenersatz oder mit mehr als zwölf Monaten Laufzeit. Steuerlich gelten dafür eigene Regeln. |
 | `weitereAbgrenzungen` | Eine Rechnung oder Zahlung betrifft einen Zeitraum über den 31.12. hinaus und steht nicht in „abgrenzungen“. |
 | `andereSteuerwerte` | Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab. |
-| `verdeckteAusschuettung` | Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung). |
+| `verdeckteAusschuettung` | Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum ohne Vereinbarung (verdeckte Gewinnausschüttung). |
 
 <!-- fragen:ende -->

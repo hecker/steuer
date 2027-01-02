@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { berechneFirmenwagen, berechneGmbh, berechneJahreserklaerung, berechneVoranmeldung, berechneBuecher, leseAbschlussangaben, leseBuchhaltung, leseJahresdateien, monatsstand } from "../src/index.ts";
+import { berechneFirmenwagen, berechneJahreserklaerung, berechneVoranmeldung, leseBuchhaltung } from "../src/index.ts";
 import { UEBERLASSUNG_AUSSCHLUESSE } from "../src/fahrzeug/format.ts";
 import { ueberlassungsumsaetze } from "../src/fahrzeug/ueberlassung.ts";
 import { am, bricht, kz } from "./hilfe.ts";
@@ -47,9 +47,9 @@ test("Elektroauto ab Monatsmitte: Kürzung nur beim Lohn, der Monat zählt ganz"
   assert.equal(q2.vorauszahlungCent, 279_87);
   assert.match(q2.hinweise.join("\n"), /1\.573,71 € netto für den Firmenwagen/);
   const jahr = berechneJahreserklaerung(buchhaltung);
-  // Zeile der Umsätze gegen Entgelt, nicht der unentgeltlichen Wertabgaben: 10.000 + 5.245,70 → 15.245 × 19 % = 2.896,55 − 6.669
-  assert.equal(jahr.positionen.find((p) => p.kennzahl === "177")?.betragCent, 15_245_00);
-  assert.equal(jahr.jahressteuerCent, -3_772_45);
+  // Zeile der Umsätze gegen Entgelt, nicht der unentgeltlichen Wertabgaben: 30.000 + 5.245,70 → 35.245 × 19 % = 6.696,55 − 6.669
+  assert.equal(jahr.positionen.find((p) => p.kennzahl === "177")?.betragCent, 35_245_00);
+  assert.equal(jahr.jahressteuerCent, 27_55);
   assert.equal(jahr.restCent, 38);
   // Der 31.07.2027 ist ein Samstag.
   assert.equal(jahr.frist?.faellig, "2027-08-02");
@@ -191,13 +191,4 @@ test("Was nicht zusammenpasst, bricht ab", () => {
   bricht(() => lies([wagen()], [ALT], { umsatzsteuer: "kleinunternehmer", gesamtumsatzVorjahr: "1000,00" }), /Kleinunternehmern/);
   bricht(() => lies([wagen()], [ALT], { rechtsform: "einzelunternehmen" }), /nur bei UG und GmbH/);
   bricht(() => lies([wagen()], [ALT], { rechtsform: "gbr" }), /GbR/);
-});
-
-test("Der Abschluss rechnet mit Auto nicht still weiter", () => {
-  const daten = JSON.parse(beispiel("gmbh-2026.json")) as { firma: Felder; fahrzeuge?: Felder[]; buchungen: Felder[] };
-  daten.fahrzeuge = [wagen()];
-  daten.buchungen.push(ALT);
-  const abschluss = beispiel("gmbh-abschluss-2026.json");
-  bricht(() => berechneGmbh(leseBuchhaltung(JSON.stringify(daten)).buchhaltung, leseAbschlussangaben(abschluss)), /Jahresabschluss mit Auto noch nicht/);
-  for (const stand of [null, monatsstand("2026-06")]) bricht(() => berechneBuecher(leseJahresdateien([JSON.stringify(daten), abschluss]), { stand }), /Jahresabschluss mit Auto noch nicht/);
 });

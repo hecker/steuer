@@ -15,7 +15,7 @@
       "2026-Q1": { "betrag": "-4650,44" },
       "2026-Q2": { "betrag": "279,87" },
       "2026-Q3": { "betrag": "298,87" },
-      "2026-Q4": { "betrag": "298,87" }
+      "2026-Q4": { "betrag": "4098,87" }
     },
     "trifftZu": { "einfuhr": false, "vorsteuerberichtigung": false, "entnahmen": false, "wechsel": false, "geschaeftsveraeusserung": false, "steuerausweis": false, "sonderregelungen": false }
   },
@@ -29,8 +29,13 @@
   ],
   "buchungen": [
     { "id": "e01", "art": "einnahme", "text": "Lenkdrachen für einen Verein", "steuerfall": "regel-19", "netto": "10000,00", "steuer": "1900,00", "rechnungsdatum": "2026-02-10", "leistungsdatum": "2026-02-10", "zahlungsdatum": "2026-02-24" },
+    { "id": "e02", "art": "einnahme", "text": "Drachen und Zubehör für einen Händler", "steuerfall": "regel-19", "netto": "20000,00", "steuer": "3800,00", "rechnungsdatum": "2026-10-15", "leistungsdatum": "2026-10-15", "zahlungsdatum": "2026-10-29" },
     { "id": "kauf", "art": "anlage", "text": "Elektro-Kombi, neu", "gruppe": "kfz", "fahrzeug": "wagen", "steuerfall": "inland-19", "netto": "35000,00", "steuer": "6650,00", "rechnungsdatum": "2026-03-10", "leistungsdatum": "2026-03-10", "zahlungsdatum": "2026-03-10", "abschreibung": "linear", "nutzungsdauerJahre": 6 },
     { "id": "strom", "art": "ausgabe", "text": "Laden unterwegs, April bis Juni", "kategorie": "fahrtkosten", "fahrzeug": "wagen", "steuerfall": "inland-19", "netto": "100,00", "steuer": "19,00", "rechnungsdatum": "2026-06-30", "leistungsdatum": "2026-06-30", "zahlungsdatum": "2026-07-03" },
-    { "id": "versicherung", "art": "ausgabe", "text": "Kfz-Versicherung", "kategorie": "kfzSteuernVersicherung", "fahrzeug": "wagen", "steuerfall": "ohne-umsatzsteuer", "netto": "720,00", "steuer": "0,00", "rechnungsdatum": "2026-03-10", "leistungsdatum": "2026-03-10", "zahlungsdatum": "2026-03-12" }
+    { "id": "versicherung", "art": "ausgabe", "text": "Kfz-Versicherung, März 2026 bis Februar 2027", "kategorie": "kfzSteuernVersicherung", "fahrzeug": "wagen", "steuerfall": "ohne-umsatzsteuer", "netto": "720,00", "steuer": "0,00", "rechnungsdatum": "2026-03-10", "leistungsdatum": "2026-03-10", "zahlungsdatum": "2026-03-12" },
+    { "id": "lohn", "art": "ausgabe", "text": "Gehalt und Lohnsteuer, Januar bis Dezember", "kategorie": "personal", "steuerfall": "ohne-umsatzsteuer", "netto": "12000,00", "steuer": "0,00", "rechnungsdatum": "2026-12-30", "leistungsdatum": "2026-12-30", "zahlungsdatum": "2026-12-30" },
+    { "id": "u01", "art": "umsatzsteuer", "text": "Umsatzsteuer 1. Quartal 2026", "richtung": "erstattet", "betrag": "4650,44", "zahlungsdatum": "2026-04-28", "fuer": "2026-Q1" },
+    { "id": "u02", "art": "umsatzsteuer", "text": "Umsatzsteuer 2. Quartal 2026", "richtung": "gezahlt", "betrag": "279,87", "zahlungsdatum": "2026-07-10", "fuer": "2026-Q2" },
+    { "id": "u03", "art": "umsatzsteuer", "text": "Umsatzsteuer 3. Quartal 2026", "richtung": "gezahlt", "betrag": "298,87", "zahlungsdatum": "2026-10-12", "fuer": "2026-Q3" }
   ]
 }

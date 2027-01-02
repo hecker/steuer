@@ -483,7 +483,7 @@ Quellen: [Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/
 
 Für ein Auto der Gesellschaft, das eine angestellte Person laut Vertrag auch privat fahren darf. Das gilt auch für dich selbst in der Geschäftsführung deiner eigenen UG oder GmbH. Beispiel: [`firmenwagen-2026.json`](../beispiel/firmenwagen-2026.json). Geht für 2025 bis 2027.
 
-Du trägst das Auto einmal ein. `ustva` und `ust-jahr` rechnen daraus die Umsatzsteuer, `pnpm steuern firmenwagen` zeigt je Monat die Werte für das Lohnprogramm. Den Jahresabschluss mit Auto gibt es noch nicht: `gmbh`, `buecher` und `offenlegung` brechen damit ab.
+Du trägst das Auto einmal ein. `ustva` und `ust-jahr` rechnen daraus die Umsatzsteuer, `pnpm steuern firmenwagen` zeigt je Monat die Werte für das Lohnprogramm. `gmbh`, `buecher` und `offenlegung` buchen Kosten, Lohn und Umsatzsteuer daraus.
 
 ```json
 "fahrzeuge": [
@@ -514,6 +514,21 @@ Was das Programm daraus macht:
 - **Autowechsel im Monat:** Der Monat zählt nur für das Auto, das die Person an mehr Tagen hatte. Bei gleich vielen Tagen bricht das Programm ab.
 - **Erst geleast, dann gekauft:** Trag `leasing` und den Kauf als `anlage` beim selben Fahrzeug ein. Der Kauf muss am letzten Tag des Leasings oder am Tag danach sein. Lass `leasing` auch in den Jahren danach stehen.
 - **Kürzung bei Elektroautos:** Es zählt der Tag der ersten Überlassung ([BMF-Schreiben vom 05.11.2021](https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-24/IV/IV-6/inhalt.html), Rn. 22). Die Grenze von 100.000 € gilt nur, wenn auch der Kauf oder der Beginn des Leasings nach dem 30.06.2025 liegt, die von 70.000 € nur nach dem 31.12.2023. Ergeben Beginn des Leasings und späterer Kauf etwas anderes, bricht das Programm ab.
+
+**Im Jahresabschluss** ([`firmenwagen-abschluss-2026.json`](../beispiel/firmenwagen-abschluss-2026.json)):
+
+| Was | Wo es steht |
+| --- | --- |
+| Gekauftes Auto | Konto 1025, Abschreibung wie bei anderen Anlagen |
+| Leasingraten | Konto 6396, sie zählen für die Gewerbesteuer bei Zinsen und Mieten mit |
+| Tanken, Strom, Werkstatt, Steuer, Versicherung | Konto 6397. Bei Fahrtkosten nur, wenn `fahrzeug` dabeisteht |
+| Wert der privaten Nutzung | Konto 6005 als Lohn, derselbe Betrag wie in `firmenwagen`. Dafür Konto 2410 (Umsatzsteuer) und Konto 4105 (Ertrag, der Rest) |
+
+- Den Gewinn mindern die echten Kosten und die Umsatzsteuer auf die private Nutzung. Lohn und Ertrag heben sich sonst auf.
+- **Buch den Wert der privaten Nutzung nicht selbst**, auch nicht unter `personal`. Dort steht nur, was wirklich überwiesen wurde.
+- **Sonderzahlung beim Leasing:** eine eigene Buchung, dazu der Eintrag unter `abgrenzungen` in der Abschlussdatei mit `beginn` und `ende` des Leasings. In den Jahren danach steht der Rest unter `vorjahr.abgegrenzt`.
+- **Versicherung und Kfz-Steuer über den 31.12. hinaus** gehören auch unter `abgrenzungen`.
+- Im Jahr der Gründung darf die Überlassung erst beginnen, wenn die Gesellschaft eingetragen oder schon nach außen tätig ist.
 
 **Nicht gerechnet:** Kostendeckelung (sind die echten Kosten kleiner, ist der Lohn hier zu hoch), Pauschalsteuer von 15 %, Lohnsteuer und Beiträge. Alles andere, was nicht geht, zeigt `pnpm steuern umfang --thema firmenwagen`.
 
