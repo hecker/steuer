@@ -198,8 +198,9 @@ export const GESAMTBILD_NICHT_UNTERSTUETZT: readonly string[] = [
   "Weitere Anlagen zur Einkommensteuer, z. B. für Kinder, Vorsorge oder Riester. Danach fragt der Skill „einkommensteuer“",
   "Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“",
   "Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen",
-  // Kapitalertragsteuer und gesonderte Feststellungen kennt das Gesamtbild, anders als die Übersicht.
-  ...AKTE_NICHT_UNTERSTUETZT.filter((t) => !/^(Kapitalertragsteuer|Gesonderte Feststellungen)/.test(t)),
+  "Zahlungen zwischen dir und deinen Firmen, die weder in den Akten stehen noch in den Büchern mit Namen genannt sind",
+  // Kapitalertragsteuer, gesonderte Feststellungen und den Vergleich mit den Büchern kennt das Gesamtbild, anders als die Übersicht.
+  ...AKTE_NICHT_UNTERSTUETZT.filter((t) => !/^(Kapitalertragsteuer|Gesonderte Feststellungen|Zahlungen zwischen den eigenen Firmen)/.test(t)),
 ];
 
 /** Pflichten, die nur das Gesamtbild kennt. Abgehakt werden sie wie alle anderen unter „erledigt“. */

@@ -45,7 +45,7 @@ function steuern(s: Steuersumme, jahr: number, person: string): string[] {
     ...liste("Noch offen, deshalb gibt es keine Summe:", s.offen.map((o) => `${o.akte}, ${o.steuer}: ${o.grund}`)),
     ...(s.zeilen.length === 0 ? [] : [
       ...liste("Vorläufig:", s.vorlaeufig),
-      ...liste("Gut zu wissen:", [...s.hinweise, "Umsatzsteuer, Lohnsteuer für Angestellte und Steuern wie die Grunderwerbsteuer stehen nicht darin. Alles dazu in --json unter „steuern“."]),
+      ...liste("Gut zu wissen:", [...s.hinweise, "Das ist die Steuer des ganzen Jahres, nicht was du noch zahlen musst. Lohnsteuer, Vorauszahlungen und einbehaltene Steuer sind darauf schon gezahlt.", "Umsatzsteuer, Lohnsteuer für Angestellte und Steuern wie die Grunderwerbsteuer stehen nicht darin."]),
     ]),
   ];
 }

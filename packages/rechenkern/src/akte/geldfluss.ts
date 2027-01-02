@@ -16,6 +16,10 @@ export interface Geldfluss {
   grundlage: string;
 }
 
+/** Namen in Akten tragen oft einen Zusatz in Klammern, in den anderen Dateien nicht. */
+export const kern = (name: string): string => name.replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+export const gleich = (a: string, b: string): boolean => kern(a) === kern(b);
+
 export interface Zahlung { von: string; an: string; art: Zahlungsart; am: Tag; betragCent: Cent }
 
 /** Jede Zahlung des Jahres einmal. Es gilt der Eintrag des Zahlers, der des Empfängers nur, wenn der andere fehlt. */

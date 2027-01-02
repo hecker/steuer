@@ -1620,6 +1620,7 @@
 - Weitere Anlagen zur Einkommensteuer, z. B. für Kinder, Vorsorge oder Riester. Danach fragt der Skill „einkommensteuer“
 - Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“
 - Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen
+- Zahlungen zwischen dir und deinen Firmen, die weder in den Akten stehen noch in den Büchern mit Namen genannt sind
 - Jahre vor 2025 und nach 2027. Alte Fristen lassen sich unter „weitere“ selbst eintragen
 - Was in keiner Akte steht. Ob sie vollständig ist, kann das Programm nicht wissen
 - Sozialversicherung, Minijob-Zentrale, Berufsgenossenschaft, Lohnsteuerbescheinigungen, Lohnsteuer-Jahresausgleich
@@ -1628,7 +1629,6 @@
 - Einspruch gegen Bescheide der Gemeinde, z. B. über Gewerbesteuer, und deren Nachzahlung. Trag die Tage unter „weitere“ ein
 - Fristen, die nur in einem Brief stehen, wenn du sie nicht einträgst, z. B. nachträgliche Vorauszahlungen
 - Ob eine Abgabe oder Zahlung beim Finanzamt angekommen ist. Das Programm kennt nur, was in der Akte steht
-- Zahlungen zwischen den eigenen Firmen, die in keiner Akte stehen. Mit den Buchungen vergleicht das Programm sie nicht
 - Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>

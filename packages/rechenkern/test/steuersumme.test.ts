@@ -167,3 +167,137 @@ test("Betrieb mit fest vermieteter Wohnung: Die steuerfreie Miete steht in derse
   assert.match(JSON.stringify(va), /"48"/);
   assert.match(JSON.stringify(va), /798000/);
 });
+
+/** Ein Widerspruch: steht als offen da, und es gibt keine Summe. */
+function widerspruch(anders: Parameters<typeof rechne>[0], muster: RegExp): void {
+  const g = rechne(anders);
+  assert.match(offen(g), muster);
+  assert.equal(g.steuern.gesamt.summeCent, null, String(muster));
+}
+/** Ein Unterschied, der stimmen kann: eine Frage, die Summe bleibt. */
+function frage(anders: Parameters<typeof rechne>[0], muster: RegExp): Gesamtbild {
+  const g = rechne(anders);
+  assert.equal(offen(g), "", String(muster));
+  assert.match(g.steuern.vorlaeufig.join("\n"), muster);
+  return g;
+}
+const ohneArt = (art: string) => (d: Objekt): void => { d["zahlungen"] = d["zahlungen"].filter((z: Objekt) => z["art"] !== art); };
+
+test("Private Ausschüttung nur in den Büchern der Holding, oder dort gar nicht", () => {
+  const ohneAkten = { "tilda/akte.json": ohneArt("ausschuettung"), "holding/akte.json": (d: Objekt) => { d["zahlungen"].pop(); } };
+  widerspruch({ ...ohneAkten, "holding/ausschuettung-2026.json": null }, /Holding GmbH \(erfunden\) bucht 2026 8\.000,00 € Ausschüttung\. Die Ausschüttungsdatei fehlt.*Wer hat das Geld bekommen/);
+  widerspruch(ohneAkten, /bekommst du 2026 5\.890,00 €, in den Akten stehen 0,00 €/);
+  // Umgekehrt: Akten und Ausschüttungsdatei kennen sie, die Holding bucht sie nicht. Bank 16.125 + 5.890 + 2.110.
+  widerspruch({ "holding/holding-2026.json": (d) => { d["vorgaenge"] = d["vorgaenge"].filter((v: Objekt) => !["ausschuettung", "steuerzahlung"].includes(v["art"])); d["jahresende"].bank = "24125,00"; } }, /schüttet .* 8\.000,00 € aus, ihre Bücher nennen 0,00 €/);
+});
+
+test("Ausschüttung der GmbH an die Holding nur auf einer Seite", () => {
+  const ohneAkten = { "moorlicht/akte.json": ohneArt("ausschuettung"), "holding/akte.json": (d: Objekt) => { d["zahlungen"].shift(); } };
+  // Bank 16.125 - 14.725
+  const ohneHolding = { "holding/holding-2026.json": (d: Objekt) => { d["vorgaenge"].shift(); d["jahresende"].bank = "1400,00"; } };
+  widerspruch({ ...ohneAkten, ...ohneHolding }, /Laut Ausschüttungsdatei bekommt Kranichfeld Holding .* 20\.000,00 € vor Steuern, in der Holdingdatei stehen 0,00 €/);
+  widerspruch({ ...ohneAkten, ...ohneHolding, "moorlicht/ausschuettung-2026.json": null }, /bucht 20\.000,00 € Ausschüttung, in der Holdingdatei stehen 0,00 €/);
+  // Umgekehrt: Die GmbH bucht sie nicht. Bank 80.000 + 20.000.
+  const ohneGmbh = { "moorlicht/abschluss-2026.json": (d: Objekt) => { d["ausschuettungen"] = []; d["geldkonten"][0].jahresende = "100000,00"; } };
+  widerspruch({ ...ohneGmbh, "moorlicht/ausschuettung-2026.json": null }, /bucht 0,00 € Ausschüttung, in der Holdingdatei stehen 20\.000,00 €/);
+  widerspruch(ohneGmbh, /20\.000,00 € aus, ihre Bücher nennen 0,00 €/);
+  // Stimmt alles, braucht es die Ausschüttungsdatei der GmbH nicht.
+  assert.equal(rechne({ "moorlicht/ausschuettung-2026.json": null }).steuern.gesamt.summeCent, 28_719_30);
+});
+
+/** 24.000 brutto von der eigenen GmbH, 18.000 netto. `wo` lässt Stellen weg. */
+function gehalt({ akten = true, anlageN = "24000,00" as string | null, kosten = "24000,00" as string | null } = {}): Record<string, (d: Objekt) => void> {
+  const zahlung = (richtung: string, partner: string) => ({ am: "2026-11-30", richtung, partner, art: "gehalt", betrag: "18000,00" });
+  return {
+    ...(akten ? { "tilda/akte.json": (d) => { d["zahlungen"].push(zahlung("von", GMBH)); }, "moorlicht/akte.json": (d) => { d["zahlungen"].push(zahlung("an", ICH)); } } : {}),
+    ...(anlageN === null ? {} : { "tilda/anlage-n-2026.json": (d) => { const [b] = d["lohnsteuerbescheinigungen"]; d["lohnsteuerbescheinigungen"].push({ ...b, arbeitgeber: "Moorlicht Werkstatt GmbH", steuerklasse: 6, bruttoarbeitslohn: anlageN }); } }),
+    ...(kosten === null ? {} : {
+      "moorlicht/buchungen-2026.json": (d) => { d["buchungen"].push({ id: "g01", art: "ausgabe", text: "Löhne", kategorie: "personal", steuerfall: "ohne-umsatzsteuer", netto: kosten, steuer: "0,00", rechnungsdatum: "2026-11-30", leistungsdatum: "2026-11-30", zahlungsdatum: "2026-11-30" }); },
+      "moorlicht/abschluss-2026.json": (d) => { d["geldkonten"][0].jahresende = `${80_000 - Number(kosten.replace(",", "."))},00`; },
+    }),
+  };
+}
+
+test("Gehalt von der eigenen GmbH: Akten, Anlage N und Personalkosten", () => {
+  // Zu versteuern 84.844: 42 % - 11.135,63 = 24.498, ab 1.888 = 22.610, Soli 268,94. Gewerbesteuer 1.888, Ausschüttung 2.110. GmbH 16.000: 2.400 + 132 + 2.240. Holding 119,30.
+  const g = rechne(gehalt());
+  assert.deepEqual([offen(g), g.steuern.vorlaeufig, g.steuern.gesamt.summeCent], ["", [], 31_768_24]);
+  widerspruch(gehalt({ anlageN: null }), /hat dir 2026 18\.000,00 € Gehalt gezahlt, in der Anlage N steht sie nicht als Arbeitgeber/);
+  widerspruch(gehalt({ kosten: null }), /18\.000,00 € laut Akten\. In den Buchungen stehen keine Löhne/);
+  widerspruch(gehalt({ akten: false, kosten: null }), /24\.000,00 € laut Anlage N\. In den Buchungen stehen keine Löhne/);
+  // Netto kann nie mehr sein als brutto.
+  widerspruch(gehalt({ anlageN: "17999,99" }), /in der Anlage N stehen nur 17\.999,99 € brutto/);
+  widerspruch({ "tilda/anlage-n-2026.json": (d) => { d["lohnsteuerbescheinigungen"][0].arbeitgeber = "Kranichfeld Holding GmbH"; } }, /Mit Gehalt rechnet „holding“ nicht/);
+  // Erst im Folgejahr geflossen, andere Angestellte: kann stimmen.
+  frage(gehalt({ anlageN: "22000,00" }), /bucht 24\.000,00 € Löhne ohne Sozialabgaben, in deiner Anlage N stehen 22\.000,00 €.*in einem anderen Jahr/);
+  frage(gehalt({ akten: false }), /in den Akten fehlt dein Gehalt\. Floss es erst im Folgejahr/);
+  frage(gehalt({ akten: false, anlageN: null }), /Ist darin Gehalt für dich\?.*erst im Folgejahr/);
+});
+
+test("Rechnung zwischen Betrieb und GmbH muss bei beiden in den Büchern stehen", () => {
+  const ohneBetrieb = { "moebelbau/buchungen-2026.json": (d: Objekt) => { d["buchungen"].shift(); } };
+  const ohneAkten = { "moebelbau/akte.json": ohneArt("rechnung"), "moorlicht/akte.json": ohneArt("rechnung") };
+  widerspruch(ohneBetrieb, /Möbelbau \(erfunden\) \| .*Von Moorlicht.* kamen 2026 2\.380,00 € \(Rechnung\)\. In den Büchern steht keine passende Einnahme/);
+  widerspruch({ ...ohneBetrieb, ...ohneAkten }, /bucht „Regal von Kranichfeld Möbelbau“, 2\.380,00 €\. In den Akten steht dazu keine Zahlung/);
+  // Bank 80.000 + 2.380
+  const ohneGmbh = { "moorlicht/buchungen-2026.json": (d: Objekt) => { d["buchungen"] = d["buchungen"].filter((b: Objekt) => b["id"] !== "a02"); }, "moorlicht/abschluss-2026.json": (d: Objekt) => { d["geldkonten"][0].jahresende = "82380,00"; } };
+  widerspruch(ohneGmbh, /An Kranichfeld Möbelbau.* gingen 2026 2\.380,00 €.*keine passende Ausgabe/);
+  widerspruch({ ...ohneGmbh, ...ohneAkten }, /bucht „Regal für Moorlicht Werkstatt GmbH“/);
+  // Beide Bücher stimmen, nur die Akten schweigen: Es fehlt keine Steuer.
+  assert.equal(rechne(ohneAkten).steuern.gesamt.summeCent, 28_719_30);
+  // Zwei Rechnungen, zusammen bezahlt: 1.190 + 1.190
+  const zwei = rechne({ "moebelbau/buchungen-2026.json": (d) => { const [e] = d["buchungen"]; Object.assign(e, { netto: "1000,00", steuer: "190,00" }); d["buchungen"].push({ ...e, id: "e09" }); } });
+  assert.deepEqual([offen(zwei), zwei.steuern.gesamt.summeCent], ["", 28_719_30]);
+  // Sieben Tage Abstand gehen noch, acht nicht mehr, wenn der Name fehlt.
+  const am = (tag: string) => ({ "moebelbau/buchungen-2026.json": (d: Objekt) => { Object.assign(d["buchungen"][0], { text: "Regal", zahlungsdatum: tag }); } });
+  assert.equal(offen(rechne(am("2026-05-27"))), "");
+  widerspruch(am("2026-05-28"), /keine passende Einnahme/);
+  // Die GmbH bucht die Rechnung schon, bezahlt ist sie erst im neuen Jahr.
+  frage({ ...ohneAkten, ...ohneBetrieb, "moorlicht/buchungen-2026.json": (d) => { d["buchungen"].find((b: Objekt) => b["id"] === "a02").zahlungsdatum = null; }, ...{ "moorlicht/abschluss-2026.json": ohneGmbh["moorlicht/abschluss-2026.json"] } }, /Bezahlt ist das noch nicht.*erst in einem anderen Jahr/);
+});
+
+test("Miete, Zinsen und Darlehen in beide Richtungen", () => {
+  const zahlung = (art: string, betrag: string, von: string, an: string) => ({ [von]: (d: Objekt) => { d["zahlungen"].push({ am: "2026-06-01", richtung: "an", partner: an, art, betrag }); } });
+  // Die GmbH bucht 6.000 Miete. Floss sie an Tilda, fehlen Einkünfte aus Vermietung.
+  widerspruch(zahlung("miete", "6000,00", "moorlicht/akte.json", ICH), /die Miete von Moorlicht.*Unter „einkuenfte“ fehlt „vermietung“/);
+  widerspruch({ "moorlicht/buchungen-2026.json": (d) => { d["buchungen"].find((b: Objekt) => b["id"] === "a03").text = "Miete Halle an Tilda Kranichfeld"; } }, /Tilda Kranichfeld \(erfunden\) \| Einkommensteuer \| .*„Miete Halle an Tilda Kranichfeld“, 6\.000,00 €/);
+  widerspruch(zahlung("miete", "500,00", "moorlicht/akte.json", MOEBEL), /An Kranichfeld Möbelbau.* gingen 2026 500,00 € \(Miete\)/);
+  const mitMiete = (miete: string) => ({ ...zahlung("miete", "6000,00", "moorlicht/akte.json", ICH), "tilda/akte.json": (d: Objekt) => { bild(d)["einkuenfte"].push("vermietung"); },
+    "tilda/vermietung-2026.json": JSON.stringify({ ...JSON.parse(readFileSync(new URL("../vermietung-2025.json", wurzel), "utf8").replaceAll('"2025-', '"2026-')), jahr: 2026, einnahmen: [{ text: "Miete Halle", art: "miete", betrag: miete, datum: "2026-06-01" }] }) });
+  assert.match(offen(rechne(mitMiete("5999,99"))), /zahlte dir 2026 6\.000,00 € Miete, in der Vermietungsdatei stehen nur 5\.999,99 €/);
+  assert.doesNotMatch(offen(rechne(mitMiete("6000,00"))), /in der Vermietungsdatei stehen/);
+  assert.match(rechne(mitMiete("6000,01")).steuern.vorlaeufig.join("\n"), /6\.000,01 € Einnahmen\. Ist die Miete deiner Firma darin/);
+
+  // Zinsen zwischen den Firmen: Die Holding hat kein Darlehen, die GmbH keine Zinsen.
+  const zinsen = zahlung("zinsen", "300,00", "moorlicht/akte.json", HOLDING);
+  widerspruch(zinsen, /Von Moorlicht.* kamen 2026 300,00 € \(Zinsen\)/);
+  widerspruch(zinsen, /An Kranichfeld Holding.* gingen 2026 300,00 € \(Zinsen\)/);
+  widerspruch(zahlung("darlehen", "5000,00", "moorlicht/akte.json", ICH), /im Gesamtbild fehlt unter „darlehen“ der Eintrag von Moorlicht.* an Tilda.*Gibt es dafür Zinsen/);
+  widerspruch(zahlung("darlehen-rueckzahlung", "5000,00", "holding/akte.json", ICH), /der Eintrag von Tilda.* an Kranichfeld Holding/);
+  for (const [von, an, muster] of [[HOLDING, GMBH, /in der Holdingdatei nicht/], [HOLDING, GMBH, /in der Abschlussdatei keines von Gesellschaftern/], [ICH, HOLDING, /in der Holdingdatei nicht/]] as const) {
+    widerspruch({ "tilda/akte.json": (d) => { bild(d)["darlehen"] = [{ von, an, zinsen: false }]; } }, muster);
+  }
+  // Nur in der Abschlussdatei: 5.000 von Gesellschaftern, schon im Vorjahr da
+  const nurAbschluss = { "moorlicht/abschluss-2026.json": (d: Objekt) => { Object.assign(d["vorjahr"].salden, { 1500: "65000,00", 2300: "5000,00" }); d["geldkonten"][0].jahresende = "85000,00"; d["darlehen"] = [{ name: "Darlehen Holding", art: "gesellschafter", vorjahr: "5000,00", jahresende: "5000,00" }]; } };
+  widerspruch(nurAbschluss, /In der Abschlussdatei steht ein Darlehen von Gesellschaftern/);
+});
+
+test("Entnahme, Einlage, Sonstiges und falsche Empfänger", () => {
+  const flie = (art: string, von: string, an: string) => ({ [von]: (d: Objekt) => { d["zahlungen"].push({ am: "2026-08-03", richtung: "an", partner: an, art, betrag: "700,00" }); } });
+  widerspruch(flie("entnahme", "moorlicht/akte.json", ICH), /gibt es keine Entnahme\. War es Gehalt/);
+  widerspruch(flie("gehalt", "moorlicht/akte.json", HOLDING), /Eine Firma bekommt kein Gehalt/);
+  widerspruch(flie("gehalt", "moorlicht/akte.json", MOEBEL), /Das bekommst du selbst, nicht dein Betrieb/);
+  widerspruch(flie("ausschuettung", "moorlicht/akte.json", MOEBEL), /Das bekommst du selbst, nicht dein Betrieb/);
+  widerspruch(flie("rechnung", "moorlicht/akte.json", ICH), /Zu welcher Tätigkeit gehört sie/);
+  widerspruch(flie("einlage", "tilda/akte.json", HOLDING), /In der Holdingdatei steht keine Einlage/);
+  frage(flie("sonstiges", "moorlicht/akte.json", ICH), /Wofür war das/);
+  // Die zwei Akten nennen verschiedene Gründe.
+  widerspruch({ "moebelbau/akte.json": (d) => { d["zahlungen"][0].art = "darlehen"; } }, /Der Grund ist verschieden/);
+  // Gezahlt am 31.12.2026, angekommen 2027: eine Frage
+  frage({ ...flie("sonstiges", "moorlicht/akte.json", ICH), "moorlicht/akte.json": (d) => { d["zahlungen"].push({ am: "2026-12-31", richtung: "an", partner: ICH, art: "sonstiges", betrag: "700,00" }); }, "tilda/akte.json": (d) => { d["zahlungen"].push({ am: "2027-01-02", richtung: "von", partner: GMBH, art: "sonstiges", betrag: "700,00" }); } }, /im richtigen Jahr/);
+});
+
+test("Dateien einer anderen Person oder Firma ergeben keine Summe", () => {
+  widerspruch({ "tilda/einkommensteuer-2026.json": (d) => { d["personen"][0].name = "Ole Fremd"; }, "tilda/anlage-n-2026.json": (d) => { d["name"] = "Ole Fremd"; } }, /In der Einkommensteuerdatei steht Ole Fremd/);
+  widerspruch({ "moorlicht/buchungen-2026.json": (d) => { d["firma"].name = "Andere GmbH"; } }, /steht die Firma „Andere GmbH“/);
+});
