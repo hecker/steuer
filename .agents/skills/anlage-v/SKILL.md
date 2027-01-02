@@ -34,6 +34,8 @@ Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `d
 
 Gehört die Wohnung einem Ehepaar mit gemeinsamer Steuererklärung: Nimm die Datei für mehrere Objekte, auch bei nur einer Wohnung. Gehört sie anderen gemeinsam, oder verlangt das Finanzamt eine Feststellungserklärung: Setz `miteigentum` auf `true`, sammle die Zahlen für die ganze Wohnung wie hier beschrieben und rechne dann mit `.agents/skills/feststellung/SKILL.md` statt mit `anlage-v`. Nimm für eine Wohnung nie beide Wege, sonst zählt sie doppelt.
 
+Wird die Wohnung tage- oder wochenweise an Gäste vermietet, z. B. über Airbnb: Folge `.agents/skills/ferienwohnung/SKILL.md`.
+
 Wurde die Wohnung verkauft oder ist das geplant: Den Gewinn rechnet `.agents/skills/immobilienverkauf/SKILL.md`.
 
 ## 2. Unterlagen und Fragen

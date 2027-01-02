@@ -9,6 +9,7 @@ function koerper(a: Omit<AnlageV, "art" | "jahr" | "nichtUnterstuetzt">, anteile
   const zeilen = [...a.positionen, ...anteile.map((t) => ({ zeile: t.zeile, kennzahl: t.kennzahl, text: `Anteil ${t.name} (${t.anteil})`, betragCent: null, eintragenEuro: t.eintragenEuro }))];
   return [
     ...tabelle(["Zeile", "Kz", "Was", "Genau", "Eintragen"], zeilen.map((p) => [p.zeile === null ? (frei(a) ? "–" : "offen") : String(p.zeile), p.kennzahl ?? "", p.text, p.betragCent === null ? "" : alsText(p.betragCent), p.eintragenEuro === null ? "" : `${p.eintragenEuro} €`]), [0, 1, 3, 4]),
+    ...(a.ferienwohnung ? ["", "Dazu zur Ferienwohnung eintragen:", ...tabelle(["Formular", "Zeile", "Kz", "Was", "Eintrag"], a.ferienwohnung.eintragungen.map((e) => [e.formular, e.zeile === null ? "offen" : String(e.zeile), e.kennzahl ?? "", e.text, e.eingabe]), [1, 2])] : []),
     ...liste("Rechenweg:", a.rechenweg),
     ...liste("Erhöhte Abschreibung, so geht es weiter:", a.denkmal.map((d) => `${d.text}: ${d.plan.length > 0 ? d.plan.map((p) => `${p.jahr} ${alsText(p.betragCent)}`).join(", ") : "damit fertig"}`)),
     ...liste("Verteilte Reparaturen, so geht es weiter:", a.verteilung.map((v) => `aus ${v.ausJahr}: ${alsText(v.betragCent)} auf ${v.jahre} Jahre, jetzt ${alsText(v.diesesJahrCent)}, ${v.restCent > 0 ? `danach noch ${alsText(v.restCent)} bis ${v.letztesJahr}` : "damit fertig"}`)),

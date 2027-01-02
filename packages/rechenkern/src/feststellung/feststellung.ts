@@ -320,6 +320,7 @@ function gewinnhinweise(e: Kern, a: Feststellungsangaben, g: Grundlage, nichtZug
     // Zeilen und Rundung der Anlage V gelten in der Anlage FE-V-Objekt nicht.
     ...(g.art === "betrieb" ? [...g.hinweise, ...g.euer.hinweise] : g.anlageV.hinweise.filter((h) => !h.includes("der Anlage V") && !h.includes("In die Anlage V"))),
     ...(g.art === "vermietung" && g.anlageV.kuerzungCent !== 0 ? [`Die Miete ist so niedrig, dass ${alsText(g.anlageV.kuerzungCent)} der Kosten nicht zählen. In welche Zeile der Anlage FE-V-Objekt die Kürzung gehört, ist offen.`] : []),
+    ...(g.art === "vermietung" && g.anlageV.ferienwohnung ? [`Ferienwohnung: ${g.anlageV.ferienwohnung.tage.vermietet} Tage vermietet, ${g.anlageV.ferienwohnung.tage.leer} leer. In welches Formular der Feststellungserklärung diese Angaben gehören, haben wir nicht geprüft. Fragt das Finanzamt.`] : []),
     ...(eigene ? ["Eigene Kosten für die Gemeinschaft zählen nur in der Feststellungserklärung, nicht später in der eigenen Steuererklärung. Hat die Gemeinschaft das Geld erstattet, ist es eine Ausgabe der Gemeinschaft und gehört nicht hierher."] : []),
     ...(e.beteiligte.some((b) => b.homeofficeTage > 0) ? [`Die Tagespauschale ist auf ${alsText(ladeWissen("euer", a.jahr).wert("homeofficeMax"))} im Jahr begrenzt, für alle Tätigkeiten einer Person zusammen. Hat jemand sie auch an anderer Stelle abgezogen, darf die Summe nicht darüber liegen.`] : []),
   ];

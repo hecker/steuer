@@ -138,6 +138,7 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
   if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") {
     throw new SteuernFehler("UG und GmbH müssen Bücher führen und eine Bilanz aufstellen. Eine EÜR ist für sie nicht möglich. Dafür gibt es den Befehl „gmbh“, für kleine Holdings den Befehl „holding“.");
   }
+  if (firma.rechtsform === "vermieter") throw new SteuernFehler("In der Buchungsdatei steht „vermieter“. Eine private Vermietung hat keine EÜR und keinen Betrieb. Den Überschuss rechnet der Befehl „anlage-v“ aus einer Vermietungsdatei, diese Datei ist nur für die Umsatzsteuer.");
   const gbr = firma.rechtsform === "gbr";
   if (gbr) pruefeGbr(buchungen);
   const wissen = ladeWissen("euer", jahr);

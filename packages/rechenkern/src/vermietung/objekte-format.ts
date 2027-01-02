@@ -31,7 +31,10 @@ export const VORJAHR_FELDER = {
   abrechnung: "Nebenkostenabrechnung",
   nachzahlung: "Mieten für frühere Jahre, verrechnete Kaution",
   garage: "Garage oder Stellplatz",
+  umsatzsteuer: "Umsatzsteuer, die Gäste bezahlt haben",
+  umsatzsteuerErstattet: "Umsatzsteuer, vom Finanzamt erstattet",
   abschreibung: "Abschreibung des Gebäudes",
+  moebel: "Abschreibung der Möbel und Geräte",
   erhoeht: "Erhöhte Abschreibung, Denkmal oder Sanierungsgebiet",
   schuldzinsen: "Schuldzinsen",
   geldbeschaffung: "Kosten der Finanzierung",
@@ -39,10 +42,11 @@ export const VORJAHR_FELDER = {
   erhaltungVerteilt: "Verteilte Reparaturen, alle Jahre zusammen",
   umgelegt: "Umgelegte Kosten",
   nichtUmgelegt: "Nicht umgelegte Kosten",
+  umsatzsteuerGezahlt: "Umsatzsteuer, an das Finanzamt gezahlt",
   sonstige: "Sonstige Kosten",
 } as const;
 export type VorjahrFeld = keyof typeof VORJAHR_FELDER;
-export const EINNAHME_FELDER: readonly VorjahrFeld[] = ["miete", "nebenkosten", "abrechnung", "nachzahlung", "garage"];
+export const EINNAHME_FELDER: readonly VorjahrFeld[] = ["miete", "nebenkosten", "abrechnung", "nachzahlung", "garage", "umsatzsteuer", "umsatzsteuerErstattet"];
 
 /** Anteil am Eigentum, `zaehler`/`nenner` */
 export interface Eigentuemer {

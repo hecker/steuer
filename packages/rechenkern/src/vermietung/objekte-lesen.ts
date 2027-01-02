@@ -5,7 +5,8 @@ import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import { type Vermietung, ZUORDNUNGEN } from "./format.ts";
-import { leseGeld, leseObjekt } from "./lesen.ts";
+import { leseFewoZuordnung } from "./ferienwohnung-lesen.ts";
+import { NICHT_NUR_GAESTE, leseGeld, leseObjekt } from "./lesen.ts";
 import {
   DARLEHEN_AUSSCHLUESSE, type Eigentuemer, type Objektdarlehen, PAAR_AUSSCHLUESSE, VERMIETUNGEN_FORMAT, VORJAHR_FELDER, type Vermietungen, type Vermietungsobjekt, type VorjahrFeld,
 } from "./objekte-format.ts";
@@ -57,12 +58,18 @@ function leseDarlehen(l: HoldingLeser, jahr: number, tage: number, objekte: Read
       const objekt = w.text("objekt");
       const o = objekte.get(objekt);
       if (objekt !== "" && o === undefined) w.melde(`Das Objekt „${objekt}“ steht nicht in „objekte“. Der Name muss genau gleich sein. Anderes gehört zu „andereZwecke“.`);
+      const betrag = w.groesserNull("betrag");
+      if (o?.ferienwohnung) {
+        const zuordnung = leseFewoZuordnung(w, o.ferienwohnung, o.flaeche.vermietet === o.flaeche.gesamt);
+        if (zuordnung === "vermietet" && o.ferienwohnung.zeitanteil.zaehler < o.ferienwohnung.zeitanteil.nenner) w.melde(NICHT_NUR_GAESTE);
+        return { objekt, betrag, zuordnung };
+      }
       const teilweise = o ? o.flaeche.vermietet < o.flaeche.gesamt : w.hat("zuordnung");
-      return { objekt, betrag: w.groesserNull("betrag"), zuordnung: teilweise || w.hat("zuordnung") ? w.auswahl("zuordnung", ZUORDNUNGEN) : "vermietet" };
+      return { objekt, betrag, zuordnung: teilweise || w.hat("zuordnung") ? w.auswahl("zuordnung", ZUORDNUNGEN) : "vermietet" };
     }),
     andereZwecke: l.positiv("andereZwecke"),
   };
-  const ganz = new Set(d.verwendung.filter((w) => { const o = objekte.get(w.objekt); return o && o.flaeche.vermietet === o.flaeche.gesamt; }).map((w) => w.objekt));
+  const ganz = new Set(d.verwendung.filter((w) => { const o = objekte.get(w.objekt); return o && !o.ferienwohnung && o.flaeche.vermietet === o.flaeche.gesamt; }).map((w) => w.objekt));
   d.verwendung = d.verwendung.map((w) => (ganz.has(w.objekt) ? { ...w, zuordnung: "vermietet" } : w));
   if (d.zahlungen.length === 0) l.melde("„zahlungen“ ist leer. Trag die Zinsen dieses Jahres ein oder lass das Darlehen weg.");
   if (d.verwendung.length === 0) l.melde("„verwendung“ ist leer. Trag ein, wofür das Geld ausgegeben wurde.");
@@ -84,6 +91,7 @@ function doppelte(objekte: readonly Vermietung[], darlehen: readonly Objektdarle
     o.ausgaben.filter((a) => a.betrag > 0).forEach((a) => pruefe(o.objekt, a.text, `${a.art} ${a.betrag}`));
     o.erhaltung.forEach((e) => pruefe(o.objekt, e.text, `${e.bezahlt} ${e.betrag}`));
     o.denkmal.forEach((m) => pruefe(o.objekt, m.text, `${m.beginn} ${m.kosten}`));
+    o.ferienwohnung?.moebel.forEach((m) => pruefe(o.objekt, m.text, `${m.angeschafft} ${m.kosten}`));
     o.fahrten.forEach((f) => pruefe(o.objekt, f.text, `${f.datum} ${f.kilometer}`));
     const namen = new Set(darlehen.map((d) => d.text.toLowerCase()));
     o.ausgaben.filter((a) => namen.has(a.text.toLowerCase())).forEach((a) => treffer.push(`„${a.text}“ steht unter „darlehen“ und bei „${o.objekt}“. Zinsen und Kosten eines aufgeteilten Darlehens gehören nur unter „darlehen“.`));
@@ -139,7 +147,7 @@ export function leseVermietungen(json: string): Vermietungen {
   hinweise.push(...doppelte(objekte.map((o) => o.angaben), darlehen));
   for (const { angaben: a } of objekte) {
     const geliehen = summe(darlehen.flatMap((d) => d.verwendung.filter((w) => w.objekt === a.objekt).map((w) => w.betrag)));
-    const kosten = summe([a.gebaeude.gebaeudekosten, a.gebaeude.bodenkosten, ...a.gebaeude.nachtraeglich.map((n) => n.betrag), ...a.erhaltung.map((e) => e.betrag), ...a.erhaltungFrueher.map((e) => e.betrag), ...a.denkmal.map((m) => m.kosten)]);
+    const kosten = summe([a.gebaeude.gebaeudekosten, a.gebaeude.bodenkosten, ...a.gebaeude.nachtraeglich.map((n) => n.betrag), ...a.erhaltung.map((e) => e.betrag), ...a.erhaltungFrueher.map((e) => e.betrag), ...a.denkmal.map((m) => m.kosten), ...(a.ferienwohnung?.moebel.map((m) => m.kosten) ?? [])]);
     if (geliehen > kosten) hinweise.push(`„${a.objekt}“: Aus den Darlehen sollen ${alsText(geliehen)} in das Objekt geflossen sein. Kauf und Arbeiten in der Datei kosten zusammen nur ${alsText(kosten)}. Bitte „verwendung“ prüfen.`);
   }
   return { jahr, personen, objekte, darlehen, hinweise };

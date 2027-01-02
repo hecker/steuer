@@ -85,6 +85,9 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `gmbh-2025.json`, `gmbh-abschluss-2025.json` | Lampenladen ein Jahr früher, für den Vergleich mit dem Vorjahr |
 | `denkmal-vermietung-2025.json` | vermietetes Denkmal mit neuem Dach, Bescheinigung und Zuschuss, Anlage V |
 | `denkmal-einkommensteuer-2025.json` | die Maklerin wohnt in einem eigenen Denkmal, zusammen mit `maklerin-2025.json` |
+| `ferienwohnung-2025.json` | Ferienwohnung auf einem Portal, auch selbst genutzt, Anlage V |
+| `ferienwohnung-buchungen-2025.json` | Umsatzsteuer dieser Wohnung als Kleinunternehmer: Gebühr des Portals |
+| `ferienwohnung-buchungen-2026.json` | andere Ferienwohnung mit normaler Umsatzsteuer: 7 %, 19 % und Gebühr des Portals |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
@@ -339,6 +342,22 @@ Der [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerbere
 - **Übrige Kosten:** umgelegt 12 × 145 + 120 = 1.860,00 €, Verwaltung 12 × 25 = 300,00 €, Fahrten 168 km × 0,30 € = 50,40 €.
 - **Überschuss:** 11.340,00 − 10.730,90 = **609,10 €**. In ganzen Euro, zu deinen Gunsten gerundet: 11.340 − 10.732 = 608 €.
 - **15-%-Grenze:** Arbeiten seit dem Kauf netto 2.400 (Maler 2024, unter `erhaltungFrueher`) + 5.000 + 150 = 7.550 € von 24.000 €.
+
+**Ferienwohnung, Anlage V 2025:** Kleinunternehmer, 150 Tage vermietet, 50 selbst genutzt, 165 leer. Eigene Nutzung war immer möglich, also zählen 150 / (150 + 50) = 75 % der Kosten für die Wohnung.
+
+- **Einnahmen:** 4.200 + 9.600 = 13.800,00 €. Das sind die Preise der Wohnung, bevor das Portal seine Gebühr abzieht. Was die Gäste dem Portal zusätzlich gezahlt haben, steht nicht in der Datei.
+- **Abschreibung:** 2 % × 180.000 × 75 % = 2.700,00 €. Küche (6.000 + 1.140) / 10 × 75 % = 535,50 €.
+- **Anteilig:** Zinsen 2.400 × 75 % = 1.800,00 €, Strom und Versicherung 1.800 × 75 % = 1.350,00 €, Dusche 357 × 75 % = 267,75 €, Waschmaschine 595 × 75 % = 446,25 €.
+- **Ganz für Gäste:** Portal 1.380,00 €, Umsatzsteuer darauf 19 % = 262,20 €, Endreinigung 1.500,00 €, Fahrt 90 km × 0,30 € = 27,00 €.
+- **Überschuss:** 13.800,00 − 10.268,70 = **3.531,30 €**.
+- **Umsatzsteuer, 3. Quartal 2025:** Gebühr 1.380 × 19 % = **262,20 €**, ohne Vorsteuer.
+
+**Ferienwohnung mit normaler Umsatzsteuer, 3. Quartal 2026:**
+
+- **Aufteilung:** 1.190 € mit Internet und einem Stellplatz nur für Gäste. 15 % = 178,50 € zu 19 %, netto 150,00 €. Rest 1.011,50 € zu 7 %, netto 945,33 €. Dazu 535 € ohne Extras, netto 500,00 €.
+- **Steuer:** 150 × 19 % = 28,50 €, 1.445 × 7 % = 101,15 €, Gebühr des Portals 200 × 19 % = 38,00 €.
+- **Vorsteuer:** 38,00 € aus der Gebühr, 19,00 € aus der Endreinigung.
+- **Zu zahlen:** 167,65 − 57,00 = **110,65 €**, bis Montag, 12.10.2026.
 
 **Vermietetes Denkmal, Anlage V 2025:** 120.000 € Baukosten, 2023 fertig, 20.000 € Zuschuss im Jahr 2024.
 

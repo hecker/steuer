@@ -76,12 +76,15 @@ function leseAbschluss(l: HoldingLeser, jahr: number): Vorjahresabschluss {
   return { art: "abschluss", jahr, firma, rechtsform, fuer, bilanz, guv, jahresergebnis, einstellungRuecklage, weitere };
 }
 
+/** Angaben zur Ferienwohnung in Tagen, Quadratmetern und mit Ja oder Nein */
+const KEIN_BETRAG = /^(fewo[A-Z]|alsFerienwohnung$|ferienwohnungFlaeche$)/;
+
 function leseErklaerung(l: HoldingLeser, jahr: number): Vorjahreserklaerung {
   const anlage = l.auswahl("anlage", Object.keys(ANLAGEN) as Vorjahresanlage[]);
   const name = l.text("name");
   ausschluesse(l, ERKLAERUNG_AUSSCHLUESSE);
   const { thema, name: titel } = ANLAGEN[anlage];
-  const bekannt = Object.entries(ladeWissen(thema, jahr).datei.zeilen).filter(([, z]) => z.status === "belegt");
+  const bekannt = Object.entries(ladeWissen(thema, jahr).datei.zeilen).filter(([schluessel, z]) => z.status === "belegt" && !KEIN_BETRAG.test(schluessel));
   if (bekannt.length === 0) throw new SteuernFehler(`${titel} ${jahr}: Die Zeilen sind nicht am Vordruck geprüft. Ohne sie lässt sich nichts sicher zuordnen. Es wird nichts verglichen.`);
   const gesehen = new Set<string>();
   const zeilen = l.liste("zeilen", (z): Erklaerungszeile | null => {

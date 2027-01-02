@@ -38,6 +38,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | GmbH-Anteile verkaufen (Exit), privat oder über die Holding | `.agents/skills/firmenverkauf/SKILL.md` |
 | Investoren, Kapitalerhöhung oder neue Gesellschafter: Anteile und alte Verluste der GmbH | `.agents/skills/beteiligungswechsel/SKILL.md` |
 | Anlage V für vermietete Wohnungen und Häuser, auch mehrere oder gemeinsam mit dem Ehepartner | `.agents/skills/anlage-v/SKILL.md` |
+| Ferienwohnung, Airbnb und andere kurze Vermietung: Gewerbe oder nicht, Anlage V, Umsatzsteuer, Gebühr des Portals | `.agents/skills/ferienwohnung/SKILL.md` |
 | Haus oder Wohnung kaufen: Grunderwerbsteuer, Notar, Grundbuch, Kreditplan, Vermietung oder eigene Nutzung | `.agents/skills/immobilienkauf/SKILL.md` |
 | Todesfall: Was ist wann zu tun, Fristen, Nachlass | `.agents/skills/erbfall/SKILL.md` |
 | Schenkung oder Erbschaft, auch mit Immobilie oder GmbH-Anteil, Hausrat, Pflege, Zugewinn, Witwenrente, Adoption oder Steuer im Ausland: Steuer, Freibetrag, Anzeige, Steuererklärung | `.agents/skills/schenkung-erbschaft/SKILL.md` |
@@ -142,6 +143,8 @@ pnpm steuern beteiligungswechsel beispiel/beteiligungswechsel-2027.json  # auch 
 pnpm steuern anlage-v beispiel/vermietung-2025.json               # auch --json
 pnpm steuern anlage-v beispiel/vermietungen-2025.json             # mehrere Objekte, auch --json
 pnpm steuern anlage-v beispiel/denkmal-vermietung-2025.json       # Denkmal mit Bescheinigung
+pnpm steuern anlage-v beispiel/ferienwohnung-2025.json            # Ferienwohnung, auch selbst genutzt
+pnpm steuern ustva beispiel/ferienwohnung-buchungen-2026.json --zeitraum 2026-Q3  # Umsatzsteuer der Ferienwohnung
 pnpm steuern immobilienkauf beispiel/immobilienkauf-2027.json     # Kauf einer vermieteten Wohnung, auch --json
 pnpm steuern immobilienkauf beispiel/immobilienkauf-gemischt-2027.json  # Haus mit eigener und vermieteter Wohnung
 pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026         # auch --json

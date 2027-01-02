@@ -284,7 +284,7 @@ function vielleichtBuchungen(text: string | null): Kaputt["vielleichtBuchungen"]
   try {
     const { jahr, firma } = (JSON.parse(text) ?? {}) as { jahr?: unknown; firma?: { rechtsform?: unknown } | null };
     const rechtsform = firma?.rechtsform;
-    if (rechtsform === "einzelunternehmen" || rechtsform === "freiberufler") return null;
+    if (rechtsform === "einzelunternehmen" || rechtsform === "freiberufler" || rechtsform === "vermieter") return null;
     return { jahr: Number.isInteger(jahr) ? (jahr as number) : null };
   } catch {
     return { jahr: null };

@@ -2,6 +2,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type AnlageV, VERMIETUNG_NICHT_UNTERSTUETZT, berechneAnlageV } from "./anlagev.ts";
+import { fewoEintragungen } from "./ferienwohnung.ts";
 import type { Vermietung } from "./format.ts";
 import { EINNAHME_FELDER, type Objektdarlehen, VORJAHR_FELDER, type Vermietungen, type Vermietungsobjekt, type VorjahrFeld } from "./objekte-format.ts";
 
@@ -148,6 +149,12 @@ export function berechneAnlagenV(v: Vermietungen): AnlagenV {
   for (const o of gerechnet) o.hinweise = o.hinweise.filter((h) => !fuerAlle.includes(h));
   const zaehlt = gerechnet.filter((o) => o.ausland === null || o.ausland.folge === "steuerpflichtig");
   zaehlt.forEach((o, i) => { o.nummer = i + 1; });
+  // Auf einer Anlage V-FeWo stehen mehrere Wohnungen untereinander, jede nennt ihre Anlage V.
+  const angaben = new Map(objekte.map((o) => [o.angaben.objekt, o.angaben]));
+  zaehlt.filter((o) => o.ferienwohnung).forEach((o, platz) => {
+    const v = angaben.get(o.objekt);
+    if (o.ferienwohnung && v?.ferienwohnung) o.ferienwohnung = { ...o.ferienwohnung, eintragungen: fewoEintragungen(v, v.ferienwohnung, o.nummer ?? 0, platz) };
+  });
   const auf = (wert: (o: AnlagenVObjekt) => Cent): Cent => summe(zaehlt.map(wert));
   return {
     art: "anlagen-v", jahr: v.jahr, objekte: gerechnet, darlehen,
