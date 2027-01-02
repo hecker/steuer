@@ -7,6 +7,7 @@ import { IMMOBILIEN_AUSSCHLUESSE, IMMOBILIEN_NICHT_UNTERSTUETZT } from "./immobi
 import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_AUSSCHLUESSE, ANLAGE_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
 import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
+import { ANLAGE_KAP_INV_AUSSCHLUESSE } from "./anlage-kap/fonds-format.ts";
 import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
 import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
@@ -344,11 +345,11 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     id: "anlage-kap",
-    titel: "Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer",
+    titel: "Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot",
     fuerWen: "Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland",
     jahre: unterstuetzteJahre("anlage-kap"),
     nichtUnterstuetzt: ANLAGE_KAP_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(ANLAGE_KAP_AUSSCHLUESSE),
+    ausschluesse: [...Object.values(ANLAGE_KAP_AUSSCHLUESSE), ...Object.values(ANLAGE_KAP_INV_AUSSCHLUESSE).map((t) => `Fonds im ausländischen Depot: ${t}`)],
   },
   {
     id: "schenkung",

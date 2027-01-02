@@ -2,7 +2,10 @@ import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet } from "../holding/steuern.ts";
-import { type AnlageKapAngaben, MILLIONSTEL, type Wertpapier } from "./format.ts";
+import { fondspreiseInFremderWaehrung } from "./fonds-lesen.ts";
+import { type Fondsrechnung, fondshinweise, rechneFondsdepots } from "./fonds.ts";
+import type { AnlageKapAngaben, Wertpapier } from "./format.ts";
+import { stueckText } from "./handel.ts";
 
 export interface Aktienverkauf {
   depot: string;
@@ -50,7 +53,10 @@ export interface AnlageKap {
   jahr: number;
   name: string;
   verkaeufe: Aktienverkauf[];
+  /** Zinsen und Dividenden, ohne Fonds */
   auslandsertraegeCent: Cent;
+  /** Fonds in ausländischen Depots (Anlage KAP-INV), null: keine */
+  fonds: Fondsrechnung | null;
   rechnung: Kapitalrechnung;
   /** 25 % vor Anrechnung */
   steuerVorAnrechnungCent: Cent;
@@ -71,7 +77,8 @@ export interface AnlageKap {
 /** Erkennt das Programm nicht selbst. */
 export const ANLAGE_KAP_NICHT_UNTERSTUETZT: readonly string[] = [
   "Günstigerprüfung: ob die Steuer mit deinem persönlichen Steuersatz niedriger wäre als 25 %. Das prüft der Befehl „est“ mit dieser Datei",
-  "Anlage KAP-INV für Fonds und ETFs in ausländischen Depots, Anlage KAP-BET",
+  "Anlage KAP-BET, z. B. für Erträge aus Personengesellschaften",
+  "Fonds im ausländischen Depot: ob die angegebene Fondsart und die früheren Vorabpauschalen stimmen, und Anteile, die vor 2018 gekauft sind",
   "Ob die ausländische Steuer nach dem Abkommen wirklich in dieser Höhe anrechenbar ist",
   "Kryptowährungen, sie gehören nicht in die Anlage KAP",
   "Zinsen vom Finanzamt auf Steuererstattungen, Erträge aus Lebensversicherungen",
@@ -118,12 +125,6 @@ export function verrechneVerluste(aktien: Cent, sonstige: Cent, vortrag: { aktie
   };
 }
 
-/** „10“ oder „0,5“ */
-export function stueckText(millionstel: number): string {
-  const rest = String(millionstel % MILLIONSTEL).padStart(6, "0").replace(/0+$/, "");
-  return `${Math.trunc(millionstel / MILLIONSTEL)}${rest === "" ? "" : `,${rest}`}`;
-}
-
 /** Abgeltungsteuer einer Person ohne Kirchensteuer. Beträge gelten für alle angegebenen Banken und Depots zusammen. */
 export function berechneAnlageKap(a: AnlageKapAngaben): AnlageKap {
   const w = ladeWissen("anlage-kap", a.jahr);
@@ -135,7 +136,8 @@ export function berechneAnlageKap(a: AnlageKapAngaben): AnlageKap {
   const ertraege = a.auslandsdepots.flatMap((d) => d.ertraege);
   const auslandsertraege = summe(ertraege.map((e) => e.betrag));
   // Je Ertrag höchstens 25 % (§ 32d Abs. 5 Satz 1 EStG). Was der andere Staat erstattet, zählt nicht.
-  const anrechenbar = summe(ertraege.map((e) => Math.min(e.quellensteuer - e.erstattungsanspruch, prozent(e.betrag, satz))));
+  const fonds = rechneFondsdepots(a.auslandsdepots, a.jahr, satz);
+  const anrechenbar = (fonds?.auslaendischeSteuerCent ?? 0) + summe(ertraege.map((e) => Math.min(e.quellensteuer - e.erstattungsanspruch, prozent(e.betrag, satz))));
   if (ertraege.some((e) => e.quellensteuer - e.erstattungsanspruch > prozent(e.betrag, satz))) hinweise.push(`Bei mindestens einem Ertrag war die ausländische Steuer höher als ${satz} %. Mehr wird nicht angerechnet.`);
 
   const pauschbetrag = w.wert(a.veranlagung === "zusammen" ? "sparerPauschbetragZusammen" : "sparerPauschbetrag");
@@ -144,7 +146,7 @@ export function berechneAnlageKap(a: AnlageKapAngaben): AnlageKap {
   if (anderswo > pauschbetrag) hinweise.push("Auch für die Erträge, die hier nicht stehen, wurde zu viel freigestellt. Gib dafür die Steuerbescheinigungen an, sonst ist das Ergebnis unvollständig.");
   const rechnung = verrechneVerluste(
     von("aktiengewinneVorVerrechnung") - von("verlusteAktien") + summe(verkaeufe.map((v) => v.gewinnCent)),
-    von("kapitalertraege") - von("aktiengewinneVorVerrechnung") - von("verlusteOhneAktien") + auslandsertraege,
+    von("kapitalertraege") - von("aktiengewinneVorVerrechnung") - von("verlusteOhneAktien") + auslandsertraege + (fonds?.steuerpflichtigCent ?? 0),
     a.verlustvortrag, Math.max(0, pauschbetrag - anderswo),
   );
 
@@ -171,7 +173,7 @@ export function berechneAnlageKap(a: AnlageKapAngaben): AnlageKap {
   const ausland = verkaeufe.filter((v) => v.sitz === "ausland");
   const inland = verkaeufe.filter((v) => v.sitz === "inland");
   const netto = (liste: readonly Aktienverkauf[]): Cent => summe(liste.map((v) => v.gewinnCent));
-  if (a.auslandsdepots.length > 0) eintrag("auslaendischeErtraege", "Ausländische Kapitalerträge, Gewinne und Verluste zusammengerechnet", auslandsertraege + netto(ausland), true);
+  if (a.auslandsdepots.some((d) => d.fonds.length === 0 || d.wertpapiere.length + d.ertraege.length > 0)) eintrag("auslaendischeErtraege", "Ausländische Kapitalerträge, Gewinne und Verluste zusammengerechnet", auslandsertraege + netto(ausland), true);
   eintrag("inlandAktienImAuslandsdepot", "Gewinn oder Verlust mit Aktien deutscher Firmen im ausländischen Depot", netto(inland));
   eintrag("auslandAktiengewinne", "darin Gewinne aus Aktienverkäufen im ausländischen Depot", summe(verkaeufe.map((v) => Math.max(0, v.gewinnCent))));
   eintrag("auslandAktienverluste", "darin Verluste aus Aktienverkäufen im ausländischen Depot, ohne Minus", summe(verkaeufe.map((v) => Math.max(0, -v.gewinnCent))));
@@ -181,9 +183,10 @@ export function berechneAnlageKap(a: AnlageKapAngaben): AnlageKap {
   eintrag("steuerNichtAngerechnet", "Anrechenbare, noch nicht angerechnete ausländische Steuern", von("auslaendischeSteuerNichtAngerechnet") + anrechenbar);
 
   if (a.auslandsdepots.length > 0) hinweise.push("Erträge aus ausländischen Depots und Konten musst du angeben, auch wenn das Geld nie nach Deutschland kam (§ 32d Abs. 3 EStG). Die Steuer darauf hat noch niemand einbehalten.");
+  if (fonds) hinweise.push(...fondshinweise(a.auslandsdepots, fonds, a.jahr, satz));
   if (inland.length > 0) hinweise.push("Ob Gewinne mit Aktien deutscher Firmen im ausländischen Depot in die Zeile für inländische oder ausländische Erträge gehören, ist offen. Frag das Finanzamt.");
   if (ertraege.some((e) => e.quellensteuer > 0)) hinweise.push("Angerechnet wird nur die Steuer, die das Abkommen mit dem Land erlaubt, bei Dividenden oft 15 %. Die Sätze stehen in der Liste „Anrechenbare ausländische Quellensteuer“ des Bundeszentralamts für Steuern. Was darüber liegt, gehört in „erstattungsanspruch“.");
-  if (a.kursquelle !== null) hinweise.push(`Wechselkurse: ${a.kursquelle}. Für Zinsen und Dividenden nennt das Finanzministerium den Devisenbriefkurs am Tag der Gutschrift, für Käufe und Verkäufe zählt der Handelstag, nicht der Tag der Abrechnung.`);
+  if (a.kursquelle !== null) hinweise.push(`Wechselkurse: ${a.kursquelle}. Für Zinsen, Dividenden und Ausschüttungen nennt das Finanzministerium den Devisenbriefkurs am Tag der Gutschrift, für Käufe und Verkäufe zählt der Handelstag, nicht der Tag der Abrechnung.${a.auslandsdepots.some((d) => d.fonds.some(fondspreiseInFremderWaehrung)) ? " Für die Fondspreise unter „vorjahr“ gelten die Referenzkurse der Europäischen Zentralbank." : ""}`);
   for (const b of a.steuerbescheinigungen) {
     if ((b.verlusteAktien > 0 && b.aktiengewinne > 0) || (b.verlusteOhneAktien > 0 && b.kapitalertraege > 0)) hinweise.push(`${b.bank}: Gewinne und nicht ausgeglichene Verluste derselben Art stehen zusammen auf der Bescheinigung. Das ist ungewöhnlich, prüf die Zeilen.`);
     const erwartet = Math.max(0, prozent(b.kapitalertraege - b.sparerPauschbetrag, satz) - b.auslaendischeSteuerAngerechnet);
@@ -193,11 +196,11 @@ export function berechneAnlageKap(a: AnlageKapAngaben): AnlageKap {
   if (mitBank && a.auslandsdepots.length === 0) hinweise.push("Ohne ausländische Erträge ist die Anlage KAP meist freiwillig. Sie lohnt sich, wenn hier eine Erstattung steht.");
   if (rechnung.einkuenfteCent > 0) hinweise.push(`Liegt dein persönlicher Steuersatz unter ${satz} %, kann ein Antrag auf Günstigerprüfung Geld sparen. Das prüft der Befehl „est“ mit dieser Datei.`);
   if (rechnung.verlustAktienCent > 0) hinweise.push("Verluste aus Aktien zählen nur gegen Gewinne aus Aktien. Das Bundesverfassungsgericht hat diese Grenze am 17.11.2026 für verfassungswidrig erklärt (2 BvL 3/21). Bis zu einem neuen Gesetz, längstens bis zum 31.12.2027, gilt sie weiter.");
-  if (ausfuellhilfe.some((e) => e.wertCent % 100 !== 0)) hinweise.push("Manche Felder nehmen nur ganze Euro. Wie zu runden ist, haben wir amtlich nicht belegt. Das Programm zeigt deshalb Cent.");
+  if ([...ausfuellhilfe, ...(fonds?.ausfuellhilfe ?? [])].some((e) => e.wertCent % 100 !== 0)) hinweise.push("Manche Felder nehmen nur ganze Euro. Wie zu runden ist, haben wir amtlich nicht belegt. Das Programm zeigt deshalb Cent.");
 
   const [einbehalten, soliEinbehalten] = [von("kapitalertragsteuer"), von("solidaritaetszuschlag")];
   return {
-    art: "anlage-kap", jahr: a.jahr, name: a.name, verkaeufe, auslandsertraegeCent: auslandsertraege, rechnung, steuerVorAnrechnungCent: vorAnrechnung, auslaendischeSteuerCent: auslaendisch, angerechnetCent: angerechnet, steuerCent: steuer,
+    art: "anlage-kap", jahr: a.jahr, name: a.name, verkaeufe, auslandsertraegeCent: auslandsertraege, fonds, rechnung, steuerVorAnrechnungCent: vorAnrechnung, auslaendischeSteuerCent: auslaendisch, angerechnetCent: angerechnet, steuerCent: steuer,
     solidaritaetszuschlagCent: soli, einbehalteneSteuerCent: einbehalten, einbehaltenerSolidaritaetszuschlagCent: soliEinbehalten, nachzahlungCent: steuer + soli - einbehalten - soliEinbehalten,
     ausfuellhilfe, hinweise, nichtUnterstuetzt: ANLAGE_KAP_NICHT_UNTERSTUETZT,
   };

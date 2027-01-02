@@ -122,6 +122,7 @@ export const VORJAHR_ERKLAERUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Andere Formulare als die Anlagen EÜR mit AVEÜR, V, N und KAP, z. B. Hauptvordruck, Vorsorgeaufwand, Kinder, Umsatzsteuer, Gewerbesteuer und Körperschaftsteuer",
   "Formulare aus Jahren, deren Zeilen dieses Programm nicht am Vordruck geprüft hat. Sie brechen ab",
   "Zeilen, die das Programm nicht kennt, z. B. Fahrzeuge oder Investitionsabzugsbetrag. Auch sie brechen ab",
+  "Anlage KAP-INV für Fonds in ausländischen Depots. Enthält die Datei des neuen Jahres solche Fonds, weist das Programm darauf hin",
   "Anlage V mit Kürzung wegen verbilligter Vermietung",
   "Summenprüfung bei den Anlagen N und KAP: Diese Vordrucke haben keine Summe über alle Zeilen. Übertragungsfehler fallen dort nicht auf",
   "Vorhersage, ob das Finanzamt nachfragt. Ab wann es das tut, ist nicht veröffentlicht",

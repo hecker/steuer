@@ -36,7 +36,7 @@
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
-| **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
+| **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
 | **Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich** | Eltern und ein erwachsenes Kind, dem die Holding (GmbH oder UG) allein gehört. Das Jahr meint die Auszahlung | 2027 |
@@ -889,10 +889,11 @@
 
 </details>
 
-**Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer**
+**Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot**
 
 - Günstigerprüfung: ob die Steuer mit deinem persönlichen Steuersatz niedriger wäre als 25 %. Das prüft der Befehl „est“ mit dieser Datei
-- Anlage KAP-INV für Fonds und ETFs in ausländischen Depots, Anlage KAP-BET
+- Anlage KAP-BET, z. B. für Erträge aus Personengesellschaften
+- Fonds im ausländischen Depot: ob die angegebene Fondsart und die früheren Vorabpauschalen stimmen, und Anteile, die vor 2018 gekauft sind
 - Ob die ausländische Steuer nach dem Abkommen wirklich in dieser Höhe anrechenbar ist
 - Kryptowährungen, sie gehören nicht in die Anlage KAP
 - Zinsen vom Finanzamt auf Steuererstattungen, Erträge aus Lebensversicherungen
@@ -901,8 +902,7 @@
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
 - Du bist Mitglied einer Kirche, die Kirchensteuer erhebt, oder deine Bank hat Kirchensteuer einbehalten. Dann gilt ein anderer Steuersatz.
-- Fonds oder ETFs in einem ausländischen Depot. Sie gehören in die Anlage KAP-INV, mit Vorabpauschale und Teilfreistellung. In einem deutschen Depot rechnet die Bank das schon ab.
-- Anleihen, Zertifikate, Optionen, CFDs, Futures oder anderes außer Aktien in einem ausländischen Depot, auch Hinterlegungsscheine wie ADRs.
+- Anleihen, Zertifikate, Optionen, CFDs, Futures oder anderes außer Aktien und Fonds in einem ausländischen Depot, auch Hinterlegungsscheine wie ADRs.
 - Geld auf einem verzinsten Fremdwährungskonto, das du umgetauscht oder ausgegeben hast. Der Kursgewinn kann steuerpflichtig sein.
 - Bei Aktien im ausländischen Depot gab es Aktiensplit, Abspaltung, Fusion, Umtausch, Bezugsrechte oder Dividende in Aktien.
 - Aktien im ausländischen Depot sind geerbt, geschenkt, vom Arbeitgeber oder aus einem anderen Depot übertragen.
@@ -914,6 +914,12 @@
 - Dividende einer deutschen Firma im ausländischen Depot. Für die deutsche Steuer darauf gibt es eigene Nachweise.
 - Auf einer Steuerbescheinigung steht ein Betrag zu Zeile 10, 11, 14 oder 15 der Anlage KAP oder ein Hinweis auf § 36a EStG oder auf Erträge, die der tariflichen Steuer unterliegen.
 - Ausländische Steuer aus einem Land ohne Doppelbesteuerungsabkommen mit Deutschland oder fiktive Quellensteuer.
+- Fonds im ausländischen Depot: Ein Fonds hat seit deinem Kauf die Art gewechselt, z. B. vom Mischfonds zum Aktienfonds. Dann gelten die Anteile als verkauft und neu gekauft.
+- Fonds im ausländischen Depot: Ein Fonds wird oder wurde aufgelöst. Ausschüttungen können dann Rückzahlung deines eigenen Geldes sein.
+- Fonds im ausländischen Depot: Bei einem Fonds gab es eine Verschmelzung, einen Anteilssplit, einen Umtausch oder neue Anteile statt Geld.
+- Fonds im ausländischen Depot: Fondsanteile sind geerbt, geschenkt oder aus einem anderen Depot übertragen, auch aus einem deutschen.
+- Fonds im ausländischen Depot: Ein Fonds ist ein Spezialfonds, ein geschlossener Fonds oder eine Personengesellschaft (Anlage KAP-BET).
+- Fonds im ausländischen Depot: Du willst für einen Fonds eine höhere Teilfreistellung einzeln nachweisen oder hast das früher getan.
 
 </details>
 
@@ -1302,6 +1308,7 @@
 - Andere Formulare als die Anlagen EÜR mit AVEÜR, V, N und KAP, z. B. Hauptvordruck, Vorsorgeaufwand, Kinder, Umsatzsteuer, Gewerbesteuer und Körperschaftsteuer
 - Formulare aus Jahren, deren Zeilen dieses Programm nicht am Vordruck geprüft hat. Sie brechen ab
 - Zeilen, die das Programm nicht kennt, z. B. Fahrzeuge oder Investitionsabzugsbetrag. Auch sie brechen ab
+- Anlage KAP-INV für Fonds in ausländischen Depots. Enthält die Datei des neuen Jahres solche Fonds, weist das Programm darauf hin
 - Anlage V mit Kürzung wegen verbilligter Vermietung
 - Summenprüfung bei den Anlagen N und KAP: Diese Vordrucke haben keine Summe über alle Zeilen. Übertragungsfehler fallen dort nicht auf
 - Vorhersage, ob das Finanzamt nachfragt. Ab wann es das tut, ist nicht veröffentlicht

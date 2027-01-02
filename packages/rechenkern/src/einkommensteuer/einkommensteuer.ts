@@ -166,7 +166,7 @@ function pflichtgruende(a: Einkommensteuerangaben, anlagen: readonly Personenanl
     ...(klasse(6) ? ["Lohn mit Steuerklasse 6, also in der Regel von mehreren Arbeitgebern gleichzeitig (§ 46 Abs. 2 Nr. 2 EStG)"] : []),
     ...(erstattet > grenze && summe(loehne.map((l) => l.bruttoarbeitslohnCent)) > lohnGrenze ? [`erstattete Beiträge zur Kranken- und Pflegeversicherung über ${alsText(grenze)} (§ 46 Abs. 2 Nr. 3 EStG)`] : []),
     ...(loehne.length > 1 && klasse(5) ? ["beide mit Lohn, einer davon mit Steuerklasse 5 (§ 46 Abs. 2 Nr. 3a EStG)"] : []),
-    ...(anlagen.some(({ kapital: k }) => k && (k.auslandsertraegeCent > 0 || k.verkaeufe.some((v) => v.gewinnCent > 0))) ? ["Kapitalerträge ohne deutschen Steuerabzug, z. B. aus einem ausländischen Depot (§ 32d Abs. 3 EStG)"] : []),
+    ...(anlagen.some(({ kapital: k }) => k && (k.auslandsertraegeCent > 0 || k.verkaeufe.some((v) => v.gewinnCent > 0) || k.fonds?.mitErtrag)) ? ["Kapitalerträge ohne deutschen Steuerabzug, z. B. aus einem ausländischen Depot (§ 32d Abs. 3 EStG)"] : []),
   ];
 }
 
@@ -466,7 +466,7 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
     ...e.offen.filter((o) => !e.warnungen.includes(o)),
     ...anlagen.flatMap((p) => p.immobilienverkauf?.offeneRechtsfragen.map((o) => `Immobilienverkauf, offen: ${o}`) ?? []),
     ...(anlagen.some((p) => p.krypto) ? [anlageSoHinweis(e.jahr)] : []),
-    ...(anlagen.some((p) => p.lohn || p.kapital || p.krypto || p.immobilienverkauf || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, KAP, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-kap“, „anlage-v“, „krypto“ und „immobilienverkauf“."] : []),
+    ...(anlagen.some((p) => p.lohn || p.kapital || p.krypto || p.immobilienverkauf || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, KAP, KAP-INV, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-kap“, „anlage-v“, „krypto“ und „immobilienverkauf“."] : []),
     ...(anlagen.some((p) => p.beteiligungen.length > 0) ? ["Bei gemeinsamen Einkünften zählt am Ende der Feststellungsbescheid, auch wenn er von dieser Rechnung abweicht. Kommt er erst nach deinem Steuerbescheid, ändert das Finanzamt deinen Bescheid (§ 175 Abs. 1 Satz 1 Nr. 1 AO). Weitere Hinweise zeigt der Befehl „feststellung“."] : []),
     ...auslandHinweise(e, ausland),
     ...(e.gewerbesteuer.some((g) => g.geschaetzt && !ausHebesatz(anlagen, g)) ? ["Die Gewerbesteuer ist nur geschätzt oder selbst gerechnet. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
