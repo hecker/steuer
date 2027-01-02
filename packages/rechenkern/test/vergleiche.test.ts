@@ -45,6 +45,7 @@ const FRAGEN: readonly [string, string | RegExp][] = [
   ["Ich habe Verlust gemacht. Hole ich Steuern aus den Vorjahren zurück oder verzichte ich?", "verluste"],
   ["Meine GmbH kann mir das Darlehen nicht zurückzahlen. Soll ich darauf verzichten?", "darlehenskrise"],
   ["Was ist günstiger, eine Wohnung zu mieten oder zu kaufen, in der ich selbst wohne?", /^keiner: Selbst wohnen/],
+  ["Lohnt sich ein Wandeldarlehen an ein Start-up?", /^keiner: Einem Start-up Geld/],
   ["Firmenwagen oder privates Auto, was ist günstiger?", /^keiner: Firmenwagen/],
 ];
 
