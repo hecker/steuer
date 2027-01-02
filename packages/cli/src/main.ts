@@ -168,7 +168,7 @@ firmenverkauf: Was nach Steuern bleibt, wenn eine Person oder ihre Holding GmbH-
   --anlage: die Anteilstauschdatei, wenn die Holding die Anteile aus einer Einbringung hat. Dann wird die Sperrfrist geprüft.
 beteiligungswechsel: Anteile nach Verkauf oder Kapitalerhöhung und was aus alten Verlusten der GmbH wird.
 anlage-n: Lohn und Werbungskosten von Angestellten, verglichen mit dem Pauschbetrag.
-anlage-kap: Zinsen, Dividenden und Aktien, auch aus ausländischen Depots, mit Abgeltungsteuer.
+anlage-kap: Zinsen, Dividenden und Aktien, auch aus ausländischen Depots, dort auch Fonds und ETFs (Anlage KAP-INV), mit Abgeltungsteuer.
 --schreiben: Vorlage für den Brief an das Finanzamt: jährlicher Nachweis, Anzeige der Schenkung oder Erbschaft, Antrag auf verbindliche Auskunft, Nachfrage zu Steuernummer und USt-IdNr., Ende der Tätigkeit.
 anlage-v: Überschuss aus der Vermietung von Wohnungen und Häusern, aus einer Vermietungsdatei. Mehrere Objekte gehen zusammen.
 krypto: private Gewinne mit Kryptowerten, Haltefrist, Staking und Freigrenzen für ein Jahr.

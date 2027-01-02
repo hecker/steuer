@@ -363,6 +363,13 @@ test("Anlage KAP und Jahre ohne geprüfte Zeilen", () => {
   const v = vergleiche(erklaerung("anlage-kap", name, zeilen([7, "210", "1400,00"], [37, "280", "100,00"])), beispiel("anlage-kap-2026.json"));
   assert.equal(v.zeilen.find((z) => z.schluessel === "kapitalertraege")?.auffaellig, null);
   assert.ok(auffaellig(v).includes("auslaendischeErtraege"));
+  // Fonds: Die Anlage KAP-INV wird nicht verglichen, das steht als Hinweis da.
+  const ohne = JSON.parse(beispiel("anlage-kap-2026.json"));
+  const mitFonds = JSON.parse(beispiel("anlage-kap-inv-2025.json"));
+  const fonds = { ...mitFonds.auslandsdepots[0].fonds[0], verkaeufe: [], fruehereVorabpauschalen: [] };
+  const kap = JSON.stringify({ ...ohne, ausschluss: mitFonds.ausschluss, fondsAusschluss: mitFonds.fondsAusschluss, auslandsdepots: [{ ...ohne.auslandsdepots[0], fonds: [fonds] }] });
+  assert.match(vergleiche(erklaerung("anlage-kap", name, zeilen([7, "210", "1400,00"])), kap).hinweise.join("\n"), /KAP-INV vergleicht das Programm noch nicht/);
+  assert.doesNotMatch(v.hinweise.join("\n"), /KAP-INV/);
   // Die Zeilen 2026 sind offen: Im nächsten Jahr gibt es dafür keinen Vergleich.
   for (const anlage of ["anlage-v", "anlage-n", "anlage-kap"]) bricht(() => vergleiche(erklaerung(anlage, name, zeilen([7, "210", "1,00"]), { jahr: 2026 }), "{}"), /nicht am Vordruck geprüft/);
   bricht(() => vergleiche(erklaerung("euer", name, zeilen([7, "210", "1,00"]), { jahr: 2024 }), "{}"), /Steuerjahr 2024 wird nicht unterstützt/);

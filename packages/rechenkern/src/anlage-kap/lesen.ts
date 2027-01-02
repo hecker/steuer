@@ -2,50 +2,16 @@ import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsEingabe, anteil } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  ANLAGE_KAP_AUSSCHLUESSE, ANLAGE_KAP_FORMAT, type AnlageKapAngaben, type Auslandsertrag, ERTRAGSARTEN, type Handel, MILLIONSTEL, type Steuerbescheinigung, type Wertpapier,
+  ANLAGE_KAP_AUSSCHLUESSE, ANLAGE_KAP_FORMAT, type AnlageKapAngaben, type Auslandsertrag, ERTRAGSARTEN, type Steuerbescheinigung, type Wertpapier,
 } from "./format.ts";
+import { fondsMitFremderWaehrung, leseFonds, leseFondsausschluesse } from "./fonds-lesen.ts";
+import { handel, leseWaehrung, pruefeBestand } from "./handel.ts";
 
 /** Für vorher gekaufte Aktien gilt altes Recht (§ 52 Abs. 28 EStG). */
 const ERSTES_KAUFJAHR = 2009;
-
-function millionstel(l: HoldingLeser, feld: string, beispiel: string): number {
-  const wert = l.roh(feld);
-  const m = typeof wert === "string" ? /^(\d{1,9})(?:[.,](\d{1,6}))?$/.exec(wert) : null;
-  const zahl = m ? Number(m[1]) * MILLIONSTEL + Number((m[2] ?? "").padEnd(6, "0")) : 0;
-  if (zahl > 0) return zahl;
-  l.melde(`„${feld}“ muss eine Zahl größer als 0 in Anführungszeichen sein, höchstens sechs Nachkommastellen, ohne Tausenderpunkt, z. B. "${beispiel}".`);
-  return MILLIONSTEL;
-}
-
-interface Umrechner { inEuro: (betrag: Cent) => Cent; anzeige: (betrag: Cent) => string | null }
-
-/** `kurs` sagt, wie viel fremdes Geld ein Euro kostet. So veröffentlichen ihn auch Zentralbanken. */
-function leseWaehrung(l: HoldingLeser): Umrechner {
-  const waehrung = l.text("waehrung");
-  if (waehrung !== "" && !/^[A-Z]{3}$/.test(waehrung)) l.melde("„waehrung“ muss das Kürzel aus drei Buchstaben sein, z. B. EUR oder USD.");
-  if (waehrung === "EUR") {
-    if (l.hat("kurs")) l.melde("„kurs“ gibt es nur bei fremder Währung.");
-    return { inEuro: (b) => b, anzeige: () => null };
-  }
-  const kurs = millionstel(l, "kurs", "1,0812");
-  const text = String(l.roh("kurs")).replace(".", ",");
-  return { inEuro: (b) => anteil(b, MILLIONSTEL, kurs), anzeige: (b) => `${alsEingabe(b)} ${waehrung} / ${text}` };
-}
-
-function handel(l: HoldingLeser, jahr: number): Handel {
-  const datum = l.tag("datum");
-  const stueck = millionstel(l, "stueck", "10");
-  const betrag = l.groesserNull("betrag");
-  const gebuehren = l.positiv("gebuehren");
-  const inEuroGezahlt = l.betragOderNull("gebuehrenEuro") ?? 0;
-  const w = leseWaehrung(l);
-  if (jahrVon(datum) > jahr) l.melde(`Der Tag liegt nach ${jahr}. Spätere Käufe und Verkäufe gehören nicht in diese Datei.`);
-  return { datum, stueck, betrag: w.inEuro(betrag), gebuehren: w.inEuro(gebuehren) + inEuroGezahlt, umrechnung: w.anzeige(betrag) };
-}
 
 function leseWertpapier(l: HoldingLeser, jahr: number): Wertpapier {
   const name = l.text("name");
@@ -83,17 +49,6 @@ function leseBescheinigung(l: HoldingLeser): Steuerbescheinigung {
   return b;
 }
 
-/** Zu keinem Zeitpunkt darf mehr verkauft sein, als gekauft wurde. */
-function pruefeBestand(w: Wertpapier, ort: string, fehler: string[]): void {
-  for (const v of w.verkaeufe) {
-    const bis = (liste: readonly Handel[]): number => liste.filter((h) => h.datum <= v.datum).reduce((s, h) => s + h.stueck, 0);
-    if (bis(w.verkaeufe) > bis(w.kaeufe)) {
-      fehler.push(`${ort}, ${w.name}: Am ${v.datum} sind mehr Stück verkauft als gekauft. Es müssen alle Käufe und Verkäufe seit dem ersten Kauf in der Datei stehen, auch aus früheren Jahren.`);
-      return;
-    }
-  }
-}
-
 export function leseAnlageKap(json: string): AnlageKapAngaben {
   const roh = leseJson(json);
   if (!istObjekt(roh)) throw new SteuernFehler("Die Datei muss ein JSON-Objekt enthalten.");
@@ -109,7 +64,10 @@ export function leseAnlageKap(json: string): AnlageKapAngaben {
   for (const [feld, text] of Object.entries(ANLAGE_KAP_AUSSCHLUESSE)) {
     if (ausschluss.antwort(feld)) ausschluss.melde(`„${feld}“: ${text} Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
   }
+  const mitFonds = ausschluss.antwort("fondsImAuslandsdepot");
   ausschluss.unbekannteFelder();
+  if (mitFonds) leseFondsausschluesse(kopf.abschnitt("fondsAusschluss"));
+  else if (kopf.hat("fondsAusschluss")) kopf.melde("„fondsAusschluss“ gibt es nur, wenn „fondsImAuslandsdepot“ true ist.");
   const vortrag = kopf.abschnitt("verlustvortrag");
   const verlustvortrag = { aktien: vortrag.positiv("aktien"), sonstige: vortrag.positiv("sonstige") };
   vortrag.unbekannteFelder();
@@ -118,7 +76,7 @@ export function leseAnlageKap(json: string): AnlageKapAngaben {
     jahr, name: kopf.text("name"), veranlagung: kopf.auswahl("veranlagung", ["einzeln", "zusammen"]), sparerPauschbetragAnderswo: kopf.positiv("sparerPauschbetragAnderswo"), verlustvortrag,
     kursquelle: kopf.textOderNull("kursquelle"),
     steuerbescheinigungen: kopf.liste("steuerbescheinigungen", leseBescheinigung),
-    auslandsdepots: kopf.liste("auslandsdepots", (l) => ({ name: l.text("name"), wertpapiere: l.liste("wertpapiere", (w) => leseWertpapier(w, jahr)), ertraege: l.liste("ertraege", (e) => leseErtrag(e, jahr)) })),
+    auslandsdepots: kopf.liste("auslandsdepots", (l) => ({ name: l.text("name"), wertpapiere: l.liste("wertpapiere", (w) => leseWertpapier(w, jahr)), ertraege: l.liste("ertraege", (e) => leseErtrag(e, jahr)), fonds: l.hat("fonds") ? l.liste("fonds", (f) => leseFonds(f, jahr)) : [] })),
   };
   kopf.unbekannteFelder();
 
@@ -128,9 +86,14 @@ export function leseAnlageKap(json: string): AnlageKapAngaben {
   for (const d of a.auslandsdepots) {
     const namen = d.wertpapiere.map((w) => w.name);
     if (new Set(namen).size !== namen.length) fehler.push(`${d.name}: Eine Aktie steht mehrfach in der Liste. Alle Käufe und Verkäufe einer Aktie gehören in einen Eintrag.`);
-    for (const w of d.wertpapiere) pruefeBestand(w, d.name, fehler);
+    for (const w of [...d.wertpapiere, ...d.fonds]) pruefeBestand(w, d.name, fehler);
+    const kennungen = d.fonds.map((f) => f.isin);
+    if (new Set(kennungen).size !== kennungen.length) fehler.push(`${d.name}: Ein Fonds steht mehrfach in der Liste. Alle Käufe und Verkäufe eines Fonds gehören in einen Eintrag.`);
   }
-  const fremd = a.auslandsdepots.some((d) => d.ertraege.some((e) => e.umrechnung !== null) || d.wertpapiere.some((w) => [...w.kaeufe, ...w.verkaeufe].some((h) => h.umrechnung !== null)));
+  const fonds = a.auslandsdepots.flatMap((d) => d.fonds);
+  if (mitFonds && fonds.length === 0) fehler.push("Anlage KAP: „fondsImAuslandsdepot“ ist true, aber in keinem Depot steht ein Eintrag unter „fonds“.");
+  if (!mitFonds && fonds.length > 0) fehler.push("Anlage KAP: Unter „fonds“ steht etwas. Dann muss „fondsImAuslandsdepot“ true sein, und die Fragen unter „fondsAusschluss“ brauchen eine Antwort.");
+  const fremd = fonds.some(fondsMitFremderWaehrung) || a.auslandsdepots.some((d) => d.ertraege.some((e) => e.umrechnung !== null) || d.wertpapiere.some((w) => [...w.kaeufe, ...w.verkaeufe].some((h) => h.umrechnung !== null)));
   if (fremd && a.kursquelle === null) fehler.push("Anlage KAP: „kursquelle“ fehlt. Nenn, woher die Wechselkurse stammen, z. B. aus der Abrechnung der Bank.");
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return a;

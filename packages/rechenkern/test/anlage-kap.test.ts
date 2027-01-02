@@ -16,8 +16,11 @@ const ertrag = (betrag: string, quellensteuer = "0,00", rest: Felder = {}): Feld
 const aktie = (kaeufe: Felder[], verkaeufe: Felder[], rest: Felder = {}): Felder => ({ name: "Aktie (erfunden)", sitz: "ausland", kaeufe, verkaeufe, ...rest });
 const depot = (wertpapiere: Felder[], ertraege: Felder[] = [], name = "Depot"): Felder => ({ name, wertpapiere, ertraege });
 
+/** Alle Fragen mit Nein, auch die nach Fonds */
+const NEIN = Object.fromEntries([...Object.keys(ANLAGE_KAP_AUSSCHLUESSE), "fondsImAuslandsdepot"].map((k) => [k, false]));
+
 const datei = (rest: Felder = {}, jahr = 2026): string => JSON.stringify({
-  format: "steuern-anlage-kap/1", jahr, name: "Test (erfunden)", veranlagung: "einzeln", ausschluss: Object.fromEntries(Object.keys(ANLAGE_KAP_AUSSCHLUESSE).map((k) => [k, false])),
+  format: "steuern-anlage-kap/1", jahr, name: "Test (erfunden)", veranlagung: "einzeln", ausschluss: NEIN,
   sparerPauschbetragAnderswo: "0,00", verlustvortrag: { aktien: "0,00", sonstige: "0,00" }, steuerbescheinigungen: [], auslandsdepots: [], ...rest,
 });
 const rechne = (rest: Felder = {}, jahr = 2026): AnlageKap => berechneAnlageKap(leseAnlageKap(datei(rest, jahr)));
@@ -138,7 +141,7 @@ test("Abbruch statt falscher Zahl", () => {
   const mit = (w: Felder): Felder => ({ auslandsdepots: [depot([w])] });
   const kauf = handel("2025-01-02", "1", "10,00");
   for (const feld of Object.keys(ANLAGE_KAP_AUSSCHLUESSE)) {
-    scheitert({ steuerbescheinigungen: [bank({})], ausschluss: { ...Object.fromEntries(Object.keys(ANLAGE_KAP_AUSSCHLUESSE).map((k) => [k, false])), [feld]: true } }, new RegExp(feld));
+    scheitert({ steuerbescheinigungen: [bank({})], ausschluss: { ...NEIN, [feld]: true } }, new RegExp(feld));
   }
   scheitert({}, /fehlt eine Steuerbescheinigung/);
   scheitert({ steuerbescheinigungen: [bank({})] }, /2024/, 2024);

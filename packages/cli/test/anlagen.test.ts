@@ -27,5 +27,7 @@ test("Anlage KAP: Text und JSON", () => {
   assert.match(stdout, /sendet nichts/);
   const a = JSON.parse(cli("anlage-kap", datei, "--json").stdout);
   assert.deepEqual([a.art, a.nachzahlungCent, a.programm.version !== undefined], ["anlage-kap", 16693, true]);
+  const fonds = cli("anlage-kap", join(wurzel, "beispiel/anlage-kap-inv-2025.json")).stdout;
+  for (const teil of [/Nachzahlung: 750,71 €/, / 14 +330 +Gewinne und Verluste aus Verkäufen, Aktienfonds +5\.147,97 € +3\.603,58 €/, / 33 +Preis am Jahresanfang +100,00 € +110,00 USD \/ 1,10/, / 35 +Preis am Jahresende +107,69 € +112,00 USD \/ 1,04/, / 37 +plus Ausschüttungen +0,50 € +17\.06\.2024: 0,535 USD \/ 1,07/, /gekauft im Juli 2024:\n.*\n +42 .* 0,8015 € +6\/12 .*\n +43 .* 0,8015 €\n +44 +Anteile +60\n +45 +Vorabpauschale +48,09 €/, /Vorabpauschalen 312,00 € \(Zeile 53\) = 4\.668,00 € \(Zeile 54\)/]) assert.match(fonds, teil);
   assert.match(cli("anlage-kap", join(wurzel, "beispiel/anlage-n-2026.json")).stderr, /Unbekanntes Format/);
 });
