@@ -16,6 +16,16 @@ Für betriebliche Fahrten mit deinem privaten Auto kannst du 2026 pauschal 0,30 
 - Eintrag: Zeile 72 (Kennzahl 147) der Anlage EÜR.
 - Statt der Pauschale sind auch die tatsächlichen Kosten möglich.
 
+## Gibt es Vorsteuer aus Tanken und Werkstatt?
+
+Ja, zum Teil, auch wenn das Auto privat bleibt. Kleinunternehmer ziehen nichts ab.
+
+- **Kosten für alle Fahrten:** Es zählt der Anteil der Kilometer für den Betrieb. Bei Teilen wie Reifen erst ab 10 %.
+- **Nur für den Betrieb:** Kraftstoff, der allein auf einer Fahrt für den Betrieb verbraucht wird, zählt ganz. Ebenso die Reparatur nach einem Schaden auf so einer Fahrt.
+- **Nachweis:** Halte Ziele und Kilometer fest und heb die Rechnungen auf.
+
+**Offen:** Ob diese Vorsteuer in der EÜR neben der Pauschale als Ausgabe zählt, haben wir in keiner amtlichen Quelle gefunden. Dieses Werkzeug lässt sie weg, der Gewinn ist dann eher zu hoch.
+
 ## Wann gilt das nicht?
 
 - Das Auto gehört zum Betrieb. Das ist Pflicht, wenn du mehr als die Hälfte für den Betrieb fährst. Dann zählen die echten Kosten, siehe unten.
@@ -30,5 +40,6 @@ Für betriebliche Fahrten mit deinem privaten Auto kannst du 2026 pauschal 0,30 
 Steuerjahr 2026, geprüft am 31.12.2026.
 
 - [BMF-Schreiben vom 01.09.2026, Anlage EÜR 2026 mit Anlage AVEÜR und Anleitung (IV C 6 - S 2142/00024/010/001)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile): Anleitung, Kfz-Kosten und andere Fahrtkosten. Geprüft am 31.12.2026.
+- [Umsatzsteuer-Anwendungserlass, Stand 13.11.2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile): Abschnitte 15.2c und 15.23. Geprüft am 02.01.2027.
 
 Diese Seite ist eine allgemeine Information, keine Steuerberatung. [Alle Themen](README.md) · [Mit KI-Agent selbst vorbereiten](../../README.md)

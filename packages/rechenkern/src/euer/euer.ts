@@ -11,6 +11,7 @@ import { inKurzerZeit, jahrDerUmsatzsteuer, jahrDerZahlung } from "./abfluss.ts"
 import type { Anteil } from "../umsatzsteuer/voranmeldung.ts";
 import { type FahrzeugEintrag, berechneFahrzeuge, deckelungGegenUmsatzsteuer } from "../fahrzeug/fahrzeug.ts";
 import { FAHRZEUG_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
+import { euerHinweise } from "../fahrzeug/privatauto.ts";
 import { zuVieleKilometer } from "../fahrzeug/pruefung.ts";
 import { type AfaJahr, afaregel, anlageAfa, erinnerungswertHinweis } from "./afa.ts";
 
@@ -179,6 +180,8 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
   const gemischteGeraete: GemischtEintrag[] = [];
   const abgaenge: AbgangEintrag[] = [];
   let privateKosten = 0;
+  /** bezahlte Kosten privater Autos. Die Kilometersätze ersetzen sie (§ 9 Abs. 1 Satz 3 Nr. 4a Satz 2 EStG). */
+  const privatauto: Ausgabe[] = [];
 
   /** Teilt den Aufwand eines gemischt genutzten Geräts (R 4.7 Abs. 1 EStR) und erfasst die Steuer auf die Privatnutzung. */
   const teile = (b: Anlage, aufwandCent: Cent): void => {
@@ -273,6 +276,10 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
       }
       case "ausgabe": {
         if (!inDiesemJahr(b)) break;
+        if (b.privatauto) {
+          privatauto.push(b);
+          break;
+        }
         const betrag = kosten(firma, b, jahr);
         const vorsteuer = abziehbareVorsteuer(firma, b);
         buche("vorsteuer", vorsteuer, b.id);
@@ -416,6 +423,7 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
   if (gwgVerzeichnis.length > 0) hinweise.push(`GWG über ${alsText(wissen.wert("gwgVerzeichnisAb"))} netto gehören in ein Verzeichnis. Die Liste steht im Ergebnis, bitte aufbewahren.`);
   if (stand("nichtAbziehbar") !== 0) hinweise.push("Die Zeile für nicht abziehbare Ausgaben (z. B. Gewerbesteuer) wird ausgefüllt, mindert den Gewinn aber nicht.");
   if (privateKosten !== 0) hinweise.push(`Der private Teil der gemischten laufenden Kosten beträgt ${alsText(privateKosten)} und ist nicht abgezogen. Was davon vom Geschäftskonto bezahlt wurde, gehört als „privatentnahme“ in die Datei, falls es dort noch fehlt.`);
+  hinweise.push(...euerHinweise(firma, privatauto));
   if (gemischteGeraete.length > 0) hinweise.push("Begründe den betrieblichen Anteil gemischt genutzter Geräte und hebe das auf, z. B. eine Aufzeichnung über typische Wochen.");
   if (stand("entnahmen") === 0 && stand("einlagen") === 0) hinweise.push(`Es sind keine Entnahmen und Einlagen gebucht. ${gbr ? "Auch eine GbR muss" : "Einzelunternehmen müssen"} sie in der Anlage EÜR angeben.`);
   if (gbr) hinweise.push("Der Gewinn gehört den Beteiligten. Wie viel jedem zusteht und was in die Feststellungserklärung kommt, rechnet der Befehl „feststellung“.");

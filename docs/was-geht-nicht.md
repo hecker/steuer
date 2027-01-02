@@ -71,6 +71,7 @@
 - Umsätze zu 0 % (z. B. Photovoltaik), Differenzbesteuerung, Reiseleistungen, Durchschnittssätze für Landwirte
 - Autos in einer GbR, UG oder GmbH, Autos für Angestellte, Lastwagen, Motorräder und Fahrräder
 - Bei Autos: Einlage, auch weil ein privates Auto mehr als zur Hälfte für den Betrieb fährt, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel
+- Vorsteuer aus Kosten des privaten Autos bei einer Sonderzahlung für das Leasing, bei Gutschriften und wenn Leistung oder Lieferung in einem anderen Jahr liegen
 - Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
 - Verkauf unter Wert an Angehörige oder Gesellschafter (Mindestbemessungsgrundlage, § 10 Abs. 5 UStG)
 - Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war
@@ -110,6 +111,7 @@
 - Berichtigung der Vorsteuer (§ 15a UStG) für Ware, Material oder Leistungen, die vor einem solchen Wechsel gekauft oder angezahlt und erst danach geliefert, verkauft oder verbraucht wurden
 - Autos in einer GbR, UG oder GmbH, Autos für Angestellte, Lastwagen, Motorräder und Fahrräder
 - Bei Autos: Einlage, auch weil ein privates Auto mehr als zur Hälfte für den Betrieb fährt, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel
+- Vorsteuer aus Kosten des privaten Autos bei einer Sonderzahlung für das Leasing, bei Gutschriften und wenn Leistung oder Lieferung in einem anderen Jahr liegen
 - Organschaft, Anlage UN für Unternehmen mit Sitz im Ausland
 - Ist-Versteuerung nur für einen Teil des Unternehmens
 - Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt
@@ -139,6 +141,7 @@
 - Fahrten zu mehreren Betriebsstätten, Wege zum Betrieb ohne Auto, z. B. mit Fahrrad oder Bahn, doppelte Haushaltsführung, Wege von Menschen mit Behinderung, Fahrten für andere Einkünfte
 - Sonderzahlung beim Leasing zusammen mit Fahrtenbuch oder einem Anteil nach Kilometern, mit Vorsteuerabzug auch dann, wenn die 1-%-Regel höher ist als die echten Kosten
 - Volle Monate, in denen private Fahrten ausgeschlossen sind: Die 1-%-Regel rechnet sie trotzdem mit, der Gewinn ist dann zu hoch (BMF-Schreiben vom 18.11.2009, Rn. 15)
+- Echte Kosten des privaten Autos statt der Kilometerpauschale, auch Unfallkosten neben der Pauschale
 - Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
 - Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
 - Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)

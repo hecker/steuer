@@ -141,6 +141,8 @@ export const STICHWORTE: Readonly<Record<string, Readonly<Record<string, readonl
     "Lastwagen, Werkstattwagen": ["Lastwagen", "Motorrad", "Fahrrad", "Anhänger", "geleast"],
     "Elektroauto oder Hybrid": ["Auto"],
     "Privates Auto in den Betrieb": ["Auto", "privat", "deinem eigenen"],
+    "Privates Auto: Du": ["Auto", "privat"],
+    "Privates Auto mit Vorsteuer": ["Auto", "privat", "geleast"],
     "Auto degressiv": ["Auto"],
     "Auto mit Sonderzahlung": ["Auto", "geleast"],
     "1-%-Regel beim Auto": ["Auto"],

@@ -350,7 +350,7 @@ test("Auto im Betrieb: Gefragt wird nur noch nach dem, was nicht geht", () => {
   assert.deepEqual(texte.filter((t) => /Firmenfahrzeug privat|^Fahrzeug oder Fahrrad im Betrieb/.test(t)), []);
   for (const muster of [/GbR, UG oder GmbH/, /Lastwagen.*Fahrrad/, /gekauft vor 2019/, /^Privates Auto in den Betrieb übernommen, oder du fährst damit mehr als die Hälfte für den Betrieb/, /^1-%-Regel/, /Wege zum Betrieb ohne Auto/]) assert.equal(texte.filter((t) => muster.test(t)).length, 1, String(muster));
   assert.deepEqual(stufen(2026, ["euer"], { ja: [/^Lastwagen/] }), ["pruefen"]);
-  for (const id of ["euer", "ustva", "ust-jahr"]) assert.deepEqual(stufen(2026, [id], { ja: [/^Privates Auto/] }), ["pruefen"], id);
+  for (const id of ["euer", "ustva", "ust-jahr"]) assert.deepEqual(stufen(2026, [id], { ja: [/^Privates Auto in den Betrieb/] }), ["pruefen"], id);
 });
 
 test("CSV vom Depot: In einem Jahr ohne Anlage KAP gilt Vorsicht", () => {
