@@ -238,6 +238,12 @@ test("Einkommensteuer 2026: Der Abzug ist besser, die Zulage kommt zur Steuer un
   assert.ok(e.eintragungen.some((x) => x.formular === "Anlage AV" && x.zeile === null));
 });
 
+test("Einkommensteuer 2026: Parteispende mindert die Steuer vor der Zulage, der Abzug bleibt besser", () => {
+  // 21.567 - 25 + 175 = 21.717. Soli: 11,9 % von 1.367 = 162,673
+  const e = est(2026, "81230,00", { parteispenden: { parteien: "50,00", waehlervereinigungen: NULL, nachweise: true, ausgeschlosseneParteien: false } }, text(2026, [person()]));
+  assert.deepEqual([e.anlageAv?.guenstiger, e.anlageAv?.ersparnisCent, e.einkommensteuerCent, e.solidaritaetszuschlagCent], ["abzug", 88200, 2171700, 16267]);
+});
+
 test("Einkommensteuer 2026: Paar mit Kind, Kinderfreibetrag und Abzug zusammen", () => {
   // 4 % von 50.000 = 2.000, minus 175 + 175 + 300 = 1.350. Abziehbar 1.350 + 60 + 650 = 2.060
   const datei = text(2026, [person({ vertraege: vertraege("1350,00"), einnahmenVorjahr: vorjahr("50000,00") }), mittelbar("60,00")], [kind("Lea")]);

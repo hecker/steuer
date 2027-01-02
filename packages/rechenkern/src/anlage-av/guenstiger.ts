@@ -33,7 +33,7 @@ export const avWerte = (av: AnlageAv): { abzugCent: Cent; zulageCent: Cent } => 
 /**
  * Abzug oder Zulage (§ 10a Abs. 2 EStG), bei Paaren gemeinsam (BMF-Schreiben vom 05.10.2023, Rn. 108 bis 110).
  * Zuerst zählt die tarifliche Steuer. Ist sie durch den Abzug um mehr als die Zulage kleiner, wäre aber die festzusetzende Steuer mit Zulage höher als ohne Abzug, entfällt der Abzug (BFH vom 09.04.2025, X R 11/21, Rz. 17 und 77).
- * Das passiert, wenn Ermäßigungen ins Leere laufen. Das Urteil betrifft § 35a EStG. Dass es für Gewerbesteuer (§ 35) und ausländische Steuer (§ 34c) genauso gilt, ist unser eigener Schluss: § 2 Abs. 6 Satz 1 EStG zieht alle vor der Zulage ab.
+ * Das passiert, wenn Ermäßigungen ins Leere laufen. Das Urteil betrifft § 35a EStG. Dass es für Gewerbesteuer (§ 35), Parteispenden (§ 34g) und ausländische Steuer (§ 34c) genauso gilt, ist unser eigener Schluss: § 2 Abs. 6 Satz 1 EStG zieht alle vor der Zulage ab.
  * Sind beide Wege gleich teuer, bleibt es hier bei der Zulage. Die Einkommensteuer ist dann dieselbe.
  *
  * Wie die Kinderfreibeträge dabei zu behandeln sind, lässt der BFH offen (Rz. 25). Geprüft wird hier nur ein Fall: Wechselt ein Kind durch den Abzug zwischen Freibetrag und Kindergeld und kann das den Vergleich drehen, bricht die Rechnung ab.

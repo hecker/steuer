@@ -87,7 +87,7 @@ export const VORFRAGEN: readonly Vorfrage[] = [
     ["Lebens- oder Rentenversicherung von vor 2005, oder Kranken- und Pflegeversicherung für spätere Jahre", "Beiträge zu einer Lebens-", "Kranken- oder Pflegeversicherung für"],
     ["die eigene erste Ausbildung oder das erste Studium, ohne Arbeitsvertrag dafür", "Kosten der eigenen ersten"],
     ["Unterhalt oder Versorgungsleistungen, z. B. an Angehörige oder geschiedene Partner", "Unterhalt an Angehörige"],
-    ["Spenden an Parteien, Wählervereinigungen, ins Ausland oder in das Vermögen einer Stiftung, Spenden über 20 % eurer Einkünfte, oder Spenden von früher sind übrig", "Spenden an Parteien", "Spenden in das Vermögen", "Mehr als 20 % eurer"],
+    ["Spenden ins Ausland oder in das Vermögen einer Stiftung, Spenden über 20 % eurer Einkünfte, oder Spenden von früher sind übrig", "Spenden an Empfänger im Ausland", "Spenden in das Vermögen", "Mehr als 20 % eurer"],
   ] },
   { id: "eigenes-haus", frage: "Wollt ihr Kosten für ein Haus oder eine Wohnung absetzen, in der ihr selbst wohnt oder gewohnt habt? Normale Handwerker zählen nicht.", teile: [
     ["energetische Sanierung", "Energetische Sanierung"],

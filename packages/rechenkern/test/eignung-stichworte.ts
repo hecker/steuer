@@ -90,7 +90,7 @@ export const STICHWORTE: Readonly<Record<string, Readonly<Record<string, readonl
     "Kranken- oder Pflegeversicherung für": ["Kranken-", "Pflegeversicherung", "spätere Jahre"],
     "Kosten der eigenen ersten": ["eigene", "erste", "Ausbildung", "Studium", "Arbeitsvertrag"],
     "Unterhalt an Angehörige": ["Unterhalt", "Versorgungsleistungen", "Angehörige", "geschiedene", "Partner"],
-    "Spenden an Parteien": ["Spenden", "Parteien", "Wählervereinigungen", "Ausland"],
+    "Spenden an Empfänger im Ausland": ["Spenden", "Ausland"],
     "Spenden in das Vermögen": ["Spenden", "Vermögen einer Stiftung", "Spenden von früher"],
     "Mehr als 20 % eurer": ["Spenden über 20 %", "Einkünfte"],
   },

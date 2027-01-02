@@ -83,6 +83,8 @@ const FELDER = {
   kirchensteuerGezahlt: [SONDER, "Gezahlte Kirchensteuer"],
   kirchensteuerErstattet: [SONDER, "Erstattete Kirchensteuer"],
   spenden: [SONDER, "Spenden und Mitgliedsbeiträge im Inland, laut Bestätigungen"],
+  parteien: [SONDER, "Spenden und Mitgliedsbeiträge an politische Parteien, laut Bestätigungen"],
+  waehlervereinigungen: [SONDER, "Spenden und Mitgliedsbeiträge an unabhängige Wählervereinigungen, laut Bestätigungen"],
   grad: [BELASTUNG, "Grad der Behinderung"],
   hilflos: [BELASTUNG, "Blind, ständig hilflos oder Pflegegrad 4 oder 5: 1 = Ja"],
   hinterbliebene: [BELASTUNG, "Pauschbetrag für Hinterbliebene: 1 = Ja"],
@@ -216,6 +218,9 @@ export function eintragungen(a: Einkommensteuerangaben, betriebe: readonly (Betr
   betrag("kirchensteuerGezahlt", auf(a.kirchensteuer.gezahlt));
   betrag("kirchensteuerErstattet", ab(a.kirchensteuer.erstattet));
   betrag("spenden", auf(a.spenden));
+  // Immer der volle Betrag, auch über den Höchstbeträgen (amtliche Hilfe zur Anlage Sonderausgaben)
+  betrag("parteien", auf(a.parteispenden?.parteien ?? 0));
+  betrag("waehlervereinigungen", auf(a.parteispenden?.waehlervereinigungen ?? 0));
 
   a.personen.forEach((p, i) => {
     if (p.behinderung && p.behinderung.grad > 0) zeile("grad", String(p.behinderung.grad), i);
