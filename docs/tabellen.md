@@ -32,9 +32,11 @@ Hinweise, Schätzungen und nicht unterstützte Fälle stehen auf einem eigenen B
 - **Kein amtliches Format:** Zum Abgeben sind die Dateien nicht gedacht. Dafür gibt es `--xml`, `--csv` und `--ebilanz`, siehe [Abgabe](abgabe.md).
 - **Für die Kanzlei:** Einen Buchungsstapel im DATEV-Format schreibt ein eigener Befehl, siehe [DATEV](datev.md).
 
-## Noch nicht geprüft
+## Womit ausprobiert
 
-Die Excel-Dateien folgen dem offenen Standard. Angesehen sind sie bisher nur mit der Vorschau von macOS, nicht mit Excel, Numbers oder LibreOffice. Zeigt dein Programm eine Warnung, [melde es](https://github.com/hecker/steuer/issues/new/choose) ohne echte Daten.
+Die Excel-Dateien folgen dem offenen Standard. Geöffnet wurden sie auf macOS mit Numbers 16.0 und LibreOffice 26.8.4: ohne Warnung, Beträge, Tage und Umlaute stimmten. In LibreOffice blieb ein Text, der mit `=` beginnt, auch nach dem Speichern Text.
+
+**Nicht ausprobiert:** Microsoft Excel selbst. Zeigt dein Programm eine Warnung, [melde es](https://github.com/hecker/steuer/issues/new/choose) ohne echte Daten.
 
 ## Quellen
 

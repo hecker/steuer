@@ -3,13 +3,14 @@
  * Findet nicht alles. Meldet nur die Stelle, nie den Fund selbst, weil Protokolle der CI öffentlich sein können.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { leseZip } from "../packages/umgebung/src/index.ts";
 
 const BELEGDATEI = /\.(pdf|csv|xlsx?|ods|numbers|docx?|heic|tiff?|sta|mt940|camt[^/]*|pfx|p12|pem|zip|eml)$/i;
 /** Erfundene Tabellen in einem Ordner „beispiel“ sind erlaubt, ihr Inhalt wird trotzdem geprüft. */
-const BEISPIELTABELLE = /(^|\/)beispiel\/.*\.csv$/;
+const BEISPIELTABELLE = /(^|\/)beispiel\/.*\.(csv|xlsx)$/;
 const FOTO = /\.jpe?g$/i;
 /** Prüfsummen und Kennungen in Lockdateien sind keine Steuerdaten. */
 const OHNE_INHALT = /(^|\/)pnpm-lock\.yaml$/;
@@ -60,6 +61,16 @@ export function pruefeDateiname(datei: string): string[] {
   return [];
 }
 
+/** In einer Excel-Datei ist alles gepackt. Ohne Auspacken fiele darin nichts auf, auch kein Name in den Angaben zur Datei. */
+export function pruefeExcel(datei: string, bytes: Uint8Array): string[] {
+  const zip = leseZip(bytes, 20 * 1024 * 1024);
+  return zip.namen.flatMap((teil) => {
+    const text = zip.lies(teil)?.toString("utf8") ?? "";
+    const person = /<(?:dc:creator|cp:lastModifiedBy|Manager|Company)>[^<]/.test(text) ? [`${datei}, ${teil}: nennt eine Person oder Firma`] : [];
+    return [...person, ...(/\/Users\/|\/home\/|[A-Z]:\\/.test(text) ? [`${datei}, ${teil}: nennt einen Ordner`] : []), ...pruefeInhalt(`${datei}, ${teil}`, text)];
+  });
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const wurzel = resolve(process.argv[2] ?? join(import.meta.dirname, ".."));
   const dateien = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--deduplicate"], { cwd: wurzel, encoding: "utf8" }).split("\0").filter(Boolean);
@@ -67,6 +78,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const name = pruefeDateiname(datei);
     if (name.length > 0 || OHNE_INHALT.test(datei)) return name;
     let inhalt: string;
+    if (/\.xlsx$/i.test(datei) && existsSync(join(wurzel, datei))) return pruefeExcel(datei, readFileSync(join(wurzel, datei)));
     try {
       inhalt = readFileSync(join(wurzel, datei), "utf8");
     } catch {

@@ -148,6 +148,7 @@ const AUFRUFE: readonly string[][] = [
   ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--json"],
   ["belege", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--json"],
   ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.csv`, "--angaben", `${KONTO}/konto-csv-2026.json`, "--json"],
+  ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/umsaetze-2026-03.xlsx`, "--angaben", `${KONTO}/konto-excel-2026.json`, "--json"],
   ["eignung", "--thema", "euer"],
   ["eignung", "beispiel/eignung-2025.json", "--paket"],
   ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--auszug", `${KONTO}/kreditkarte-2026-03.json`, "--json"],

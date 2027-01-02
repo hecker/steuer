@@ -203,6 +203,30 @@ test("Verbundene Zellen: auch viele, überlappende und ungeordnete Bereiche", ()
   bricht(() => lies(z, {}, bereiche(["A4:A4", "A3:B5"])), /Zeile 3: Hier sind Zellen verbunden/);
 });
 
+test("Von LibreOffice 26.8.4 gespeichert: jede Zeile wie eingegeben, Formeln nur außerhalb der gelesenen Spalten", () => {
+  const roh = readFileSync(beispiel("umsaetze-2026-03.xlsx"));
+  const json = JSON.parse(readFileSync(beispiel("konto-excel-2026.json"), "utf8"));
+  const lese = (mehr: object = {}) => {
+    const a = leseKontoangaben(JSON.stringify({ ...json, excel: { ...json.excel, ...mehr } })).excel;
+    assert.ok(a);
+    return leseXlsx(roh, a, "umsaetze-2026-03.xlsx");
+  };
+  const a = lese();
+  assert.deepEqual(a.umsaetze.map((u) => [u.buchungstag, u.name, u.zweck, u.betragCent]), [
+    ["2026-03-03", "Bäckerei Beispiel", "RE-2026-014", 119_000],
+    ["2026-03-05", "Hosting Beispiel", "Hosting März", -5_950],
+    ["2026-03-10", "Blumenladen Beispiel", "RE-2026-015 und RE-2026-016", 35_700],
+    ["2026-03-13", "Zahlungsdienst Beispiel", "Auszahlung", 28_850],
+    ["2026-03-20", "Privatkonto", "Überweisung privat", -70_000],
+    ["2026-03-25", "Hosting Beispiel", '=HYPERLINK("https://example.com";"Zusatzpaket für 5 €")', -5_950],
+  ]);
+  assert.match(a.hinweise.join(), /nur das Blatt „Umsätze“\. Es gibt: „Umsätze“, „Übersicht“/);
+  // „Kontostand“ und die Summe darunter sind Formeln.
+  bricht(() => lese({ spalten: { ...json.excel.spalten, saldo: "Kontostand" }, ignorieren: [] }), /Zeile 4: In der Spalte „Kontostand“ steht eine Formel/);
+  bricht(() => lese({ schlusszeilen: 0 }), /Zeile 10/);
+  bricht(() => lese({ blatt: undefined }), /mehrere Blätter/);
+});
+
 test("Dasselbe Ergebnis wie aus der CSV: 4.210,35 + 1.835,50 − 819,00 = 5.226,85", () => {
   const [kopf = [], ...rest] = readFileSync(beispiel("auszug-2026-03.csv"), "utf8").trim().split("\n").map((z) => z.split(";"));
   const tag = (t = ""): number => Date.UTC(Number(t.slice(6)), Number(t.slice(3, 5)) - 1, Number(t.slice(0, 2))) / 86_400_000 + 25_569;

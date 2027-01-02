@@ -1,8 +1,8 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 
-/** Ein Betrag bleibt ganze Cent, bis er in der Datei steht. So kann beim Ausgeben nichts runden. */
-export type Zelle = string | null | { cent: Cent } | { tag: Tag } | { zahl: number };
+/** Ein Betrag bleibt ganze Cent, bis er in der Datei steht. So kann beim Ausgeben nichts runden. `ganzeEuro` ist für Felder im Formular ohne Nachkommastellen. */
+export type Zelle = string | null | { cent: Cent } | { ganzeEuro: number } | { tag: Tag } | { zahl: number };
 
 export interface Tabelle {
   /** Name des Blatts in Excel und Ende des Dateinamens bei CSV, höchstens 31 Zeichen */

@@ -10,8 +10,28 @@ const blatt = (m: Mappe): string => xlsxTeile(m).find((t) => t.name === "xl/work
 test("Excel: Beträge sind Zahlen aus ganzen Cent, Tage sind Tage", () => {
   const x = blatt(mappe([["a", { cent: -123_456 }, { tag: "2026-03-03" }], ["Summe", { cent: 5 }, null]]));
   // 46084: 01.01.2026 ist 46023, plus 31 + 28 + 2
-  assert.match(x, /<c r="B6" s="6"><v>-1234\.56<\/v><\/c><c r="C6" s="7"><v>46084<\/v>/);
+  assert.match(x, /<c r="B6" s="6"><v>-1234\.56<\/v><\/c><c r="C6" s="17"><v>46084<\/v>/);
   assert.match(x, /<c r="B7" s="10"><v>0\.05<\/v>/);
+});
+
+test("Excel: Eine linke Spalte neben Zahlen ist eingerückt, volle Euro haben Tausenderpunkte", () => {
+  const m = mappe([[{ zahl: 15 }, "112", { ganzeEuro: 10_800 }, "a"], [{ zahl: 23 }, "159", { ganzeEuro: 1 }, { tag: "2026-03-03" }]]);
+  const t = { ...m.tabellen[0]!, kopf: ["Zeile", "Kennzahl", "Eintragen", "Text"] };
+  const neu = { ...m, tabellen: [t] };
+  const x = blatt(neu);
+  const stil = xlsxTeile(neu).find((y) => y.name === "xl/styles.xml")?.inhalt ?? "";
+  const xfs = [...(/<cellXfs count="(\d+)">(.*)<\/cellXfs>/.exec(stil)?.[2] ?? "").matchAll(/<xf .*?<\/xf>/g)].map((y) => y[0]);
+  assert.equal(xfs.length, Number(/<cellXfs count="(\d+)"/.exec(stil)?.[1]));
+  const von = (ort: string): string => xfs[Number(new RegExp(`<c r="${ort}" s="(\\d+)"`).exec(x)?.[1])] ?? "";
+  // Kopf, normale Zeile und Summe: Spalten B und D beginnen links neben Zahlen
+  for (const ort of ["B5", "B6", "B7", "D5", "D6", "D7"]) assert.match(von(ort), /horizontal="left"[^>]* indent="1"/, ort);
+  for (const ort of ["A5", "A6", "A7", "C6", "C7"]) assert.match(von(ort), /horizontal="right"(?!.*indent)/, ort);
+  // 3 ist „#,##0“
+  assert.match(von("C6"), /numFmtId="3"/);
+  assert.match(x, /<c r="C6" s="\d+"><v>10800<\/v>/);
+  assert.equal(alsCsv(neu, t).split("\r\n")[5], '15;"112";10800;"a"');
+  // Ohne Zahl davor bleibt die Spalte am Rand.
+  assert.doesNotMatch(blatt(mappe([["a", { cent: 1 }, null]])), /r="A6" s="15"/);
 });
 
 test("Texte sind nie eine Formel: in Excel fest als Text, in der CSV mit Apostroph", () => {

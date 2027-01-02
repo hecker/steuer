@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { type Anfrage, fassung, pruefeZustimmung } from "./cla.ts";
-import { istIban, istSteuerId, pruefeDateiname, pruefeInhalt } from "./daten.ts";
+import { packeZip } from "../packages/umgebung/src/index.ts";
+import { istIban, istSteuerId, pruefeDateiname, pruefeExcel, pruefeInhalt } from "./daten.ts";
 import { skills } from "./skills.ts";
 import { KEIN_EIGENER_BETRAG } from "@steuern/umgebung";
 import { abweichungen, erzeuge, fasseStellen } from "./steuerwissen.ts";
@@ -123,7 +124,11 @@ test("Datenprüfung: keine Fehlalarme", () => {
   assert.equal(pruefeDateiname("beispiel/Rechnung 1.PDF").length, 1);
   assert.equal(pruefeDateiname("kontoauszug.csv").length, 1);
   assert.equal(pruefeDateiname("scan.jpg").length, 1);
-  assert.deepEqual(["web/public/foto.jpg", "README.md", "packages/x/csv.ts", "holding/beispiel/kontenplan.csv"].flatMap(pruefeDateiname), []);
+  assert.deepEqual(["web/public/foto.jpg", "README.md", "packages/x/csv.ts", "holding/beispiel/kontenplan.csv", "packages/cli/beispiel/konto/umsaetze-2026-03.xlsx"].flatMap(pruefeDateiname), []);
+  assert.equal(pruefeDateiname("docs/umsaetze.xlsx").length, 1);
+  const excel = (inhalt: string) => pruefeExcel("x.xlsx", packeZip([{ name: "a.xml", inhalt }]));
+  assert.deepEqual(excel("<dc:creator></dc:creator><t>Bäckerei Beispiel</t>"), []);
+  for (const inhalt of ["<dc:creator>Erika Beispiel</dc:creator>", "<t>/Users/erika/a.xlsx</t>"]) assert.equal(excel(inhalt).length, 1);
 });
 
 test("CI: „alles-bestanden“ wartet auf jeden anderen Job", () => {

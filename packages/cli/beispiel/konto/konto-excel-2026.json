@@ -1,0 +1,21 @@
+{
+  "format": "kontoangaben/1",
+  "excel": {
+    "konto": "Geschäftskonto",
+    "blatt": "Umsätze",
+    "kopfzeile": 3,
+    "schlusszeilen": 1,
+    "vorzeichen": "im-betrag",
+    "spalten": {
+      "buchungstag": "Buchungstag",
+      "name": "Empfänger",
+      "zweck": ["Verwendungszweck"],
+      "betrag": "Betrag",
+      "waehrung": "Währung"
+    },
+    "ignorieren": ["Kontostand"],
+    "auszuege": [
+      {"datei": "umsaetze-2026-03.xlsx", "von": "2026-03-01", "bis": "2026-03-31", "anfang": "4210,35", "ende": "5226,85"}
+    ]
+  }
+}
