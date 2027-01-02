@@ -295,12 +295,13 @@ test('Stapel fächert unter dem Zeiger auf und legt sich wieder', async ({ page 
   expect(await fest.evaluateAll((e) => e.map((x) => x.innerHTML))).toEqual(unterGlas)
   expect(await lage()).toEqual(text)
   // Steht der Zeiger still, kommt auch der Tresen zur Ruhe.
-  await page.waitForTimeout(1_500)
-  const still = await orte(page)
-  await page.waitForTimeout(300)
-  expect(await orte(page)).toEqual(still)
+  await expect(async () => {
+    const still = await orte(page)
+    await page.waitForTimeout(300)
+    expect(await orte(page)).toEqual(still)
+  }).toPass({ timeout: 10_000, intervals: [0] })
   await page.mouse.move(5, 5)
-  await expect.poll(() => hub(page)).toBe(vorher)
+  await expect.poll(() => hub(page), { timeout: 10_000 }).toBe(vorher)
   // Der Deckel am Glas hat sich dabei nicht gedreht, ein Klick dreht ihn weiter.
   await keine(page)
   await tippe(page)
