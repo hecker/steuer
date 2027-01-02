@@ -17,6 +17,12 @@ export function wandeldarlehenText(e: Wandelergebnis): string {
     ...(mehrere ? ["", "ZWEI ERGEBNISSE: Amtlich ist nicht geklärt, welches gilt. Das Programm entscheidet das nicht."] : []),
     ...e.sichten.flatMap((s, i) => sicht(s, mehrere ? `Ansicht ${i + 1}: ${s.name}` : "Was bedeutet das für den Geldgeber?", e.ereignis)),
     "", "Jahresabschluss", e.uebernahmeText, ...(e.uebernahme?.vorgaenge.map((v) => JSON.stringify(v)) ?? []),
+    ...(e.firma === null ? [] : [
+      "", "Die Firma, die das Geld bekommen hat", "Aus der Schuld wird Eigenkapital, ohne Gewinn. Für ihren Jahresabschluss (Befehl „gmbh“) gehört dieser Abschnitt in die Abschlussdatei, beim Darlehen unter „wandlung“:", "",
+      ...tabelle(["Firma", "Euro"], [["Neues Stammkapital", alsText(e.firma.stammkapitalCent)], ["Kapitalrücklage", alsText(e.firma.ruecklageCent)]], [1]), "",
+      JSON.stringify(e.firma.wandlung),
+      "Dazu gehört noch „vollWerthaltig“. Trag true nur ein, wenn die Firma Darlehen und Zinsen an diesem Tag voll hätte zahlen können.",
+    ]),
     ...liste("Offen:", e.offeneRechtsfragen),
     ...liste("Hinweise:", e.hinweise),
     ...liste("Quellen:", e.quellen.map((q) => `${q.titel}: ${q.url}`)),

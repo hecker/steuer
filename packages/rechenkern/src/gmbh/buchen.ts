@@ -14,6 +14,7 @@ import { kapitalertragsteuerPasst } from "../holding/steuern.ts";
 import { Journal, PROGRAMM, falscheSeite } from "../holding/konten.ts";
 import type { AbgrenzungVorjahr, Abschlussangaben, GmbhSteuer } from "./format.ts";
 import { AUFWANDSKONTO, GMBH_KONTEN, GMBH_NEBENLEISTUNGEN, ZINSEN_FUER_DARLEHEN, erloeskonto } from "./konten.ts";
+import { wandlungsbuchungen } from "./wandlung.ts";
 
 export const STEUERKONTEN: Readonly<Record<GmbhSteuer, { aufwand: string; forderung: string; rueckstellung: string; name: string }>> = {
   koerperschaftsteuer: { aufwand: "7600", forderung: "1400", rueckstellung: "2120", name: "Körperschaftsteuer" },
@@ -22,7 +23,7 @@ export const STEUERKONTEN: Readonly<Record<GmbhSteuer, { aufwand: string; forder
 };
 
 /** Konten, deren Anfangssaldo sich aus den einzelnen Einträgen ergeben muss. So fällt ein vergessener Eintrag auf. */
-const NACHGERECHNET = ["1010", "1015", "1020", "1025", "1030", "1110", "1200", "1300", "1310", "1320", "1330", "1600", "2110", "2200", "2210", "2300", "2350", "2420", "2430", "2600"] as const;
+const NACHGERECHNET = ["1010", "1015", "1020", "1025", "1030", "1110", "1200", "1300", "1310", "1320", "1330", "1600", "2110", "2200", "2210", "2300", "2320", "2350", "2420", "2430", "2600"] as const;
 
 /** Konten, in denen Zinsen, Mieten, Leasing oder Lizenzen stecken können (§ 8 Nr. 1 GewStG) */
 export const FINANZIERUNGSKONTEN: readonly string[] = [...ZINSEN_FUER_DARLEHEN, "7110", "7120", "6310", "6315", "6345", "6355", "6360", "6380", "6396", "6400"];
@@ -471,9 +472,26 @@ export class GmbhBuchhalter {
     if (fehlt.length > 0) throw new SteuernFehler(fehlt);
   }
 
+  /** Zinsen, die ohne Zahlung wegfallen: erlassen oder zu Anteilen geworden */
+  private zinsenOhneZahlung(): { name: string; datum: Tag; betrag: Cent; was: string }[] {
+    return this.a.darlehen.flatMap((d) => [
+      ...(d.zinsverzicht ? [{ name: d.name, datum: d.zinsverzicht.datum, betrag: d.zinsverzicht.betrag, was: "Verzicht auf" }] : []),
+      ...(d.wandlung && d.wandlung.zinsen > 0 ? [{ name: d.name, datum: d.wandlung.eintragung, betrag: d.wandlung.zinsen, was: "Umwandlung von" }] : []),
+    ]);
+  }
+
   private zinsenErlassen(): boolean {
-    const erlassen = summe(this.a.darlehen.map((d) => d.zinsverzicht?.betrag ?? 0));
+    const erlassen = summe(this.zinsenOhneZahlung().map((z) => z.betrag));
     return erlassen > 0 && erlassen === this.offeneZinsen(this.ende);
+  }
+
+  /** Mehrere Darlehen teilen sich die offenen Zinsen der Buchungsdatei. */
+  private pruefeZinsenOhneZahlung(): void {
+    const alle = this.zinsenOhneZahlung();
+    for (const z of alle) {
+      const offen = this.offeneZinsen(z.datum) - summe(alle.filter((x) => x !== z && x.datum <= z.datum).map((x) => x.betrag));
+      if (z.betrag > offen) throw new SteuernFehler(`darlehen: ${z.was} ${alsText(z.betrag)} Zinsen bei „${z.name}“, in der Buchungsdatei sind am ${tagAlsText(z.datum)} aber nur ${alsText(Math.max(offen, 0))} Zinsen offen. Trag die entstandenen Zinsen dort als Ausgabe in der Kategorie für Schuldzinsen mit „zahlungsdatum“: null ein, bis zu diesem Tag.`);
+    }
   }
 
   /** Bis `bis` entstandene Zinsen ohne Zahlungstag */
@@ -482,10 +500,11 @@ export class GmbhBuchhalter {
   }
 
   private darlehen(): void {
-    const konto = { bank: "2350", gesellschafter: "2300", kaution: "1300" } as const;
+    const konto = { bank: "2350", gesellschafter: "2300", wandeldarlehen: "2320", kaution: "1300" } as const;
+    this.pruefeZinsenOhneZahlung();
     for (const [i, d] of this.a.darlehen.entries()) {
       this.merkeAnfang(konto[d.art], d.vorjahr);
-      const mehr = d.jahresende - d.vorjahr + (d.verzicht?.betrag ?? 0);
+      const mehr = d.jahresende - d.vorjahr + (d.verzicht?.betrag ?? 0) + (d.wandlung?.darlehen ?? 0);
       if (d.bewegungen === null && mehr !== 0 && this.stichtag < this.ende) {
         throw new SteuernFehler(`darlehen: „${d.name}“ hat sich im Jahr um ${alsText(mehr)} geändert, der Tag fehlt. Ohne ihn stimmen Bank und Darlehen im Zwischenstand nicht. Trag jede Zahlung unter „bewegungen“ ein, siehe docs/abschlussdatei.md.`);
       }
@@ -503,11 +522,15 @@ export class GmbhBuchhalter {
       }
       if (d.zinsverzicht) {
         const { datum, betrag, werthaltig, beleg } = d.zinsverzicht;
-        const offen = this.offeneZinsen(datum);
-        if (betrag > offen) throw new SteuernFehler(`darlehen: Verzicht auf ${alsText(betrag)} Zinsen bei „${d.name}“, in der Buchungsdatei sind am ${tagAlsText(datum)} aber nur ${alsText(offen)} Zinsen offen. Trag die entstandenen Zinsen dort als Ausgabe in der Kategorie für Schuldzinsen mit „zahlungsdatum“: null ein, bis zum Tag des Verzichts.`);
         this.angabe(`darlehen Nr. ${i + 1}, Zinsverzicht`, d.name, beleg ?? d.beleg);
         this.journal.buche(datum, "2200", "2010", werthaltig, `Verzicht auf Zinsen, werthaltiger Teil: ${d.name}`);
         this.journal.buche(datum, "2200", "4130", betrag - werthaltig, `Verzicht auf Zinsen, Ertrag: ${d.name}`);
+      }
+      if (d.wandlung) {
+        const w = d.wandlung;
+        this.angabe(`darlehen Nr. ${i + 1}, Umwandlung`, d.name, w.beleg ?? d.beleg);
+        if (w.zuzahlung) this.journal.buche(w.zuzahlung.datum, "1500", "2330", w.zuzahlung.betrag, `Zuzahlung für die neuen Anteile: ${d.name}`);
+        for (const b of wandlungsbuchungen(w, konto[d.art])) this.journal.buche(w.eintragung, b.soll, b.haben, b.betragCent, `${b.text}: ${d.name}`);
       }
     }
   }

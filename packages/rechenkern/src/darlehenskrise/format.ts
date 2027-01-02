@@ -68,7 +68,7 @@ export const DARLEHENSKRISE_NICHT_UNTERSTUETZT: readonly string[] = [
   "Ob die Gesellschaft zahlungsunfähig oder überschuldet ist",
   "Was das Darlehen noch wert ist. Diesen Wert gibst du an, mit Nachweis",
   "Ob ein Verzicht, Rangrücktritt oder Besserungsschein wirksam ist, und der Text dafür",
-  "Wandeldarlehen und SAFE aus Sicht der Gesellschaft. Die Sicht des Geldgebers rechnet der Befehl „wandeldarlehen“",
+  "Wandeldarlehen und SAFE. Dafür gibt es den Befehl „wandeldarlehen“. Die Umwandlung im Abschluss der Gesellschaft rechnet der Befehl „gmbh“",
   "Anfechtung von Rückzahlungen nach der Insolvenzordnung",
   "Kirchensteuer und die Steuer des Geldgebers auf diese Beträge",
   "Die Zeilen in der Steuererklärung des Geldgebers",

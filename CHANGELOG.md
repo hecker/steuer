@@ -86,13 +86,14 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
   - `gmbh` bucht den Verzicht eines Gesellschafters über das neue Feld `verzicht` beim Darlehen, `holding` den Verlust über den neuen Vorgang `darlehen-verlust`, beide auch in der E-Bilanz.
   - Hat eine Privatperson auch Anteile über eine andere Firma, z. B. die eigene Holding, wird nur die Gesellschaft gerechnet. Beim Geldgeber steht, was ohne Betrag bleibt und warum.
   - **Verzicht auf Zinsen** (`"ereignis": "zinsverzicht"`): Auf schon entstandene Zinsen ist er teils Einlage, teils Gewinn, und der werthaltige Teil gilt als zugeflossen. Auf künftige Zinsen hat er keine Folgen (H 8.9 KStH). `gmbh` bucht ihn über das neue Feld `zinsverzicht`, `holding` über die neuen Vorgänge `zinsverzicht` und `zinspause`.
-  - `darlehen` kennt das neue Feld `verzicht`. Zinsen, Rest und die Werte für die Abschlussdatei rechnen danach mit dem Verzicht.
-  - Noch nicht dabei: Rettungspläne mit mehreren Gläubigern, Besserungsschein für Zinsen, Verzicht auf Zinsen im Befehl `darlehen`.
+  - `darlehen` kennt die neuen Felder `verzicht`, `zinsverzicht`, `zinspause` und `ausfall`. Zinsen, Rest und die Werte für die Abschlussdatei rechnen danach damit, und im Jahr eines Ausfalls steht da, was davon zählt. `darlehenskrise` nennt den fertigen Eintrag.
+  - Noch nicht dabei: Rettungspläne mit mehreren Gläubigern, Besserungsschein für Zinsen.
 - **Wandeldarlehen und SAFE** (2025 bis 2027): `wandeldarlehen <datei>` rechnet für den Geldgeber, privat oder Holding, was Umwandlung in Anteile, Verkauf und Ausfall bedeuten.
   - Umwandlung: Anschaffungskosten der neuen Anteile und aufgelaufene Zinsen. Ob schon ein Gewinn entsteht, ist amtlich nicht geklärt. Deshalb stehen beide Ansichten da.
   - Verkauf und Ausfall: § 20 und § 17 EStG, bei der Holding § 8b Abs. 3 KStG mit der Grenze von 25 %. Was bei einem SAFE vom offenen Streit abhängt, hat zwei Ergebnisse oder keinen Betrag.
   - `holding` übernimmt Umwandlung und Ausfall, dazu den Verkauf über den neuen Vorgang `darlehen-verkauf`, auch in der E-Bilanz. Vorher brach ein ausgefallenes Wandeldarlehen immer ab.
-  - Noch nicht dabei: der Abschluss der Firma, die das Geld bekommen hat.
+  - **Die Firma, die das Geld bekommen hat:** `gmbh` bucht die Umwandlung über das neue Feld `wandlung` beim Darlehen: neues Stammkapital, Kapitalrücklage, gewandelte Zinsen, Zuzahlung und Einlagekonto, auch in der E-Bilanz und im Zwischenstand. Neu ist die Darlehensart `wandeldarlehen`. Den Eintrag nennt `wandeldarlehen` mit dem Abschnitt `firma`.
+  - Noch nicht dabei: bei der Firma ein SAFE, eine Umwandlung nur zum Teil oder wenn Darlehen und Zinsen nicht mehr voll werthaltig waren. Das bricht ab.
   - **Text in `holding` berichtigt:** Dass eine Wandlung ohne Gewinn bleibt, nannte das Programm „die überwiegende Sicht“. Dafür gibt es keine amtliche Quelle. Jetzt steht da, dass es offen ist, und mit dem neuen freiwilligen Feld `wertDerForderung` auch, wie viel Gewinn nach der anderen Ansicht dazukäme. Gerechnet wird wie bisher. Das betrifft auch 0.1.0: Hast du dort eine Wandlung eingetragen, lass den Punkt klären
 - **Ferienwohnung und Airbnb** (2025 und 2026), für eine ganze Wohnung oder ein Haus in Deutschland:
   - **Gewerbe oder Vermietung:** Das Programm fragt fünf Merkmale ab. Bei einem Ja oder einem Zweifel bricht es ab, statt zu raten.

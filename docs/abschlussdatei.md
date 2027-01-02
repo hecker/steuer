@@ -47,7 +47,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `sozialabgaben` | Anteil des Arbeitgebers, schon in den Buchungen `personal` enthalten |
 | `abgrenzungen` | Rechnungen für einen Zeitraum über den 31.12. hinaus: `buchung` (die `id`), `von`, `bis`. Sie müssen im Jahr bezahlt sein (§ 250 HGB). Im Jahr der Gründung auch für kürzere Zeiträume, siehe [`gruendung`](#gruendung) |
 | `rueckstellungen` | `name`, `art` (`personal`, `uebrige`), `vorjahr`, `verbraucht`, `aufgeloest`, `jahresende` |
-| `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende`. Bei `gesellschafter` für die E-Bilanz auch `zinsen`: Zinsen dieses Jahres, schon in den Buchungen enthalten, `"0,00"` bei keinen. Dazu `ueber25Prozent`: `true`, wenn die Person mehr als 25 % der Anteile hält oder einer solchen Person nahesteht. Verzichtet die Person in diesem Jahr, auch [`verzicht`](#verzicht) oder [`zinsverzicht`](#zinsverzicht) |
+| `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `wandeldarlehen`, `kaution`), `vorjahr`, `jahresende`. Bei `gesellschafter` für die E-Bilanz auch `zinsen`: Zinsen dieses Jahres, schon in den Buchungen enthalten, `"0,00"` bei keinen. Dazu `ueber25Prozent`: `true`, wenn die Person mehr als 25 % der Anteile hält oder einer solchen Person nahesteht. Verzichtet die Person in diesem Jahr, auch [`verzicht`](#verzicht) oder [`zinsverzicht`](#zinsverzicht). `wandeldarlehen` ist Geld von jemandem, der noch keine Anteile hat und sie dafür bekommen kann. Wurde es in diesem Jahr zu Anteilen, gehört [`wandlung`](#wandlung) dazu |
 | `nebenleistungen` | freiwillig, Zinsen und Zuschläge zu Steuern, siehe [unten](#nebenleistungen) |
 | `steuern` | Zahlungen dieses Jahres: `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `datum` |
 | `ausschuettungen` | freiwillig, Ausschüttungen dieses Jahres, siehe [unten](#ausschuettungen) |
@@ -87,6 +87,27 @@ Verzichtet ein Gesellschafter auf Zinsen, die schon entstanden sind. Steht beim 
 Die erlassenen Zinsen müssen in den Buchungen als offene Ausgabe stehen: `schuldzinsenUebrige` oder `schuldzinsenAnlage` mit `zahlungsdatum` `null`. Das Programm bucht sie von den Verbindlichkeiten (Konto 2200) um: den werthaltigen Teil in die Kapitalrücklage (Konto 2010), den Rest als Ertrag (Konto 4130). Nimm diese Buchung im nächsten Jahr nicht mehr als offen auf.
 
 Auf Zinsen, die noch nicht entstanden sind, gibt es nichts zu buchen.
+
+### `wandlung`
+
+Ein Darlehen wurde durch eine Kapitalerhöhung ganz zu Anteilen. Steht beim Darlehen, bei `wandeldarlehen` oder `gesellschafter`. Den Abschnitt liefert `pnpm steuern wandeldarlehen`, wenn dort [`firma`](wandeldarlehensdatei.md#wandlung) ausgefüllt ist.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `eintragung` | Tag, an dem die Kapitalerhöhung ins Handelsregister eingetragen wurde. Erst dann wird aus der Schuld Eigenkapital (§ 54 Abs. 3 GmbHG) |
+| `stammkapital` | Nennbetrag der neuen Anteile, volle Euro (Konto 2000) |
+| `zinsen` | entstandene Zinsen, die auch zu Anteilen wurden, sonst `"0,00"` |
+| `zuzahlung` | freiwillig: `datum` und `betrag` von Geld, das der Geldgeber für die Anteile dazugibt. Es gehört nicht in die Buchungsdatei |
+| `vollWerthaltig` | Muss `true` sein: Die Firma hätte Darlehen und Zinsen an diesem Tag voll zahlen können. Sonst entsteht ein Gewinn, und das rechnet das Programm nicht |
+| `beleg` | freiwillig |
+
+`bewegungen` ist dann Pflicht, ohne Zahlung `[]`, und `jahresende` ist `"0,00"`.
+
+- **Gebucht wird:** Darlehen, Zinsen und Zuzahlung zusammen, minus neues Stammkapital, gehen in die Kapitalrücklage (Konto 2010, § 272 Abs. 2 Nr. 1 HGB) und erhöhen das Einlagekonto. Ein Gewinn entsteht nicht.
+- **Zinsen** stehen in den Buchungen als offene Ausgabe: `schuldzinsenUebrige` oder `schuldzinsenAnlage` mit `zahlungsdatum` `null`. Sie bleiben Kosten.
+- **Zuzahlung vor der Eintragung:** Sie steht bis dahin als Schuld auf Konto 2330.
+- **UG unter 25.000 €**, auch nach der Erhöhung: Das neue Stammkapital muss ganz in Geld gezahlt sein, das Darlehen reicht dafür nicht (§ 5a Abs. 2 GmbHG, BGH II ZB 25/10). Sonst bricht das Programm ab.
+- **Bricht auch ab:** Eintragung in einem anderen Jahr, Umwandlung nur zum Teil, im Jahr der Gründung, mit noch offenem Stammkapital oder einer Ausschüttung im selben Jahr, und jeder SAFE.
 
 **Verteilt wird** nach Monaten, wenn der Zeitraum aus ganzen Monaten besteht, sonst nach Tagen.
 
@@ -226,6 +247,7 @@ Auf 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht nur der
 | 1330 | Forderungen aus dem Verkauf von Anlagen | 2210 | Anzahlungen von Kunden, netto |
 | 1350 | Eingeforderte, noch nicht eingezahlte Einlagen | 2005 | Nicht eingefordertes Stammkapital, negativ |
 | 1400 | Forderung Körperschaftsteuer | 2300 | Darlehen von Gesellschaftern |
+|  |  | 2320 | Wandeldarlehen |
 | 1410 | Forderung Soli | 2350 | Bankdarlehen |
 | 1420 | Forderung Gewerbesteuer | 2410 | Geschuldete Umsatzsteuer |
 | 1430 | Forderung Umsatzsteuer | 2420 | Guthaben von Kunden |
@@ -290,6 +312,7 @@ Nicht geprüft wird, ob die offene Umsatzsteuer zu den Voranmeldungen passt. Die
 - Gliederung: §§ [266](https://www.gesetze-im-internet.de/hgb/__266.html), [268](https://www.gesetze-im-internet.de/hgb/__268.html), [275](https://www.gesetze-im-internet.de/hgb/__275.html) HGB
 - Nicht abziehbar: [§ 4 Abs. 5 und 5b EStG](https://www.gesetze-im-internet.de/estg/__4.html), [§ 10 KStG](https://www.gesetze-im-internet.de/kstg_1977/__10.html), Nebenleistungen in [§ 3 Abs. 4 AO](https://www.gesetze-im-internet.de/ao_1977/__3.html)
 - UG und Stammkapital: §§ [5](https://www.gesetze-im-internet.de/gmbhg/__5.html), [5a](https://www.gesetze-im-internet.de/gmbhg/__5a.html), [49](https://www.gesetze-im-internet.de/gmbhg/__49.html) GmbHG
+- Umwandlung in Anteile: §§ [248](https://www.gesetze-im-internet.de/hgb/__248.html), [272](https://www.gesetze-im-internet.de/hgb/__272.html) HGB, [§ 54 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__54.html), [§ 27 KStG](https://www.gesetze-im-internet.de/kstg_1977/__27.html), [BGH, Beschluss vom 19.04.2011, II ZB 25/10](https://rewis.io/urteile/urteil/w2a-19-04-2011-ii-zb-2510/)
 - Hinzurechnung: [§ 8 Nr. 1 GewStG](https://www.gesetze-im-internet.de/gewstg/__8.html)
 - Sätze und Grenzen: [`packages/rechenkern/wissen`](../packages/rechenkern/wissen/README.md)
 
@@ -306,7 +329,7 @@ Nicht geprüft wird, ob die offene Umsatzsteuer zu den Voranmeldungen passt. Die
 | `abweichendesWirtschaftsjahr` | Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr. |
 | `gesellschafterwechsel` | In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein. |
 | `ausschuettung` | In diesem Jahr gab es eine Ausschüttung, die nicht in „ausschuettungen“ passt: am 31.12. beschlossen, aber noch nicht ausgezahlt, in einem früheren Jahr beschlossen, Gewinn des laufenden Jahres (Vorabausschüttung), Geld aus Rücklagen, Sachwerte oder nicht nach Anteilen verteilt. |
-| `kapital` | In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. Auch nicht gemeint ist ein Verzicht, der beim Darlehen unter „verzicht“ steht. |
+| `kapital` | In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. Auch nicht gemeint ist ein Verzicht, der beim Darlehen unter „verzicht“ steht, und ein Darlehen, das ganz zu Anteilen wurde und dort unter „wandlung“ steht. Gemeint ist aber jeder SAFE: Ob er Schuld oder Eigenkapital ist, hängt vom Vertrag ab. |
 | `beteiligungen` | Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen. |
 | `immobilien` | Die Gesellschaft besitzt ein Grundstück oder Gebäude. |
 | `fahrzeuge` | Die Gesellschaft hat ein Fahrzeug gekauft oder geleast, das nicht als Firmenwagen in der Buchungsdatei steht, auch ein Fahrrad. Oder sie darf oder muss ein geleastes Auto laut Vertrag zu einem festen Preis kaufen oder weiter leasen, auch beim Mietkauf. |

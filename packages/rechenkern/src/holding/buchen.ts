@@ -67,8 +67,8 @@ export interface Merkposten {
   /** Der Teil davon, der Zinsen sind */
   zinsenVorGewerbesteuer: Cent;
   depot: Depotergebnis | null;
-  /** `kosten`: Darlehen und gewandelte Zinsen, die zu Anschaffungskosten wurden */
-  wandlungen: { darlehen: string; safe: boolean; kosten: Cent; wert: Cent | null }[];
+  /** `kosten`: Darlehen und gewandelte Zinsen, die zu Anschaffungskosten wurden. `zuzahlung`: Am selben Tag steht ein eigener Kauf derselben Beteiligung daneben */
+  wandlungen: { darlehen: string; safe: boolean; kosten: Cent; wert: Cent | null; zuzahlung: boolean }[];
   hinweise: string[];
 }
 
@@ -459,7 +459,7 @@ export class Buchhalter {
     const konto = this.konto(v.beteiligung);
     this.bucheZinsen(l, l.daten.letzterTagZaehlt ? v.datum : vortag(v.datum), v.datum);
     this.journal.buche(v.datum, konto, l.daten.konto, l.kapital, v.text);
-    this.merk.wandlungen.push({ darlehen: v.darlehen, safe: l.daten.art === "safe", kosten: l.kapital + (v.zinsen === "gewandelt" ? l.zinsenOffen : 0), wert: v.wertDerForderung });
+    this.merk.wandlungen.push({ darlehen: v.darlehen, safe: l.daten.art === "safe", kosten: l.kapital + (v.zinsen === "gewandelt" ? l.zinsenOffen : 0), wert: v.wertDerForderung, zuzahlung: this.h.vorgaenge.some((x) => x.art === "anteilskauf" && x.datum === v.datum && x.beteiligung === v.beteiligung) });
     if (v.zinsen === "gewandelt") {
       if (l.zinsenOffen < 0) this.brich(v, `Es wurden ${alsText(-l.zinsenOffen)} mehr Zinsen gezahlt als berechnet.`);
       this.journal.buche(v.datum, konto, "1200", l.zinsenOffen, `${v.text}, Zinsen`);

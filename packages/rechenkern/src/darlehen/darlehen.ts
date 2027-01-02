@@ -7,9 +7,9 @@ import { prozentText } from "../holding/abschluss.ts";
 import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
 import { abgerundet, vomHundert } from "../holding/steuern.ts";
 import { vortag } from "../holding/zinsen.ts";
-import { DARLEHENSFAELLE, DARLEHEN_NICHT_UNTERSTUETZT, type Darlehensdatei, type Darlehensfall, type Darlehenszahlung } from "./format.ts";
+import { DARLEHENSFAELLE, DARLEHEN_NICHT_UNTERSTUETZT, type Darlehensausfall, type Darlehensdatei, type Darlehensfall, type Darlehenszahlung } from "./format.ts";
 import { leseDarlehensdatei } from "./lesen.ts";
-import { type Planzeile, type Tilgungsplan, Zinslauf, erstellePlan, letzterZinstag } from "./plan.ts";
+import { type Pause, type Planzeile, type Tilgungsplan, Zinslauf, erstellePlan, letzterZinstag } from "./plan.ts";
 import { type Zinsvorteil, berechneZinsvorteil } from "./zinsvorteil.ts";
 
 export const SELBSTVERTRAG = "Unterschreibt dieselbe Person für sich und für die Gesellschaft, muss die Satzung sie davon befreit haben, und das muss im Handelsregister stehen (§ 181 BGB, H 8.5 III KStH).";
@@ -24,6 +24,8 @@ export interface Darlehensjahr {
   /** Für dieses Jahr entstanden, gezahlt oder nicht */
   zinsenEntstandenCent: Cent;
   zinsenGezahltCent: Cent;
+  /** Durch einen Verzicht weggefallen, ohne Zahlung */
+  zinsenErlassenCent: Cent;
   zinsenOffenAnfangCent: Cent;
   zinsenOffenEndeCent: Cent;
 }
@@ -60,6 +62,8 @@ export interface Darlehensergebnis {
   planjahre: Darlehensjahr[];
   rueckstaende: Rueckstand[];
   steuer: Darlehenssteuer;
+  /** Endgültiger Ausfall in diesem Jahr, Werte aus dem Befehl „darlehenskrise“ */
+  ausfall: (Darlehensausfall & { text: string }) | null;
   zinsvorteil: Zinsvorteil | null;
   fremdvergleich: Pruefpunkt[];
   warnungen: string[];
@@ -72,13 +76,30 @@ export interface Darlehensergebnis {
 }
 
 /** Eine Zahlung mit dem letzten Tag, an dem das zurückgezahlte Geld noch Zinsen kostet */
-interface Bewegung { datum: Tag; zinstag: Tag; zinsen: Cent; tilgung: Cent }
+interface Bewegung {
+  datum: Tag;
+  zinstag: Tag;
+  zinsen: Cent;
+  tilgung: Cent;
+  /** Kein Geld: Verzicht oder Ausfall. `zufluss`: So viel von den Zinsen gilt trotzdem als gezahlt */
+  ohneGeld?: { zufluss: Cent };
+}
+
+/** Der Ausfall beendet die Zinsen: Ob danach noch welche entstehen, spielt beim privaten Geldgeber ohne Zahlung keine Rolle. */
+function pausen(d: Darlehensdatei): Pause[] {
+  const ende = d.ausfall && letzterZinstag(d, d.ausfall.datum);
+  const p = d.zinspause;
+  return [
+    ...(p && (ende === null || p.von <= ende) ? [{ von: p.von, bis: ende !== null && (p.bis === null || p.bis > ende) ? ende : p.bis }] : []),
+    ...(ende === null ? [] : [{ von: plusTage(ende, 1), bis: null }]),
+  ];
+}
 
 /** Alle Zinsen bis einschließlich `bis`, mit den Auszahlungen und Rückzahlungen bis dahin. */
 function zinsenBis(d: Darlehensdatei, bewegungen: readonly Bewegung[], bis: Tag, zinssatz: Prozent = d.zinssatz): Cent {
   const beginn = d.auszahlungen[0]!.datum;
   if (bis < beginn) return 0;
-  const lauf = new Zinslauf({ ...d, zinssatz }, beginn);
+  const lauf = new Zinslauf({ ...d, zinssatz }, beginn, pausen(d));
   const aenderungen = [
     ...d.auszahlungen.map((a) => ({ nach: vortag(a.datum), betrag: a.betrag })),
     ...bewegungen.map((b) => ({ nach: b.zinstag, betrag: -b.tilgung })),
@@ -92,6 +113,7 @@ const bisher = (d: Darlehensdatei, bewegungen: readonly Bewegung[], t: Tag) => {
   return {
     kapital: summe(d.auszahlungen.filter((a) => a.datum <= t).map((a) => a.betrag)) - summe(gezahlt.map((b) => b.tilgung)),
     zinsen: summe(gezahlt.map((b) => b.zinsen)),
+    erlassen: summe(gezahlt.filter((b) => b.ohneGeld).map((b) => b.zinsen)),
   };
 };
 
@@ -101,13 +123,18 @@ function jahreswerte(d: Darlehensdatei, bewegungen: readonly Bewegung[], jahr: n
   const [bisAnfang, bisEnde] = [zinsenBis(d, bewegungen, anfang), zinsenBis(d, bewegungen, ende)];
   return {
     jahr, kapitalAnfangCent: vorher.kapital, kapitalEndeCent: nachher.kapital,
-    zinsenEntstandenCent: bisEnde - bisAnfang, zinsenGezahltCent: nachher.zinsen - vorher.zinsen,
+    zinsenEntstandenCent: bisEnde - bisAnfang, zinsenGezahltCent: nachher.zinsen - vorher.zinsen - (nachher.erlassen - vorher.erlassen), zinsenErlassenCent: nachher.erlassen - vorher.erlassen,
     zinsenOffenAnfangCent: bisAnfang - vorher.zinsen, zinsenOffenEndeCent: bisEnde - nachher.zinsen,
   };
 }
 
 /** Was nicht sein kann, darf kein Ergebnis liefern: mehr zurückgezahlt als geliehen oder mehr Zinsen als entstanden. */
 function pruefeZahlungen(d: Darlehensdatei, bewegungen: readonly Bewegung[]): void {
+  if (d.zinsverzicht) {
+    const { datum, betrag } = d.zinsverzicht;
+    const offen = zinsenBis(d, bewegungen, datum) - (bisher(d, bewegungen, datum).zinsen - betrag);
+    if (betrag > offen) throw new SteuernFehler(`„zinsverzicht“: Am ${tagAlsText(datum)} sind nur ${alsText(Math.max(offen, 0))} Zinsen entstanden und offen, nicht ${alsText(betrag)}. Prüf „zahlungen“ und den Betrag. Zinsen für die Zeit danach gehören unter „zinspause“.`);
+  }
   for (const b of bewegungen) {
     if (bisher(d, bewegungen, b.datum).kapital < 0) throw new SteuernFehler(`Bis zum ${tagAlsText(b.datum)} ist mehr zurückgezahlt als ausgezahlt. Bitte „zahlungen“ prüfen.`);
   }
@@ -118,11 +145,12 @@ function pruefeZahlungen(d: Darlehensdatei, bewegungen: readonly Bewegung[]): vo
 }
 
 /** Zahlungstage, an denen bis dahin weniger da war als vereinbart. Ein Cent je Zahlung bleibt als Rundung frei. */
-function rueckstaende(d: Darlehensdatei, plan: Tilgungsplan, bewegungen: readonly Bewegung[], heute: Tag, verzicht: Bewegung | null): Rueckstand[] {
+function rueckstaende(d: Darlehensdatei, plan: Tilgungsplan, bewegungen: readonly Bewegung[], heute: Tag): Rueckstand[] {
   const ist = { zinsen: 0, gesamt: 0 };
-  // Ein Verzicht ist keine Zahlung. Danach ist nur noch der Rest fällig.
-  const ganzErlassen = verzicht !== null && bisher(d, bewegungen, verzicht.datum).kapital === 0;
-  const stand = bewegungen.filter((b) => b !== verzicht).map((b) => {
+  // Verzicht und Ausfall des Darlehens sind keine Zahlung. Danach ist nur noch der Rest fällig. Ein Verzicht auf Zinsen erledigt die ältesten offenen Zinsen.
+  const weg = bewegungen.find((b) => b.ohneGeld && b.tilgung > 0) ?? null;
+  const ganzWeg = weg !== null && (d.ausfall !== null || bisher(d, bewegungen, weg.datum).kapital === 0);
+  const stand = bewegungen.filter((b) => b !== weg).map((b) => {
     ist.zinsen += b.zinsen;
     ist.gesamt += b.zinsen + b.tilgung;
     return { am: b.datum, ...ist };
@@ -132,8 +160,8 @@ function rueckstaende(d: Darlehensdatei, plan: Tilgungsplan, bewegungen: readonl
   for (const [i, z] of plan.zeilen.entries()) {
     soll.zinsen += z.zinsenCent;
     soll.tilgung += z.tilgungCent;
-    if (z.zahlbarBis >= heute || (ganzErlassen && z.faellig > verzicht.datum)) break;
-    const tilgung = soll.tilgung - (verzicht && z.faellig > verzicht.datum ? verzicht.tilgung : 0);
+    if (z.zahlbarBis >= heute || (ganzWeg && z.faellig > weg.datum)) break;
+    const tilgung = soll.tilgung - (weg && z.faellig > weg.datum ? weg.tilgung : 0);
     // Nach einer Sondertilgung entstehen weniger Zinsen als im Plan.
     const zinsen = Math.min(soll.zinsen, zinsenBis(d, bewegungen, letzterZinstag(d, z.faellig))) - i - 1;
     if (zinsen <= 0 && zinsen + tilgung <= 0) continue;
@@ -185,17 +213,35 @@ function zugeflossen(d: Darlehensdatei, plan: Tilgungsplan, bewegungen: readonly
   };
   for (const b of bewegungen) {
     let rest = b.zinsen;
+    if (b.ohneGeld) {
+      const { zufluss } = b.ohneGeld;
+      if (zufluss > 0 && jahrVon(b.datum) === jahr) {
+        cent += zufluss;
+        hinweise.push(`${alsText(zufluss)} erlassene Zinsen zählen ${jahr}, obwohl kein Geld geflossen ist: So viel war die Forderung beim Verzicht noch wert (H 8.9 KStH).`);
+      }
+      if (zufluss > 0 && [jahr - 1, jahr].some((wechsel) => inKurzerZeit(b.datum, wechsel, tage))) hinweise.push("Offen: Der Verzicht auf Zinsen liegt kurz vor oder nach dem Jahreswechsel. Ob die 10-Tage-Regel auch für erlassene Zinsen gilt, ist nicht amtlich belegt. Das Programm zählt sie im Jahr des Verzichts (§ 11 EStG).");
+    }
     while (rest > 0) {
       const offen = faellig.find((f) => f.rest > 0);
       const betrag = offen ? Math.min(rest, offen.rest) : rest;
       const frueher = faelligBis !== null && offen !== undefined && offen.z.faellig < b.datum;
-      zaehle(frueher ? offen.z.faellig : b.datum, betrag, offen, b.datum);
+      if (!b.ohneGeld) zaehle(frueher ? offen.z.faellig : b.datum, betrag, offen, b.datum);
+      else if (frueher) zaehle(offen.z.faellig, betrag, offen, null);
       if (offen) offen.rest -= betrag;
       rest -= betrag;
     }
   }
   if (faelligBis !== null) for (const f of faellig) if (f.rest > 0 && f.z.zahlbarBis < faelligBis) zaehle(f.z.faellig, f.rest, f, null);
   return { cent, hinweise };
+}
+
+/** Zinsen, die an einem Tag schon fällig, aber nicht gezahlt waren. Rundungsreste von einem Cent je Zahlung zählen nicht. */
+function faelligOffen(d: Darlehensdatei, plan: Tilgungsplan, bewegungen: readonly Bewegung[], am: Tag): boolean {
+  const faellig = plan.zeilen.filter((z) => z.faellig < am);
+  const letzte = faellig.at(-1);
+  if (!letzte) return false;
+  const gezahlt = summe(bewegungen.filter((b) => !b.ohneGeld && b.datum <= am).map((b) => b.zinsen));
+  return zinsenBis(d, bewegungen, letzterZinstag(d, letzte.faellig)) - gezahlt > faellig.length;
 }
 
 /** So viele Tage vor dem Termin gilt eine Zahlung noch als Zahlung zu diesem Termin. Das reicht für den letzten Werktag vor langen Feiertagen. */
@@ -301,7 +347,7 @@ function warne(d: Darlehensdatei, wissen: Wissen, rueckstand: readonly Rueckstan
 function vorsorge(d: Darlehensdatei): string[] {
   if (!d.gesellschaft) return [];
   return d.fall === "an-gesellschaft"
-    ? ["Vor einem Rangrücktritt oder Verzicht erst beraten lassen. Eine falsche Formulierung im Rangrücktritt kann bei der Gesellschaft sofort Gewinn auslösen (§ 5 Abs. 2a EStG). Ein Verzicht kann beim Gesellschafter als zugeflossenes Geld und bei der Gesellschaft als Gewinn zählen (H 8.9 KStH). Die Folgen rechnet der Befehl „darlehenskrise“."]
+    ? ["Vor einem Rangrücktritt oder Verzicht erst beraten lassen. Eine falsche Formulierung im Rangrücktritt kann bei der Gesellschaft sofort Gewinn auslösen (§ 5 Abs. 2a EStG). Ein Verzicht kann beim Gesellschafter als zugeflossenes Geld und bei der Gesellschaft als Gewinn zählen (H 8.9 KStH). Die Folgen rechnet der Befehl „darlehenskrise“. Den Eintrag daraus übernimmt dann diese Darlehensdatei."]
     : [
       "Verzichtet die Gesellschaft auf Geld oder Zinsen, kann das eine verdeckte Gewinnausschüttung sein. Vorher beraten lassen.",
       ...(d.gesellschaft.geschaeftsfuehrer ? [] : ["Hat der Geldnehmer Prokura oder eine Vollmacht für den ganzen Betrieb, darf die Gesellschaft ihm kein Geld leihen, das sie zum Erhalt des Stammkapitals braucht. Ein solches Darlehen ist sofort zurückzuzahlen, egal was vereinbart ist (§ 43a GmbHG)."]),
@@ -334,6 +380,17 @@ const OHNE_QUELLEN: Record<Darlehensfall, readonly string[]> = {
   "von-gesellschaft": ["bmfAngehoerige", "bewg9a", "bewg13", "bewg15", "bfhZinsvorteil", "erbstg7", "estg5", "estg6", "estg32d", "estg43", "solzg4", "bmfAbgeltung", "bmfRangruecktritt", "gewstg8", "bfhZufluss"],
 };
 
+const NUR_AUSFALL: readonly string[] = ["estg17", "bmfDarlehensverlust"];
+
+function ausfalltext(a: Darlehensausfall): string {
+  return [
+    `Der Ausfall steht seit dem ${tagAlsText(a.datum)} fest. Er betrifft nur den Geldgeber, die Werte stammen aus dem Befehl „darlehenskrise“.`,
+    ...(a.paragraf20 > 0 ? [`${alsText(a.paragraf20)} sind ein Verlust bei den Kapitalerträgen ${jahrVon(a.datum)}. Er mindert nur andere Kapitalerträge, nicht Gehalt oder Miete (§ 20 Abs. 2 und 6 EStG).`] : []),
+    ...(a.paragraf17 > 0 ? [`${alsText(a.paragraf17)} erhöhen die Anschaffungskosten der Anteile (§ 17 Abs. 2a EStG). ${a.grund === "beendet-ohne-rueckzahlung" ? `Sie zählen ${jahrVon(a.datum)}, im Jahr des Endes, außer der Verlust stand schon früher fest.` : "In welchem Jahr sie zählen, musst du klären."}`] : []),
+    ...(a.zaehltNicht > 0 ? [`${alsText(a.zaehltNicht)} zählen bei der Steuer nicht, weil das Darlehen von vor 2009 ist.`] : []),
+  ].join(" ");
+}
+
 const alsBewegung = (d: Darlehensdatei, z: Planzeile): Bewegung => ({ datum: z.zahlbarBis, zinstag: letzterZinstag(d, z.faellig), zinsen: z.zinsenCent, tilgung: z.tilgungCent });
 
 /** Ein Darlehen in einem Steuerjahr: Tilgungsplan, Zinsen, Steuer, Fremdvergleich und Werte für den Jahresabschluss. */
@@ -349,9 +406,14 @@ export function berechneDarlehen(inhalt: string, jahr: number, heute: Tag): Darl
   const nachPlan = plan.zeilen.map((z) => alsBewegung(d, z));
   // Ein Wochenende am Jahresende soll im Plan keine Rate ins nächste Jahr schieben.
   const planjahr = (x: number): Darlehensjahr => jahreswerte(d, nachPlan.map((b, i) => ({ ...b, datum: plan.zeilen[i]!.faellig })), x);
-  // Der Verzicht mindert das Darlehen wie eine Rückzahlung, nur ohne Geld.
-  const verzicht: Bewegung[] = d.verzicht ? [{ datum: d.verzicht.datum, zinstag: letzterZinstag(d, d.verzicht.datum), zinsen: 0, tilgung: d.verzicht.betrag }] : [];
-  const bewegungen = d.zahlungen ? [...mitZinstagen(d, plan, d.zahlungen), ...verzicht].sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0)) : nachPlan;
+  // Verzicht und Ausfall mindern das Darlehen wie eine Rückzahlung, nur ohne Geld.
+  const erledigt = (datum: Tag, zinsen: Cent, tilgung: Cent, zufluss: Cent): Bewegung => ({ datum, zinstag: letzterZinstag(d, datum), zinsen, tilgung, ohneGeld: { zufluss } });
+  const ohneGeld: Bewegung[] = [
+    ...(d.zinsverzicht ? [erledigt(d.zinsverzicht.datum, d.zinsverzicht.betrag, 0, d.zinsverzicht.werthaltig)] : []),
+    ...(d.verzicht ? [erledigt(d.verzicht.datum, 0, d.verzicht.betrag, 0)] : []),
+    ...(d.ausfall ? [erledigt(d.ausfall.datum, 0, d.ausfall.betrag, 0)] : []),
+  ];
+  const bewegungen = d.zahlungen ? [...mitZinstagen(d, plan, d.zahlungen), ...ohneGeld].sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0)) : nachPlan;
   if (d.zahlungen) pruefeZahlungen(d, bewegungen);
   const j = d.zahlungen ? jahreswerte(d, bewegungen, jahr) : planjahr(jahr);
   if (erste > stichtag) throw new SteuernFehler(`Das Darlehen beginnt erst am ${tagAlsText(erste)}. Bitte ein späteres Jahr wählen.`);
@@ -362,24 +424,30 @@ export function berechneDarlehen(inhalt: string, jahr: number, heute: Tag): Darl
   const letztesPlanjahr = ohneEnde ? jahr : jahrVon(plan.zeilen.at(-1)!.faellig);
   const planjahre = Array.from({ length: letztesPlanjahr - jahrVon(erste) + 1 }, (_, i) => planjahr(jahrVon(erste) + i));
 
-  const rueckstand = d.zahlungen ? rueckstaende(d, plan, bewegungen, heute, verzicht[0] ?? null) : [];
+  const rueckstand = d.zahlungen ? rueckstaende(d, plan, bewegungen, heute) : [];
   const g = d.gesellschaft;
   const ueberHaelfte = d.fall === "an-gesellschaft" && g !== null && g.anteil > wissen.wert("beherrschung") * EIN_PROZENT;
   let zugerechnet: Cent | null = 0;
   let nachVerzicht = false;
+  // Nach dem Ausfall wird nichts mehr fällig.
+  const bisWann = d.ausfall && d.ausfall.datum < heute ? d.ausfall.datum : heute;
   if (d.fall !== "von-gesellschaft") {
     const zufluss = (faelligBis: Tag | null): Zufluss => zugeflossen(d, plan, bewegungen, jahr, wissen.wert("kurzeZeit"), faelligBis);
     let gewaehlt = zufluss(null);
     zugerechnet = gewaehlt.cent;
     // Wer immer pünktlich gezahlt hat, hat höchstens Rundungsreste offen.
     if (ueberHaelfte && rueckstand.length > 0) {
-      const nachFaelligkeit = zufluss(heute);
+      const nachFaelligkeit = zufluss(bisWann);
       if (nachFaelligkeit.cent !== gewaehlt.cent) {
         if (g.person === "nahestehende-person") hinweise.push("Offen: Bei einem Gesellschafter mit mehr als der Hälfte der Anteile zählen fällige Zinsen oft schon vor der Zahlung (BFH, Urteil vom 17.09.2025, VIII R 30/23). Ob das auch für eine nahestehende Person gilt, haben wir amtlich nicht gefunden. Das Programm zählt sie bei der Zahlung. Bitte klären.");
         else if (g.zahlungsfaehig === "ja") [gewaehlt, zugerechnet] = [nachFaelligkeit, nachFaelligkeit.cent];
         else if (g.zahlungsfaehig === "nein") hinweise.push("Die Gesellschaft konnte fällige Zinsen nicht zahlen, oder sie waren strittig. Deshalb zählt das Programm sie erst bei der Zahlung (BFH, Urteil vom 17.09.2025, VIII R 30/23). Ist das Geld gefährdet, beantworte „ausfall“ mit true.");
         else [gewaehlt, zugerechnet] = [{ cent: 0, hinweise: [] }, null];
       }
+    }
+    if (ueberHaelfte && g.person === "gesellschafter" && d.zinsverzicht && jahrVon(d.zinsverzicht.datum) === jahr && g.zahlungsfaehig !== "nein" && faelligOffen(d, plan, bewegungen, d.zinsverzicht.datum)) {
+      if (g.zahlungsfaehig === "ja") throw new SteuernFehler("Nicht unterstützt: Ein Teil der erlassenen Zinsen war vor dem Verzicht schon fällig und damit schon versteuert, weil der Gesellschafter mehr als die Hälfte der Anteile hält und die Gesellschaft zahlen konnte (BFH, Urteil vom 17.09.2025, VIII R 30/23). Was der Verzicht dann bedeutet, ist nicht amtlich belegt. Bitte an eine Steuerberatung wenden.");
+      [gewaehlt, zugerechnet] = [{ cent: 0, hinweise: [] }, null];
     }
     // Nach einem ganzen Verzicht läuft der Plan nicht weiter. Wann die Zinsen bis dahin fällig werden, steht dann nicht fest.
     if (ueberHaelfte && g.person === "gesellschafter" && g.zahlungsfaehig !== "nein" && d.verzicht && d.verzicht.datum <= stichtag && j.kapitalEndeCent === 0 && j.zinsenOffenEndeCent > 0) {
@@ -414,17 +482,27 @@ export function berechneDarlehen(inhalt: string, jahr: number, heute: Tag): Darl
   for (const z of plan.zeilen.filter((x) => x.landesfeiertag && jahrVon(x.zahlbarBis) === jahr)) hinweise.push(`Der ${tagAlsText(z.zahlbarBis)} ist in manchen Bundesländern ein Feiertag (${z.landesfeiertag}). Zahl trotzdem bis zu diesem Tag.`);
 
   // So viel weniger Zinsen wären es, wenn sie nur bis zur Zahlung liefen.
-  const bisTermin = d.zahlungen ? j.zinsenEntstandenCent - jahreswerte(d, [...d.zahlungen.map((z) => ({ ...z, zinstag: letzterZinstag(d, z.datum) })), ...verzicht], jahr).zinsenEntstandenCent : 0;
+  const bisTermin = d.zahlungen ? j.zinsenEntstandenCent - jahreswerte(d, [...d.zahlungen.map((z) => ({ ...z, zinstag: letzterZinstag(d, z.datum) })), ...ohneGeld], jahr).zinsenEntstandenCent : 0;
   if (bisTermin > 0) hinweise.push(`Gezahlt wurde wenige Tage vor dem Termin, mit den Zinsen bis zum Termin. Das Programm rechnet sie deshalb bis zum Termin. Bis zum Tag der Zahlung wären es für ${jahr} ${alsText(bisTermin)} weniger.`);
 
-  const passt = bisTermin === 0 && d.verzicht === null && g !== null && d.zahlungen !== null && (g.person === "gesellschafter" && g.anteil === 100 * EIN_PROZENT) && (d.fall === "an-gesellschaft" || d.zinssatz > 0);
-  if (g && !passt) hinweise.push(`Werte für die Holdingdatei gibt es hier nicht: ${d.verzicht ? "Den Verzicht auf ein Darlehen an die Holding selbst kann der Befehl „holding“ nicht." : d.zahlungen === null ? "Dafür müssen die echten Zahlungen eingetragen sein." : g.person !== "gesellschafter" || g.anteil !== 100 * EIN_PROZENT ? "Das Programm nennt sie nur, wenn ein Gesellschafter alle Anteile hält. Sonst trag das Darlehen selbst ein, mit „gesellschafter“." : bisTermin > 0 ? "Der Befehl „holding“ rechnet Zinsen nur bis zum Tag der Zahlung. Hier gehen sie bis zum Termin." : "Der Befehl „holding“ bricht bei einem zinslosen Darlehen an den Gesellschafter ab."}`);
+  const krise = d.verzicht ?? d.zinsverzicht ?? d.zinspause ?? d.ausfall;
+  const passt = bisTermin === 0 && krise === null && g !== null && d.zahlungen !== null && (g.person === "gesellschafter" && g.anteil === 100 * EIN_PROZENT) && (d.fall === "an-gesellschaft" || d.zinssatz > 0);
+  if (g && !passt) hinweise.push(`Werte für die Holdingdatei gibt es hier nicht: ${krise ? `${d.ausfall ? "Den Ausfall eines Darlehens" : "Den Verzicht bei einem Darlehen"} an die Holding selbst kann der Befehl „holding“ nicht.` : d.zahlungen === null ? "Dafür müssen die echten Zahlungen eingetragen sein." : g.person !== "gesellschafter" || g.anteil !== 100 * EIN_PROZENT ? "Das Programm nennt sie nur, wenn ein Gesellschafter alle Anteile hält. Sonst trag das Darlehen selbst ein, mit „gesellschafter“." : bisTermin > 0 ? "Der Befehl „holding“ rechnet Zinsen nur bis zum Tag der Zahlung. Hier gehen sie bis zum Termin." : "Der Befehl „holding“ bricht bei einem zinslosen Darlehen an den Gesellschafter ab."}`);
   if (passt) hinweise.push("In die Holdingdatei gehört noch „marktueblich“. Das Programm setzt es nicht, weil es den Zins nicht beurteilt. Trag true nur ein, wenn deine Belege das zeigen.");
   if (d.fall === "von-gesellschaft") hinweise.push("Für die Abschlussdatei (Befehl „gmbh“) gibt es keine Werte: Dort brechen vergebene Darlehen ab.");
   if (d.verzicht) {
     hinweise.push(`Verzicht am ${tagAlsText(d.verzicht.datum)} über ${alsText(d.verzicht.betrag)}: Der Plan zeigt das Darlehen, wie es vereinbart war. Die Werte für ${jahr} rechnen mit dem Verzicht. Was er für die Steuer bedeutet, zeigt der Befehl „darlehenskrise“.`);
-    if (jahrVon(d.verzicht.datum) <= jahr && j.zinsenOffenEndeCent > 0) hinweise.push(`${alsText(j.zinsenOffenEndeCent)} Zinsen sind noch offen. Der Verzicht hier betrifft nur das Darlehen. Verzichtet der Gesellschafter auch auf die Zinsen, rechnet das „darlehenskrise“ mit „zinsverzicht“, und die Werte hier stimmen nicht mehr.`);
+    if (jahrVon(d.verzicht.datum) <= jahr && j.zinsenOffenEndeCent > 0) hinweise.push(`${alsText(j.zinsenOffenEndeCent)} Zinsen sind noch offen. Der Verzicht hier betrifft nur das Darlehen. Verzichtet der Gesellschafter auch auf die Zinsen, rechnet das „darlehenskrise“ mit „zinsverzicht“. Den Eintrag daraus trägst du hier unter „zinsverzicht“ ein.`);
   }
+  if (d.zinsverzicht) {
+    const { datum, betrag, werthaltig } = d.zinsverzicht;
+    hinweise.push(`Verzicht auf ${alsText(betrag)} Zinsen am ${tagAlsText(datum)}: ${alsText(werthaltig)} waren noch etwas wert und gelten beim Gesellschafter als gezahlt, ${alsText(betrag - werthaltig)} zählen bei ihm nicht. Für die Gesellschaft bleiben die Zinsen Betriebsausgaben. Der Verzicht erledigt die ältesten offenen Zinsen zuerst.`);
+    if (jahrVon(datum) === jahr && j.zinsenEntstandenCent > 0) hinweise.push(`In der Buchungsdatei brauchst du für die Zinsen bis zum ${tagAlsText(datum)} eine eigene Ausgabe mit diesem Tag als „leistungsdatum“. Nur diese kann der Jahresabschluss erlassen.`);
+  }
+  if (d.zinspause) hinweise.push(`${d.zinspause.bis === null ? `Ab dem ${tagAlsText(d.zinspause.von)}` : `Vom ${tagAlsText(d.zinspause.von)} bis zum ${tagAlsText(d.zinspause.bis)}`} entstehen keine Zinsen, weil der Gesellschafter am ${tagAlsText(d.zinspause.datum)} vorher darauf verzichtet hat. Der Plan zeigt sie noch, die Werte für ${jahr} nicht.`);
+  const ausgefallen = d.ausfall !== null && d.ausfall.datum <= stichtag ? d.ausfall : null;
+  if (ausgefallen && j.zinsenOffenEndeCent > 0) hinweise.push(`${alsText(j.zinsenOffenEndeCent)} Zinsen sind offen geblieben. Wurden sie nie versteuert, sind sie auch kein Verlust (BMF-Schreiben vom 14.05.2025, Rz. 60).${ueberHaelfte && g?.person === "gesellschafter" ? " Offen: Hast du sie schon bei der Fälligkeit versteuert, lass klären, ob ihr Ausfall als Verlust zählt." : ""}`);
+  if (ausgefallen) hinweise.push("Ab dem Tag des Ausfalls rechnet das Programm keine Zinsen mehr. Kommt später doch noch Geld, lass klären, wie es zählt.");
   const imJahr = (t: Tag): boolean => jahrVon(t) === jahr;
   const mitVerzicht = d.verzicht && imJahr(d.verzicht.datum) ? {
     bewegungen: [
@@ -435,15 +513,22 @@ export function berechneDarlehen(inhalt: string, jahr: number, heute: Tag): Darl
       ...(d.verzicht.beleg === null ? {} : { beleg: d.verzicht.beleg }),
     },
   } : {};
-  const abschlussdatei = d.fall !== "an-gesellschaft" || !g || d.zahlungen === null ? null : {
-    darlehen: { name: d.name, art: "gesellschafter", vorjahr: alsEingabe(j.kapitalAnfangCent), jahresende: alsEingabe(j.kapitalEndeCent), zinsen: alsEingabe(j.zinsenEntstandenCent), /* Grenze der E-Bilanz-Taxonomie. Ohne Zinsen kennt die Abschlussdatei das Feld nicht */ ...(j.zinsenEntstandenCent > 0 ? { ueber25Prozent: g.anteil > 25 * EIN_PROZENT } : {}), ...mitVerzicht },
-    zinsaufwandCent: j.zinsenEntstandenCent, davonOffenCent: Math.min(j.zinsenOffenEndeCent, j.zinsenEntstandenCent),
+  if (ausgefallen) hinweise.push("Werte für die Abschlussdatei gibt es nach dem Ausfall nicht: Die Schuld bleibt bei der Gesellschaft stehen, solange niemand verzichtet, und den Abschluss einer Gesellschaft in der Insolvenz kann das Programm nicht.");
+  const zinsverzicht = d.zinsverzicht && imJahr(d.zinsverzicht.datum) ? {
+    zinsverzicht: {
+      datum: d.zinsverzicht.datum, betrag: alsEingabe(d.zinsverzicht.betrag), werthaltig: alsEingabe(d.zinsverzicht.werthaltig), ...(d.zinsverzicht.werthaltig > 0 ? { kapitalruecklage: true } : {}),
+      ...(d.zinsverzicht.beleg === null ? {} : { beleg: d.zinsverzicht.beleg }),
+    },
+  } : {};
+  const abschlussdatei = d.fall !== "an-gesellschaft" || !g || d.zahlungen === null || ausgefallen ? null : {
+    darlehen: { name: d.name, art: "gesellschafter", vorjahr: alsEingabe(j.kapitalAnfangCent), jahresende: alsEingabe(j.kapitalEndeCent), zinsen: alsEingabe(j.zinsenEntstandenCent), /* Grenze der E-Bilanz-Taxonomie. Ohne Zinsen kennt die Abschlussdatei das Feld nicht */ ...(j.zinsenEntstandenCent > 0 ? { ueber25Prozent: g.anteil > 25 * EIN_PROZENT } : {}), ...mitVerzicht, ...zinsverzicht },
+    zinsaufwandCent: j.zinsenEntstandenCent, davonOffenCent: Math.min(j.zinsenOffenEndeCent + j.zinsenErlassenCent, j.zinsenEntstandenCent),
   };
 
   return {
     art: "darlehen", jahr, fall: d.fall, fallText: DARLEHENSFAELLE[d.fall], name: d.name, geber: d.geber, nehmer: d.nehmer, zinssatz: prozentText(d.zinssatz),
     auszahlungenCent: summe(d.auszahlungen.map((a) => a.betrag)), plan, nurPlan: d.zahlungen === null, jahreswerte: j, planjahre, rueckstaende: rueckstand,
-    steuer, zinsvorteil, fremdvergleich: vergleiche(d, plan, rueckstand), warnungen, holdingdatei: passt ? fuerHolding(d, j) : null, abschlussdatei,
-    hinweise: [...new Set(hinweise)], quellen: Object.entries(wissen.datei.quellen).filter(([q]) => !OHNE_QUELLEN[d.fall].includes(q)).map(([, q]) => q), nichtUnterstuetzt: DARLEHEN_NICHT_UNTERSTUETZT,
+    steuer, ausfall: ausgefallen && jahrVon(ausgefallen.datum) === jahr ? { ...ausgefallen, text: ausfalltext(ausgefallen) } : null, zinsvorteil, fremdvergleich: vergleiche(d, plan, rueckstand), warnungen, holdingdatei: passt ? fuerHolding(d, j) : null, abschlussdatei,
+    hinweise: [...new Set(hinweise)], quellen: Object.entries(wissen.datei.quellen).filter(([q]) => !OHNE_QUELLEN[d.fall].includes(q) && (ausgefallen !== null || !NUR_AUSFALL.includes(q))).map(([, q]) => q), nichtUnterstuetzt: DARLEHEN_NICHT_UNTERSTUETZT,
   };
 }

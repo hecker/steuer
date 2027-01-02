@@ -238,9 +238,12 @@ export function pruefeGegenseiten(s: Sammler): void {
           benutzt.add(e);
           s.erklaert.push(`${e.von} an ${name}, Darlehen „${d.name}“: ${alsText(e.betragCent)}. Grund: ${e.grund}`);
         }
+        // Ein Wandeldarlehen kommt von jemandem, der noch kein Gesellschafter ist. Seine Zinsen stehen in der Abschlussdatei nicht getrennt.
+        const wandel = a.darlehen.some((d) => d.art === "wandeldarlehen" && stand(d) !== 0);
         const zinsen = summe(vom.map((d) => d.zinsen ?? 0));
         const mitZinsen = geliehen.filter((d) => d.zinsen);
         if (vom.length > 0 && geliehen.length === 0) offen(name, `In der Abschlussdatei ${vom.length === 1 ? "steht ein Darlehen" : "stehen Darlehen"} von Gesellschaftern: ${vom.map((d) => `„${d.name}“, ${alsText(stand(d))}`).join("; ")}. Im Gesamtbild fehlt das unter „darlehen“. Wer hat es gegeben, und gibt es Zinsen?`);
+        else if (geliehen.length > 0 && wandel) { if (mitZinsen.length > 0) offen(name, "In der Abschlussdatei steht ein Wandeldarlehen. Seine Zinsen kann das Programm nicht mit dem Geldgeber vergleichen. Prüf, ob beide Seiten denselben Betrag haben."); continue; }
         else if (geliehen.length > 0 && vom.length === 0) offen(name, `Im Gesamtbild steht ein Darlehen von ${geliehen.map((d) => d.von).join(" und ")}, in der Abschlussdatei keines von Gesellschaftern. Was stimmt?`);
         else if (zinsen > 0 && mitZinsen.length === 0) offen(name, `Die Abschlussdatei nennt ${alsText(zinsen)} Zinsen an Gesellschafter, im Gesamtbild steht das Darlehen ohne Zinsen. Was stimmt?`);
         else if (mitZinsen.length > 0 && zinsen === 0) offen(name, "Im Gesamtbild steht ein Darlehen mit Zinsen, in der Abschlussdatei fehlen die Zinsen an Gesellschafter. Was stimmt?");

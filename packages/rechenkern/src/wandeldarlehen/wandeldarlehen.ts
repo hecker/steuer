@@ -1,6 +1,7 @@
 import { geber, insolvenzhinweis, prozentEingabe, verlustParagraf20 } from "../darlehenskrise/darlehenskrise.ts";
 import type { Darlehenskrise, Krisengeldgeber } from "../darlehenskrise/format.ts";
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
@@ -42,6 +43,8 @@ export interface Wandelergebnis {
   /** Vorgänge für die Holdingdatei, in dieser Reihenfolge. null: geht nicht, der Grund steht in `uebernahmeText` */
   uebernahme: { datei: "holdingdatei"; vorgaenge: Record<string, unknown>[] } | null;
   uebernahmeText: string;
+  /** Abschnitt „wandlung“ für die Abschlussdatei der Firma, die das Geld bekommen hat. null: nicht angegeben oder noch nicht geschehen */
+  firma: { wandlung: Record<string, unknown>; stammkapitalCent: Cent; ruecklageCent: Cent } | null;
   offeneRechtsfragen: string[];
   hinweise: string[];
   quellen: Quelle[];
@@ -216,6 +219,23 @@ function uebernahme(d: Wandeldatei, sichten: readonly Wandelsicht[], geplant: bo
   });
 }
 
+/** Quellen, die nur die Firma betreffen */
+const NUR_FIRMA = ["hgb272", "gmbhg54", "gmbhg5a", "bghUg", "kstg27"];
+
+/** Die andere Seite der Umwandlung: neues Stammkapital, der Rest wird Kapitalrücklage (§ 272 HGB). Die UG-Regeln prüft erst der Abschluss. */
+function fuerFirma(d: Wandeldatei, geplant: boolean): Wandelergebnis["firma"] {
+  const e = d.ereignis;
+  if (e.art !== "wandlung" || e.firma === null || geplant) return null;
+  const { neuesStammkapital, zuzahlungAm } = e.firma;
+  const zinsen = e.zinsen === "gewandelt" ? d.zinsenOffen : 0;
+  const ruecklageCent = d.gezahlt + zinsen + e.zuzahlung - neuesStammkapital;
+  if (ruecklageCent < 0) throw new SteuernFehler("„neuesStammkapital“ ist höher als Darlehen, Zinsen und Zuzahlung zusammen. Anteile unter dem Nennbetrag gibt es nicht.");
+  return {
+    stammkapitalCent: neuesStammkapital, ruecklageCent,
+    wandlung: { eintragung: d.datum, stammkapital: alsEingabe(neuesStammkapital), zinsen: alsEingabe(zinsen), ...(zuzahlungAm === null ? {} : { zuzahlung: { datum: zuzahlungAm, betrag: alsEingabe(e.zuzahlung) } }) },
+  };
+}
+
 export function berechneWandeldarlehen(inhalt: string, heute: Tag): Wandelergebnis {
   const d = leseWandeldatei(inhalt, heute);
   const jahr = jahrVon(d.datum);
@@ -226,10 +246,11 @@ export function berechneWandeldarlehen(inhalt: string, heute: Tag): Wandelergebn
   const geplant = d.datum > heute;
   const sichten = e.art === "wandlung" ? wandlung(d, e, w, eigen) : e.art === "verkauf" ? verkauf(d, e, w, eigen) : ausfall(d, e, w);
   const privat = g.art === "privat";
+  const firma = fuerFirma(d, geplant);
   const ueberZehn = privat && g.hoechsterAnteil >= w.wert("eigenerSteuersatz") * EIN_PROZENT;
   return {
     art: "wandeldarlehen", insolvenz: e.art === "ausfall" ? insolvenzhinweis(w) : [], jahr, gesellschaft: d.gesellschaft, darlehen: d.darlehen, geldgeber: g.name, form: d.form, ereignis: e.art, datum: d.datum, geplant,
-    gezahltCent: d.gezahlt, zinsenOffenCent: d.zinsenOffen, sichten, ...uebernahme(d, sichten, geplant),
+    gezahltCent: d.gezahlt, zinsenOffenCent: d.zinsenOffen, sichten, ...uebernahme(d, sichten, geplant), firma,
     offeneRechtsfragen: [
       ...(e.art === "wandlung" && sichten.length > 1 ? [privat ? "Entsteht bei der Umwandlung schon ein Gewinn? Für Wandelanleihen sagt § 20 Abs. 4a Satz 3 EStG nein. Ob das auch für einen einfachen Vertrag mit einer GmbH oder UG gilt, haben wir amtlich nicht gefunden. Lass es klären, bevor du die Steuererklärung abgibst, und leg dem Finanzamt offen, wie du gerechnet hast."
         : "Entsteht bei der Umwandlung schon ein Gewinn? Bei Wandelanleihen sieht der Bundesfinanzhof den Kauf und die späteren Aktien als einen einheitlichen Vorgang (Beschluss vom 13.10.2021, I R 37/18). Ob das auch für einen einfachen Vertrag mit einer GmbH oder UG gilt, haben wir amtlich nicht gefunden. Ist die Umwandlung ein Tausch, zählt der Wert der Forderung (§ 6 Abs. 6 EStG). Die Ausnahme in § 20 Abs. 4a EStG gilt für eine Holding nicht (§ 20 Abs. 8 EStG). Lass es klären, bevor du die Steuererklärung abgibst, und leg dem Finanzamt offen, wie du gerechnet hast."] : []),
@@ -244,7 +265,7 @@ export function berechneWandeldarlehen(inhalt: string, heute: Tag): Wandelergebn
       ...(privat && e.art === "ausfall" && d.zinsenOffen > 0 ? ["Die offenen Zinsen hast du nie bekommen und nie versteuert. Sie sind kein Verlust (BMF vom 14.05.2025, Rn. 60)."] : []),
       ...(geplant ? [`Der ${tagAlsText(d.datum)} liegt in der Zukunft. Rechne mit den echten Zahlen neu, wenn es passiert ist.`] : []),
     ],
-    quellen: [...new Map([...Object.values(eigen.datei.quellen), ...(e.art === "ausfall" ? Object.values(w.datei.quellen) : [])].map((q) => [q.url, q])).values()],
+    quellen: [...new Map([...Object.entries(eigen.datei.quellen).filter(([k]) => firma !== null || !NUR_FIRMA.includes(k)).map(([, q]) => q), ...(e.art === "ausfall" ? Object.values(w.datei.quellen) : [])].map((q) => [q.url, q])).values()],
     nichtUnterstuetzt: WANDELDARLEHEN_NICHT_UNTERSTUETZT,
   };
 }

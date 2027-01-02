@@ -50,7 +50,7 @@ export interface Wandeldatei {
   datum: Tag;
   geldgeber: Wandelgeldgeber;
   ereignis:
-    | { art: "wandlung"; neuerAnteil: Prozent; zuzahlung: Cent; zinsen: "gewandelt" | "bar"; wertDerAnteile: Cent | null; nachweis: string | null; mitAbschlag: boolean }
+    | { art: "wandlung"; neuerAnteil: Prozent; zuzahlung: Cent; zinsen: "gewandelt" | "bar"; wertDerAnteile: Cent | null; nachweis: string | null; mitAbschlag: boolean; firma: { neuesStammkapital: Cent; zuzahlungAm: Tag | null } | null }
     | { art: "verkauf"; preis: Cent; kosten: Cent }
     | { art: "ausfall"; grund: (typeof AUSFALL_GRUENDE)[number]; krise: Darlehenskrise["krise"] };
 }
@@ -60,7 +60,7 @@ export const WANDELDARLEHEN_NICHT_UNTERSTUETZT: readonly string[] = [
   "Ob bei der Umwandlung ein Gewinn entsteht. Das ist nicht amtlich geklärt, das Programm zeigt beide Ansichten",
   "Was ein SAFE steuerlich ist. Auch das ist nicht amtlich geklärt",
   "Was die neuen Anteile wert sind. Diesen Wert gibst du an, mit Nachweis",
-  "Die Gesellschaft, die das Geld bekommen hat: Kapitalerhöhung, Kapitalrücklage und Zinsen in ihrem Abschluss",
+  "Die Gesellschaft, die das Geld bekommen hat, bei einem SAFE, bei einer Umwandlung nur zum Teil oder wenn sie Darlehen und Zinsen nicht mehr voll hätte zahlen können. Sonst nennt das Programm den Eintrag für ihren Abschluss, den rechnet der Befehl „gmbh“",
   "Rückzahlung, Verzicht und Abschreibung eines Wandeldarlehens oder SAFE",
   "Kirchensteuer und die Steuer des Geldgebers auf diese Beträge",
   "Die Zeilen in der Steuererklärung des Geldgebers",
