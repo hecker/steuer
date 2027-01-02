@@ -129,7 +129,7 @@ Ohne Steuerberatung und ohne Verlängerung.
 **SAFE beim Investor.** Geld heute, Anteile später, meist ohne Zins und Laufzeit. Eine amtliche Aussage zur Behandlung beim Investor haben wir nicht gefunden.
 - *Eher Forderung:* Bis zur Kapitalerhöhung ist es kein Eigenkapital des Start-ups, zumal oft eine Rückzahlung bei Auflösung vereinbart ist ([Seitz](https://www.seitzpartner.de/blog/finanzierungsmittel-fuer-start-ups-simple-agreement-for-future-equity-safe-besonderheiten-nach-deutschem-recht/), [M56](https://m56-law.com/wissen/safe-agreement-deutschland/)). Dafür spricht auch, dass der Bundesfinanzhof bloße Bezugsrechte nicht als Anteile im Sinne von § 8b ansieht ([I R 101/06](https://lexetius.com/2008,811)). Folge: Gewinn vor der Wandlung voll steuerpflichtig, Verlust eher abziehbar.
 - *Eher wie ein Anteil:* Ohne Zins und feste Rückzahlung trägt der Investor das Risiko eines Gesellschafters. Folge: § 8b könnte greifen, ein Verlust wäre dann nicht abziehbar.
-- *Im Werkzeug:* mit dem gezahlten Betrag ausweisen. Bei Verkauf, Ausfall oder Abschreibung vor der Wandlung abbrechen.
+- *Im Werkzeug:* mit dem gezahlten Betrag ausweisen. `wandeldarlehen` zeigt bei Verkauf und Ausfall beide Ansichten. Der Jahresabschluss bricht ab, außer beim Ausfall mit mehr als 25 % Anteil ohne Nachweis nach § 8b Abs. 3 Satz 7 KStG: Dann ist der Verlust nach beiden Ansichten nicht abziehbar.
 
 **Wandlung eines Wandeldarlehens.**
 - *Überwiegend:* kein Gewinn. Darlehen und gewandelte Zinsen werden zu Anschaffungskosten der Anteile. So berichtet es [GKK Partners](https://www.gkkpartners.de/news-archiv/entwarnung-bei-der-besteuerung-von-wandeldarlehen-1788.html) auch aus einer Kurzinformation des Finanzministeriums Schleswig-Holstein von 2018.

@@ -83,7 +83,14 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
   - Ganz oben steht, wann sofort rechtlicher Rat nötig ist. Ob eine Insolvenz vorliegt, prüft das Programm nicht.
   - `gmbh` bucht den Verzicht eines Gesellschafters über das neue Feld `verzicht` beim Darlehen, `holding` den Verlust über den neuen Vorgang `darlehen-verlust`, beide auch in der E-Bilanz.
   - Hat eine Privatperson auch Anteile über eine andere Firma, z. B. die eigene Holding, wird nur die Gesellschaft gerechnet. Beim Geldgeber steht, was ohne Betrag bleibt und warum.
-  - Noch nicht dabei: Wandeldarlehen und SAFE, Verzicht auf Zinsen, Rettungspläne mit mehreren Gläubigern.
+  - **Verzicht auf Zinsen** (`"ereignis": "zinsverzicht"`): Auf schon entstandene Zinsen ist er teils Einlage, teils Gewinn, und der werthaltige Teil gilt als zugeflossen. Auf künftige Zinsen hat er keine Folgen (H 8.9 KStH). `gmbh` bucht ihn über das neue Feld `zinsverzicht`, `holding` über die neuen Vorgänge `zinsverzicht` und `zinspause`.
+  - `darlehen` kennt das neue Feld `verzicht`. Zinsen, Rest und die Werte für die Abschlussdatei rechnen danach mit dem Verzicht.
+  - Noch nicht dabei: Rettungspläne mit mehreren Gläubigern, Besserungsschein für Zinsen, Verzicht auf Zinsen im Befehl `darlehen`.
+- **Wandeldarlehen und SAFE** (2025 bis 2027): `wandeldarlehen <datei>` rechnet für den Geldgeber, privat oder Holding, was Umwandlung in Anteile, Verkauf und Ausfall bedeuten.
+  - Umwandlung: Anschaffungskosten der neuen Anteile und aufgelaufene Zinsen. Ob schon ein Gewinn entsteht, ist amtlich nicht geklärt. Deshalb stehen beide Ansichten da.
+  - Verkauf und Ausfall: § 20 und § 17 EStG, bei der Holding § 8b Abs. 3 KStG mit der Grenze von 25 %. Was bei einem SAFE vom offenen Streit abhängt, hat zwei Ergebnisse oder keinen Betrag.
+  - `holding` übernimmt Umwandlung und Ausfall, dazu den Verkauf über den neuen Vorgang `darlehen-verkauf`, auch in der E-Bilanz. Vorher brach ein ausgefallenes Wandeldarlehen immer ab.
+  - Noch nicht dabei: der Abschluss der Firma, die das Geld bekommen hat.
 - **Ferienwohnung und Airbnb** (2025 und 2026), für eine ganze Wohnung oder ein Haus in Deutschland:
   - **Gewerbe oder Vermietung:** Das Programm fragt fünf Merkmale ab. Bei einem Ja oder einem Zweifel bricht es ab, statt zu raten.
   - **`anlage-v` und `est`** teilen Kosten nach eigener Nutzung und Leerstand auf (BMF-Schreiben vom 08.10.2004), schreiben Möbel ab und nennen für 2025 die Zeilen der Anlage V-FeWo. Ehepaare rechnen gemeinsam, andere Eigentümer mit `feststellung`, wenn niemand selbst dort wohnt. Das steht im neuen Abschnitt `ferienwohnung` der Vermietungsdatei
