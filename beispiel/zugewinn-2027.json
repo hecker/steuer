@@ -1,0 +1,103 @@
+{
+  "format": "steuern-zugewinn/1",
+  "beginn": "2020-06-05",
+  "ende": {"durch": "ehevertrag", "stichtag": "2027-03-15", "beendetAm": "2027-03-15", "danach": "guetertrennung"},
+  "preisindexEnde": "124,5",
+  "personen": [
+    {"name": "Lena Sommer", "anfang": "40000,00", "dazu": [], "ende": "849800,00"},
+    {"name": "Jonas Sommer", "anfang": "0,00", "dazu": [{"am": "2020-11-02", "betrag": "20000,00"}], "ende": "154900,00"}
+  ],
+  "geschenke": [{"was": "Auto", "von": "Lena Sommer", "am": "2023-08-14", "wert": "60000,00", "nochDa": "30000,00", "steuer": "0,00"}],
+  "vereinbart": "320000,00",
+  "zahlungen": [
+    {"art": "geld", "betrag": "100000,00"},
+    {
+      "art": "immobilie",
+      "betrag": "150000,00",
+      "vertragAm": "2027-03-15",
+      "uebergangAm": "2027-05-01",
+      "kosten": [{"was": "Notar und Grundbuch", "betrag": "1000,00", "teil": null}],
+      "objekteInFuenfJahren": 1,
+      "objekt": {
+        "objekt": "Wohnung Lindenweg 4",
+        "art": "wohnung",
+        "anteil": {"zaehler": 1, "nenner": 1},
+        "erwerb": {
+          "art": "kauf",
+          "vertragAm": "2019-05-06",
+          "uebergangAm": "2019-07-01",
+          "preis": "100000,00",
+          "nebenkosten": "10000,00",
+          "baukosten": "0,00",
+          "fertigAm": null
+        },
+        "unentgeltlich": null,
+        "teile": [{"name": "Wohnung", "flaeche": "62,00", "abschreibung": "14000,00", "nutzung": [{"ab": "2019-07-01", "art": "vermietet"}]}],
+        "scheidung": null
+      },
+      "ausschluss": {
+        "andererWert": false,
+        "schulden": false,
+        "vorbehalt": false,
+        "ohneAnrechnung": false,
+        "zumVerkaufGebaut": false,
+        "modernisiertVorVerkauf": false,
+        "baulandErschlossen": false,
+        "beruflich": false,
+        "betriebsvermoegen": false,
+        "gesellschaft": false,
+        "teilweiseBezahlt": false,
+        "anteilSpaeter": false,
+        "vorvertrag": false,
+        "staatlich": false,
+        "erbbaurecht": false,
+        "nichtFertig": false,
+        "grosseFlaeche": false,
+        "zuschuesse": false,
+        "ausland": false
+      }
+    },
+    {
+      "art": "gmbh-anteil",
+      "betrag": "50000,00",
+      "gesellschaft": "Morgenrot Keramik GmbH",
+      "stammkapital": "25000,00",
+      "nennbetrag": "2500,00",
+      "hoechsterAnteil": "10",
+      "anschaffungskosten": "2500,00",
+      "kosten": "500,00",
+      "vertragAm": "2027-03-15",
+      "uebergangAm": "2027-03-15",
+      "ausschluss": {
+        "andererWert": false,
+        "schulden": false,
+        "vorbehalt": false,
+        "ohneAnrechnung": false,
+        "betriebsvermoegen": false,
+        "geschenktOderGeerbt": false,
+        "ausEinbringung": false,
+        "mitarbeiteranteile": false,
+        "vor2009": false,
+        "eigeneAnteile": false,
+        "einlageOffen": false,
+        "geldAusEinlagen": false,
+        "darlehenOderBuergschaft": false,
+        "treuhand": false,
+        "auslandGmbh": false
+      }
+    }
+  ],
+  "stundung": "zinslos",
+  "ausschluss": {
+    "laeuftWeiter": false,
+    "rueckwirkend": false,
+    "abweichend": false,
+    "andererGueterstand": false,
+    "vermoegenVermindert": false,
+    "gericht": false,
+    "landwirtschaft": false,
+    "ausland": false,
+    "glaeubiger": false,
+    "aenderung": false
+  }
+}

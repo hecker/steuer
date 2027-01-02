@@ -49,6 +49,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Umstieg: Abschluss des Vorjahres übernehmen, Steuererklärung mit dem Vorjahr vergleichen | `.agents/skills/vorjahr/SKILL.md` |
 | Brief, Nachfrage oder Außenprüfung vom Finanzamt, Fehler in alten Erklärungen, Steuerordner prüfen, Aufbewahrung | `.agents/skills/nachfragen-finanzamt/SKILL.md` |
 | Haus, Wohnung oder Grundstück privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn | `.agents/skills/immobilienverkauf/SKILL.md` |
+| Zugewinnausgleich unter Eheleuten zu Lebzeiten: Ehevertrag, Gütertrennung, Scheidung, Zahlung mit Immobilie oder Anteilen | `.agents/skills/zugewinnausgleich/SKILL.md` |
 | Umzug ins Ausland mit GmbH-Anteilen: Wegzugsteuer, Raten, Rückkehr, Ort der Geschäftsleitung | `.agents/skills/wegzug/SKILL.md` |
 
 **Am Code arbeiten:** Lies `CONTRIBUTING.md` und den Abschnitt „Am Code arbeiten“ unten.
@@ -171,6 +172,7 @@ pnpm -s steuern export beispiel/steuerordner/2026/buchungen-2026.json  # CSV fü
 pnpm steuern ablage beispiel/steuerordner/2026/belege --nach ~/Steuerunterlagen/2026/belege  # zeigt nur, was passieren würde, mit --aufnehmen kopiert es nummeriert
 pnpm steuern belege beispiel/steuerordner/2026/buchungen-2026.json  # was fehlt, auch --json, --auszug
 pnpm steuern immobilienverkauf beispiel/immobilienverkauf-2025.json  # auch --json
+pnpm steuern zugewinn beispiel/zugewinn-2027.json                 # Zugewinnausgleich zu Lebzeiten, auch --json
 pnpm steuern wegzug beispiel/wegzug-2026.json                     # auch --json
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>

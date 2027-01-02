@@ -39,6 +39,7 @@ import { DEPOT_AUSSCHLUESSE } from "./holding/depot/format.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { ABRUF_NICHT_UNTERSTUETZT } from "./konto/auszugsdatei.ts";
+import { ZUGEWINN_ANTEILE_AUSSCHLUESSE, ZUGEWINN_AUSSCHLUESSE, ZUGEWINN_IMMOBILIE_AUSSCHLUESSE, ZUGEWINN_NICHT_UNTERSTUETZT, ZUGEWINN_SACHE_AUSSCHLUESSE } from "./zugewinn/format.ts";
 import { IMMOBILIENVERKAUF_AUSSCHLUESSE, IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT } from "./immobilienverkauf/format.ts";
 import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
 import { LIQUIDATION_AUSSCHLUESSE, LIQUIDATION_NICHT_UNTERSTUETZT } from "./liquidation/format.ts";
@@ -304,6 +305,19 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("immobilienverkauf"),
     nichtUnterstuetzt: IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(IMMOBILIENVERKAUF_AUSSCHLUESSE),
+  },
+  {
+    id: "zugewinn",
+    titel: "Zugewinnausgleich zu Lebzeiten: Anspruch, Schenkungsteuer, angerechnete Geschenke, Zahlung mit Immobilie oder GmbH-Anteilen",
+    fuerWen: "Eheleute in der deutschen Zugewinngemeinschaft, bei Wechsel in die Gütertrennung oder Scheidung",
+    jahre: unterstuetzteJahre("zugewinn"),
+    nichtUnterstuetzt: ZUGEWINN_NICHT_UNTERSTUETZT,
+    ausschluesse: [
+      ...Object.values(ZUGEWINN_AUSSCHLUESSE),
+      ...Object.values(ZUGEWINN_SACHE_AUSSCHLUESSE).map((x) => `Nur bei Zahlung mit Sachen: ${x}`),
+      ...Object.values(ZUGEWINN_IMMOBILIE_AUSSCHLUESSE).map((x) => `Nur bei Zahlung mit Immobilien: ${x}`),
+      ...Object.values(ZUGEWINN_ANTEILE_AUSSCHLUESSE).map((x) => `Nur bei Zahlung mit GmbH-Anteilen: ${x}`),
+    ],
   },
   {
     id: "aktienvergleich",
