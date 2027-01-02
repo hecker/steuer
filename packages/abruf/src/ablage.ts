@@ -12,9 +12,9 @@ export function oeffneZiel(eingabe: string): string {
   try {
     ziel = oeffneOrdner(pfad);
   } catch {
-    throw new SteuernFehler(`„${pfad}“ ist kein Ordner. Leg ihn zuerst an, z. B. ~/Steuern/2026/konto.`);
+    throw new SteuernFehler(`„${pfad}“ ist kein Ordner. Leg ihn zuerst an, z. B. ~/Steuerunterlagen/2026/konto.`);
   }
-  if (enthaelt(PROGRAMM, ziel)) throw new SteuernFehler("Der Ordner liegt im Programm selbst. Echte Daten gehören in einen Ordner außerhalb, z. B. ~/Steuern/2026/konto.");
+  if (enthaelt(PROGRAMM, ziel)) throw new SteuernFehler("Der Ordner liegt im Programm selbst. Echte Daten gehören in einen Ordner außerhalb, z. B. ~/Steuerunterlagen/2026/konto.");
   return ziel;
 }
 

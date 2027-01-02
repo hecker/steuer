@@ -14,14 +14,14 @@ Du hilfst jemandem ohne Steuerwissen, Ordnung in die Belege zu bringen. Schreib 
 3. **`belegliste.json` nie von Hand ändern.** Bricht das Programm ab, gib die Meldung weiter. Repariere die Liste nicht selbst.
 4. **Erst zeigen, dann aufnehmen.** `--aufnehmen` nur, wenn der Mensch die Vorschau gesehen und zugestimmt hat.
 5. **Nie raten.** Welcher Beleg zu welcher Buchung gehört, belegt der Beleg selbst oder sagt der Mensch.
-6. Echte Belege liegen außerhalb dieses Repos, z. B. in `~/Steuern/2026/`.
+6. Echte Belege liegen außerhalb dieses Repos, z. B. in `~/Steuerunterlagen/2026/`.
 
 ## 1. Aufnehmen
 
-Frag nach dem Ordner mit den neuen Belegen und nach der Ablage, z. B. `~/Steuern/2026/belege`. Lies `docs/belegablage.md`.
+Frag nach dem Ordner mit den neuen Belegen und nach der Ablage, z. B. `~/Steuerunterlagen/2026/belege`. Lies `docs/belegablage.md`.
 
 ```sh
-pnpm steuern ablage ~/Steuern/eingang --nach ~/Steuern/2026/belege
+pnpm steuern ablage ~/Steuerunterlagen/eingang --nach ~/Steuerunterlagen/2026/belege
 ```
 
 Zeig kurz: wie viele neu sind, was doppelt ist und was übergangen wird. Steht unter „Übergangen“ ein echter Beleg, sag das. Nach dem Ja denselben Befehl mit `--aufnehmen`.
@@ -33,7 +33,7 @@ Trag bei jeder Buchung den neuen Namen unter `beleg` ein, z. B. `"beleg": "Beleg
 ## 3. Lücken zeigen
 
 ```sh
-pnpm steuern belege ~/Steuern/2026/buchungen-2026.json --auszug ~/Steuern/2026/auszug-2026-03.xml
+pnpm steuern belege ~/Steuerunterlagen/2026/buchungen-2026.json --auszug ~/Steuerunterlagen/2026/auszug-2026-03.xml
 ```
 
 Zum Ausprobieren ohne Auszug: `beispiel/steuerordner/2026/buchungen-2026.json`. Geh die Listen mit dem Menschen durch:

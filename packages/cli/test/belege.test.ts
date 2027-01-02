@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { after, test } from "node:test";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
@@ -108,6 +108,13 @@ test("Ablage: bricht ab, statt etwas zu überschreiben oder falsch weiterzuzähl
   bricht(/Gibt es den Ordner/, "ablage", join(f.o, "eingang"), "--nach", join(f.o, "fehlt/belege"));
   bricht(/Ordner des Programms/, "ablage", join(f.o, "eingang"), "--nach", join(wurzel, "beispiel/ablage"), "--aufnehmen");
   assert.equal(existsSync(join(wurzel, "beispiel/ablage")), false);
+  // Derselbe Ordner über einen Link und, wo das Dateisystem nicht unterscheidet, anders geschrieben
+  const umweg = join(f.o, "umweg");
+  symlinkSync(wurzel, umweg, process.platform === "win32" ? "junction" : "dir");
+  for (const programm of [umweg, join(dirname(wurzel), basename(wurzel).toUpperCase())].filter((p) => existsSync(p))) {
+    bricht(/Ordner des Programms/, "ablage", join(f.o, "eingang"), "--nach", join(programm, "2025"), "--aufnehmen");
+  }
+  assert.equal(existsSync(join(wurzel, "2025")), false);
 });
 
 test("Ablage: folgt keinen symbolischen Links", { skip: process.platform === "win32" }, () => {

@@ -36,14 +36,14 @@ Stell danach die Fragen aus `trifftZu` einzeln und in Alltagssprache. Schreib nu
 ## 3. Rechnen
 
 ```sh
-pnpm steuern ust-jahr ~/Steuern/2026/buchungen-2026.json
+pnpm steuern ust-jahr ~/Steuerunterlagen/2026/buchungen-2026.json
 ```
 
 Fehlt etwas, nennt das Programm es. Zum Ausprobieren: `beispiel/jahreserklaerung-2026.json`.
 
 ## 4. Erklären
 
-- Zuerst: Wie viel ist zu zahlen oder kommt zurück, und bis wann ist abzugeben?
+- Zuerst: Wie viel ist zu zahlen oder kommt zurück, und bis wann ist abzugeben? Ist die Frist vorbei, mach nach dem Erklären mit `.agents/skills/zu-spaet/SKILL.md` weiter.
 - Dann, woher der Rest kommt. Ein kleiner Rest durch Runden ist normal.
 - Steht dort „Nicht geprüft sind die einzelnen Kennzahlen“, sag das dazu. Behaupte nicht, dass alles passt.
 - Weicht ein Zeitraum ab, geh die genannten Buchungen mit dem Menschen durch. Fehlte eine, ist etwas geändert, oder ist die gemeldete Zahl falsch abgeschrieben?
@@ -55,7 +55,7 @@ Fehlt etwas, nennt das Programm es. Zum Ausprobieren: `beispiel/jahreserklaerung
 **Zuerst prüfen**, ob noch etwas offen ist:
 
 ```sh
-pnpm steuern abgabe ~/Steuern/2026/buchungen-2026.json --auszug <auszug> --kontoangaben <kontoangaben>
+pnpm steuern abgabe ~/Steuerunterlagen/2026/buchungen-2026.json --auszug <auszug> --kontoangaben <kontoangaben>
 ```
 
 Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`. Gibt es keinen Kontoauszug, entscheidet der Mensch, ob und mit welchem Grund es mit `--ohne-auszug "<Grund>"` weitergeht.

@@ -467,7 +467,7 @@ function starte(args: string[]): string {
   const zumAbgeben = values.xml || values.csv || values.ebilanz || values.saldenliste || values.rtf;
   if (!["konto", "belege", "abgabe"].includes(befehl ?? "") && !zumAbgeben && values.auszug) throw new Aufruffehler("--auszug gibt es nur bei „konto“, „belege“ und „abgabe“ und wenn eine Datei zum Abgeben entsteht.");
   if (befehl === "belege" && values.angaben !== undefined && !values.auszug) throw new Aufruffehler("--angaben gehört zu einem Kontoauszug. Bitte auch --auszug angeben.");
-  if (befehl === "ablage" && !values.nach) throw new Aufruffehler("Bitte den Ordner der Ablage angeben, z. B. --nach ~/Steuern/2026/belege.");
+  if (befehl === "ablage" && !values.nach) throw new Aufruffehler("Bitte den Ordner der Ablage angeben, z. B. --nach ~/Steuerunterlagen/2026/belege.");
   if (befehl !== "ablage" && (values.nach !== undefined || values.aufnehmen)) throw new Aufruffehler("--nach und --aufnehmen gibt es nur bei „ablage“.");
   if (befehl !== "abgabe" && !zumAbgeben && (values.kontoangaben !== undefined || values["ohne-auszug"] !== undefined)) throw new Aufruffehler("--kontoangaben und --ohne-auszug gibt es nur bei „abgabe“ und wenn eine Datei zum Abgeben entsteht.");
   if (values.auszug && values["ohne-auszug"] !== undefined) throw new Aufruffehler("Bitte nur --auszug oder nur --ohne-auszug angeben.");
