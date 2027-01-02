@@ -40,13 +40,21 @@ quellen:
 
 Mia und Ben kaufen eine Ferienwohnung für 300.000 Euro, 200.000 Euro davon leiht ihnen die Bank. Gäste zahlen im ersten Jahr 40.000 Euro. Nach zwölf Jahren wird für angenommene 380.472,54 Euro verkauft. Mias Steuersatz ist 42&nbsp;%, Bens 24&nbsp;%. Privat kauft Mia allein, sonst gehört jedem die Hälfte.
 
-| In Euro | Privat | GbR | UG | GmbH |
-| --- | --- | --- | --- | --- |
-| Kosten der GbR oder Firma | 0,00 | 4.523,57 | 30.306,59 | 36.030,16 |
-| Steuern vor dem Verkaufs&shy;jahr | 58.262,79 | 44.573,27 | 17.592,70 | 16.652,61 |
-| Steuern im Verkaufs&shy;jahr | 7.974,83 | 6.142,85 | 36.545,36 | 36.453,12 |
-| Steuer auf die Auszahlung | 0,00 | 0,00 | 36.552,45 | 35.367,75 |
-| **Plus am Ende** | **201.161,42** | **212.159,35** | **136.154,82** | **132.648,28** |
+| Auf Euro gerundet | Kosten der GbR oder Firma | Plus am Ende |
+| --- | --- | --- |
+| Privat | 0 | **201.161** |
+| GbR | 4.524 | **212.159** |
+| UG | 30.307 | **136.155** |
+| GmbH | 36.030 | **132.648** |
+
+Im Plus sind diese Steuern schon abgezogen:
+
+| Steuern, gerundet | Vor dem Verkaufs&shy;jahr | Im Verkaufs&shy;jahr | Auf die Aus&shy;zahlung |
+| --- | --- | --- | --- |
+| Privat | 58.263 | 7.975 | 0 |
+| GbR | 44.573 | 6.143 | 0 |
+| UG | 17.593 | 36.545 | 36.552 |
+| GmbH | 16.653 | 36.453 | 35.368 |
 
 Solange vermietet wird, zahlt die UG viel weniger Steuern. Beim Verkauf und bei der Auszahlung an Mia und Ben holt das Finanzamt mehr nach, als sie vorher gespart haben. Privat und in der GbR ist der Verkauf nach mehr als zehn Jahren steuerfrei. Dazu kosten Buchhaltung und Abschluss jedes Jahr Geld, und der Kredit der Firma ist hier einen halben Prozentpunkt teurer.
 

@@ -77,6 +77,14 @@ test('Geschäftsführergehalt: Bei einer bestehenden GmbH ist offen, wie oft sie
 /** Alle Beträge mit Cent aus den Tabellen eines Artikels, ohne Vorzeichen */
 const tabellenwerte = (text: string) => text.split('\n').filter((z) => z.startsWith('|')).flatMap((z) => z.match(/\d[\d.]*,\d\d(?!\d)/g) ?? [])
 
+/** Ganze Euro ab 1.000 aus den Tabellen eines Artikels */
+const ganzeEuro = (text: string) => text.split('\n').filter((z) => z.startsWith('|')).flatMap((z) => z.match(/(?<![\d.,])\d{1,3}(?:\.\d{3})+(?![\d.,])/g) ?? [])
+/** Alle Beträge einer Ausgabe, auf ganze Euro gerundet */
+const gerundet = (ausgabe: string) =>
+  new Set((ausgabe.match(/\d[\d.]*,\d\d(?!\d)/g) ?? []).map((b) => Math.round(Number(b.replaceAll('.', '').replace(',', '.'))).toLocaleString('de-DE')))
+/** Artikel mit Tabellen in ganzen Euro, damit sie am Handy ohne Schieben passen */
+const IN_GANZEN_EURO = ['ferienwohnung-privat-oder-gmbh', 'selbststaendig-bleiben-oder-gmbh']
+
 for (const [name, befehl, weitere] of [
   ['haus-verkaufen-steuer-zehn-jahre', 'immobilienverkauf beispiel/immobilienverkauf-2025.json', ['17.06.2028']],
   ['kaufnebenkosten-grunderwerbsteuer-bundesland', 'immobilienkauf beispiel/immobilienkauf-2027.json', ['220.254,89', 'zahlen bis: 01.04.2027']],
@@ -85,6 +93,7 @@ for (const [name, befehl, weitere] of [
   ['geld-von-eltern-fuer-holding', 'finanzierungsvergleich beispiel/finanzierungsvergleich-2027.json', ['18.000,00', '01.07.2027']],
   ['ferienwohnung-privat-oder-gmbh', 'ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-2027.json', ['380.472,54', '65.006,60', '74.900', '77.100', '160.000', 'bei 9 bis 10 Jahren']],
   ['neues-projekt-selbststaendig-gmbh-oder-holding', 'projektvergleich beispiel/projektvergleich-2027.json', ['89.640,47', '55.000,00', '27.000,00', '155.100,00', '500.000,00', '10.500,00', '71 %']],
+  ['selbststaendig-bleiben-oder-gmbh', 'betriebsvergleich beispiel/betriebsvergleich-2027.json --anlage beispiel/einbringung-2027.json', ['120.000,00', '48.000,00', '6.962,10', '5.000,00', '1.234,10', '728,00', '3.642,10', '3.320,00', '68.182,98', '11.653,35', 'unter 51 %', 'ab 74 %', 'in A ab Ende 2030 wieder drin, in B in den gerechneten Jahren nicht', 'Von 54.800,00 € bis 500.000,00 €']],
   ['aktien-etf-bitcoin-in-gmbh', 'holding beispiel/holding-depot-2026.json', ['4.753,03', '1.990,00', '99,50', '44,99']],
 ] as const)
   test(`${name}: Die Zahlen der Tabellen stehen so in der Ausgabe`, () => {
@@ -92,7 +101,12 @@ for (const [name, befehl, weitere] of [
     assert.ok(text.includes(`\`pnpm steuern ${befehl}\``))
     const { text: ausgabe } = steuern(...befehl.split(' '))
     const werte = tabellenwerte(text).filter((w) => w !== '0,00')
-    assert.ok(werte.length >= 5)
+    if (IN_GANZEN_EURO.includes(name)) {
+      assert.deepEqual(werte, [])
+      const [euro, bekannt] = [ganzeEuro(text), gerundet(ausgabe)]
+      assert.ok(euro.length >= 5)
+      assert.deepEqual(euro.filter((e) => !bekannt.has(e)), [])
+    } else assert.ok(werte.length >= 5)
     for (const wert of [...werte, ...weitere]) assert.match(ausgabe, new RegExp(`(?<![\\d.])${wert.replaceAll('.', '\\.')}`), wert)
   })
 
@@ -131,6 +145,22 @@ test('Ferienwohnung und neues Projekt: Die Zahlen im Text stehen so in der Ausga
   assert.ok(artikel('neues-projekt-selbststaendig-gmbh-oder-holding').includes('6.329,00 Euro'))
   const { wege } = JSON.parse(steuern('projektvergleich', 'beispiel/projektvergleich-2027.json', '--json').text)
   assert.equal(wege[0].jahre[0].privateSteuerCent, -632900)
+})
+
+test('Selbstständig oder GmbH: Die Grenzen gelten gegen den genannten Weg, und das Gehalt passt erst ab 100.000 Euro Gewinn', () => {
+  const rechne = (gewinn: number) =>
+    JSON.parse(steuern('betriebsvergleich', geaendert('betriebsvergleich-2027.json', (d) => (d.betrieb.gewinne = d.betrieb.gewinne.map(() => `${gewinn},00`))), '--anlage', 'beispiel/einbringung-2027.json', '--json').text)
+  const bleibt = (gewinn: number) => rechne(gewinn).wege.map((w: any) => w.bleibtCent)
+  const [selbst, gmbh] = bleibt(89000)
+  assert.ok(selbst > gmbh)
+  const [selbstAb, gmbhAb, holdingDort] = bleibt(89100)
+  assert.ok(gmbhAb > selbstAb && gmbhAb > holdingDort)
+  const [, gmbhVor, holdingVor] = bleibt(97300)
+  assert.ok(gmbhVor > holdingVor)
+  const [, gmbhDanach, holdingAb] = bleibt(97400)
+  assert.ok(holdingAb > gmbhDanach)
+  assert.ok(rechne(99900).gehaltUeberHaelfte.length > 0)
+  assert.equal(rechne(100000).gehaltUeberHaelfte.length, 0)
 })
 
 test('Kaufnebenkosten: Satz und Steuer je Bundesland wie im Programm, mit der Quelle aus dem Wissen', () => {
