@@ -39,7 +39,7 @@
 | **Zugewinnausgleich zu Lebzeiten: Anspruch, Schenkungsteuer, angerechnete Geschenke, Zahlung mit Immobilie oder GmbH-Anteilen** | Eheleute in der deutschen Zugewinngemeinschaft, bei Wechsel in die Gütertrennung oder Scheidung | 2025, 2026, 2027 |
 | **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder vorhandene GmbH im Vergleich, mit Annahmen** | Einzelne Personen, auch mit Job und gemeinsamer Steuererklärung, die ein neues Projekt allein starten | 2027 |
-| **Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr mit den Kosten des Wechsels** | Einzelne Selbstständige mit Gewinn, auch mit Job und gemeinsamer Steuererklärung, die ihren ganzen Betrieb in eine eigene GmbH oder UG geben könnten | 2027 |
+| **Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr, bei der GmbH mit den Kosten des Wechsels** | Einzelne Selbstständige mit Gewinn, auch mit Job und gemeinsamer Steuererklärung, die ihren ganzen Betrieb in eine eigene GmbH oder UG geben könnten. Bei einer UG fehlen Kosten und Steuer des Wechsels | 2027 |
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Ferienwohnung privat, in einer GbR, einer UG oder GmbH: Vergleich bis zum Verkauf mit Kippgrenze, mit Annahmen** | Privatpersonen mit einer ganzen Ferienwohnung in Deutschland, vor dem Kauf oder wenn sie ihnen schon gehört | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
@@ -1039,13 +1039,14 @@
 
 </details>
 
-**Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr mit den Kosten des Wechsels**
+**Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr, bei der GmbH mit den Kosten des Wechsels**
 
 - Welcher Weg der richtige ist. Das Programm zeigt, was mit deinen Annahmen übrig bleibt, und empfiehlt nichts
 - Ob ein Gehalt angemessen ist. Das entscheidet das Finanzamt im Einzelfall. Die Ausgabe sagt nur, wenn eine Faustregel der Finanzverwaltung nicht eingehalten ist
 - Was es kostet, wenn das Finanzamt einen Teil des Gehalts nicht anerkennt
 - Ein Gehalt, auf das Sozialversicherung anfällt, und Rentenversicherung
-- Kranken- und Pflegeversicherung genau. Für freiwillig gesetzlich Versicherte schätzt das Programm sie mit deinen Angaben, sonst steht beim Ergebnis, was fehlt
+- Kosten und Steuer des Wechsels in eine UG. Bei ihrer Gründung darf der Betrieb nicht die Einlage auf das Stammkapital sein (§ 5a Abs. 2 Satz 2 GmbHG), und andere Wege zum Buchwert sind für uns nicht amtlich belegt. Die Jahre danach rechnet das Programm, das Ergebnis der UG ist dann ein Zwischenstand
+- Kranken- und Pflegeversicherung genau. Für freiwillig gesetzlich Versicherte schätzt das Programm sie mit deinen Angaben, sonst steht beim Ergebnis, was fehlt. Die Künstlersozialkasse rechnet es nicht
 - Was sich durch die Firma am Gewinn selbst ändert, z. B. durch Auto, Arbeitszimmer, Versicherungen oder andere Preise. Gerechnet ist derselbe Gewinn
 - Verkauf des Betriebs oder der Firma im Vergleich selbst. Was ein Verkauf in der Sperrfrist nachträglich auslöst, steht mit der Einbringungsdatei daneben
 - Begünstigter Steuersatz für Gewinne, die im Einzelunternehmen bleiben (§ 34a EStG)

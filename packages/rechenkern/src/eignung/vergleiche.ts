@@ -118,7 +118,7 @@ export const VERGLEICHE: readonly Vergleich[] = [
   {
     thema: "betriebsvergleich", skill: "betriebsvergleich", titel: "Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder eine Firma unter der Holding",
     fragen: ["Ich bin schon selbstständig, lohnt sich eine GmbH?", "Ab welchem Gewinn lässt eine GmbH mehr übrig als mein Einzelunternehmen?", "Selbstständig bleiben oder eine GmbH oder UG gründen?"],
-    passtWenn: "Du bist schon selbstständig, machst Gewinn, der Betrieb gehört dir allein, und die Firma würde ihn ganz übernehmen. Fängt das Projekt erst an, passt „projektvergleich“.",
+    passtWenn: "Du bist schon selbstständig, machst Gewinn, der Betrieb gehört dir allein, und die Firma würde ihn ganz übernehmen. Kosten und Steuer des Wechsels rechnet er nur für eine GmbH, nicht für eine UG. Fängt das Projekt erst an, passt „projektvergleich“.",
     entscheidend: [
       a("Welcher Gewinn in jedem Jahr?", "betrieb.gewinne.0", "betrieb.gewinne.4"),
       a("Wie viel davon kann in der Firma bleiben?", "bleibtInFirma"),

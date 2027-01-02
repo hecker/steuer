@@ -26,6 +26,13 @@ const rechne = (gewinne: string[], t: Teile = {}, einbringung: string | null = n
 const weg = (v: Betriebsvergleich, name: Projektwegname): Betriebsweg => v.wege.find((w) => w.weg === name)!;
 const jahre = (gewinn: string, n: number): string[] => Array.from({ length: n }, () => gewinn);
 const bricht = (f: () => unknown, muster: RegExp): void => assert.throws(f, (e: Error) => muster.test(e.message) || assert.fail(e.message));
+/** Dieselbe Datei ohne Rest beim Menschen, nur mit diesen offenen Beträgen in Euro. 5.000 € Kosten */
+function offen(b: { rechnungen?: number; lager?: number; schulden?: number }): string {
+  const d = JSON.parse(lies("einbringung-2027.json")) as { dinge: Felder[] } & Felder;
+  const ding = (name: string, art: string, x = 0): Felder[] => (x === 0 ? [] : [{ name, art, buchwert: `${x},00`, wert: `${x},00`, wesentlich: "nein" }]);
+  const dinge = [...d.dinge.filter((x) => x["art"] !== "forderung" && x["name"] !== "Altes Lastenrad"), ...ding("Offene Rechnungen", "forderung", b.rechnungen), ...ding("Lager", "ware", b.lager)];
+  return wechsel({ bleibt: [], wertBetrieb: "300000,00" }, { dinge, schulden: b.schulden ? [{ name: "Offene Kosten", art: "rechnung", betrag: `${b.schulden},00` }] : [] });
+}
 /** Die Einbringungsdatei aus dem Beispiel, mit Änderungen im Abschnitt „einbringung“ */
 function wechsel(einbringung: Felder = {}, oben: Felder = {}): string {
   const d = JSON.parse(lies("einbringung-2027.json")) as Felder;
@@ -65,19 +72,58 @@ test("Betriebsvergleich: Steuer auf den Wechsel, nur der Übergang zählt für d
   const v = rechne(["110000,00"], {}, wechsel());
   const w = v.wechsel!;
   assert.deepEqual([w.jahr, w.gewinnCent, w.gewerbegewinnCent, w.kostenCent, w.gewerbesteuerCent, w.steuerCent, w.krankenkasseCent, w.gesamtCent], [2026, 460_000, 860_000, 500_000, 123_410, 72_800, 0, 696_210]);
-  assert.deepEqual(v.wege.map((x) => x.wechselCent), [0, 696_210, 696_210]);
-  assert.deepEqual([weg(v, "eigene-firma").bleibtCent, weg(v, "eigene-firma").allesPrivatCent], [7_428_695 - 696_210, 7_428_695 - 696_210]);
-  assert.match(v.raenge[0]!.saetze.join(" "), /Wechsel 6\.962,10 € höher/);
+  // Ohne den Übergang: 1.000 − 5.000 = −4.000, × 42 % = 1.680 weniger Steuer. Es zählen 5.000 − 1.680 = 3.320, nur früher kommen 1.234,10 + 728 + 1.680.
+  assert.deepEqual([w.zaehltCent, w.nurFrueherCent], [332_000, 364_210]);
+  assert.deepEqual(v.wege.map((x) => x.wechselCent), [0, 332_000, 332_000]);
+  assert.deepEqual([weg(v, "eigene-firma").bleibtCent, weg(v, "eigene-firma").allesPrivatCent], [7_428_695 - 332_000, 7_428_695 - 332_000]);
+  assert.match(v.raenge[0]!.saetze.join(" "), /Wechsel 3\.320,00 € höher/);
+  assert.match(v.ergebnis.join("\n"), /kostet einmal 3\.320,00 €.*\nDazu kommen 3\.642,10 € Steuer auf offene Rechnungen, Lager und offene Schulden\. Zusammen brauchst du beim Wechsel sofort 6\.962,10 €\. Als Selbstständiger kämen diese 3\.642,10 € später auch/);
   // Freier Beruf: keine Gewerbesteuer und keine Anrechnung. 1.932 ESt, Soli 11,9 % × 12.446 − 11,9 % × 10.514 = 1.481,07 − 1.251,16 = 229,91.
   const frei = rechne(["110000,00"], { betrieb: { art: "freier-beruf", hebesatz: null } }, wechsel()).wechsel!;
   assert.deepEqual([frei.gewerbesteuerCent, frei.steuerCent, frei.gesamtCent], [0, 216_191, 716_191]);
 });
 
+test("Betriebsvergleich: Offene Beträge behandeln beide Seiten gleich", () => {
+  const t = { bleibtInFirma: "60" };
+  const mit = (b: Parameters<typeof offen>[0]): Betriebsvergleich => rechne(jahre("110000,00", 3), t, offen(b));
+  const kern = (v: Betriebsvergleich): unknown => [v.wege, v.raenge, v.kippgrenzen];
+  const ohne = mit({});
+  // 5.000 − 42 % × 5.000
+  assert.deepEqual([ohne.wechsel!.nurFrueherCent, ohne.wechsel!.zaehltCent, ohne.wechsel!.gesamtCent], [0, 290_000, 290_000]);
+  assert.doesNotMatch(ohne.ergebnis.join("\n"), /später auch/);
+  for (const b of [{ rechnungen: 10_000 }, { lager: 20_000 }, { schulden: 12_000 }, { rechnungen: 30_000, lager: 5_000, schulden: 7_000 }]) assert.deepEqual(kern(mit(b)), kern(ohne));
+  // Mehr Schulden als Forderungen. Gewerbesteuer 73.500 × 3,5 % = 2.572 statt 2.992: −420 × 410 % = −1.722. ESt 12.000 × 42 % = 5.040, Anrechnung 1.680 weniger.
+  const schulden = mit({ schulden: 12_000 });
+  assert.deepEqual([schulden.wechsel!.nurFrueherCent, schulden.wechsel!.gesamtCent], [-508_200, -218_200]);
+  assert.match(schulden.ergebnis.join("\n"), /kostet einmal 2\.900,00 €.*\nDafür sparst du beim Wechsel 5\.082,00 € Steuer, weil offene Schulden sofort zählen\. Zusammen zahlst du für 2026 sogar 2\.182,00 € weniger\. Als Selbstständiger sparst du diese 5\.082,00 € später auch/);
+});
+
+test("Betriebsvergleich: Fälle mit offenen Beträgen, mit dem Jahr, ab dem es wieder drin ist", () => {
+  // Je Fall: nur früher, zählt, A der GmbH gegen selbstständig nach fünf Jahren, wieder drin bei zehn Jahren.
+  // Die ersten beiden von Hand. A und das Jahr hat bei Gewerbe und freiem Beruf auch ein zweites, getrenntes Modell ergeben.
+  const pruefe = (gewinn: string, t: Teile, e: string, soll: number[]): void => {
+    const oben = { bleibtInFirma: "60", holding: null, gehalt: "48000,00", ...t, betrieb: { gewinnDavor: gewinn, ...t.betrieb }, firma: { laufendeKosten: "4000,00", ...t.firma } };
+    const [v5, v10] = [rechne(jahre(gewinn, 5), oben, e), rechne(jahre(gewinn, 10), oben, e)];
+    assert.deepEqual([v5.wechsel!.nurFrueherCent, v5.wechsel!.zaehltCent, weg(v5, "eigene-firma").bleibtCent - weg(v5, "einzelunternehmen").bleibtCent, weg(v10, "eigene-firma").wiederDrin.bleibtCent], soll);
+  };
+  const frei = { art: "freier-beruf", hebesatz: null };
+  // Gewerbe, ein Monat offen. Früher: 10.000 × 42 % + 350 × 410 % − 350 × 4 = 4.235, Soli 11,9 % × (22.396 − 20.350) = 243,47. Zählt: 5.000 − 2.100 − Soli 11,9 % × (21.696 − 20.350) = 160,17.
+  pruefe("120000,00", {}, offen({ rechnungen: 10_000 }), [447_847, 273_983, 412_171, 2030]);
+  // Freier Beruf, zwei Monate offen. Früher: 20.000 × 42 % = 8.400, Soli 5,5 % × 41.364 = 2.275,02 statt 11,9 % × 12.614 = 1.501,06. Zählt: 5.000 − 2.100 − 249,90.
+  pruefe("120000,00", { betrieb: frei }, offen({ rechnungen: 20_000 }), [917_396, 265_010, 1_049_439, 2028]);
+  // Onlineshop mit Lager und offenen Rechnungen. Früher: 30.744 × 42 % = 12.913, 1.075 × 410 % = 4.407,50, − 4 × 1.075. Kein Soli. Zählt: 5.000 − 2.100.
+  pruefe("95000,00", { gehalt: "40000,00", person: { abzuege: "0,00", krankenversicherung: "freiwillig" }, krankenkasse: KASSE }, offen({ lager: 20_000, rechnungen: 10_744 }), [1_302_050, 290_000, 446_965, 2029]);
+  // Paar, freier Beruf. Zu versteuern 131.000, 136.000 und 151.000: 32.814, 34.860 und 41.148. Früher: 8.334 + Soli 11,9 % × 448 = 53,31. Zählt: 5.000 − 2.046.
+  pruefe("140000,00", { betrieb: frei, gehalt: "24000,00", firma: { laufendeKosten: "3000,00" }, person: { abzuege: "4000,00", zusammenveranlagung: true }, bleibtInFirma: "100" }, offen({ rechnungen: 20_000 }), [838_731, 295_400, -222_125, 2032]);
+});
+
 test("Betriebsvergleich: ab wann der Wechsel wieder drin ist", () => {
-  // Vorteil der GmbH 2027: 6.236,20, weniger als 6.962,10. 2028 kommen 14 % statt 15 % Körperschaftsteuer dazu: noch einmal 6.236,20 + 633.
+  // Kosten 12.000, ohne den Übergang 11.000 Minus: Es zählen 12.000 − 42 % × 11.000 = 7.380. Vorteil der GmbH 2027: 6.236,20. 2028 kommen 14 % statt 15 % Körperschaftsteuer dazu: noch einmal 6.236,20 + 633.
   const t = { bleibtInFirma: "100", holding: null };
-  assert.deepEqual(weg(rechne(["110000,00"], t, wechsel()), "eigene-firma").wiederDrin, { bleibtCent: null, allesPrivatCent: null });
-  const v = rechne(jahre("110000,00", 3), t, wechsel());
+  const teuer = wechsel({ kosten: "12000,00" });
+  assert.equal(rechne(["110000,00"], t, teuer).wechsel!.zaehltCent, 738_000);
+  assert.deepEqual(weg(rechne(["110000,00"], t, teuer), "eigene-firma").wiederDrin, { bleibtCent: null, allesPrivatCent: null });
+  const v = rechne(jahre("110000,00", 3), t, teuer);
   assert.deepEqual(weg(v, "eigene-firma").wiederDrin, { bleibtCent: 2028, allesPrivatCent: null });
   assert.match(v.ergebnis.join("\n"), /GmbH: Die Kosten des Wechsels sind in A ab Ende 2028 wieder drin, in B in den gerechneten Jahren nicht\./);
   // Ohne Kosten des Wechsels gleich im ersten Jahr
@@ -138,6 +184,16 @@ test("Betriebsvergleich: Sperrfrist aus der Einbringungsdatei", () => {
   assert.match(ohneWert.sperrfrist.join("\n"), /fehlt der Wert des Betriebs/);
 });
 
+test("Betriebsvergleich: Bei der UG fehlt der Wechsel, und der Grund steht dabei", () => {
+  const ug = { firma: { rechtsform: "ug", stammkapital: "1000,00" } };
+  const v = rechne(["110000,00"], ug);
+  assert.match(v.ergebnis.join("\n"), /Achtung: Was der Wechsel in eine UG kostet.*lässt sich hier nicht rechnen\. Bei der Gründung einer UG.*§ 5a Abs\. 2 Satz 2 GmbHG.*Zwischenstand/);
+  assert.doesNotMatch([...v.ergebnis, ...v.offen].join("\n"), /--anlage|Einbringungsdatei/);
+  assert.match(v.offen.join("\n"), /Wechsels in eine UG/);
+  assert.ok(v.nichtUnterstuetzt.some((x) => x.startsWith("Kosten und Steuer des Wechsels in eine UG")));
+  bricht(() => rechne(["110000,00"], ug, wechsel()), /Nicht unterstützt: Kosten und Steuer des Wechsels in eine UG.*Ohne --anlage/);
+});
+
 test("Betriebsvergleich: Jede Ausschlussfrage bricht ab", () => {
   const basis = JSON.parse(datei(["110000,00"])) as { ausschluss: Felder };
   for (const [frage, text] of Object.entries(BETRIEB_AUSSCHLUESSE)) {
@@ -148,6 +204,7 @@ test("Betriebsvergleich: Jede Ausschlussfrage bricht ab", () => {
 test("Betriebsvergleich: Was nicht sicher geht, bricht ab", () => {
   bricht(() => rechne(["-1,00"]), /gewinne/);
   bricht(() => rechne(["49999,99"]), /deckt der Gewinn von 49\.999,99 € nicht Gehalt und Kosten/);
+  bricht(() => rechne(["49999,99", "60000,00", "40000,00", "12000,00"]), /^[^\n]*2027 deckt der Gewinn[^\n]*Dasselbe gilt für 2029, 2030\.[^\n]*$/);
   assert.ok(rechne(["50000,00"]));
   bricht(() => rechne(["110000,00"], { holding: { mehrkosten: "80000,00" } }), /Kosten der Holding/);
   bricht(() => rechne(["110000,00"], { startjahr: 2026 }), /2026/);
@@ -156,6 +213,5 @@ test("Betriebsvergleich: Was nicht sicher geht, bricht ab", () => {
   // Die Einbringungsdatei muss passen.
   const mit = (e: string, t: Teile = {}) => () => rechne(["110000,00"], t, e);
   bricht(mit(wechsel({ stichtag: "2027-01-31" })), /Stichtag ist der 31\.01\.2027/);
-  bricht(mit(wechsel(), { firma: { rechtsform: "ug", stammkapital: "1000,00" } }), /„rechtsform“ ist dort anders/);
   bricht(mit(JSON.stringify({ ...JSON.parse(wechsel()), einbringung: null, holding: null })), /Abschnitt „einbringung“/);
 });

@@ -217,7 +217,7 @@ depotimport: Käufe, Verkäufe und Erträge aus der CSV von Bank, Broker oder B�
 anlage-v: Überschuss aus der Vermietung von Wohnungen und Häusern, aus einer Vermietungsdatei. Mehrere Objekte gehen zusammen.
 krypto: private Gewinne mit Kryptowerten, Haltefrist, Staking und Freigrenzen für ein Jahr.
 projektvergleich: neues Projekt selbstständig, in einer eigenen Firma, unter der Holding oder in einer vorhandenen GmbH, mit deinen Annahmen und der Grenze, ab der es kippt.
-betriebsvergleich: Du bist schon selbstständig. So bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr, mit den Kosten des Wechsels und der Grenze, ab der es kippt.
+betriebsvergleich: Du bist schon selbstständig. So bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr, mit den Kosten des Wechsels (nur bei einer GmbH, nicht bei einer UG) und der Grenze, ab der es kippt.
 immobilienvergleich: vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH, bis zum Verkauf und mit deinen Annahmen.
 ferienwohnungsvergleich: Ferienwohnung privat, in einer GbR, einer UG oder GmbH, mit der Grenze, ab der ein anderer Weg mehr übrig lässt.
 aktienvergleich: Aktien, Fonds oder Bitcoin privat oder in der Holding, über mehrere Jahre und mit deinen Annahmen.

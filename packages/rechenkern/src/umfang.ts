@@ -396,8 +396,8 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     id: "betriebsvergleich",
-    titel: "Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr mit den Kosten des Wechsels",
-    fuerWen: "Einzelne Selbstständige mit Gewinn, auch mit Job und gemeinsamer Steuererklärung, die ihren ganzen Betrieb in eine eigene GmbH oder UG geben könnten",
+    titel: "Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr, bei der GmbH mit den Kosten des Wechsels",
+    fuerWen: "Einzelne Selbstständige mit Gewinn, auch mit Job und gemeinsamer Steuererklärung, die ihren ganzen Betrieb in eine eigene GmbH oder UG geben könnten. Bei einer UG fehlen Kosten und Steuer des Wechsels",
     jahre: unterstuetzteJahre("betriebsvergleich"),
     nichtUnterstuetzt: BETRIEBSVERGLEICH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(BETRIEB_AUSSCHLUESSE),

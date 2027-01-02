@@ -183,7 +183,7 @@ export const NUR_HINWEIS: Deckt = {
   auszahlungsvergleich: ["Welcher Weg", "Ob ein Gehalt", "Umlagen für", "Eigene Kosten", "Miete oder Lizenzen", "Der Verkauf von", "Zahlungen in anderen"],
   immobilienverkauf: ["Die Einkommensteuer selbst", "Möbel, Einbauküche", "Grunderwerbsteuer,"],
   aktienvergleich: ["Teileinkünfteverfahren", "Verkäufe vor dem letzten Jahr", "Gebühren", "Besonderheiten der UG", "Andere Gründe", "Abzug statt", "Wechselkurse", "Steuerliche Abschreibungen"],
-  betriebsvergleich: ["Welcher Weg", "Ob ein Gehalt", "Was es kostet", "Kranken- und Pflegeversicherung genau", "Was sich durch", "Verkauf des Betriebs", "Begünstigter Steuersatz", "Umsatzsteuer.", "Zinsen oder Gewinne", "Steuerermäßigungen,"],
+  betriebsvergleich: ["Welcher Weg", "Ob ein Gehalt", "Was es kostet", "Kosten und Steuer des Wechsels in eine UG", "Kranken- und Pflegeversicherung genau", "Was sich durch", "Verkauf des Betriebs", "Begünstigter Steuersatz", "Umsatzsteuer.", "Zinsen oder Gewinne", "Steuerermäßigungen,"],
   projektvergleich: ["Welcher Weg", "Kranken- und Pflegeversicherung genau", "Ob ein Gehalt", "Ob ein freier", "Verlustrücktrag in", "Altersentlastungsbetrag", "Umsatzsteuer.", "Zinsen oder Gewinne", "Steuerermäßigungen,", "Begünstigter Steuersatz", "Rentenversicherung auf", "Steuern, die ein", "Der spätere Wechsel"],
   immobilienvergleich: ["Kauf im Lauf", "Verkauf der GmbH", "Ausschüttungen, Gehalt", "Ausschüttung voll", "Gewinn aus dem Verkauf", "Zinsen auf", "Arbeiten an der", "Kosten für das", "Erbschaft- und"],
   ferienwohnungsvergleich: ["Ob die Vermietung", "Gehalt oder", "Verkauf der Anteile", "Ausschüttung voll", "Gewerbe: Freibetrag", "Zinsen auf", "Kosten für das", "Kurtaxe"],

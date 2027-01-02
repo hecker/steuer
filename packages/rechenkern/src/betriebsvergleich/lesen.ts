@@ -44,11 +44,9 @@ export function leseBetriebsvergleich(inhalt: string): Betriebsvergleichsdatei {
   const holding = oderNull(l, "holding", leseHolding(startjahr));
   l.unbekannteFelder();
   if (fehler.length === 0) {
-    const zuWenig = betrieb.gewinne.flatMap((gewinn, i) => {
-      const noetig = gehalt + firma.laufendeKosten + (i === 0 ? firma.gruendungskosten : 0);
-      return gewinn < noetig ? [`Nicht unterstützt: ${startjahr + i} deckt der Gewinn von ${alsText(gewinn)} nicht Gehalt und Kosten der Firma von zusammen ${alsText(noetig)}. Die Firma hätte Verlust. Ein so hohes Gehalt erkennt das Finanzamt oft auch nicht an. Rechne mit weniger Gehalt.`] : [];
-    });
-    fehler.push(...zuWenig);
+    const noetig = (i: number): number => gehalt + firma.laufendeKosten + (i === 0 ? firma.gruendungskosten : 0);
+    const [erstes, ...weitere] = betrieb.gewinne.flatMap((gewinn, i) => (gewinn < noetig(i) ? [i] : []));
+    if (erstes !== undefined) fehler.push(`Nicht unterstützt: ${startjahr + erstes} deckt der Gewinn von ${alsText(betrieb.gewinne[erstes]!)} nicht Gehalt und Kosten der Firma von zusammen ${alsText(noetig(erstes))}.${weitere.length > 0 ? ` Dasselbe gilt für ${weitere.map((i) => startjahr + i).join(", ")}.` : ""} Die Firma hätte Verlust. Ein so hohes Gehalt erkennt das Finanzamt oft auch nicht an. Rechne mit weniger Gehalt.`);
   }
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return { name, startjahr, betrieb, person, krankenkasse, bleibtInFirma, gehalt, firma, holding };

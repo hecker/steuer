@@ -15,7 +15,7 @@ import { type Projektmass, type Projektrang, type Projektweg, type Werte, alsPro
 import type { Projektjahr, Projektwegname } from "../projektvergleich/wege.ts";
 import { BETRIEBSVERGLEICH_NICHT_UNTERSTUETZT, type Betriebsvergleichsdatei } from "./format.ts";
 import { leseBetriebsvergleich } from "./lesen.ts";
-import { type Wechsel, rechneWechsel } from "./wechsel.ts";
+import { UG_WECHSEL, type Wechsel, rechneWechsel } from "./wechsel.ts";
 
 export type Betriebsjahr = Projektjahr & {
   gehaltCent: Cent;
@@ -25,7 +25,7 @@ export type Betriebsjahr = Projektjahr & {
 
 export interface Betriebsweg extends Projektweg {
   jahre: Betriebsjahr[];
-  /** Kosten und Steuer des Wechsels, schon in beiden Ergebnissen abgezogen */
+  /** Kosten und Steuer, die nur durch den Wechsel entstehen, schon in beiden Ergebnissen abgezogen */
   wechselCent: Cent;
   /** Ab Ende dieses Jahres bleibt durchgehend mindestens so viel wie als Selbstständiger. null: in den gerechneten Jahren nicht. Bei „selbstständig“ immer null */
   wiederDrin: Record<Projektmass, number | null>;
@@ -51,6 +51,8 @@ export interface Betriebsvergleich {
   wege: Betriebsweg[];
   raenge: Projektrang[];
   kippgrenzen: Betriebskippgrenze[];
+  /** Was in „Privat übrig“ nicht abgezogen ist */
+  zurTabelle: string[];
   /** null: Die Einbringungsdatei fehlt */
   wechsel: Wechsel | null;
   /** Jahre, in denen nach dem Gehalt weniger Gewinn bleibt als das Gehalt selbst */
@@ -138,6 +140,16 @@ const WEGTEXT = (d: Betriebsvergleichsdatei): Record<Projektwegname, string> => 
   return { einzelunternehmen: "Selbstständig bleiben", "eigene-firma": firma, tochter: `${firma} unter der Holding`, "vorhandene-gmbh": "" };
 };
 
+/** Steuer, die beide Seiten einmal trifft, nur zu verschiedenen Zeiten */
+function sofort({ nurFrueherCent: x, gesamtCent, krankenkasseCent, jahr }: Wechsel): string[] {
+  if (x === 0) return [];
+  const was = krankenkasseCent === 0 ? "Steuer" : "Steuer und Krankenkasse";
+  const zusammen = gesamtCent < 0 ? `Zusammen zahlst du für ${jahr} sogar ${alsText(-gesamtCent)} weniger.` : `Zusammen brauchst du beim Wechsel sofort ${alsText(gesamtCent)}.`;
+  return [x > 0
+    ? `Dazu kommen ${alsText(x)} ${was} auf offene Rechnungen, Lager und offene Schulden. ${zusammen} Als Selbstständiger kämen diese ${alsText(x)} später auch, deshalb zählen sie im Vergleich nicht mit.`
+    : `Dafür sparst du beim Wechsel ${alsText(-x)} ${was}, weil offene Schulden sofort zählen. ${zusammen} Als Selbstständiger sparst du diese ${alsText(-x)} später auch, deshalb zählen sie im Vergleich nicht mit.`];
+}
+
 function ergebnis(d: Betriebsvergleichsdatei, wege: readonly Betriebsweg[], wechsel: Wechsel | null, ueberHaelfte: readonly number[]): string[] {
   const satz = (wenn: string, mass: Projektmass): string => {
     const [erster, zweiter] = [...wege].sort((a, b) => b[mass] - a[mass]) as [Betriebsweg, Betriebsweg];
@@ -155,7 +167,9 @@ function ergebnis(d: Betriebsvergleichsdatei, wege: readonly Betriebsweg[], wech
     satz(`A. ${d.bleibtInFirma === 0 ? "Schüttet die Firma jedes Jahr alles aus, was sie darf" : `Bleiben jedes Jahr ${alsProzent(d.bleibtInFirma)} des Gewinns nach Steuern in der Firma`}`, "bleibtCent"),
     satz("B. Brauchst du am Ende alles privat", "allesPrivatCent"),
     ...drin,
-    wechsel ? `Der Wechsel kostet einmal ${alsText(wechsel.gesamtCent)}. Das ist schon abgezogen.` : "Achtung: Was der Wechsel selbst kostet, fehlt noch, auch die Steuer darauf. Das Ergebnis der Firma ist deshalb nur ein Zwischenstand. Mit einer Einbringungsdatei (--anlage) rechnet das Programm es mit.",
+    ...(wechsel ? [`Der Wechsel kostet einmal ${alsText(wechsel.zaehltCent)}. Das ist schon abgezogen.`, ...sofort(wechsel)]
+      : d.firma.rechtsform === "ug" ? [`Achtung: Was der Wechsel in eine UG kostet, auch an Steuer, fehlt und lässt sich hier nicht rechnen. ${UG_WECHSEL} Das Ergebnis der UG ist deshalb nur ein Zwischenstand.`]
+      : ["Achtung: Was der Wechsel selbst kostet, fehlt noch, auch die Steuer darauf. Das Ergebnis der Firma ist deshalb nur ein Zwischenstand. Mit einer Einbringungsdatei (--anlage) rechnet das Programm es mit."]),
     ...(ueberHaelfte.length > 0 ? [`Achtung: ${ueberHaelfte.length === d.betrieb.gewinne.length ? "In jedem Jahr" : ueberHaelfte.join(", ")} bleibt der Firma nach dem Gehalt weniger Gewinn, als das Gehalt hoch ist. Das Finanzamt kann einen Teil des Gehalts dann eher als Ausschüttung behandeln, siehe „Gehalt“.`] : []),
     ...(d.krankenkasse || versicherung === "privat" ? [] : ["Achtung: Ohne Krankenkasse gerechnet. Die Beiträge können die Reihenfolge drehen, siehe „Offen“."]),
   ];
@@ -186,26 +200,32 @@ function sperrfristtext(d: Betriebsvergleichsdatei, wechsel: Wechsel | null): st
   ];
 }
 
+function zurTabelle(d: Betriebsvergleichsdatei): string[] {
+  const mindestens = ladeWissen("projektvergleich", d.startjahr).wert("beitragMindestens");
+  if (d.krankenkasse) return [`„Privat übrig“ ist noch nicht alles für dich: „Krankenkasse“ zeigt nur, was durch Betrieb oder Firma dazukommt. Den Beitrag, den du auch ohne zahlst, mindestens auf ${alsText(mindestens)} Einkommen im Jahr, musst du selbst noch abziehen.`];
+  return ["„Privat übrig“ ist vor den Beiträgen zu deiner Krankenversicherung. Zieh sie selbst noch ab."];
+}
+
 function annahmen(d: Betriebsvergleichsdatei, wechsel: Wechsel | null): string[] {
   const { person: p, holding: h } = d;
-  const [w, tarifjahr] = [ladeWissen("projektvergleich", d.startjahr), ladeWissen("vorauszahlungen", d.startjahr).wert("tarifjahr")];
+  const tarifjahr = ladeWissen("vorauszahlungen", d.startjahr).wert("tarifjahr");
   const e = ladeWissen("einkommensteuer", tarifjahr);
   return [
-    `Der ganze Betrieb geht zum 31.12.${d.startjahr - 1} zum Buchwert über. Ab dem 01.01.${d.startjahr} macht die Firma denselben Gewinn wie du sonst. Dazu kommen ihre Kosten und dein Gehalt für das ganze Jahr.`,
+    `Der ganze Betrieb geht zum 31.12.${d.startjahr - 1} zum Buchwert über${d.firma.rechtsform === "ug" ? ". Ob das bei einer UG geht, ist offen" : ""}. Ab dem 01.01.${d.startjahr} macht die Firma denselben Gewinn wie du sonst. Dazu kommen ihre Kosten und dein Gehalt für das ganze Jahr.`,
     `Dein anderes Einkommen bleibt jedes Jahr gleich: ${alsText(p.einkuenfte)} Einkünfte und ${alsText(p.abzuege)} Abzüge${d.krankenkasse ? " ohne Krankenkasse" : ""}${p.zusammenveranlagung ? ", von euch beiden zusammen" : ""}. Gezeigt ist die Steuer, die durch Betrieb oder Firma dazukommt.`,
     ...(d.betrieb.art === "gewerbe" ? [`Selbstständig: Gewerbesteuer fällt erst über ${alsText(e.wert("gewerbesteuerFreibetrag"))} Gewinn an. Angerechnet wird das ${e.datei.werte["gewerbesteuerFaktor"]!.wert}-fache des Messbetrags, höchstens die Gewerbesteuer und höchstens die Einkommensteuer auf den Gewinn (§ 35 EStG).`] : ["Selbstständig im freien Beruf fällt keine Gewerbesteuer an. Eine GmbH oder UG zahlt sie immer (§ 2 Abs. 2 GewStG)."]),
     "Firma: Sie hat bei der Gewerbesteuer keinen Freibetrag, und niemand kann sie anrechnen.",
     `Steuertarif von ${tarifjahr} für alle Jahre. Die Körperschaftsteuer sinkt ab 2028 jedes Jahr um einen Punkt bis auf 10 % im Jahr 2032 (§ 23 Abs. 1 KStG). Sonst gilt das Recht von ${d.startjahr} weiter.`,
     `Die Firma schüttet jedes Jahr ${alsProzent(GANZ - d.bleibtInFirma)} ihres Gewinns nach Steuern aus, höchstens was sie darf.${h ? " Die Holding gibt es nach ihren Kosten und Steuern gleich an dich weiter. Reicht ihr Geld nicht für ihre Kosten, zählt das als Minus in der Holding." : ""} Die Ausschüttung steht beim Jahr des Gewinns. Das Geld fließt erst im nächsten Jahr.`,
     p.teileinkuenfte ? "Ausschüttungen sind nach dem Teileinkünfteverfahren versteuert: 60 % zum persönlichen Steuersatz, ohne Sparer-Pauschbetrag (§ 32d Abs. 2 Nr. 3 EStG)." : "Ausschüttungen kosten 25 % und Soli, oder deinen persönlichen Steuersatz, wenn er weniger kostet (§ 32d EStG).",
-    "B: Am Ende des letzten Jahres schüttet die Firma allen Gewinn aus, der seit dem Wechsel noch da ist. Sie wird nicht aufgelöst. Der eingebrachte Betrieb und das Stammkapital bleiben in ihr. Auf mehrere Jahre verteilt kann die Steuer niedriger sein.",
+    "B: Am Ende des letzten Jahres schüttet die Firma allen Gewinn aus, der seit dem Wechsel noch da ist. Sie wird nicht aufgelöst. Der eingebrachte Betrieb und das Stammkapital bleiben in ihr. Auch der Gewinn des letzten Jahres fließt dabei noch in diesem Jahr. In der Sperrfrist kann das Steuer auslösen, siehe „Sperrfrist“. Erst im Jahr danach ausgeschüttet, ist er am Ende des Vorjahres da. Auf mehrere Jahre verteilt kann die Steuer niedriger sein.",
     ...(ugRegelnGelten(d.firma.rechtsform, d.firma.stammkapital, d.startjahr) ? ["Eine UG unter 25.000 € Stammkapital legt jedes Jahr ein Viertel ihres Gewinns zurück und darf diesen Teil nicht ausschütten (§ 5a Abs. 3 GmbHG). In B ist gerechnet, dass er am Ende frei ist. Das geht erst, wenn das Stammkapital auf 25.000 € steigt (§ 5a Abs. 5 GmbHG)."] : []),
     ...(wechsel ? [
       `Steuer auf den Wechsel: gerechnet mit ${alsText(d.betrieb.gewinnDavor)} Gewinn im Jahr ${wechsel.jahr}, sonst mit denselben Angaben und demselben Tarif wie die Jahre danach. Die Ausgabe von „einbringung“ nimmt dein Einkommen aus ihrer eigenen Datei und rechnet ohne Gewerbesteuer. Der Betrag dort kann anders sein.`,
-      ...(wechsel.gewerbegewinnCent !== 0 || wechsel.gewinnCent > 0 ? ["Ein Teil dieser Steuer käme als Selbstständiger später auch, z. B. auf offene Rechnungen, spätestens wenn du aufhörst. Hier zählt er ganz beim Wechsel."] : []),
+      ...(wechsel.nurFrueherCent !== 0 ? ["Steuer auf offene Rechnungen, Lager und offene Schulden: Als Selbstständiger zählen sie, wenn das Geld fließt, spätestens wenn du aufhörst. Gerechnet ist, dass die Steuer dann gleich hoch ist. Ist dein Steuersatz dann ein anderer, bleibt ein Unterschied. Er zählt hier nicht mit, weil niemand den späteren Satz kennt."] : []),
     ] : []),
     ...(d.krankenkasse ? [
-      `Krankenkasse, geschätzt: ${alsProzent(d.krankenkasse.beitragssatzKranken + d.krankenkasse.beitragssatzPflege)} auf Gewinn, Gehalt${d.krankenkasse.ausschuettungenZaehlen ? " und Ausschüttungen" : ""}, bis ${alsText(d.krankenkasse.grenze)} Einkommen im Jahr (§ 240 SGB V).${d.krankenkasse.ausschuettungenZaehlen ? "" : " Ausschüttungen zählen laut deiner Angabe nicht. Nach dem Katalog des GKV-Spitzenverbands zählen Dividenden. Frag deine Krankenkasse."} Was du auch ohne Betrieb zahlst, mindestens auf ${alsText(w.wert("beitragMindestens"))} Einkommen im Jahr, steht nicht in der Tabelle. Die Beiträge senken dein zu versteuerndes Einkommen.`,
+      `Krankenkasse, geschätzt: ${alsProzent(d.krankenkasse.beitragssatzKranken + d.krankenkasse.beitragssatzPflege)} auf Gewinn, Gehalt${d.krankenkasse.ausschuettungenZaehlen ? " und Ausschüttungen" : ""}, bis ${alsText(d.krankenkasse.grenze)} Einkommen im Jahr (§ 240 SGB V).${d.krankenkasse.ausschuettungenZaehlen ? "" : " Ausschüttungen zählen laut deiner Angabe nicht. Nach dem Katalog des GKV-Spitzenverbands zählen Dividenden. Frag deine Krankenkasse."} Die Beiträge senken dein zu versteuerndes Einkommen.`,
     ] : p.krankenversicherung === "privat" ? ["Krankenkasse: Bei einer privaten Versicherung hängt der Beitrag nicht vom Einkommen ab. Gerechnet ist, dass er gleich bleibt."] : []),
     ...(h ? [h.gibtEsSchon ? "Holding: Es gibt sie schon. Gerechnet ist nur, was durch diese Firma dazukommt." : "Holding: Gründung und laufende Kosten sind eingerechnet. Sie hält die Anteile vom ersten Jahr an."] : []),
   ];
@@ -213,15 +233,13 @@ function annahmen(d: Betriebsvergleichsdatei, wechsel: Wechsel | null): string[]
 
 function hinweise(d: Betriebsvergleichsdatei, wechsel: Wechsel | null): string[] {
   return [
-    "Die Zahlen sagen, was mit deinen Annahmen mehr übrig lässt. Was du tun sollst, sagen sie nicht. Rechne auch mit weniger Gewinn.",
     "Haftung: Selbstständig haftest du mit deinem ganzen Vermögen. Für Schulden der Firma haftet grundsätzlich nur ihr Vermögen (§ 13 Abs. 2 GmbHG). Für alte Schulden des Betriebs haftest du weiter, und Bürgschaften können dich trotzdem treffen.",
-    "Aufwand: Die Firma braucht Notariat, Handelsregister, Buchhaltung mit Bilanz, eigene Steuererklärungen und Offenlegung. Das Geld der Firma gehört nicht mehr dir, jede Entnahme braucht einen Grund, z. B. Gehalt oder Ausschüttung.",
-    "Zurück geht es nicht so einfach. Aus der Firma wieder ein Einzelunternehmen zu machen, kostet eigene Schritte und oft Steuer.",
+    "Aufwand: Die Firma braucht Notariat, Handelsregister, Buchhaltung mit Bilanz, eigene Steuererklärungen und Offenlegung. Das Geld der Firma gehört nicht mehr dir, jede Entnahme braucht einen Grund, z. B. Gehalt oder Ausschüttung. Zurück zum Einzelunternehmen kostet eigene Schritte und oft Steuer.",
     "Den Buchwert gibt es nur, wenn der ganze Betrieb mit allem Wichtigen gegen neue Anteile übergeht und die Firma den Antrag rechtzeitig stellt (§ 20 Abs. 2 UmwStG). Was dafür zu tun ist, zeigt „einbringung“.",
-    ...(d.firma.rechtsform === "ug" ? ["UG: Bei der Gründung darf der Betrieb nicht die Einlage auf das Stammkapital sein (§ 5a Abs. 2 Satz 2 GmbHG). Welche Wege trotzdem gehen, zeigt „einbringung“."] : []),
     ...(wechsel && wechsel.vertragAm > `${d.startjahr}-01-01` ? [`Vertrag erst am ${tagAlsText(wechsel.vertragAm)}: Der Betrieb kann steuerlich rückwirkend übergehen, dein Gehalt nicht. Was du vorher bekommst, zählt als Entnahme und nicht als Gehalt (Umwandlungssteuererlass Rn. 20.16). Gerechnet ist das Gehalt für das ganze Jahr. Mit weniger Gehalt wird ${d.startjahr} etwas anders.`] : []),
     ...(wechsel && wechsel.gegenleistungCent > 0 ? [`Neben den Anteilen bekommst du beim Wechsel ${alsText(wechsel.gegenleistungCent)} von der Firma oder ein Darlehen an sie. Das ist Geld aus deinem alten Betrieb und steht nicht in der Tabelle.`] : []),
     ...(d.holding && wechsel?.holdingAm && wechsel.holdingAm > `${d.startjahr}-12-31` ? [`Holding: In der Einbringungsdatei kommt sie erst ${wechsel.holdingAm.slice(0, 4)}. Hier ist sie vom ersten Jahr an gerechnet. Was davor ausgeschüttet wird, geht direkt an dich.`] : []),
+    "Künstlersozialkasse: Sie ist für Selbstständige da und trägt etwa die Hälfte der Beiträge (§§ 1 und 16 KSVG). Mit eigener Firma kann das wegfallen. Gerechnet ist sie nicht. Bist du dort versichert, frag sie vor dem Wechsel.",
     "Als Geschäftsführer der eigenen Firma kannst du rentenversicherungspflichtig sein, z. B. wenn die Firma nur einen Auftraggeber hat (§ 2 Satz 1 Nr. 9 SGB VI). Das klärt die Deutsche Rentenversicherung Bund.",
   ];
 }
@@ -232,7 +250,7 @@ export function berechneBetriebsvergleich(inhalt: string, einbringung: string | 
   const p = alsProjekt(d);
   const person = new Person(p);
   const wechsel = einbringung === null ? null : rechneWechsel(d, einbringung, person, heute);
-  const wechselCent = wechsel?.gesamtCent ?? 0;
+  const wechselCent = wechsel?.zaehltCent ?? 0;
   const roh = rechneWege(p, person);
   if (!traegt(roh)) throw new SteuernFehler("Nicht unterstützt: Nach Gehalt, Steuern und Kosten der Firma reicht der Gewinn nicht für die Kosten der Holding. Rechne mit weniger Gehalt oder ohne Holding.");
   const [titel, drin] = [WEGTEXT(d), wiederDrin(p, person, wechselCent)];
@@ -254,10 +272,10 @@ export function berechneBetriebsvergleich(inhalt: string, einbringung: string | 
   const versicherung = d.person.krankenversicherung;
   return {
     art: "betriebsvergleich", name: d.name, startjahr: d.startjahr, jahre: d.betrieb.gewinne.length, bleibtInFirma: d.bleibtInFirma,
-    ergebnis: ergebnis(d, wege, wechsel, ueberHaelfte), wege, raenge: raenge(wege, [["Wechsel", (w) => w.wechselCent]]), kippgrenzen: kippgrenzen(d, p, person, wechselCent), wechsel,
+    ergebnis: ergebnis(d, wege, wechsel, ueberHaelfte), wege, raenge: raenge(wege, [["Wechsel", (w) => w.wechselCent]]), kippgrenzen: kippgrenzen(d, p, person, wechselCent), zurTabelle: zurTabelle(d), wechsel,
     gehaltUeberHaelfte: ueberHaelfte, gehalt: gehaltstext(d, ueberHaelfte), sperrfrist: sperrfristtext(d, wechsel), annahmen: annahmen(d, wechsel),
     offen: [
-      ...(wechsel ? [] : ["Kosten und Steuer des Wechsels: Dafür braucht es die Einbringungsdatei mit allem, was zum Betrieb gehört, und dem Wert des Betriebs. Das Format steht in docs/einbringungsdatei.md."]),
+      ...(wechsel ? [] : d.firma.rechtsform === "ug" ? ["Kosten und Steuer des Wechsels in eine UG, siehe „Achtung“ oben. Einzelne Dinge an die UG verkaufen oder dort neu anfangen, das rechnet „einbringung“ für sich. Den Wechsel des ganzen Betriebs rechnet der Vergleich nur für eine GmbH mit."] : ["Kosten und Steuer des Wechsels: Dafür braucht es die Einbringungsdatei mit allem, was zum Betrieb gehört, und dem Wert des Betriebs. Das Format steht in docs/einbringungsdatei.md."]),
       ...(d.krankenkasse || versicherung === "privat" ? [] : [OFFENE_KASSE[versicherung]]),
     ],
     hinweise: hinweise(d, wechsel),

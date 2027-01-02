@@ -1,6 +1,6 @@
 # Die Datei für den laufenden Betrieb
 
-Du bist schon selbstständig. Was bleibt jedes Jahr übrig, wenn du es bleibst, wenn eine GmbH oder UG den ganzen Betrieb übernimmt, oder wenn diese Firma unter einer Holding hängt? Das Programm rechnet denselben Gewinn auf jedem Weg, zieht die Kosten des Wechsels ab und sucht die Grenze, ab der ein anderer Weg mehr übrig lässt.
+Du bist schon selbstständig. Was bleibt jedes Jahr übrig, wenn du es bleibst, wenn eine GmbH oder UG den ganzen Betrieb übernimmt, oder wenn diese Firma unter einer Holding hängt? Das Programm rechnet denselben Gewinn auf jedem Weg, zieht bei der GmbH die Kosten des Wechsels ab und sucht die Grenze, ab der ein anderer Weg mehr übrig lässt.
 
 Fertiges Beispiel: [`beispiel/betriebsvergleich-2027.json`](../beispiel/betriebsvergleich-2027.json), dazu [`beispiel/einbringung-2027.json`](../beispiel/einbringung-2027.json) für den Wechsel.
 
@@ -40,14 +40,26 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"120000,00"`, `"60"`. 
 
 ## Der Wechsel
 
-Kosten und Steuer des Wechsels kommen aus der [Einbringungsdatei](einbringungsdatei.md). Ohne sie fehlen sie, und das Ergebnis ist ein Zwischenstand. Sie muss dazu passen, sonst bricht das Programm ab:
+**Nur für die GmbH.** Bei `"rechtsform": "ug"` rechnet der Vergleich Kosten und Steuer des Wechsels nicht, und mit `--anlage` bricht er ab. Der Grund: Bei der Gründung einer UG darf der Betrieb nicht die Einlage auf das Stammkapital sein ([§ 5a Abs. 2 Satz 2 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__5a.html)). Ob er daneben zum Buchwert in die UG gehen kann, ist für uns nicht amtlich belegt. Die Jahre danach rechnet das Programm. Das Ergebnis der UG ist dann nur ein Zwischenstand.
+
+Kosten und Steuer des Wechsels kommen aus der [Einbringungsdatei](einbringungsdatei.md). Ohne diese Datei fehlen beide, und das Ergebnis ist ein Zwischenstand. Sie muss dazu passen, sonst bricht das Programm ab:
 
 - Der Abschnitt `einbringung` ist ausgefüllt. Ein Verkauf einzelner Dinge oder ein Neuanfang geht hier nicht.
-- Stichtag ist der 31.12. vor `startjahr`, und die Rechtsform ist dieselbe.
+- Stichtag ist der 31.12. vor `startjahr`, und die Rechtsform ist `gmbh`.
 - Die Firma übernimmt zum Buchwert. Muss sie mehr ansetzen, ändern sich ihre Abschreibungen, und das rechnet der Vergleich nicht.
 - Von allem, was bei dir bleibt, ist der Wert bekannt.
 
 Die Steuer ist der Unterschied zwischen dem letzten Jahr mit und ohne Wechsel. Zur Gewerbesteuer zählt dabei nur der Teil, der aus dem Umstieg von der EÜR auf die Bilanz kommt, z. B. offene Rechnungen. Was aus der Einbringung selbst kommt oder bei dir bleibt, zählt nicht ([R 7.1 Abs. 3 GewStR](https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/II-Bemessung-der-Gewerbesteuer/Paragraf-7/inhalt.html)).
+
+**Steuer, die nur früher kommt.** Offene Rechnungen an Kunden und das Lager zählen beim Wechsel sofort als Gewinn, offene Schulden als Minus ([R 4.6 EStR mit Anlage](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/r-4-6-anlage.html)). Als Selbstständiger käme dieselbe Steuer später auch, wenn das Geld fließt oder du aufhörst. Deshalb zeigt die Ausgabe drei Beträge:
+
+- **Zusammen sofort nötig:** So viel Geld brauchst du für den Wechsel.
+- **Davon nur früher:** Steuer und Krankenkasse auf offene Rechnungen, Lager und offene Schulden. Der Teil zählt nicht im Ergebnis, nicht bei „wieder drin“ und nicht bei den Grenzen. Das gilt auch, wenn er Steuer spart.
+- **Zählt im Vergleich:** der Rest, also deine Kosten und die Steuer, die nur durch den Wechsel entsteht.
+
+Ist dein Steuersatz später ein anderer, bleibt ein Unterschied. Er zählt nicht mit, weil niemand den späteren Satz kennt.
+
+**Offene Rechnungen mit Umsatzsteuer:** In die Einbringungsdatei kommt der volle Rechnungsbetrag als `forderung`. Die Umsatzsteuer darin steht auf jeder Rechnung. Hast du sie noch nicht angemeldet und bezahlt, kommt ihre Summe unter `schulden` mit `"art": "umsatzsteuer"`. So zählt nur der Betrag ohne Umsatzsteuer.
 
 ## So rechnet das Programm
 
@@ -56,10 +68,10 @@ Die Jahre rechnet es wie der [Projektvergleich](projektvergleichsdatei.md#so-rec
 | Weg | Rechnung |
 | --- | --- |
 | Selbstständig bleiben | Einkommensteuer auf den ganzen Gewinn. Gewerbesteuer erst ab 24.500 € Gewinn, sie wird zum großen Teil auf die Einkommensteuer angerechnet ([§ 35 EStG](https://www.gesetze-im-internet.de/estg/__35.html)) |
-| GmbH oder UG | Körperschaftsteuer, Soli und Gewerbesteuer ohne Freibetrag und ohne Anrechnung. Dein Gehalt mindert ihren Gewinn, du versteuerst es selbst. Erst die Ausschüttung kostet dich noch einmal Steuer |
+| GmbH oder UG | Körperschaftsteuer, Soli und Gewerbesteuer ohne Freibetrag und ohne Anrechnung. Bei der UG fehlen Kosten und Steuer des Wechsels. Dein Gehalt mindert ihren Gewinn, du versteuerst es selbst. Erst die Ausschüttung kostet dich noch einmal Steuer |
 | Firma unter der Holding | Dieselbe Firma. Von der Ausschüttung an die Holding zählen 5 % ([§ 8b KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html)), danach kommt deine Steuer |
 
-**Zwei Ergebnisse.** A zählt zusammen, was privat angekommen ist und was noch in Firma und Holding liegt. Auf diesen zweiten Teil kommt später noch Steuer. B rechnet, dass die Firma am Ende des letzten Jahres allen Gewinn seit dem Wechsel ausschüttet. Aufgelöst wird sie nicht, das würde in der Sperrfrist Steuer auslösen.
+**Zwei Ergebnisse.** A zählt zusammen, was privat angekommen ist und was noch in Firma und Holding liegt. Auf diesen zweiten Teil kommt später noch Steuer. B rechnet, dass die Firma am Ende des letzten Jahres allen Gewinn seit dem Wechsel ausschüttet. Auch der Gewinn des letzten Jahres fließt dabei sofort. Das kann in der Sperrfrist Steuer auslösen, siehe unten. Aufgelöst wird die Firma nicht, auch das würde Steuer auslösen.
 
 **Ab wann ist der Wechsel wieder drin?** Das Programm rechnet den Vergleich für ein Jahr, für zwei Jahre und so weiter. Es nennt das erste Jahr, ab dem bis zum Ende durchgehend mindestens so viel übrig bleibt wie ohne Wechsel. Gibt es keines, sagt es das.
 
@@ -71,7 +83,7 @@ Die Jahre rechnet es wie der [Projektvergleich](projektvergleichsdatei.md#so-rec
 
 ## Nicht gerechnet
 
-Der begünstigte Steuersatz für Gewinne, die im Einzelunternehmen bleiben (§ 34a EStG), Rentenversicherung, Umsatzsteuer, der Verkauf von Betrieb oder Firma im Vergleich selbst (dafür gibt es `pnpm steuern firmenverkauf`), ein zu hohes Gehalt in Euro und alles, was `pnpm steuern umfang --thema betriebsvergleich` nennt.
+Der begünstigte Steuersatz für Gewinne, die im Einzelunternehmen bleiben (§ 34a EStG), Rentenversicherung, die Künstlersozialkasse, Umsatzsteuer, Kosten und Steuer des Wechsels in eine UG, der Verkauf von Betrieb oder Firma im Vergleich selbst (dafür gibt es `pnpm steuern firmenverkauf`), ein zu hohes Gehalt in Euro und alles, was `pnpm steuern umfang --thema betriebsvergleich` nennt.
 
 <!-- fragen:anfang -->
 

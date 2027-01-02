@@ -16,8 +16,9 @@ function jahre(w: Betriebsweg): string[] {
 
 function wechselText(w: Wechsel): string[] {
   const zeilen: [string, number][] = [["Kosten, die du trägst", w.kostenCent], ["Gewerbesteuer", w.gewerbesteuerCent], ["Einkommensteuer mit Soli", w.steuerCent], ["Krankenkasse, geschätzt", w.krankenkasseCent]];
+  const summen: [string, number][] = [["Zusammen sofort nötig", w.gesamtCent], ...(w.nurFrueherCent === 0 ? [] : [["Davon nur früher, kommt als Selbstständiger später auch", w.nurFrueherCent], ["Zählt im Vergleich", w.zaehltCent]] satisfies [string, number][])];
   return [
-    "", `Was der Wechsel einmal kostet, im Jahr ${w.jahr}:`, ...tabelle(["Posten", "Betrag"], [...zeilen.filter(([, x]) => x !== 0), ["Zusammen", w.gesamtCent] as [string, number]].map(([name, x]) => [name, alsText(x)]), [1]),
+    "", `Was der Wechsel kostet, im Jahr ${w.jahr}:`, ...tabelle(["Posten", "Betrag"], [...zeilen.filter(([, x]) => x !== 0), ...summen].map(([name, x]) => [name, alsText(x)]), [1]),
     `Steuer entsteht, weil durch den Wechsel ${alsText(w.gewinnCent)} ${w.gewinnCent < 0 ? "Minus" : "Gewinn"} dazukommen, mit Kosten. Was darin steckt, zeigt „pnpm steuern einbringung“.`,
   ];
 }
@@ -30,7 +31,7 @@ function sperrfristText(v: Betriebsvergleich): string[] {
     ...(s && mitGewinn.length > 0 ? [
       "", `Verkauf der Anteile bis ${tagAlsText(s.ende)}, das kommt nachträglich für das Jahr des Wechsels dazu:`,
       ...tabelle(["Verkauf", "Gewinn", "Steuer darauf"], mitGewinn.map((j) => [`${tagAlsText(j.von)} bis ${tagAlsText(j.bis)}`, alsText(j.gewinnCent!), j.steuer ? alsText(j.steuer.gesamtCent) : "offen"]), [1, 2]),
-      "Gerechnet mit dem Einkommen aus der Einbringungsdatei. Dafür zählt der Gewinn aus dem Verkauf der Anteile selbst niedriger.",
+      `Gerechnet mit dem Einkommen aus der Einbringungsdatei${s.einkommenCent === null ? "" : ` von ${alsText(s.einkommenCent)}`}, nicht mit dem Gewinn aus diesem Vergleich. Passt es nicht, ändere es dort. Dafür zählt der Gewinn aus dem Verkauf der Anteile selbst niedriger.`,
     ] : []),
   ];
 }
@@ -56,7 +57,7 @@ export function betriebsvergleichText(v: Betriebsvergleich): string {
     "", `Ab wann kippt es? Alle anderen Angaben bleiben gleich, auch das Gehalt. Die Grenzen sind rund. ${KURZE_STUECKE}`,
     ...v.kippgrenzen.flatMap((k) => ["", ...grenzeText(k, titel)]),
     "", "Gewinn heißt hier: Durchschnitt deiner Jahre, vor Gehalt, Kosten der Firma und Steuern. Weniger als den kleinsten Wert rechnet das Programm nicht, weil die Firma dann Gehalt und Kosten nicht tragen kann.",
-    ...v.wege.flatMap(jahre),
+    ...v.wege.flatMap(jahre), "", ...v.zurTabelle,
     ...liste("Gehalt:", v.gehalt), ...sperrfristText(v),
     ...liste("Offen, nicht gerechnet:", v.offen), ...liste("Annahmen:", v.annahmen), ...liste("Hinweise:", v.hinweise),
     "", "Alle Quellen mit Links stehen in der Ausgabe mit --json.",

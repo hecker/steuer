@@ -8,6 +8,9 @@ import { type Quelle, ladeWissen } from "../gemeinsam/wissen.ts";
 import { NICHTS, type Person, anrechenbar, gewerbesteuerPerson } from "../projektvergleich/person.ts";
 import type { Betriebsvergleichsdatei } from "./format.ts";
 
+/** Warum der Wechsel in eine UG hier keinen Betrag hat */
+export const UG_WECHSEL = "Bei der Gründung einer UG darf der Betrieb nicht die Einlage auf das Stammkapital sein (§ 5a Abs. 2 Satz 2 GmbHG). Ob er daneben zum Buchwert in die UG gehen kann, ist für uns nicht amtlich belegt.";
+
 export interface Wechsel {
   /** Jahr, in dem die Steuer anfällt: das letzte als Selbstständiger */
   jahr: number;
@@ -23,9 +26,14 @@ export interface Wechsel {
   /** Einkommensteuer und Soli nach Anrechnung. Negativ: gespart */
   steuerCent: Cent;
   krankenkasseCent: Cent;
+  /** Was für das Jahr des Wechsels zusammen nötig ist */
   gesamtCent: Cent;
+  /** Davon Steuer und Beitrag auf den Übergang von der EÜR zur Bilanz: offene Rechnungen, Lager, offene Schulden. Negativ: gespart. Kommt als Selbstständiger später auch und zählt im Vergleich nicht. */
+  nurFrueherCent: Cent;
+  /** Der Rest. Nur er kommt durch den Wechsel dazu. */
+  zaehltCent: Cent;
   /** Verkauf der Anteile in der Sperrfrist. Beträge sind null, wenn der Wert des Betriebs oder Angaben zur Steuer fehlen. */
-  sperrfrist: { ende: Tag; jahre: Verkaufsjahr[] };
+  sperrfrist: { ende: Tag; jahre: Verkaufsjahr[]; einkommenCent: Cent | null };
   vertragAm: Tag;
   /** Was du neben den Anteilen bekommst */
   gegenleistungCent: Cent;
@@ -35,6 +43,7 @@ export interface Wechsel {
 }
 
 export function rechneWechsel(d: Betriebsvergleichsdatei, inhalt: string, person: Person, heute: Tag): Wechsel {
+  if (d.firma.rechtsform === "ug") throw new SteuernFehler(`Nicht unterstützt: Kosten und Steuer des Wechsels in eine UG. ${UG_WECHSEL} Ohne --anlage rechnet der Vergleich die Jahre danach. Soll es eine GmbH werden, trag bei „firma“ "rechtsform": "gmbh" ein.`);
   const e = berechneEinbringung(inhalt, heute);
   const datei = leseEinbringungsdatei(inhalt, heute, ladeWissen("einbringung", e.rechtsstand));
   const stichtag: Tag = `${d.startjahr - 1}-12-31`;
@@ -42,12 +51,13 @@ export function rechneWechsel(d: Betriebsvergleichsdatei, inhalt: string, person
   const nein = (text: string): never => { throw new SteuernFehler(`Einbringungsdatei: ${text}`); };
   if (!r) return nein("Nötig ist der Abschnitt „einbringung“. Der Vergleich rechnet nur den Wechsel des ganzen Betriebs gegen neue Anteile.");
   if (r.stichtag !== stichtag) nein(`Der Stichtag ist der ${tagAlsText(r.stichtag)}. Der Vergleich rechnet die Firma ab dem 01.01.${d.startjahr}, dafür ist es der ${tagAlsText(stichtag)}.`);
-  if (datei.rechtsform !== d.firma.rechtsform) nein("„rechtsform“ ist dort anders als bei „firma“.");
   const { buchwert } = r;
   if (buchwert.aufstockungCent > 0) nein("Die Firma muss mehr als den Buchwert ansetzen. Dann ändern sich auch ihre Abschreibungen und damit jedes spätere Jahr. Das rechnet der Vergleich nicht.");
   const gewinnCent = buchwert.sofortCent ?? nein("Für etwas, das bei dir bleibt, fehlt der Wert. Ohne ihn fehlt die Steuer auf den Wechsel.");
   const davor = d.betrieb.gewinnDavor;
-  if (davor + Math.min(gewinnCent, buchwert.laufendCent) < 0) nein(`Im Jahr des Wechsels entsteht ein Verlust: ${alsText(davor)} Gewinn und ${alsText(gewinnCent)} durch den Wechsel. Wie er sich verrechnet, rechnet der Vergleich nicht.`);
+  const uebergang = buchwert.laufendCent;
+  const kleinster = Math.min(gewinnCent, uebergang, gewinnCent - uebergang);
+  if (davor + kleinster < 0) nein(`Im Jahr des Wechsels entsteht ein Verlust: ${alsText(davor)} Gewinn und ${alsText(kleinster)} durch den Wechsel oder einen Teil davon. Wie er sich verrechnet, rechnet der Vergleich nicht.`);
 
   // Zur Gewerbesteuer zählt nur der Übergang zur Bilanz. Der Rest gehört zum Ende des Betriebs bei dir (R 7.1 Abs. 3 GewStR).
   const { hebesatz } = d.betrieb;
@@ -55,11 +65,14 @@ export function rechneWechsel(d: Betriebsvergleichsdatei, inhalt: string, person
     const g = hebesatz === null ? { messbetrag: 0, gewerbesteuer: 0 } : gewerbesteuerPerson(davor + gewerbe, 0, hebesatz, d.startjahr);
     return { ...person.mehrsteuer({ ...NICHTS, betrieb: davor + dazu, anrechenbar: anrechenbar(g, d.startjahr) }, d.startjahr - 1), gewerbesteuer: g.gewerbesteuer };
   };
-  const [ohne, mit] = [lage(0, 0), lage(gewinnCent, buchwert.laufendCent)];
+  const abgaben = (x: ReturnType<typeof lage>): Cent => x.gewerbesteuer + x.steuerCent + x.krankenkasseCent;
+  // Der Übergang holt nur nach, was die EÜR noch nicht gezählt hat (R 4.6 EStR). Er kommt oben auf den Rest.
+  const [ohne, ohneUebergang, mit] = [lage(0, 0), lage(gewinnCent - uebergang, 0), lage(gewinnCent, uebergang)];
   const posten = { kostenCent: r.kostenCent, gewerbesteuerCent: mit.gewerbesteuer - ohne.gewerbesteuer, steuerCent: mit.steuerCent - ohne.steuerCent, krankenkasseCent: mit.krankenkasseCent - ohne.krankenkasseCent };
+  const nurFrueherCent = abgaben(mit) - abgaben(ohneUebergang);
   return {
-    jahr: d.startjahr - 1, betrieb: e.betrieb, gesellschaft: e.gesellschaft, gewinnCent, gewerbegewinnCent: hebesatz === null ? 0 : buchwert.laufendCent, ...posten,
-    gesamtCent: posten.kostenCent + posten.gewerbesteuerCent + posten.steuerCent + posten.krankenkasseCent,
-    sperrfrist: { ende: r.sperrfrist.ende, jahre: r.jahre }, vertragAm: datei.einbringung!.vertragAm, gegenleistungCent: datei.einbringung!.sonstigeGegenleistung, holdingAm: e.holding?.am ?? null, quellen: e.quellen,
+    jahr: d.startjahr - 1, betrieb: e.betrieb, gesellschaft: e.gesellschaft, gewinnCent, gewerbegewinnCent: hebesatz === null ? 0 : uebergang, ...posten,
+    gesamtCent: r.kostenCent + abgaben(mit) - abgaben(ohne), nurFrueherCent, zaehltCent: r.kostenCent + abgaben(ohneUebergang) - abgaben(ohne),
+    sperrfrist: { ende: r.sperrfrist.ende, jahre: r.jahre, einkommenCent: datei.steuer?.einkommen ?? null }, vertragAm: datei.einbringung!.vertragAm, gegenleistungCent: datei.einbringung!.sonstigeGegenleistung, holdingAm: e.holding?.am ?? null, quellen: e.quellen,
   };
 }
