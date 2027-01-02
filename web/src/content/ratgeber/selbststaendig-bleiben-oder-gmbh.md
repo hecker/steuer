@@ -96,10 +96,10 @@ Mara braucht trotzdem sofort Geld:
 | --- | --- |
 | Notar und Beratung | 5.000,00 |
 | Steuer auf offene Rechnungen | 3.642,10 |
-| Steuer, die Notar und Beratung sparen | −&nbsp;1.680,00 |
+| Übrige Steuer, Minus heißt gespart | −&nbsp;1.680,00 |
 | **Sofort nötig** | **6.962,10** |
 
-In der EÜR zählt eine Rechnung erst, wenn sie bezahlt ist. Beim Wechsel zählt sie sofort, offene Schulden gehen ab. Die Ersparnis ist etwas kleiner, weil Mara ein altes Lastenrad behält und versteuert.
+In der EÜR zählt eine Rechnung erst, wenn sie bezahlt ist. Beim Wechsel zählt sie sofort, offene Schulden gehen ab. Notar und Beratung senken den Gewinn und sparen so Steuer. Ohne das alte Lastenrad, das Mara behält und versteuert, wäre die Ersparnis etwas größer.
 
 Die 3.642,10 Euro kämen ohne GmbH auch, nur später. Im Vergleich zählt deshalb nur der Rest, 3.320,00 Euro. Bleiben 60&nbsp;% in der GmbH, hat Mara ihn ohne Holding Ende 2030 wieder drin. Zahlt sie sich alles aus, in den fünf Jahren nicht.
 
