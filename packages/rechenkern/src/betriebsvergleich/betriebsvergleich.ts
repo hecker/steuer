@@ -171,7 +171,7 @@ function gehaltstext(d: Betriebsvergleichsdatei, ueberHaelfte: readonly number[]
   return [
     d.gehalt === 0 ? "Gerechnet ist ohne Gehalt. Dann versteuert die Firma den ganzen Gewinn, und du bekommst Geld nur über die Ausschüttung." : `Gerechnet sind ${alsText(d.gehalt)} Gehalt im Jahr. Es mindert den Gewinn der Firma, auch bei der Gewerbesteuer. Du versteuerst es wie jeden Lohn.`,
     "Ein Gehalt zählt nur, wenn es vorher klar vereinbart ist, wirklich gezahlt wird und nicht höher ist als unter Fremden. Sonst ist der zu hohe Teil eine verdeckte Gewinnausschüttung: Die Firma versteuert ihn, und du versteuerst ihn als Ausschüttung statt als Lohn (§ 8 Abs. 3 Satz 2 KStG, H 8.5 KStH).",
-    `Faustregel der Finanzverwaltung: Im Regelfall ist das Gehalt angemessen, wenn der Firma danach mindestens so viel Gewinn vor Steuern bleibt, wie das Gehalt hoch ist (BMF vom 14.10.2002, Rn. 16). ${d.gehalt === 0 ? "" : ueberHaelfte.length === 0 ? "Das ist hier in jedem Jahr so. " : `Das ist hier nicht so: ${ueberHaelfte.join(", ")}. `}Auch dann kann es nach Größe und Branche zu hoch sein (Rn. 17). Bei wenig Gewinn kann auch mehr angemessen sein (Rn. 18). Das entscheidet der Einzelfall.`,
+    `Faustregel der Finanzverwaltung: Im Regelfall ist das Gehalt angemessen, wenn der Firma danach mindestens so viel Gewinn vor Steuern bleibt, wie das Gehalt hoch ist (BMF vom 14.10.2002, Rn. 16). ${d.gehalt === 0 ? "" : ueberHaelfte.length === 0 ? "Das ist hier in jedem Jahr so. " : `Das ist hier nicht so: ${ueberHaelfte.join(", ")}. `}Auch wenn die Faustregel passt, kann das Gehalt nach Größe und Branche zu hoch sein (Rn. 17). Bei wenig Gewinn kann auch mehr angemessen sein (Rn. 18). Das entscheidet der Einzelfall.`,
   ];
 }
 
