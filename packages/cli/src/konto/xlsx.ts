@@ -232,19 +232,23 @@ function kontoauszug(paket: Paket, a: ExcelAngaben, quelle: string, melde: Melde
   const gefuellt = daten.filter((z) => z.zellen.size > 0);
   const umsatzzeilen = gefuellt.slice(0, Math.max(0, gefuellt.length - a.schlusszeilen));
 
-  // Vorgemerkte zählen nicht, `ausZeilen` lässt sie weg. Dort steht oft Text statt eines Tages.
+  // Bei Vorgemerkten steht statt des Tages oft ein Wort, das zählt nicht. Ein Tag als Text zählt: Er verrät vertauschte Tage und Monate in der ganzen Datei.
   const status = s.status === null ? -1 : spalten.indexOf(s.status);
-  const gebucht = umsatzzeilen.filter((z) => {
+  const tagspalten = spalten.flatMap((name, i) => (name !== "" && tage.has(name) ? [i] : []));
+  const mitTag = (w: Zellwert | undefined): boolean => w?.art === "tag" || (w?.art === "text" && /^\d/.test(w.text));
+  const zaehlt = (z: (typeof umsatzzeilen)[number], spalte: number): boolean => {
     const w = z.zellen.get(status);
-    return !(w?.art === "text" && a.werte.vorgemerkt.includes(w.text));
-  });
+    if (w?.art !== "text" || !a.werte.vorgemerkt.includes(w.text)) return true;
+    return (tagspalten.includes(spalte) ? [spalte] : tagspalten).some((i) => mitTag(z.zellen.get(i)));
+  };
 
   // Öffnet jemand eine deutsche CSV in einem englischen Excel, wird aus 03.04. der 4. März, und 25.04. bleibt Text. Dann ist auch das Umgewandelte falsch.
   spalten.forEach((name, i) => {
     const echt = tage.has(name) ? "tag" : betraege.has(name) ? "zahl" : null;
     if (echt === null || name === "") return;
-    const text = gebucht.flatMap((z) => { const w = z.zellen.get(i); return w?.art === "text" ? [{ nummer: z.nummer, text: w.text }] : []; })[0];
-    const letzteEchte = gebucht.findLast((z) => z.zellen.get(i)?.art === echt)?.nummer;
+    const geprueft = umsatzzeilen.filter((z) => zaehlt(z, i));
+    const text = geprueft.flatMap((z) => { const w = z.zellen.get(i); return w?.art === "text" ? [{ nummer: z.nummer, text: w.text }] : []; })[0];
+    const letzteEchte = geprueft.findLast((z) => z.zellen.get(i)?.art === echt)?.nummer;
     if (text === undefined || letzteEchte === undefined) return;
     // Ein Text wie „25.04.2026“ ist ein Umsatz. Ihn als Schlusszeile zu zählen, würde ihn weglassen.
     const schluss = text.nummer > letzteEchte && /^\p{L}/u.test(text.text);

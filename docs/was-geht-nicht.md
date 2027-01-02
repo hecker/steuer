@@ -17,11 +17,12 @@
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer, auch mit Aktien, Fonds, Anleihen und Kryptowerten** | GmbH und UG mit Beteiligungen oder Depot, mit Privatpersonen als Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung | 2025, 2026, 2027 |
 | **Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende** | UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings | 2025, 2026, 2027 |
+| **Buchungen für die Kanzlei als Buchungsstapel im DATEV-Format** | Alle mit einer EÜR, GmbH, UG oder kleinen Holding, deren Steuerkanzlei die Kontonummern nennt. Der Import bei DATEV ist nicht ausprobiert | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen** | Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
-| **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen | 2025, 2026, 2027 |
+| **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053, MT940, CSV, Excel oder aus einem PDF übertragen | 2025, 2026, 2027 |
 | **CSV von Depot, Broker oder Börse einlesen** | alle, die Käufe, Verkäufe und Erträge nicht abtippen wollen: für Anlage KAP, Krypto oder das Depot der Holding. Portfolio Performance und der Handelsverlauf von Kraken gehen direkt, andere CSV mit eigener Zuordnung der Spalten. Die Anlage KAP geht nur für deren Jahre | 2025, 2026, 2027 |
 | **Umsätze und Belege aus Qonto und Stripe holen** | alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz | 2025, 2026, 2027 |
 | **Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze** | Alle, die mit einer Datei dieses Programms etwas abgeben | 2025, 2026, 2027 |
@@ -460,7 +461,19 @@
 - Eigene Blätter je Kunde, Lieferant oder Bankkonto. Offene Rechnungen und Geld stehen je auf einem Konto
 - Umsatzsteuer ohne „kennzahlen“ der Voranmeldung und beim festgesetzten Betrag für das Jahr: Steuer und Vorsteuer einzeln. Verglichen ist dann nur die Summe, und zwei Fehler können sich aufheben. Mit „kennzahlen“ bleiben nur Fehler verborgen, die sich in derselben Kennzahl aufheben. Zahlungen einer Holding je Zeitraum, denn ihre Datei nennt nur das Jahr. Ob eine Meldung beim Finanzamt ankam, sieht das Programm nicht
 - Festschreiben, Protokoll der Änderungen und Verfahrensdokumentation. Die Dateien lassen sich jederzeit ändern
-- Export für ein Buchhaltungsprogramm oder die Prüfsoftware des Finanzamts. Journal und Konten gibt es mit „--tabelle“ als Excel-Datei oder CSV
+- Export für ein Buchhaltungsprogramm oder die Prüfsoftware des Finanzamts. Für die Steuerkanzlei gibt es „datev“. Journal und Konten gibt es mit „--tabelle“ als Excel-Datei oder CSV
+
+**Buchungen für die Kanzlei als Buchungsstapel im DATEV-Format**
+
+- Import bei DATEV: Wir haben ihn nicht ausprobiert. Die Datei folgt der öffentlichen Beschreibung von DATEV. Lass die Kanzlei zuerst wenige Buchungen in einem Testbestand einlesen, z. B. einen Monat mit --zeitraum, und die Summen je Konto vergleichen
+- Steuerschlüssel. Umsatzsteuer und Vorsteuer aus Rechnungen stehen als eigene Buchungen auf eigenen Konten. Voranmeldung und Umsatzsteuer-Jahreserklärung lassen sich deshalb in DATEV nicht aus dem Stapel erstellen
+- Steuer nach § 13b UStG und aus Einkäufen in anderen EU-Ländern bei EÜR, GmbH und UG. Sie steht nicht im Stapel, außer bei GmbH und UG der Teil, der nicht als Vorsteuer abziehbar ist. Das Programm nennt die Buchungen mit Betrag, die Kanzlei bucht die Steuer selbst. Bei der Holding steht sie im Stapel
+- Ob ein Konto der Kanzlei die Umsatzsteuer selbst berechnet. Das sagt die Kanzlei, das Programm prüft es nicht
+- Anfangswerte vom 01.01. Die Kanzlei übernimmt sie aus dem Abschluss des Vorjahres. Auch das Jahr der Gründung einer GmbH oder UG
+- Kontonummern der Kanzlei vorschlagen. Die Zuordnung kommt von der Kanzlei
+- Eigene Konten je Kunde oder Lieferant, offene Posten, Kostenstellen und Bilder der Belege
+- Bei der EÜR alles, was keine Zahlung ist, z. B. Abschreibungen, Pauschalen und private Nutzung. Das Programm nennt die Beträge, die Kanzlei bucht sie
+- Andere Arten des DATEV-Formats, z. B. Stammdaten, und das Einlesen von Dateien aus DATEV
 
 **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten**
 
@@ -545,7 +558,7 @@
 **Kontoauszug mit den Buchungen abgleichen**
 
 - Holdingdatei: Der Abgleich geht nur mit der Buchungsdatei
-- Andere Formate als CAMT.053 (Version 02 und 08), CSV, Excel (XLSX) und die Auszugsdatei, z. B. MT940. ZIP vorher entpacken
+- Andere Formate als CAMT.053 (Version 02 und 08), MT940, CSV, Excel (XLSX) und die Auszugsdatei, z. B. MT942. ZIP vorher entpacken
 - PDF direkt einlesen. Der Auszug muss vorher in eine Auszugsdatei übertragen werden, und das PDF muss Anfangs- und Endstand nennen. Falsche Tage und Namen und zwei Fehler, die sich aufheben, erkennt die Prüfung nicht
 - Konten und Umsätze in anderer Währung als Euro
 - Vorgemerkte Umsätze, sie zählen nicht

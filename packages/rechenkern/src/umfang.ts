@@ -31,6 +31,7 @@ import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EIGENHEIM_AUSSCHLUESSE } from "./denkmal/format.ts";
 import { AUSLAND_AUSSCHLUESSE } from "./ausland/format.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
+import { DATEV_NICHT_UNTERSTUETZT } from "./datev/format.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { VERKAUF_AUSSCHLUESSE, VERKAUF_AUSSCHLUESSE_HOLDING, VERKAUF_AUSSCHLUESSE_PRIVAT, VERKAUF_NICHT_UNTERSTUETZT } from "./firmenverkauf/format.ts";
@@ -191,6 +192,14 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: [],
   },
   {
+    id: "datev",
+    titel: "Buchungen für die Kanzlei als Buchungsstapel im DATEV-Format",
+    fuerWen: "Alle mit einer EÜR, GmbH, UG oder kleinen Holding, deren Steuerkanzlei die Kontonummern nennt. Der Import bei DATEV ist nicht ausprobiert",
+    jahre: unterstuetzteJahre("datev"),
+    nichtUnterstuetzt: DATEV_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
     id: "offenlegung",
     titel: "Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten",
     fuerWen: "Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings",
@@ -225,7 +234,7 @@ export const umfang = (): readonly Umfang[] => [
   {
     id: "konto",
     titel: "Kontoauszug mit den Buchungen abgleichen",
-    fuerWen: "alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen",
+    fuerWen: "alle mit einer Buchungsdatei und Auszügen als CAMT.053, MT940, CSV, Excel oder aus einem PDF übertragen",
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: KONTO_NICHT_UNTERSTUETZT,
     ausschluesse: [],

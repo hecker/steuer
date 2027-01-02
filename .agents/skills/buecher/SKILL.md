@@ -67,3 +67,5 @@ Nenn zuerst alles, was **nicht passt**, dann was **offen** ist, mit dem Grund au
 - Sag einmal: Die Dateien sind nicht gegen Änderungen geschützt. Was das Gesetz dazu verlangt, leistet dieses Programm nicht.
 
 Zum Selbstansehen: `pnpm app ~/Steuerunterlagen/gmbh-2026`, dort „Bücher“. Ein Klick führt bis zum Beleg.
+
+Will eine Steuerkanzlei die Buchungen im DATEV-Format, folge `docs/datev.md`. Kontonummern und „automatik“ nennt nur die Kanzlei, schlag nichts vor. Gib die Liste der selbst geschuldeten Umsatzsteuer aus der Vorschau immer weiter.

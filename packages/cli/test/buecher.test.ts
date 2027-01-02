@@ -69,7 +69,7 @@ test("Bücher: falsche Aufrufe und Abbrüche", () => {
   assert.match(gmbh("--stand", "2026-13").stderr, /kein Monat/);
   assert.match(gmbh("--stand", "2025-09").stderr, /muss in 2026 liegen/);
   assert.match(gmbh("--vorjahr", beispiel("gmbh-2025.json")).stderr, /Die Dateien passen nicht zusammen/);
-  assert.match(spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), "euer", beispiel("atelier-2025.json"), "--stand", "2025-09"], { encoding: "utf8" }).stderr, /nur bei „ordner“ und „buecher“/);
+  assert.match(spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), "euer", beispiel("atelier-2025.json"), "--stand", "2025-09"], { encoding: "utf8" }).stderr, /nur bei „ordner“, „buecher“ und „datev“/);
 });
 
 test("Bücher: Passt die Bank nicht, hilft der Stand im Dezember beim Suchen", () => {

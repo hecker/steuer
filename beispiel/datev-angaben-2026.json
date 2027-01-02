@@ -1,0 +1,16 @@
+{
+  "format": "datevangaben/1",
+  "beraternummer": 1001,
+  "mandantennummer": 1,
+  "kontenrahmen": "SKR03",
+  "sachkontenlaenge": 4,
+  "konten": {
+    "geld": {"name": "Geldkonto, Bank und Kasse zusammen", "konto": "1200", "automatik": false},
+    "einnahmenSteuerpflichtig-19": {"name": "Umsatzsteuerpflichtige Betriebseinnahmen (netto), 19 %", "konto": "8400", "automatik": true},
+    "vereinnahmteUmsatzsteuer-19": {"name": "Vereinnahmte Umsatzsteuer, 19 %", "konto": "1776", "automatik": false},
+    "fremdleistungen": {"name": "Bezogene Fremdleistungen", "konto": "3100", "automatik": false},
+    "miete": {"name": "Miete/Pacht für Geschäftsräume", "konto": "4210", "automatik": false},
+    "edv": {"name": "Laufende EDV-Kosten", "konto": "4806", "automatik": false},
+    "vorsteuer-19": {"name": "Gezahlte und abziehbare Vorsteuer, 19 %", "konto": "1576", "automatik": false}
+  }
+}

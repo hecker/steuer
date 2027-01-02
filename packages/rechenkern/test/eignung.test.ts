@@ -323,7 +323,7 @@ test("Bricht ein Befehl ab, ist das nie nur ein Hinweis", () => {
 
 test("Harte Grenzen führen zu „lass es prüfen“", () => {
   const faelleJe: [string, RegExp][] = [
-    ["abruf", /anderen Bank als Qonto/], ["abruf", /nicht in Euro/], ["konto", /nicht in Euro/], ["konto", /MT940/], ["konto", /Datei einer Holding/],
+    ["abruf", /anderen Bank als Qonto/], ["abruf", /nicht in Euro/], ["konto", /nicht in Euro/], ["konto", /anderen Format als CAMT/], ["konto", /Datei einer Holding/],
     ["rechnung", /die du selbst schreibst/], ["rechnung", /ZUGFeRD 1/], ["sondervorauszahlung", /^Kleinunternehmer, und du meldest/],
     ["vorjahr-vergleich", /^Du willst andere Formulare/], ["vorjahr-vergleich", /Investitionsabzugsbetrag/], ["immobilienverkauf", /^Vier oder mehr Objekte/],
     ["abgabe", /^Berichtigung/], ["ausschuettung", /schon gemeldete Ausschüttung/], ["liquidation", /ohne Liquidation gelöscht/], ["lohn", /weniger als den Mindestlohn/], ["zm", /Meldung berichtigen/],

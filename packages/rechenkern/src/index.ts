@@ -226,3 +226,7 @@ export { type Mappe, type Tabelle as Ausgabetabelle, type Umstaende, type Zelle 
 export { alsCsv } from "./tabellen/csv.ts";
 export { xlsxTeile } from "./tabellen/xlsx.ts";
 export { abschlussMappe, buchungenMappe, buecherMappe, buecherVorlaeufigWeil, euerMappe, voranmeldungMappe, vorlaeufigWeil } from "./tabellen/inhalt.ts";
+export * from "./datev/format.ts";
+export { datevVorlage, leseDatevangaben } from "./datev/lesen.ts";
+export { ausBuechern, ausEuer } from "./datev/quelle.ts";
+export { type Stapelrahmen, erstelleDatevstapel } from "./datev/stapel.ts";
