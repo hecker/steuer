@@ -38,6 +38,8 @@ quellen:
     url: https://www.gesetze-im-internet.de/hgb/__60.html
 ---
 
+Hier geht es um ein Projekt, das erst anfängt. Läuft dein Betrieb schon, passt der Vergleich [selbstständig bleiben oder GmbH](/ratgeber/selbststaendig-bleiben-oder-gmbh).
+
 ## Beispiel mit erfundenen Zahlen
 
 Lena ist angestellt und baut nebenbei eine Lern-App. 2027 macht sie damit 20.000 Euro Verlust. Danach rechnet sie mit 10.000, 40.000, 70.000 und 100.000 Euro Gewinn. Eine Firma würde jedes Jahr 30&nbsp;% ihres Gewinns an sie ausschütten, der Rest bliebe dort. Ein Gehalt nimmt Lena nicht.
@@ -79,7 +81,7 @@ Ein Verkauf der GmbH ist oben nicht eingerechnet, das Programm kann ihn aber mit
 
 ## Erst selbstständig, später GmbH
 
-Der Wechsel geht. Kommt der ganze Betrieb gegen neue Anteile in die GmbH, zahlst du auf Antrag meist noch keine Steuer auf die stillen Reserven, also auf den Wert, der nicht in deinen Büchern steht. Auch hier folgen sieben Jahre Sperrfrist. Mehr dazu steht unter [vom Einzelunternehmen in die GmbH](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md).
+Der Wechsel geht. Kommt der ganze Betrieb gegen neue Anteile in die GmbH, zahlst du auf Antrag meist noch keine Steuer auf die stillen Reserven, also auf den Wert, der nicht in deinen Büchern steht. Auch hier folgen sieben Jahre Sperrfrist. Was er kostet und ab wann er sich rechnet, zeigt [selbstständig bleiben oder GmbH](/ratgeber/selbststaendig-bleiben-oder-gmbh). Die Bedingungen stehen unter [vom Einzelunternehmen in die GmbH](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md).
 
 ## Was nicht in der Tabelle steht
 
