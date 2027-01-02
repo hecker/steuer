@@ -10,6 +10,7 @@ import { NICHT_EINGEFORDERT, NUR_NEGATIV, leseEinlagen, pruefeVertrag } from "..
 import { anfangswerte, leseGruendung } from "../holding/gruendung.ts";
 import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN, type GmbhDarlehen } from "./format.ts";
 import { GMBH_KONTEN, SALDENKONTEN } from "./konten.ts";
+import { leseVerlustbescheid } from "../verluste/bescheid.ts";
 
 function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"] {
   const salden = new Map<string, Cent>();
@@ -29,10 +30,11 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"]
     if ((salden.get("2000") ?? 0) === 0) l.melde("Konto 2000 (Stammkapital) fehlt.");
   }
   pruefeVertrag(l, salden.get("2000") ?? 0);
+  const vortrag = { verlustvortragKoerperschaftsteuer: l.positiv("verlustvortragKoerperschaftsteuer"), verlustvortragGewerbesteuer: l.positiv("verlustvortragGewerbesteuer") };
   const vorjahr = {
     salden,
-    verlustvortragKoerperschaftsteuer: l.positiv("verlustvortragKoerperschaftsteuer"),
-    verlustvortragGewerbesteuer: l.positiv("verlustvortragGewerbesteuer"),
+    ...vortrag,
+    verlustbescheid: leseVerlustbescheid(l, jahr, vortrag),
     einlagekonto: l.positiv("einlagekonto"),
     umsatz: l.positiv("umsatz"),
     arbeitnehmer: l.ganzeZahl("arbeitnehmer", 0, 100_000),

@@ -62,6 +62,7 @@ pnpm steuern bescheid ~/Steuerunterlagen/2025/bescheid-einkommensteuer-2025.json
 ## 6. Nächste Schritte
 
 - **Alles gleich:** Bescheid zu den Unterlagen legen. Zahlungstag notieren.
+- **Bescheid über einen Verlust:** Ob er in der nächsten Erklärung steht, prüft `.agents/skills/verluste/SKILL.md`.
 - **Abweichung ist klar und richtig:** notieren, was nächstes Jahr anders einzutragen ist.
 - **Abweichung ist unklar:** beim Finanzamt anrufen oder eine Steuerberatung fragen, rechtzeitig vor dem letzten Tag. Ein Anruf ersetzt keinen Einspruch.
 - **Der Mensch will Einspruch einlegen:** Wie und wo steht in der Rechtsbehelfsbelehrung. Er geht schriftlich oder elektronisch ([§ 357 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__357.html)) und muss bis zum letzten Tag beim Finanzamt sein. Das macht der Mensch selbst.

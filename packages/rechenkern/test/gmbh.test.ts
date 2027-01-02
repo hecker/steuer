@@ -303,3 +303,16 @@ test("Genau am Freibetrag der Hinzurechnung wird gerechnet", () => {
   assert.equal(a.gewerbesteuer.hinzurechnungFinanzierung, 0);
   assert.equal(a.gewerbesteuer.gewerbesteuer, 1400000);
 });
+
+test("Verlust laut Bescheid: fehlt er oder weicht er ab, gibt es kein Ergebnis", () => {
+  const mit = (k: string, g: string, verlustbescheid: Felder) => [[], angaben("30000,00", {}, { verlustvortragKoerperschaftsteuer: k, verlustvortragGewerbesteuer: g, verlustbescheid })] as const;
+  const bescheid = { koerperschaftsteuer: { betrag: "2000,00", vom: "2026-05-04" }, gewerbesteuer: { betrag: "500,00", vom: "2026-05-04" } };
+  bricht(/Der Verlust aus dem Bescheid fehlt/, [], mit("0,00", "500,00", bescheid)[1]);
+  bricht(/Gewerbesteuer: Der Bescheid vom 04\.05\.2026 stellt zum 31\.12\.2025 einen Verlust von 500,00 € fest, unter „verlustvortragGewerbesteuer“ stehen 499,99 €/, [], mit("2000,00", "499,99", bescheid)[1]);
+  bricht(/kann nicht den Verlust zum 31\.12\.2025 feststellen/, [], mit("2000,00", "500,00", { ...bescheid, gewerbesteuer: { betrag: "500,00", vom: "2025-12-31" } })[1]);
+  assert.ok(!rechne([], mit("2000,00", "500,00", bescheid)[1]).hinweise.some((h) => h.includes("„verlustbescheid“")));
+  assert.ok(rechne([], angaben("30000,00", {}, { verlustvortragKoerperschaftsteuer: "2000,00" })).hinweise.some((h) => h.includes("Trag Datum und Betrag des Bescheids")));
+  // In der Bilanz steht ein alter Verlust, im Vortrag nicht
+  const vergessen = angaben("20000,00", {}, { salden: { "1500": "20000,00", "2000": "25000,00", "2020": "-5000,00" } });
+  assert.ok(rechne([], vergessen).hinweise.some((h) => h.includes("Ein vergessener Verlust kostet Steuern")));
+});

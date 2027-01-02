@@ -5,6 +5,7 @@ import type { Nebenleistung, Nebenleistungskonto } from "../gemeinsam/nebenleist
 import type { Einlagen } from "./einlagen.ts";
 import type { Depot } from "./depot/format.ts";
 import type { Gruendung } from "./gruendung.ts";
+import type { Verlustbescheid } from "../verluste/bescheid.ts";
 
 export const HOLDING_FORMAT = "steuern-holding/1";
 
@@ -114,6 +115,7 @@ export interface Vorjahr {
   salden: ReadonlyMap<string, Cent>;
   verlustvortragKoerperschaftsteuer: Cent;
   verlustvortragGewerbesteuer: Cent;
+  verlustbescheid: Verlustbescheid | null;
   einlagekonto: Cent;
   /** Tag des Beschlusses über den Vorjahresabschluss, null wenn noch keiner gefasst ist */
   feststellung: Tag | null;

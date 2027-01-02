@@ -39,6 +39,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
 | GmbH-Anteile verkaufen (Exit), privat oder über die Holding | `.agents/skills/firmenverkauf/SKILL.md` |
 | Investoren, Kapitalerhöhung oder neue Gesellschafter: Anteile und alte Verluste der GmbH | `.agents/skills/beteiligungswechsel/SKILL.md` |
+| Verluste nutzen: Rücktrag in die Vorjahre, Vortrag, Verzicht, Verlust aus dem Bescheid prüfen, für Person und Firma | `.agents/skills/verluste/SKILL.md` |
 | Anlage V für vermietete Wohnungen und Häuser, auch mehrere oder gemeinsam mit dem Ehepartner | `.agents/skills/anlage-v/SKILL.md` |
 | Ferienwohnung, Airbnb und andere kurze Vermietung, einzelnes Zimmer oder Untermieter: Gewerbe oder nicht, Anlage V, Umsatzsteuer, Gebühr des Portals | `.agents/skills/ferienwohnung/SKILL.md` |
 | Haus oder Wohnung kaufen: Grunderwerbsteuer, Notar, Grundbuch, Kreditplan, Vermietung oder eigene Nutzung | `.agents/skills/immobilienkauf/SKILL.md` |
@@ -146,6 +147,9 @@ pnpm steuern anteilstausch beispiel/anteilstausch-2026.json       # auch --json,
 pnpm steuern firmenverkauf beispiel/firmenverkauf-2026.json         # auch --json
 pnpm steuern firmenverkauf beispiel/firmenverkauf-holding-2027.json --anlage beispiel/anteilstausch-2026.json  # mit Prüfung der Sperrfrist
 pnpm steuern beteiligungswechsel beispiel/beteiligungswechsel-2027.json  # auch --json
+pnpm steuern verluste beispiel/verluste-2026.json                 # Rücktrag oder Verzicht, auch --json
+pnpm steuern verluste beispiel/verluste-gmbh-2026.json            # Verlust einer GmbH
+pnpm steuern verluste beispiel/verluste-bescheid-2025.json --anlage beispiel/holding-2026.json  # fehlt ein Verlust aus dem Bescheid?
 pnpm steuern anlage-v beispiel/vermietung-2025.json               # auch --json
 pnpm steuern anlage-v beispiel/vermietungen-2025.json             # mehrere Objekte, auch --json
 pnpm steuern anlage-v beispiel/denkmal-vermietung-2025.json       # Denkmal mit Bescheinigung

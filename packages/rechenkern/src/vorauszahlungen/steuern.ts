@@ -2,7 +2,8 @@ import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { ab, auf, einkunft } from "../einkommensteuer/runden.ts";
 import { solidaritaetszuschlag, tariflicheEinkommensteuer } from "../einkommensteuer/tarif.ts";
-import { abgerundet, gewerbesteuer, koerperschaftsteuer, verlustabzug } from "../holding/steuern.ts";
+import { abgerundet, gewerbesteuer, koerperschaftsteuer } from "../holding/steuern.ts";
+import { verlustabzug } from "../verluste/verlustabzug.ts";
 import type { EstAnnahmen, GewstAnnahmen, KstAnnahmen } from "./format.ts";
 
 export interface Gewerbesteuerschaetzung { steuerCent: Cent; messbetragCent: Cent; rechenweg: string[] }

@@ -165,6 +165,7 @@ Hat dieses Programm schon das Vorjahr gerechnet, übernimm `folgejahr` aus `--js
 | `salden` | Schlusssalden je Konto, siehe unten. Negativ sind nur Verluste auf 2020 und 2030 und nicht eingefordertes Stammkapital auf 2005 |
 | `stammkapitalLautVertrag` | das ganze Stammkapital am 1. Januar, abgelesen aus Gesellschaftsvertrag oder Handelsregister, nicht von Konto 2000. Weicht Konto 2000 ab, bricht das Programm ab: Dann steht dort z. B. nur der eingezahlte Teil |
 | `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer`, `einlagekonto` | laut Bescheid |
+| `verlustbescheid` | freiwillig, aber empfohlen: `koerperschaftsteuer` und `gewerbesteuer`, je `betrag` und `vom` (Datum) des Bescheids über den Verlust zum 31.12. des Vorjahres, oder `null`. Weicht der Verlustvortrag oben davon ab oder fehlt er, bricht das Programm ab |
 | `umsatz`, `arbeitnehmer` | für die Größenklasse |
 | `abgegrenzt` | was schon bezahlt war und in dieses Jahr gehört: `text`, `art` (`umsatz` oder eine Kategorie), `betrag`, `von`, `bis`. `von` ist der erste Tag des ganzen Zeitraums laut Rechnung, auch wenn er vor diesem Jahr liegt. Verteilt wird ab dann, frühestens ab dem 1. Januar. Endet der Zeitraum in diesem Jahr, kann `von` fehlen, sonst bricht das Programm ohne ab |
 | `steuernErledigt` | `true`, wenn alle Bescheide für frühere Jahre da und bezahlt sind. Der Unterschied zur Rückstellung ist dann Aufwand oder Ertrag dieses Jahres |

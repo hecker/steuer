@@ -50,29 +50,8 @@ export function dividendensteuer(dividende: Cent, steuerfrei: boolean, anteilJah
   return { steuerfrei: dividende, nichtAbziehbar, hinzurechnungGewerbesteuer: schachtel ? 0 : dividende - nichtAbziehbar };
 }
 
-export interface Verlustverrechnung {
-  abzug: Cent;
-  /** Vortrag am Jahresende, neue Verluste eingerechnet */
-  rest: Cent;
-}
-
-function verrechne(gewinn: Cent, vortrag: Cent, sockel: Cent, darueber: number): Verlustverrechnung {
-  if (gewinn <= 0) return { abzug: 0, rest: vortrag - gewinn };
-  const hoechstens = gewinn <= sockel ? gewinn : sockel + abgerundet(gewinn - sockel, darueber, 1);
-  const abzug = Math.min(vortrag, hoechstens);
-  return { abzug, rest: vortrag - abzug };
-}
-
-export function verlustabzug(steuer: "koerperschaftsteuer" | "gewerbesteuer", gewinn: Cent, vortrag: Cent, jahr: number): Verlustverrechnung {
-  const w = ladeWissen(steuer, jahr);
-  return steuer === "koerperschaftsteuer"
-    ? verrechne(gewinn, vortrag, w.wert("verlustvortragSockel"), w.wert("verlustvortragDarueber"))
-    : verrechne(gewinn, vortrag, w.wert("verlustSockel"), w.wert("verlustDarueber"));
-}
-
 /** `auslandsanrechnung` nennt zur tariflichen Steuer, was von ausländischer Steuer angerechnet wird (§ 26 KStG). Festgesetzt wird der Rest. */
-export function koerperschaftsteuer(zuVersteuern: Cent, jahr: number, auslandsanrechnung: (tariflich: Cent) => Cent = () => 0): { koerperschaftsteuer: Cent; solidaritaetszuschlag: Cent } {
-  const w = ladeWissen("koerperschaftsteuer", jahr);
+export function koerperschaftsteuer(zuVersteuern: Cent, jahr: number, auslandsanrechnung: (tariflich: Cent) => Cent = () => 0, w = ladeWissen("koerperschaftsteuer", jahr)): { koerperschaftsteuer: Cent; solidaritaetszuschlag: Cent } {
   const tariflich = abgerundet(Math.max(zuVersteuern, 0), w.wert("satz"), w.wert("rundung"));
   const kst = abgerundet(tariflich - auslandsanrechnung(tariflich), 100, w.wert("rundung"));
   return { koerperschaftsteuer: kst, solidaritaetszuschlag: abgerundet(kst, w.wert("soliSatz"), 1) };

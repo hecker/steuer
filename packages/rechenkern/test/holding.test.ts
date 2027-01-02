@@ -921,3 +921,18 @@ test("notiz ist freiwillig: null heißt dasselbe wie weglassen", () => {
   assert.deepEqual(rechne(mit(null)), rechne(mit(undefined)));
   bricht(() => rechne(mit("")), /„notiz“ fehlt oder ist leer/);
 });
+
+test("Steuern für frühere Jahre erhöhen den Verlust nicht (§ 10 Nr. 2 KStG, § 4 Abs. 5b EStG)", () => {
+  // 1.000 Kosten, dazu 800 Körperschaftsteuer und 700 Gewerbesteuer für 2025, die in keiner Rückstellung stehen
+  const zahlung = (steuer: string, betrag: string) => ({ art: "steuerzahlung", datum: "2026-05-04", text: "Bescheid 2025", steuer, fuerJahr: 2025, betrag, erledigt: true });
+  const a = rechne(leer((d) => {
+    d.vorgaenge = [
+      { art: "kosten", datum: "2026-03-02", text: "Beratung", kategorie: "rechtsberatung", betrag: "1000,00", zahlungsdatum: "2026-03-02" },
+      zahlung("koerperschaftsteuer", "800,00"), zahlung("gewerbesteuer", "700,00"),
+    ];
+    d.jahresende.bank = "97500,00";
+  }));
+  assert.equal(a.jahresergebnisCent, -250_000);
+  assert.equal(a.koerperschaftsteuer.verlustvortragJahresende, 100_000);
+  assert.equal(a.gewerbesteuer.verlustvortragJahresende, 100_000);
+});

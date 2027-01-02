@@ -307,6 +307,7 @@ ${auftrag(wurzel)}
 - [Liquidationsdatei](${REPO}/docs/liquidationsdatei.md): Format der Eingabedatei für die Auflösung einer GmbH oder UG
 - [Verkaufsdatei](${REPO}/docs/verkaufsdatei.md): Format der Eingabedatei für den Verkauf von GmbH-Anteilen, privat oder über die Holding
 - [Beteiligungsdatei](${REPO}/docs/beteiligungsdatei.md): Format der Eingabedatei für Investoren, Kapitalerhöhung und alte Verluste einer GmbH oder UG
+- [Verlustdatei](${REPO}/docs/verlustedatei.md): Format der Eingabedatei für Verlustrücktrag, Verlustvortrag und den Vergleich mit dem Bescheid
 - [Vorjahrdatei](${REPO}/docs/vorjahrdatei.md): Format der Eingabedatei für die Übernahme des Abschlusses und den Vergleich der Steuererklärung des Vorjahres
 - [Prüfungsdatei](${REPO}/docs/pruefungsdatei.md): Format der Eingabedatei für Nachfragen des Finanzamts, Außenprüfung, Berichtigung, Aufbewahrung und Verfahrensdokumentation
 - [Tabellen](${REPO}/docs/tabellen.md): Ergebnisse als Excel-Datei, CSV oder PDF ausgeben

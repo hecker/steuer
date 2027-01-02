@@ -1,0 +1,49 @@
+{
+  "format": "steuern-verluste/1",
+  "name": "Lindenhof Software GmbH",
+  "art": "gesellschaft",
+  "festgestellt": [],
+  "ruecktrag": {
+    "verlustjahr": 2026,
+    "verlust": "80000,00",
+    "vortragJahresbeginn": "0,00",
+    "gewerbe": {
+      "verlust": "78000,00",
+      "vortragJahresbeginn": "0,00"
+    },
+    "vorjahre": [
+      {
+        "jahr": 2025,
+        "bescheidVom": "2026-10-05",
+        "gesamtbetrag": "50000,00",
+        "abgezogeneVerluste": "0,00",
+        "zuVersteuern": "50000,00",
+        "steuer": "7500,00",
+        "solidaritaetszuschlag": "412,50"
+      },
+      {
+        "jahr": 2024,
+        "bescheidVom": "2025-09-22",
+        "gesamtbetrag": "20000,00",
+        "abgezogeneVerluste": "0,00",
+        "zuVersteuern": "20000,00",
+        "steuer": "3000,00",
+        "solidaritaetszuschlag": "165,00"
+      }
+    ],
+    "erwartet": [
+      {
+        "jahr": 2027,
+        "gesamtbetrag": "40000,00",
+        "zuVersteuern": "40000,00"
+      }
+    ],
+    "ausschluss": {
+      "eigeneVerrechnung": false,
+      "weitererVerlust": false,
+      "gesellschafterwechsel": false,
+      "aufloesung": false,
+      "sonderfall": false
+    }
+  }
+}

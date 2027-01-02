@@ -73,6 +73,7 @@ import { VERMIETUNG_AUSSCHLUESSE } from "./vermietung/format.ts";
 import { DARLEHEN_AUSSCHLUESSE, PAAR_AUSSCHLUESSE } from "./vermietung/objekte-format.ts";
 import { VORAUS_AUSSCHLUESSE, VORAUS_NICHT_UNTERSTUETZT } from "./vorauszahlungen/format.ts";
 import { VERSPAETUNG_AUSSCHLUESSE, VERSPAETUNG_NICHT_UNTERSTUETZT } from "./verspaetung/format.ts";
+import { VERLUSTE_AUSSCHLUESSE, VERLUSTE_AUSSCHLUESSE_GESELLSCHAFT, VERLUSTE_AUSSCHLUESSE_PERSON, VERLUSTE_NICHT_UNTERSTUETZT } from "./verluste/format.ts";
 import { ZM_NICHT_UNTERSTUETZT } from "./umsatzsteuer/zusammenfassend.ts";
 import { vergleichbareJahre } from "./vorjahr/erklaerung.ts";
 import { ABSCHLUSS_AUSSCHLUESSE, ERKLAERUNG_AUSSCHLUESSE, VORJAHR_ABSCHLUSS_NICHT_UNTERSTUETZT, VORJAHR_ERKLAERUNG_NICHT_UNTERSTUETZT } from "./vorjahr/format.ts";
@@ -305,6 +306,14 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("beteiligungswechsel"),
     nichtUnterstuetzt: WECHSEL_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(WECHSEL_AUSSCHLUESSE),
+  },
+  {
+    id: "verluste",
+    titel: "Verluste: Rücktrag in die beiden Vorjahre, Vortrag in spätere Jahre, Vergleich mit dem Verzicht und mit dem Bescheid",
+    fuerWen: "Personen und Paare mit einem Verlust bei der Einkommensteuer, GmbH und UG, dazu der Gewerbeverlust",
+    jahre: unterstuetzteJahre("verluste"),
+    nichtUnterstuetzt: VERLUSTE_NICHT_UNTERSTUETZT,
+    ausschluesse: [...Object.values(VERLUSTE_AUSSCHLUESSE), ...Object.values(VERLUSTE_AUSSCHLUESSE_PERSON), ...Object.values(VERLUSTE_AUSSCHLUESSE_GESELLSCHAFT)],
   },
   {
     id: "anlage-v",

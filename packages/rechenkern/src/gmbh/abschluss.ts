@@ -13,7 +13,9 @@ import { NICHT_EINGEFORDERT, einlagenhinweise, einlagenstand, pruefeDeckung, pru
 import { type Gruendungsergebnis, eroeffnungsbilanz, gekuerzterFreibetrag, gewerbesteuerBeginn, gruendungshinweise, hochgerechneterUmsatz, pruefeFreibetrag, pruefeGruendungskosten, pruefeEinzahlung } from "../holding/gruendung.ts";
 import type { Buchungssatz, Journal } from "../holding/konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "../holding/offenlegung.ts";
-import { gewerbesteuer, koerperschaftsteuer, ugRegelnGelten, ugRuecklage, verlustabzug } from "../holding/steuern.ts";
+import { gewerbesteuer, koerperschaftsteuer, ugRegelnGelten, ugRuecklage } from "../holding/steuern.ts";
+import { VERLUSTJAHR, verlustbescheidHinweise } from "../verluste/bescheid.ts";
+import { verlustabzug } from "../verluste/verlustabzug.ts";
 import { type Anlagenspiegel, anlagenspiegel } from "./anlagen.ts";
 import { stichtag } from "../fahrzeug/monate.ts";
 import { NUR_UEBERLASSEN, firmenwagen, ueberlassungsmonate } from "../fahrzeug/ueberlassung.ts";
@@ -61,7 +63,7 @@ export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
   "Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse",
   "Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, 75 % im ersten Jahr für Elektroautos, Computer und Software mit einem Jahr Nutzungsdauer",
   "Gewerbesteuer, wenn Zinsen, Mieten, Leasing und Lizenzen zusammen über 200.000 € liegen können. Lizenzen, die als Fremdleistung gebucht sind, erkennt das Programm nicht",
-  "Verlustrücktrag, Zinsschranke, Forschungszulage",
+  "Verlustrücktrag in der Bilanz (die Erstattung rechnet der Befehl „verluste“), Zinsschranke, Forschungszulage",
   "Mittelgroße und große Gesellschaften",
   "Handelsbilanz und Steuerbilanz mit verschiedenen Werten, auch in der E-Bilanz",
   "Lohnabrechnung. Löhne und Sozialabgaben kommen fertig aus dem Lohnprogramm",
@@ -168,7 +170,8 @@ function sammleHinweise(a: Abschlussangaben, j: Journal, e: { kst: Koerperschaft
     ...(a.vorraete !== 0 ? ["Der Warenbestand zählt mit dem Einkaufspreis. Ist der Marktwert am 31.12. niedriger, gilt der niedrigere Wert (§ 253 Abs. 4 HGB). Trag ihn dann selbst ein."] : []),
     ...(a.rueckstellungen.every((r) => r.jahresende === 0) ? ["Es gibt keine Rückstellungen. Üblich sind Kosten für Jahresabschluss und Steuererklärungen, nicht genommener Urlaub und fehlende Rechnungen. Solche Rückstellungen sind Pflicht, kein Wahlrecht (§ 249 Abs. 1 HGB)."] : []),
     ...(a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0) && ZINSEN_FUER_DARLEHEN.every((k) => j.saldo(k) === 0) ? ["Es gibt Darlehen, aber keine Zinsen. Sind Zinsen für dieses Jahr noch offen, gehören sie als Ausgabe mit „zahlungsdatum“: null in die Buchungsdatei."] : []),
-    ...(e.kst.einkommenVorVerlustabzug < 0 ? [a.gruendung ? VERLUST_GRUENDUNG : "Der Verlust wird vorgetragen. Ohne Verzicht prüft das Finanzamt zuerst einen Verlustrücktrag in die beiden Vorjahre (§ 10d EStG). Das rechnet dieses Programm nicht."] : []),
+    ...verlustbescheidHinweise(a.vorjahr, a.jahr),
+    ...(e.kst.einkommenVorVerlustabzug < 0 ? [a.gruendung ? VERLUST_GRUENDUNG : VERLUSTJAHR] : []),
     ...(e.kst.koerperschaftsteuer > 0 || e.gewst.gewerbesteuer > 0 ? ["Das Finanzamt und die Gemeinde können Vorauszahlungen für die Folgejahre festsetzen."] : []),
     ...(e.ug && e.ergebnis < 0 && j.saldo("2015") > 0 ? ["Die gesetzliche Rücklage darf Verluste ausgleichen. Das rechnet dieses Programm nicht."] : []),
     ...(e.ruecklage > 0 ? ["Die Einstellung in die gesetzliche Rücklage (Konto 2040) ist kein Aufwand. Trägst du die Saldenliste in ein E-Bilanz-Programm ein, gehört sie dort zur Ergebnisverwendung. Mit „--ebilanz“ ist das schon so."] : []),

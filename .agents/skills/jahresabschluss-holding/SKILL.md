@@ -49,6 +49,7 @@ Bitte um:
 - Gesellschaftsvertrag, Gesellschafterliste und Handelsregisterauszug
 - Abschluss des Vorjahres mit Kontensalden und den Beschluss dazu
 - Bescheide: Körperschaftsteuer, Gewerbesteuer, Verlustvorträge, steuerliches Einlagekonto, Vorauszahlungen
+- Verluste aus Vorjahren: Betrag und Datum des Bescheids unter `verlustbescheid` eintragen, auch bei 0 €. Endet das Jahr mit Verlust, danach `.agents/skills/verluste/SKILL.md`
 - Kontoauszüge des ganzen Jahres
 - Kauf- und Verkaufsverträge, Gesellschafterlisten der Beteiligungen
 - Darlehen, Wandeldarlehen, SAFEs, auch mit dem Gesellschafter

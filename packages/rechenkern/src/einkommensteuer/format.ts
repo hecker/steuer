@@ -2,6 +2,7 @@ import type { Tag } from "../gemeinsam/datum.ts";
 import type { Eigenheim } from "../denkmal/format.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Bundesland } from "../immobilienkauf/format.ts";
+import type { Verlustangabe } from "./verluste.ts";
 
 export const EST_FORMAT = "steuern-einkommensteuer/1";
 
@@ -19,7 +20,7 @@ export const EST_AUSSCHLUESSE = {
   weitereEinkuenfte: "Du hast privat GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte und Immobilien stehen in ihren eigenen Dateien.",
   weitererBetrieb: "Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer GbR, KG oder anderen Gemeinschaft beteiligt, für die es keine Feststellungsdatei gibt, oder betreibt Land- und Forstwirtschaft.",
   betriebsende: "Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.",
-  verluste: "Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.",
+  verluste: "Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll und nicht unter „verlustabzug“ steht. Ein Verlustvortrag in den Dateien zu Kapital oder Krypto zählt nicht.",
   alter: "Eine Person hatte spätestens am 1. Januar dieses Jahres ihren 64. Geburtstag, und bei ihr fehlt „geboren“ (Altersentlastungsbetrag). Steht „geboren“ dort, ist die Antwort false.",
   ohneRentenversicherung: "Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht, und auch nicht, wer das ganze Jahr im Ruhestand war oder nur wegen einer vollen Altersrente keine Beiträge mehr zahlt.",
   parteispenden: "Du hast in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, aus einem früheren Jahr ist noch ein Spendenbetrag übrig, oder du hast an eine Partei oder Wählervereinigung gezahlt, und es steht nicht in dieser Datei im Abschnitt „parteispenden“.",
@@ -167,4 +168,6 @@ export interface Einkommensteuerangaben {
   vorauszahlungen: { einkommensteuer: Cent; solidaritaetszuschlag: Cent };
   /** Selbst bewohntes Denkmal oder Haus im Sanierungsgebiet (§ 10f EStG). Der Abschnitt darf fehlen. */
   denkmal: Eigenheim[];
+  /** Verluste aus anderen Jahren (§ 10d EStG). null: Der Abschnitt fehlt. */
+  verlustabzug: Verlustangabe | null;
 }
