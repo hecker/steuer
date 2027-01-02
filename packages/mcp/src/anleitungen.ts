@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const WURZEL = resolve(import.meta.dirname, "../../..");
-const FORMATE = ["abgabe", "buchungsdatei", "holdingdatei", "abschlussdatei", "buecher", "anteilstauschdatei", "verkaufsdatei", "beteiligungsdatei", "vermietungsdatei", "auslandsdatei", "kryptodatei", "aktienvergleichsdatei", "finanzierungsvergleichsdatei", "auszahlungsvergleichsdatei", "immobilienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "anlage-n-datei", "anlage-kap-datei", "schenkungsdatei", "erbfalldatei", "gewerbesteuerdatei", "vorauszahlungsdatei", "lohndatei", "lohnsteuerdatei", "feststellungsdatei", "auskunftsdatei", "vorjahrdatei", "anmeldungsdatei", "aufgabedatei", "liquidationsdatei", "pruefungsdatei", "steuerordner", "immobilienverkaufsdatei", "wegzugsdatei", "immobilienkaufdatei", "offenlegungsdatei", "ausschuettungsdatei", "darlehensdatei", "verspaetungsdatei", "aktendatei", "kontoabgleich", "auszugsdatei", "abruf", "belegablage", "e-rechnung", "steuerwissen/steuern-senken-regeln-grenzen-2027"];
+const FORMATE = ["abgabe", "buchungsdatei", "holdingdatei", "abschlussdatei", "buecher", "anteilstauschdatei", "verkaufsdatei", "beteiligungsdatei", "vermietungsdatei", "auslandsdatei", "kryptodatei", "aktienvergleichsdatei", "finanzierungsvergleichsdatei", "auszahlungsvergleichsdatei", "immobilienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "anlage-n-datei", "anlage-kap-datei", "schenkungsdatei", "erbfalldatei", "gewerbesteuerdatei", "vorauszahlungsdatei", "lohndatei", "lohnsteuerdatei", "feststellungsdatei", "auskunftsdatei", "vorjahrdatei", "anmeldungsdatei", "aufgabedatei", "liquidationsdatei", "pruefungsdatei", "steuerordner", "immobilienverkaufsdatei", "wegzugsdatei", "immobilienkaufdatei", "offenlegungsdatei", "ausschuettungsdatei", "darlehensdatei", "verspaetungsdatei", "eignungsdatei", "aktendatei", "kontoabgleich", "auszugsdatei", "abruf", "belegablage", "e-rechnung", "steuerwissen/steuern-senken-regeln-grenzen-2027"];
 
 export interface Skill { name: string; titel: string; beschreibung: string }
 
@@ -33,6 +33,7 @@ const VORWORT = `Du arbeitest über den MCP-Server „steuern“ und hast vielle
 - „ablage“ gibt es hier nicht, der Befehl schreibt Dateien. Den führt der Mensch im Terminal aus. Was fehlt, zeigt „belege“ auch hier.
 - Die Briefe und Vorlagen von „verspaetet … --vorlage“ und „pruefung … --vorlage“ stehen im Feld „vorlagen“ desselben Ergebnisses. Auch hier: nur verwenden, wenn jeder Satz stimmt. Ist „text“ leer, steht unter „grund“, warum der Brief nicht passt.
 - „pnpm abruf“ gibt es hier nicht, der Server geht nie ins Netz. Umsätze aus Qonto oder Stripe holt der Mensch selbst im Terminal. Die Dateien liest du danach mit „konto“.
+- Das Dokument von „eignung … --paket“ steht im Feld „paket“.
 - Der Server öffnet keine Belege als Bild oder PDF-Text. Was du nicht sehen kannst, erfragst du. Nie raten.
 
 ---

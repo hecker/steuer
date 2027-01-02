@@ -124,6 +124,13 @@ const BEFEHLE: readonly Werkzeug[] = [
     },
   },
   {
+    name: "eignung", titel: "Kann ich das selbst machen?", beschreibung: "Ohne Angaben: wenige Fragen, welche Themen gebraucht werden. Mit „thema“: kurze Listen mit Sonderfällen dazu, alle Themen in einem Aufruf. Mit „datei“: je Thema „geht hier“, „geht mit Vorsicht“ oder „lass es prüfen“, Fristen und Unterlagen für eine einmalige Prüfung. Am Anfang aufrufen.",
+    felder: {
+      datei: { type: "string", description: "Eignungsdatei (JSON) mit den Antworten, Pfad ab dem freigegebenen Ordner. Nicht zusammen mit „thema“" },
+      thema: { type: "array", description: "Themen, deren Fragen du brauchst, z. B. ustva, euer, est" },
+    },
+  },
+  {
     name: "abgabe", titel: "Prüfung vor der Abgabe", beschreibung: "Prüft vor jeder Abgabe alles auf einmal: geschätzte Zahlen, offene Fragen und unerklärte Umsätze. Nur „bereit“: true heißt, dass nichts offen ist. Sonst sag dem Menschen, was in „offen“ steht.",
     felder: {
       datei: datei("Datei, aus der etwas abgegeben wird (JSON)"),

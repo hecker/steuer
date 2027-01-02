@@ -66,6 +66,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 | **Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen** | Selbständige, GmbH, UG und Privatpersonen mit Post vom Finanzamt. Das Jahr meint den Stand der Regeln, nicht das Steuerjahr | 2027 |
 | **Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung** | Privatpersonen, denen mindestens 1 % einer GmbH, UG oder AG gehört oder in den letzten fünf Jahren gehört hat, auch über die eigene Holding | 2025, 2026, 2027 |
 | **Haus oder Wohnung kaufen: Grunderwerbsteuer, Nebenkosten, Kreditplan und Ergebnis der Vermietung je Jahr** | Privatpersonen, die ein fertiges Haus oder eine Wohnung in Deutschland kaufen, zum Selbstbewohnen, Vermieten oder beides. Das Jahr meint den Kaufvertrag | 2026, 2027 |
+| **Selbst machen oder prüfen lassen: Fragebogen und Unterlagen für eine einmalige Prüfung** | Alle, die vor der Arbeit wissen wollen, ob ihr Fall hier geht | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -74,7 +75,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 1041 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 1048 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
@@ -136,6 +137,7 @@ pnpm steuern anlage-v beispiel/vermietung-2025.json
 pnpm steuern anlage-v beispiel/vermietungen-2025.json
 pnpm steuern bescheid beispiel/bescheid-2025.json
 pnpm steuern uebersicht beispiel/fristen  # alle Fristen für eine Person, ihren Betrieb und zwei GmbHs
+pnpm steuern eignung                      # Kann ich das selbst machen? Wenige kurze Fragen
 pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```
 

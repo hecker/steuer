@@ -1,8 +1,8 @@
 import { type Tag, jahrVon, keinWerktag, landesfeiertage, monatsende, naechsterWerktag, plusMonate, plusTage, spaeterer, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { alsText } from "../gemeinsam/geld.ts";
+import { jahresabgabefrist } from "../gemeinsam/erklaerungsfrist.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
-import { fristSteuererklaerungen } from "../ueberblick/ueberblick.ts";
 import { ERBFALL_NICHT_UNTERSTUETZT, type Erbfalldatei } from "./format.ts";
 import { leseErbfall } from "./lesen.ts";
 
@@ -161,10 +161,9 @@ function anzeigeErbschaft(lage: Lage): Aufgabe {
 }
 
 /** Mit Steuerberatung bis Ende Februar des zweiten Jahres (§ 149 Abs. 3 AO), sonst bis Ende Juli. */
-function erklaerungsfrist({ d, w }: Lage, jahr: number): { frist: Tag; rechenweg: string } {
-  if (!d.steuerberatung) return { frist: fristSteuererklaerungen(jahr), rechenweg: `7 Monate nach Ende ${jahr}${zusatz(monatsende(tag(jahr, 12, 31), 7))}` };
-  const ende = monatsende(tag(jahr, 12, 31), w.wert("beratungMonate"));
-  return { frist: naechsterWerktag(ende), rechenweg: `Ende Februar ${jahr + 2}, weil eine Steuerberatung die Erklärung macht${zusatz(ende)}` };
+function erklaerungsfrist({ d }: Lage, jahr: number): { frist: Tag; rechenweg: string } {
+  const { bis, gesetzlich, monate } = jahresabgabefrist(jahr, d.steuerberatung);
+  return { frist: bis, rechenweg: `${d.steuerberatung ? `Ende Februar ${jahr + 2}, weil eine Steuerberatung die Erklärung macht` : `${monate} Monate nach Ende ${jahr}`}${zusatz(gesetzlich)}` };
 }
 const zusatz = (ende: Tag): string => (keinWerktag(ende) ? `. Der ${tagAlsText(ende)} ist ein ${keinWerktag(ende)}, deshalb verschoben (§ 108 Abs. 3 AO)` : "");
 
@@ -261,9 +260,10 @@ function gemeinschaft(lage: Lage): Aufgabe[] {
  * endet er nach einem Monatsletzten wieder am Monatsletzten (§ 187 Abs. 2, § 188 Abs. 2 BGB). Am 31.12. ist das Jahr voll,
  * dann gilt die übliche Frist, auch mit Steuerberatung (§ 149 Abs. 5 AO).
  */
-function umsatzsteuerfrist({ d, w }: Lage): { frist: Tag; rechenweg: string } {
+function umsatzsteuerfrist(lage: Lage): { frist: Tag; rechenweg: string } {
+  const { d, w } = lage;
   const jahr = jahrVon(d.todestag);
-  if (d.todestag === tag(jahr, 12, 31)) return { frist: fristSteuererklaerungen(jahr), rechenweg: `7 Monate nach Ende ${jahr}${zusatz(monatsende(d.todestag, 7))}` };
+  if (d.todestag === tag(jahr, 12, 31)) return erklaerungsfrist({ ...lage, d: { ...d, steuerberatung: false } }, jahr);
   const monate = w.wert("umsatzsteuerMonate");
   const ende = d.todestag === monatsende(d.todestag, 0) ? monatsende(d.todestag, monate) : plusMonate(d.todestag, monate);
   return amWerktag(ende, `${monate} Monat nach dem Todestag`, "§ 108 Abs. 3 AO");

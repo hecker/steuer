@@ -27,7 +27,7 @@ Diese Übersicht nennt Regeln, sie empfiehlt keine. Viele verschieben die Steuer
 
 Eine **verbindliche Auskunft** des Finanzamts gibt es nur für einen Plan, der noch nicht umgesetzt ist. Sie kostet ab einem Gegenstandswert von {{auskunft@2027.gebuehrAbWert}} eine Gebühr, und das Finanzamt soll in {{auskunft@2027.entscheidungMonate}} Monaten entscheiden. Den Antrag bereitet `pnpm steuern auskunft beispiel/auskunft-2027.json` vor, mehr steht [im Ratgeber](/ratgeber/verbindliche-auskunft-kosten).
 
-**Fachliche Beratung** ist vor allem sinnvoll, bevor du zum Notar gehst, eine Firma oder Immobilie überträgst, eine Frist über mehrere Jahre auslöst oder das Ausland beteiligt ist. Und immer, wenn eine alte Erklärung falsch sein könnte: Eine Selbstanzeige schützt nur vor Strafe, wenn sie vollständig ist und rechtzeitig kommt.
+**Fachliche Beratung** ist vor allem sinnvoll, bevor du zum Notar gehst, eine Firma oder Immobilie überträgst, eine Frist über mehrere Jahre auslöst oder das Ausland beteiligt ist. Und immer, wenn eine alte Erklärung falsch sein könnte: Eine Selbstanzeige schützt nur vor Strafe, wenn sie vollständig ist und rechtzeitig kommt. Ob dein Fall hier geht oder Beratung braucht, zeigt der Fragebogen `pnpm steuern eignung`.
 
 {{beleg:ao89 (Abs. 2 bis 7), ao371 (Abs. 1 und 2)}}
 

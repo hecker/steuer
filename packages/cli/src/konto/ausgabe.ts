@@ -14,6 +14,21 @@ function ergebnis(k: Kontoabgleich): string {
 const ERKLAERUNG = { privat: "privat", umbuchung: "Umbuchung zwischen eigenen Konten", "hebt-sich-auf": "hebt sich auf", "ohne-betrag": "ohne Betrag" } as const;
 const OHNE_KONTO = { bar: "bar bezahlt", "anderes-konto": "über ein anderes Konto bezahlt" } as const;
 
+/** Nur das Ergebnis, ohne einzelne Umsätze. Für Dritte, denn auf dem Konto steht auch Privates. */
+export function kontoKurz(k: Kontoabgleich): string {
+  const anzahl: [string, number][] = [
+    ["Fehlt in den Buchungen", k.fehltInBuchungen.length], ["Fehlt auf dem Konto", k.fehltAufKonto.length], ["Betrag weicht ab", k.betragWeichtAb.length],
+    ["Nicht eindeutig", k.unklar.length], ["Vielleicht doppelt gebucht", k.doppelt.length], ["Datum weicht ab", k.datumWeichtAb.length],
+    ["Umsätze aus einem anderen Jahr", k.anderesJahr.length], ["Vorschläge, noch nicht bestätigt", k.zuordnungen.filter((z) => !z.bestaetigt).length],
+  ];
+  return [
+    `Kontoabgleich ${k.jahr}: ${k.firma}`, "", ergebnis(k).replace("Die Vorschläge unten sind", "Die Vorschläge sind"),
+    k.vergleich.stimmt ? "Die Summen stimmen." : "Die Summen stimmen nicht.",
+    ...liste("Anzahl:", anzahl.map(([was, n]) => `${was}: ${n}`)),
+    "", "Einzelne Umsätze stehen hier nicht, weil auch private dabei sein können.",
+  ].join("\n");
+}
+
 export function kontoText(k: Kontoabgleich): string {
   const uNach = new Map(k.umsaetze.map((u) => [u.id, u]));
   const zNach = new Map(k.buchungen.map((z) => [z.id, z]));

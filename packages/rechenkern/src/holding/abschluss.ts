@@ -1,4 +1,5 @@
-import { type Tag, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
+import { type Tag, monatsende, tag } from "../gemeinsam/datum.ts";
+import { jahresabgabefrist } from "../gemeinsam/erklaerungsfrist.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, summe } from "../gemeinsam/geld.ts";
 import { textpruefungHinweis } from "../gemeinsam/nebenleistungen.ts";
@@ -436,8 +437,8 @@ export function berechneFristen(jahr: number, umsatzsteuer: boolean): Termin[] {
   const stichtag = tag(jahr, 12, 31);
   return [
     { was: "Jahresabschluss aufstellen", bis: monatsende(stichtag, w.wert("aufstellungKlein")) },
-    { was: "Körperschaft- und Gewerbesteuererklärung und E-Bilanz (ohne Steuerberatung)", bis: naechsterWerktag(monatsende(stichtag, ladeWissen("fristen", jahr).wert("steuererklaerung"))) },
-    ...(umsatzsteuer ? [{ was: "Umsatzsteuererklärung für das Jahr (ohne Steuerberatung)", bis: naechsterWerktag(monatsende(stichtag, ladeWissen("fristen", jahr).wert("steuererklaerung"))) }] : []),
+    { was: "Körperschaft- und Gewerbesteuererklärung und E-Bilanz (ohne Steuerberatung)", bis: jahresabgabefrist(jahr, false).bis },
+    ...(umsatzsteuer ? [{ was: "Umsatzsteuererklärung für das Jahr (ohne Steuerberatung)", bis: jahresabgabefrist(jahr, false).bis }] : []),
     { was: "Abschluss feststellen und über den Gewinn beschließen", bis: monatsende(stichtag, w.wert("feststellungKlein")) },
     { was: "Abschluss beim Unternehmensregister einreichen", bis: monatsende(stichtag, w.wert("offenlegung")) },
   ];

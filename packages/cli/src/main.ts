@@ -1,5 +1,5 @@
-import { readFileSync, statSync } from "node:fs";
-import { basename } from "node:path";
+import { accessSync, constants, readFileSync, statSync } from "node:fs";
+import { basename, dirname, isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
 import {
   E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnlagenV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
@@ -16,6 +16,7 @@ import {
   berechneVorauszahlungen, berechneLohnsteuer,
   type Abgabepruefung, FRAGENDATEI, type Schaetzung, leseZeitraum, pruefeAbgabe, trenneSchaetzungen,
   VORLAGEN, type Vorlagenart, berechneVerspaetung,
+  type Kontoabgleich, type Rechenauftrag, type Rechenergebnis, erstelleFragebogen, leseEignung, pruefeEignung,
   berechneBeteiligungswechsel, berechneFirmenverkauf,
   leseVorjahr, uebernehmeAbschluss, vergleicheVorjahr,
   EXPORTTEILE, type Exportteil, PRUEFUNG_VORLAGEN, type Pruefungsvorlage, bereitePruefungVor, exportiere,
@@ -38,6 +39,7 @@ import { beteiligungswechselText } from "./ausgabe-beteiligungswechsel.ts";
 import { ablageText, belegeText } from "./ausgabe-belege.ts";
 import { ANSICHTEN, type Ansicht, ausschnitt, buecherText } from "./ausgabe-buecher.ts";
 import { bescheidText } from "./ausgabe-bescheid.ts";
+import { PAKET_HINWEIS, eignungText, fragebogenText, paketText } from "./ausgabe-eignung.ts";
 import { darlehenText } from "./ausgabe-darlehen.ts";
 import { einkommensteuerText } from "./ausgabe-einkommensteuer.ts";
 import { firmenverkaufText } from "./ausgabe-firmenverkauf.ts";
@@ -68,7 +70,7 @@ import { nimmAuf, verbinde } from "./belege.ts";
 import { PDF_GRENZEN, istPdf, rechnungsdatenAusPdf } from "./pdf.ts";
 import { halteFest, pruefeOrdner } from "./steuerordner.ts";
 import { xmlAlsText } from "./xmltext.ts";
-import { kontoText } from "./konto/ausgabe.ts";
+import { kontoKurz, kontoText } from "./konto/ausgabe.ts";
 import { gleicheDateienAb } from "./konto/dateien.ts";
 
 const HILFE = `Aufruf:
@@ -107,6 +109,8 @@ const HILFE = `Aufruf:
   pnpm steuern darlehen <datei> --jahr 2026 [--json]
   pnpm steuern verspaetet <datei> [--json | --vorlage einspruch]
   pnpm steuern auskunft <datei> [--json | --schreiben]
+  pnpm steuern eignung [--thema est ...] [--json]
+  pnpm steuern eignung <datei> [--paket | --json]
   pnpm steuern anmeldung <datei> [--json | --schreiben]
   pnpm steuern aufgabe <datei> --angaben <aufgabedatei> [--json | --schreiben]
   pnpm steuern liquidation <datei> [--json]
@@ -178,6 +182,9 @@ finanzierungsvergleich: Geld von den Eltern für die eigene Holding, als Darlehe
 verspaetet: was eine verpasste Frist kostet und was zuerst zu tun ist, auch bei Schätzung und Ordnungsgeld.
 --vorlage: Brief zum Ausfüllen: einspruch, aussetzung, stundung, erlass oder fristverlaengerung. Es wird nichts versendet.
 auskunft: verbindliche Auskunft des Finanzamts vor einem großen Schritt, mit Gebühr und Vorlage für den Antrag.
+eignung: Kann ich das selbst machen? Fragebogen zu allen Themen, mit einem Ergebnis je Thema.
+  ohne Datei: zeigt die Themen, mit --thema die Fragen dazu. Mehrmals möglich.
+  --paket: Unterlagen für eine einmalige Prüfung. Speichern mit > pruefung.md. Es wird nichts versendet.
 anmeldung: Fragebogen zur steuerlichen Erfassung Feld für Feld, mit Frist und USt-IdNr., für Einzelunternehmen, freie Berufe, GmbH und UG.
 aufgabe: Selbständigkeit beenden, mit letztem Gewinn, Gewinn aus der Aufgabe, Abmeldungen und Fristen, aus Buchungsdatei und Aufgabedatei.
 liquidation: GmbH oder UG auflösen, mit Terminen, Sperrjahr, Bilanzen, Steuern und Verteilung an die Gesellschafter.
@@ -231,7 +238,8 @@ das der Immobilienkaufdatei in docs/immobilienkaufdatei.md,
 das der Immobilienverkaufsdatei in docs/immobilienverkaufsdatei.md,
 das der Feststellungsdatei in docs/feststellungsdatei.md,
 das der Anmeldungsdatei in docs/anmeldungsdatei.md,
-das der Aufgabedatei in docs/aufgabedatei.md.
+das der Aufgabedatei in docs/aufgabedatei.md,
+das der Eignungsdatei in docs/eignungsdatei.md.
 `;
 
 const stand = ermittleStand();
@@ -320,7 +328,7 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { zeitraum: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, ics: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, vorjahr: { type: "string", multiple: true }, zeige: { type: "string" }, konto: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, bescheinigung: { type: "boolean", default: false }, vorlage: { type: "string" }, stand: { type: "string", multiple: true }, fuer: { type: "string" }, am: { type: "string" }, teil: { type: "string" }, nach: { type: "string" }, aufnehmen: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" }, kontoangaben: { type: "string" }, "ohne-auszug": { type: "string" } },
+      options: { thema: { type: "string", multiple: true }, paket: { type: "boolean", default: false }, zeitraum: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, ics: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, vorjahr: { type: "string", multiple: true }, zeige: { type: "string" }, konto: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, bescheinigung: { type: "boolean", default: false }, vorlage: { type: "string" }, stand: { type: "string", multiple: true }, fuer: { type: "string" }, am: { type: "string" }, teil: { type: "string" }, nach: { type: "string" }, aufnehmen: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" }, kontoangaben: { type: "string" }, "ohne-auszug": { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -412,6 +420,65 @@ function anlageKap(inhalt: string, json: boolean): string {
   return json ? alsJson(ergebnis) : anlageKapText(ergebnis) + FUSS;
 }
 
+/** Ein Aufruf im Aufruf: Seine Schätzungen stehen über seiner eigenen Ausgabe und nicht über der äußeren. */
+function starteFuerSich(args: string[]): string {
+  const vorher = { liste: geschaetzt.splice(0), zeitraumBis };
+  try {
+    const ausgabe = starte(args);
+    return args.includes("--json") ? ausgabe : schaetzungswarnung(geschaetzt, zeitraumBis).text + ausgabe;
+  } finally {
+    geschaetzt.splice(0, geschaetzt.length, ...vorher.liste);
+    ({ zeitraumBis } = vorher);
+  }
+}
+
+/** Startet den Befehl zu einem Thema der Eignungsdatei. So kommt jede Zahl aus derselben Rechnung wie im Terminal. */
+function rechneThema(ordner: string, thema: string, jahr: number, a: Rechenauftrag): Rechenergebnis {
+  // Ihre Ausgabe nennt einzelne Umsätze und fremde Akten oder legt Dateien ab. Das gehört nicht in die Unterlagen.
+  if (["abruf", "abgabe", "belege", "uebersicht"].includes(thema)) throw new SteuernFehler(`„rechnung“ gibt es bei „${thema}“ nicht. Starte den Befehl selbst.`);
+  const ab = (pfad: string): string => (ordner === "." || isAbsolute(pfad) || pfad.startsWith("~") ? pfad : `${ordner}/${pfad}`);
+  for (const pfad of [a.datei, ...(a.angaben === null ? [] : [a.angaben]), ...a.anlagen, ...a.auszuege].map(ab)) {
+    try {
+      if (!ausFreigabe(pfad, PDF_GRENZEN.bytes)) accessSync(eingabepfad(pfad), constants.R_OK);
+    } catch (fehler) {
+      throw new SteuernFehler(`Die Datei „${pfad}“ zu „${thema} ${jahr}“ lässt sich nicht lesen. ${fehler instanceof Lesefehler ? fehler.message : "Gibt es sie? Pfade gelten ab dem Ordner der Eignungsdatei."}`);
+    }
+  }
+  const aufruf = [
+    thema === "vorjahr-vergleich" ? "vorjahr" : thema,
+    ...(a.zeitraum === null ? [] : [`--zeitraum=${a.zeitraum}`]), ...(a.angaben === null ? [] : [`--angaben=${ab(a.angaben)}`]), ...(thema === "krypto" || thema === "darlehen" ? [`--jahr=${jahr}`] : []),
+    ...a.anlagen.map((p) => `--anlage=${ab(p)}`), ...a.auszuege.map((p) => `--auszug=${ab(p)}`),
+  ];
+  try {
+    const daten = JSON.parse(starteFuerSich([...aufruf, "--json", "--", ab(a.datei)])) as Record<string, unknown> & { warnung?: string | null };
+    // Beim Bescheid und ähnlichen Themen zählt für die Regeln ein Datum, nicht das Steuerjahr.
+    const wann = ["bescheiddatum", "am", "eingang", "todestag", "kaufvertrag", "jahr", "nachJahr", "von"].map((feld) => daten[feld]).find((w) => typeof w === "number" || (typeof w === "string" && /^\d{4}-/.test(w)));
+    const text = thema === "konto" ? kontoKurz(daten as unknown as Kontoabgleich) : starteFuerSich([...aufruf, "--", ab(a.datei)]).replace(FUSS, "").trimEnd();
+    return { text, jahr: wann === undefined ? null : Number(String(wann).slice(0, 4)), warnung: daten.warnung ?? null };
+  } catch (fehler) {
+    if (fehler instanceof Aufruffehler) throw new SteuernFehler(`„rechnung“ bei „${thema} ${jahr}“: ${fehler.message}`);
+    if (fehler instanceof SteuernFehler) return { abbruch: fehler.meldungen };
+    throw fehler;
+  }
+}
+
+function eignung(datei: string | undefined, { json, paket, thema }: { json: boolean; paket: boolean; thema?: string[] | undefined }): string {
+  if (datei === undefined) {
+    if (paket) throw new Aufruffehler("--paket braucht die Eignungsdatei. Das Format steht in docs/eignungsdatei.md.");
+    const fragebogen = erstelleFragebogen(thema ?? []);
+    return json ? alsJson(fragebogen) : fragebogenText(fragebogen) + FUSS;
+  }
+  if (thema) throw new Aufruffehler("Bitte nur die Eignungsdatei oder nur --thema angeben.");
+  if (json && paket) throw new Aufruffehler("Bitte nur --json oder nur --paket angeben. Bei --json steht das Dokument unter „paket“.");
+  const ordner = datei.includes("/") || datei.includes("\\") ? dirname(datei) : ".";
+  const ergebnis = pruefeEignung(leseEignung(lies(datei)), heute(), (...a) => rechneThema(ordner, ...a));
+  const dokument = paketText(ergebnis) + FUSS;
+  if (json) return alsJson({ ...ergebnis, paket: dokument });
+  if (!paket) return eignungText(ergebnis) + FUSS;
+  process.stderr.write(`${PAKET_HINWEIS.join("\n")}\n`);
+  return dokument;
+}
+
 function uebersicht(ordner: string, { json, ics }: { json: boolean; ics: boolean }): string {
   let sammlung: ReturnType<typeof sammleAusEingabe>;
   try {
@@ -433,8 +500,9 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (befehl !== "eignung" && (values.thema || values.paket)) throw new Aufruffehler("--thema und --paket gibt es nur bei „eignung“.");
+  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -495,6 +563,8 @@ function starte(args: string[]): string {
   if (befehl !== "buecher" && [values.vorjahr, values.zeige, values.konto].some((w) => w !== undefined)) throw new Aufruffehler("--vorjahr, --zeige und --konto gibt es nur bei „buecher“.");
   if (values.zeige !== undefined && !(ANSICHTEN as readonly string[]).includes(values.zeige)) throw new Aufruffehler(`--zeige kennt nur: ${ANSICHTEN.join(", ")}.`);
   if (values.zeige !== undefined && values.konto !== undefined) throw new Aufruffehler("Bitte nur --zeige oder nur --konto angeben.");
+  if (befehl === "eignung") return eignung(datei, values);
+  if (!datei) throw new Aufruffehler("Die Datei fehlt.");
   if (befehl === "uebersicht") return uebersicht(datei, values);
   if (befehl === "abgabe") {
     const pruefung = vorAbgabe([datei, ...(values.anlage ?? [])], values);

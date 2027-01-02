@@ -1,9 +1,9 @@
 import { verkaufspreis } from "../buchungen/abgang.ts";
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
-import { type Tag, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
+import type { Tag } from "../gemeinsam/datum.ts";
+import { jahresabgabefrist } from "../gemeinsam/erklaerungsfrist.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, summe } from "../gemeinsam/geld.ts";
-import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Voranmeldung, berechneVoranmeldung } from "../umsatzsteuer/voranmeldung.ts";
 import { type Zeitraum, zeitraeumeImJahr } from "../umsatzsteuer/zeitraum.ts";
 
@@ -75,7 +75,7 @@ function stand(v: Voranmeldung, gebuchtCent: Cent | null, heute: Tag): Stand {
 
 /** Frist für Steuererklärungen zum Kalenderjahr ohne Steuerberatung (§ 149 Abs. 2 AO, § 108 Abs. 3 AO). */
 export function fristSteuererklaerungen(jahr: number): Tag {
-  return naechsterWerktag(monatsende(tag(jahr, 12, 31), ladeWissen("fristen", jahr).wert("steuererklaerung")));
+  return jahresabgabefrist(jahr, false).bis;
 }
 
 /** Rechnungen ohne Zahlungsdatum, mit dem Betrag, der noch fließt. Bei Gutschriften fließt das Geld andersherum. */

@@ -142,6 +142,9 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["belege", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.xml"] }],
     ["belege", { datei: "steuerordner/2026/buchungen-2026.json" }],
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: "konto/konto-csv-2026.json" }],
+    ["eignung", {}],
+    ["eignung", { thema: ["ustva", "euer"] }],
+    ["eignung", { datei: "eignung-2025.json" }],
     ["abgabe", { datei: "abgabe/buchungen-2026.json", zeitraum: "2026-Q1", auszug: ["abgabe/auszug-2026-q1.xml"], kontoangaben: "abgabe/konto-2026.json" }],
     ["umfang", {}],
   ];

@@ -30,6 +30,7 @@ import { leseJson } from "../buchungen/json.ts";
 import { istObjekt, leseBuchhaltung } from "../buchungen/lesen.ts";
 import { DARLEHENSFORMAT } from "../darlehen/format.ts";
 import { berechneEinkommensteuer } from "../einkommensteuer/einkommensteuer.ts";
+import { EIGNUNG_FORMAT } from "../eignung/format.ts";
 import { EST_FORMAT } from "../einkommensteuer/format.ts";
 import { leseEinkommensteuer } from "../einkommensteuer/lesen.ts";
 import { ERBFALL_FORMAT } from "../erbfall/format.ts";
@@ -107,6 +108,7 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [FINANZIERUNG_FORMAT]: "Der Vergleich für Geld von den Eltern ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [IMMOBILIENVERGLEICH_FORMAT]: "Der Immobilienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [ALTERSVORSORGE_FORMAT]: "Der Vergleich zum Altersvorsorgedepot ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
+  [EIGNUNG_FORMAT]: "Der Fragebogen zeigt nur, ob dein Fall hier geht. Dafür gibt es nichts abzugeben.",
   [BESCHEID_FORMAT]: "Der Steuerbescheid kommt vom Finanzamt. Dafür gibt es nichts abzugeben.",
   [VERSPAETUNG_FORMAT]: "Die Datei für verpasste Fristen rechnet nur aus, was die Verspätung kostet. Dafür gibt es nichts abzugeben.",
   [LIQUIDATION_FORMAT]: "Zur Liquidation rechnet das Programm nur Zahlen, auch aus geplanten Vorgängen. Erklärungen und Abschlüsse dafür kann es nicht vor der Abgabe prüfen.",
