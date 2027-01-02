@@ -2,6 +2,7 @@ import { digitaleAfa, lineareAfa } from "../euer/afa.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import type { AnlageNAngaben, Arbeitsmittel, Arbeitsweg, Reise } from "./format.ts";
+import { type VersorgungErgebnis, rechneVersorgung } from "./versorgung.ts";
 
 export interface Werbungskostenposten {
   text: string;
@@ -18,7 +19,7 @@ export interface AnlageNEintrag {
   kennzahl: string | null;
   /** Betrag in Cent, bei `einheit` „Tage“ oder „km“ die Anzahl */
   wert: number;
-  einheit: "Cent" | "Tage" | "km" | "Klasse";
+  einheit: "Cent" | "Tage" | "km" | "Klasse" | "Zahl";
 }
 
 export interface AnlageN {
@@ -28,6 +29,8 @@ export interface AnlageN {
   bruttoarbeitslohnCent: Cent;
   /** Bruttoarbeitslohn ohne Pension und Betriebsrente */
   aktivlohnCent: Cent;
+  /** Pension und Betriebsrente, schon in „einkuenfteCent“ enthalten */
+  versorgung: VersorgungErgebnis | null;
   /** Einbehaltene Steuern, werden auf die Einkommensteuer und ihre Zuschläge angerechnet */
   lohnsteuerCent: Cent;
   solidaritaetszuschlagCent: Cent;
@@ -133,6 +136,9 @@ export function berechneAnlageN(a: AnlageNAngaben): AnlageN {
   const vonAllen = (feld: "bruttoarbeitslohn" | "lohnsteuer" | "solidaritaetszuschlag" | "kirchensteuer" | "lohnersatz" | "fahrtkostenSteuerfrei" | "fahrtkostenPauschal", nur: (klasse: number) => boolean = () => true): Cent =>
     summe(bescheinigungen.filter((b) => nur(b.steuerklasse)).map((b) => b[feld]));
   const brutto = vonAllen("bruttoarbeitslohn");
+  const versorgung = rechneVersorgung(a);
+  // Der Arbeitnehmer-Pauschbetrag gilt nicht für Versorgungsbezüge (§ 9a Satz 1 Nr. 1 EStG).
+  const aktiv = brutto - (versorgung?.bezuegeCent ?? 0);
   const hinweise: string[] = [];
 
   const mittel = a.arbeitsmittel.map((m) => arbeitsmittel(m, a.jahr));
@@ -160,7 +166,7 @@ export function berechneAnlageN(a: AnlageNAngaben): AnlageN {
   ].filter((p) => p.betragCent !== 0 || p.rechenweg.length > 0);
 
   const werbungskosten = summe(posten.map((p) => p.betragCent));
-  const pauschbetrag = Math.min(w.wert("pauschbetrag"), brutto);
+  const pauschbetrag = Math.min(w.wert("pauschbetrag"), aktiv);
   const zusaetzlich = w.wert("gewerkschaftZusaetzlich") === 1 ? a.gewerkschaft : 0;
   const mitWerbungskosten = werbungskosten > pauschbetrag + zusaetzlich;
   const abzug = mitWerbungskosten ? werbungskosten : pauschbetrag + zusaetzlich;
@@ -181,6 +187,15 @@ export function berechneAnlageN(a: AnlageNAngaben): AnlageN {
     eintrag(`soli${endung}`, `Solidaritätszuschlag${zusatz}`, vonAllen("solidaritaetszuschlag", nur));
     eintrag(`kirchensteuer${endung}`, `Kirchensteuer${zusatz}`, vonAllen("kirchensteuer", nur));
   }
+  bescheinigungen.flatMap((b) => (b.versorgung ? [{ ...b.versorgung, name: b.arbeitgeber }] : [])).forEach((v, i) => {
+    eintrag(`versorgung${i + 1}`, `${v.name}: Versorgungsbezüge laut Nr. 8`, v.betrag);
+    eintrag(`versorgungGrundlage${i + 1}`, `${v.name}: Bemessungsgrundlage laut Nr. 29`, v.bemessungsgrundlage);
+    eintrag(`versorgungJahr${i + 1}`, `${v.name}: Jahr des Versorgungsbeginns laut Nr. 30`, v.jahr, "Zahl");
+    if (v.ersterMonat === 1 && v.letzterMonat === 12) return;
+    eintrag(`versorgungErster${i + 1}`, `${v.name}: erster Monat laut Nr. 31`, v.ersterMonat, "Zahl");
+    eintrag(`versorgungLetzter${i + 1}`, `${v.name}: letzter Monat laut Nr. 31`, v.letzterMonat, "Zahl");
+  });
+  eintrag("versorgungWerbungskosten", "Werbungskosten zu den Versorgungsbezügen", a.versorgungWerbungskosten);
   eintrag("lohnersatz", "Kurzarbeitergeld und andere Leistungen laut Nr. 15", vonAllen("lohnersatz"));
   a.arbeitswege.forEach((weg, i) => {
     eintrag(`wegTage${i + 1}`, `${weg.name}: aufgesucht an`, weg.tage, "Tage");
@@ -207,14 +222,14 @@ export function berechneAnlageN(a: AnlageNAngaben): AnlageN {
   eintrag("verpflegungKuerzung", "Verpflegung: Kürzung für gestellte Mahlzeiten", summe(reisen.map((r) => r.kuerzung)));
   eintrag("verpflegungErsatz", "Verpflegung: steuerfrei ersetzt", summe(a.reisen.map((r) => r.ersetztVerpflegung)));
 
-  if (!mitWerbungskosten) hinweise.push(`Deine Werbungskosten liegen nicht über dem Pauschbetrag. Das Finanzamt zieht ihn von selbst ab, du brauchst dafür keine Belege.${zusaetzlich > 0 ? " Die Gewerkschaft zählt zusätzlich, trag sie ein." : ""}`);
+  if (!mitWerbungskosten && aktiv > 0) hinweise.push(`Deine Werbungskosten liegen nicht über dem Pauschbetrag. Das Finanzamt zieht ihn von selbst ab, du brauchst dafür keine Belege.${zusaetzlich > 0 ? " Die Gewerkschaft zählt zusätzlich, trag sie ein." : ""}`);
   if (a.homeoffice.tageOhneBetrieb + a.homeoffice.tageOhneAnderenArbeitsplatz > 0) hinweise.push("Schreib die Tage im Homeoffice auf und heb die Liste auf. Das Finanzamt kann danach fragen.");
   if (vonAllen("lohnersatz") > 0) hinweise.push("Kurzarbeitergeld, Mutterschaftsgeld und Ähnliches sind steuerfrei, erhöhen aber den Steuersatz für dein übriges Einkommen.");
   if (ausfuellhilfe.some((e) => e.einheit === "Cent" && e.wert % 100 !== 0)) hinweise.push("Manche Felder nehmen nur ganze Euro. Wie zu runden ist, haben wir amtlich nicht belegt. Das Programm zeigt deshalb Cent.");
 
   return {
-    art: "anlage-n", jahr: a.jahr, name: a.name, bruttoarbeitslohnCent: brutto, aktivlohnCent: brutto, lohnsteuerCent: vonAllen("lohnsteuer"), solidaritaetszuschlagCent: vonAllen("solidaritaetszuschlag"), kirchensteuerCent: vonAllen("kirchensteuer"),
+    art: "anlage-n", jahr: a.jahr, name: a.name, bruttoarbeitslohnCent: brutto, aktivlohnCent: aktiv, versorgung, lohnsteuerCent: vonAllen("lohnsteuer"), solidaritaetszuschlagCent: vonAllen("solidaritaetszuschlag"), kirchensteuerCent: vonAllen("kirchensteuer"),
     lohnersatzCent: vonAllen("lohnersatz"), posten, werbungskostenCent: werbungskosten, pauschbetragCent: pauschbetrag, gewerkschaftZusaetzlichCent: zusaetzlich,
-    abzug: mitWerbungskosten ? "werbungskosten" : "pauschbetrag", abzugCent: abzug, einkuenfteCent: brutto - abzug, ausfuellhilfe, hinweise, nichtUnterstuetzt: ANLAGE_N_NICHT_UNTERSTUETZT,
+    abzug: mitWerbungskosten ? "werbungskosten" : "pauschbetrag", abzugCent: abzug, einkuenfteCent: aktiv - abzug + (versorgung?.einkuenfteCent ?? 0), ausfuellhilfe, hinweise, nichtUnterstuetzt: ANLAGE_N_NICHT_UNTERSTUETZT,
   };
 }

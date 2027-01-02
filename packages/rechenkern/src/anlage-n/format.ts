@@ -5,7 +5,7 @@ export const ANLAGE_N_FORMAT = "steuern-anlage-n/1";
 
 /** Fälle mit eigenen Regeln. Jede Frage braucht ein Ja oder Nein, „ja“ bricht ab. */
 export const ANLAGE_N_AUSSCHLUESSE = {
-  versorgungsbezuege: "Betriebsrente, Pension oder andere Versorgungsbezüge (Nr. 8, 9 oder 29 bis 32 der Lohnsteuerbescheinigung).",
+  versorgungsbezuege: "Versorgungsbezüge mit einem Betrag bei Nr. 9 oder 32 der Lohnsteuerbescheinigung (Nachzahlung für mehrere Jahre, Sterbegeld, Kapitalauszahlung), mit mehreren Werten bei Nr. 29 bis 31 oder mit einer neuen Berechnung des Freibetrags im Jahr. Eine laufende Pension oder Betriebsrente mit Nr. 8, 29 und 30 gehört in „versorgung“ und ist hier kein Ja.",
   abfindung: "Abfindung, Entschädigung oder Lohn für mehrere Jahre (Nr. 10 der Lohnsteuerbescheinigung).",
   lohnOhneSteuerabzug: "Lohn, von dem keine Lohnsteuer einbehalten wurde und der in keiner Lohnsteuerbescheinigung steht, z. B. von Arbeitgebern im Ausland. Ein pauschal versteuerter Minijob zählt nicht dazu.",
   ausland: "Arbeit im Ausland mit steuerfreiem Lohn, Grenzgänger oder Wohnsitz im Ausland.",
@@ -22,6 +22,19 @@ export const ANLAGE_N_AUSSCHLUESSE = {
 } as const;
 export type AnlageNAusschluss = keyof typeof ANLAGE_N_AUSSCHLUESSE;
 
+/** Pension oder Betriebsrente vom früheren Arbeitgeber */
+export interface Versorgungsbezug {
+  /** Nr. 8, im Bruttoarbeitslohn enthalten */
+  betrag: Cent;
+  /** Nr. 29 */
+  bemessungsgrundlage: Cent;
+  /** Nr. 30 */
+  jahr: number;
+  /** Nr. 31, sonst 1 und 12 */
+  ersterMonat: number;
+  letzterMonat: number;
+}
+
 export interface Lohnsteuerbescheinigung {
   arbeitgeber: string;
   steuerklasse: number;
@@ -35,6 +48,7 @@ export interface Lohnsteuerbescheinigung {
   fahrtkostenSteuerfrei: Cent;
   /** Nr. 18 */
   fahrtkostenPauschal: Cent;
+  versorgung: Versorgungsbezug | null;
 }
 
 export interface Arbeitsweg {
@@ -104,4 +118,6 @@ export interface AnlageNAngaben {
   berufsverbaende: Kostenbeleg[];
   reisen: Reise[];
   weitere: Kostenbeleg[];
+  /** Kosten, die nur zur Pension oder Betriebsrente gehören */
+  versorgungWerbungskosten: Cent;
 }

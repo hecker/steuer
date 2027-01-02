@@ -1,13 +1,7 @@
 import { type Tag, jahrVon, plusTage } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
-import { hundertstel } from "../holding/steuern.ts";
-
-/** Prozentsatz anwenden und auf volle Euro aufrunden (R 24a Abs. 1 EStR) */
-export function volleEuroAuf(cent: Cent, satz: number): Cent {
-  const nenner = 1_000_000n;
-  return Number((BigInt(cent) * BigInt(hundertstel(satz)) + nenner - 1n) / nenner) * 100;
-}
+import { volleEuroAuf } from "../gemeinsam/prozentsatz.ts";
 
 export interface Altersentlastung {
   name: string;

@@ -1,0 +1,51 @@
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { volleEuroAuf } from "../gemeinsam/prozentsatz.ts";
+import type { AnlageNAngaben, Versorgungsbezug } from "./format.ts";
+
+export interface VersorgungErgebnis {
+  bezuegeCent: Cent;
+  freibetragCent: Cent;
+  zuschlagCent: Cent;
+  werbungskostenCent: Cent;
+  /** Werbungskosten oder Pauschbetrag von 102 € */
+  abzugCent: Cent;
+  einkuenfteCent: Cent;
+  rechenweg: string[];
+}
+
+const prozentText = (satz: number): string => `${String(satz).replace(".", ",")} %`;
+
+/** Pension und Betriebsrente vom früheren Arbeitgeber: Versorgungsfreibetrag, Zuschlag und eigener Pauschbetrag (§ 19 Abs. 2, § 9a Satz 1 Nr. 1 Buchst. b EStG) */
+export function rechneVersorgung(a: Pick<AnlageNAngaben, "jahr" | "lohnsteuerbescheinigungen" | "versorgungWerbungskosten">): VersorgungErgebnis | null {
+  const bezuege = a.lohnsteuerbescheinigungen.flatMap((b) => (b.versorgung ? [{ ...b.versorgung, name: b.arbeitgeber }] : []));
+  if (bezuege.length === 0) return null;
+  const w = ladeWissen("rente", a.jahr);
+  const monate = (v: Versorgungsbezug): number => v.letzterMonat - v.ersterMonat + 1;
+  // Gekürzt wird nur für Monate ganz ohne Versorgungsbezug (BMF-Schreiben vom 19.08.2013, Rz. 176). Die Bescheinigungen zeigen nicht sicher, was bei mehreren gilt.
+  if (bezuege.length > 1 && bezuege.some((v) => monate(v) < 12)) throw new SteuernFehler("Es gibt mehrere Versorgungsbezüge, und mindestens einer wurde nicht das ganze Jahr gezahlt. Wie der Freibetrag dann zu kürzen ist, wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.");
+
+  const je = bezuege.map((v) => {
+    const [satz = 0, hoechstens = 0, zuschlag = 0] = w.kohorte("versorgung", v.jahr);
+    const freibetrag = Math.min(volleEuroAuf(v.bemessungsgrundlage, satz), hoechstens);
+    return { v, satz, hoechstens, freibetrag, zuschlag: Math.min(zuschlag, Math.max(0, v.bemessungsgrundlage - freibetrag)) };
+  });
+  const [, hoechstens = 0, hoechsterZuschlag = 0] = w.kohorte("versorgung", Math.min(...bezuege.map((v) => v.jahr)));
+  const voll = { freibetrag: Math.min(summe(je.map((x) => x.freibetrag)), hoechstens), zuschlag: Math.min(summe(je.map((x) => x.zuschlag)), hoechsterZuschlag) };
+  const dauer = bezuege.length === 1 && bezuege[0] ? monate(bezuege[0]) : 12;
+  const bezuegeCent = summe(bezuege.map((v) => v.betrag));
+  const freibetragCent = Math.min(anteil(voll.freibetrag, dauer, 12), bezuegeCent);
+  const zuschlagCent = Math.min(anteil(voll.zuschlag, dauer, 12), bezuegeCent - freibetragCent);
+  const pauschbetrag = Math.min(w.wert("pauschbetragVersorgung"), bezuegeCent - freibetragCent - zuschlagCent);
+  const abzugCent = Math.max(a.versorgungWerbungskosten, pauschbetrag);
+  return {
+    bezuegeCent, freibetragCent, zuschlagCent, werbungskostenCent: a.versorgungWerbungskosten, abzugCent, einkuenfteCent: bezuegeCent - freibetragCent - zuschlagCent - abzugCent,
+    rechenweg: [
+      ...je.map((x) => `${x.v.name}: Versorgungsfreibetrag ${prozentText(x.satz)} von ${alsText(x.v.bemessungsgrundlage)}, höchstens ${alsText(x.hoechstens)}, ergibt ${alsText(x.freibetrag)}. Zuschlag ${alsText(x.zuschlag)}`),
+      ...(je.length > 1 ? [`Zusammen gilt höchstens der Betrag für den ersten Beginn: Freibetrag ${alsText(voll.freibetrag)}, Zuschlag ${alsText(voll.zuschlag)}`] : []),
+      ...(dauer < 12 ? [`Nur ${dauer} von 12 Monaten gezahlt: Freibetrag ${alsText(freibetragCent)}, Zuschlag ${alsText(zuschlagCent)}`] : []),
+      `${a.versorgungWerbungskosten > pauschbetrag ? "Werbungskosten" : "Pauschbetrag für Werbungskosten"}: ${alsText(abzugCent)}`,
+    ],
+  };
+}

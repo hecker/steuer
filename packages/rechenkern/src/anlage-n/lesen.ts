@@ -6,7 +6,7 @@ import { type Cent, alsText } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  ANLAGE_N_AUSSCHLUESSE, ANLAGE_N_FORMAT, ARBEITSMITTEL_ABZUG, type AnlageNAngaben, type Arbeitsmittel, FAHRZEUGE, type Kostenbeleg, MAHLZEITEN, REISETAGE, type Reise,
+  ANLAGE_N_AUSSCHLUESSE, ANLAGE_N_FORMAT, ARBEITSMITTEL_ABZUG, type AnlageNAngaben, type Arbeitsmittel, FAHRZEUGE, type Kostenbeleg, type Lohnsteuerbescheinigung, MAHLZEITEN, REISETAGE, type Reise, type Versorgungsbezug,
 } from "./format.ts";
 
 const MINDESTANTEIL = 10;
@@ -49,6 +49,30 @@ function leseReise(l: HoldingLeser): Reise {
   return r;
 }
 
+function leseVersorgung(kopf: HoldingLeser, jahr: number): Versorgungsbezug | null {
+  if (!kopf.hat("versorgung") || kopf.roh("versorgung") === null) return null;
+  const l = kopf.abschnitt("versorgung");
+  const v = {
+    betrag: l.groesserNull("betrag"), bemessungsgrundlage: l.groesserNull("bemessungsgrundlage"), jahr: l.ganzeZahl("jahr", 1950, jahr),
+    ersterMonat: l.hat("ersterMonat") ? l.ganzeZahl("ersterMonat", 1, 12) : 1, letzterMonat: l.hat("letzterMonat") ? l.ganzeZahl("letzterMonat", 1, 12) : 12,
+  };
+  if (l.hat("ersterMonat") !== l.hat("letzterMonat")) l.melde("„ersterMonat“ und „letzterMonat“ gehören zusammen (Nr. 31). Steht dort nichts, beide weglassen.");
+  if (v.letzterMonat < v.ersterMonat) l.melde("„letzterMonat“ liegt vor „ersterMonat“.");
+  if (v.jahr === jahr && !l.hat("ersterMonat")) l.melde(`Die Zahlung begann erst ${jahr}. Trag „ersterMonat“ und „letzterMonat“ aus Nr. 31 ein. Wurde das ganze Jahr gezahlt, 1 und 12.`);
+  l.unbekannteFelder();
+  return v;
+}
+
+function leseBescheinigung(l: HoldingLeser, jahr: number): Lohnsteuerbescheinigung {
+  const b: Lohnsteuerbescheinigung = {
+    arbeitgeber: l.text("arbeitgeber"), steuerklasse: l.ganzeZahl("steuerklasse", 1, 6),
+    bruttoarbeitslohn: l.positiv("bruttoarbeitslohn"), lohnsteuer: l.positiv("lohnsteuer"), solidaritaetszuschlag: l.positiv("solidaritaetszuschlag"), kirchensteuer: l.positiv("kirchensteuer"),
+    lohnersatz: l.positiv("lohnersatz"), fahrtkostenSteuerfrei: l.positiv("fahrtkostenSteuerfrei"), fahrtkostenPauschal: l.positiv("fahrtkostenPauschal"), versorgung: leseVersorgung(l, jahr),
+  };
+  if (b.versorgung && b.versorgung.betrag > b.bruttoarbeitslohn) l.melde("„versorgung“: Der Betrag (Nr. 8) ist höher als der Bruttoarbeitslohn (Nr. 3). Er ist darin enthalten.");
+  return b;
+}
+
 export function leseAnlageN(json: string): AnlageNAngaben {
   const roh = leseJson(json);
   if (!istObjekt(roh)) throw new SteuernFehler("Die Datei muss ein JSON-Objekt enthalten.");
@@ -75,11 +99,7 @@ export function leseAnlageN(json: string): AnlageNAngaben {
   const angaben: AnlageNAngaben = {
     jahr,
     name: kopf.text("name"),
-    lohnsteuerbescheinigungen: kopf.liste("lohnsteuerbescheinigungen", (l) => ({
-      arbeitgeber: l.text("arbeitgeber"), steuerklasse: l.ganzeZahl("steuerklasse", 1, 6),
-      bruttoarbeitslohn: l.positiv("bruttoarbeitslohn"), lohnsteuer: l.positiv("lohnsteuer"), solidaritaetszuschlag: l.positiv("solidaritaetszuschlag"), kirchensteuer: l.positiv("kirchensteuer"),
-      lohnersatz: l.positiv("lohnersatz"), fahrtkostenSteuerfrei: l.positiv("fahrtkostenSteuerfrei"), fahrtkostenPauschal: l.positiv("fahrtkostenPauschal"),
-    })),
+    lohnsteuerbescheinigungen: kopf.liste("lohnsteuerbescheinigungen", (l) => leseBescheinigung(l, jahr)),
     arbeitswege: kopf.liste("arbeitswege", (l) => {
       const a = { name: l.text("name"), tage: l.ganzeZahl("tage", 1, jahrestage), kilometer: l.ganzeZahl("kilometer", 0, 1000), davonAuto: l.ganzeZahl("davonAuto", 0, 1000), kostenOeffentliche: l.positiv("kostenOeffentliche") };
       if (a.davonAuto > a.kilometer) l.melde("„davonAuto“ ist höher als „kilometer“.");
@@ -94,10 +114,12 @@ export function leseAnlageN(json: string): AnlageNAngaben {
     berufsverbaende: kopf.liste("berufsverbaende", beleg),
     reisen: kopf.liste("reisen", leseReise),
     weitere: kopf.liste("weitere", beleg),
+    versorgungWerbungskosten: kopf.hat("versorgungWerbungskosten") ? kopf.positiv("versorgungWerbungskosten") : 0,
   };
   kopf.unbekannteFelder();
 
   if (angaben.lohnsteuerbescheinigungen.length === 0) fehler.push("Anlage N: Es fehlt eine Lohnsteuerbescheinigung.");
+  if (angaben.versorgungWerbungskosten > 0 && angaben.lohnsteuerbescheinigungen.every((b) => b.versorgung === null)) fehler.push("„versorgungWerbungskosten“ gibt es nur mit „versorgung“ in einer Lohnsteuerbescheinigung.");
   const monate = angaben.telefon.map((t) => t.monat);
   if (new Set(monate).size !== monate.length) fehler.push("telefon: Ein Monat steht mehrfach in der Liste. Die Grenze gilt je Monat, bitte die Rechnungen des Monats zusammenzählen.");
   for (const name of new Set(angaben.arbeitswege.map((a) => a.name))) {

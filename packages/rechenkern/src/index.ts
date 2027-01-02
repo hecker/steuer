@@ -88,6 +88,7 @@ export type { Rentenwerte } from "./anlage-r/rente.ts";
 export type { Altersentlastung } from "./einkommensteuer/altersentlastung.ts";
 export * from "./anlage-n/format.ts";
 export { leseAnlageN } from "./anlage-n/lesen.ts";
+export type { VersorgungErgebnis } from "./anlage-n/versorgung.ts";
 export { type AnlageN, type AnlageNEintrag, type Werbungskostenposten, berechneAnlageN } from "./anlage-n/anlage-n.ts";
 export * from "./anlage-kap/format.ts";
 export * from "./ausland/format.ts";

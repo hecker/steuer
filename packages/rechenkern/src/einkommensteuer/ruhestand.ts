@@ -9,7 +9,12 @@ import { ab, auf } from "./runden.ts";
 export const rentenvorsorge = (r: AnlageR | null): Cent => (r === null ? 0 : auf(r.vorsorge.krankenCent) + auf(r.vorsorge.pflegeCent) - ab(r.vorsorge.erstattetCent) - ab(r.vorsorge.zuschussCent));
 
 /** Widersprüche zwischen Rente, Pension und den übrigen Angaben einer Person */
-export function pruefeRuhestand({ person: p, rente }: Pick<Personenanlagen, "person" | "rente">, fehler: string[]): void {
+export function pruefeRuhestand({ person: p, rente, lohn }: Pick<Personenanlagen, "person" | "rente" | "lohn">, fehler: string[]): void {
+  if (lohn?.versorgung) {
+    if (p.geboren === null) fehler.push(`${p.name}: Mit Pension oder Betriebsrente fehlt „geboren“, der Geburtstag. Davon hängt der Altersentlastungsbetrag ab (§ 24a EStG).`);
+    // Der Höchstbetrag kann dann gekürzt sein (§ 10 Abs. 3 Satz 3 EStG). Für Menschen im Ruhestand ist das nicht amtlich erklärt.
+    if (Object.values(p.altersvorsorge).some((x) => x > 0)) fehler.push(`${p.name}: Pension oder Betriebsrente und eigene Beiträge zur Altersvorsorge im selben Jahr. Ob der Höchstbetrag dafür gekürzt wird, hängt vom Einzelfall ab (§ 10 Abs. 3 Satz 3 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
+  }
   if (rente === null) return;
   const { krankenCent: kranken, pflegeCent: pflege, erstattetCent: erstattet, zuschussCent: zuschuss } = rente.vorsorge;
   const k = p.krankenversicherung;
