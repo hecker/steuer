@@ -5,6 +5,7 @@ import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { after, test } from "node:test";
+import { pathToFileURL } from "node:url";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
 const SERVER = join(wurzel, "packages/mcp/src/main.ts");
@@ -18,6 +19,15 @@ cpSync(join(wurzel, "beispiel/atelier-2025.json"), join(basis, "privat.json"));
 mkdirSync(join(ordner, ".versteckt"));
 cpSync(join(wurzel, "beispiel/atelier-2025.json"), join(ordner, ".versteckt/a.json"));
 
+/** Ein fester Tag für beide Seiten. Sonst schlägt der Vergleich fehl, wenn er über Mitternacht läuft. */
+const uhr = join(basis, "uhr.mjs");
+writeFileSync(uhr, `const Echt = Date;
+globalThis.Date = class extends Echt {
+  constructor(...args) { super(...(args.length === 0 ? ["2027-01-02T12:00:00Z"] : args)); }
+};
+`);
+const FESTER_TAG = { ...process.env, NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --import=${pathToFileURL(uhr).href}`.trim() };
+
 interface Antwort { id?: string | number; result?: any; error?: { code: number; message: string; data?: unknown } }
 
 class Verbindung {
@@ -26,7 +36,7 @@ class Verbindung {
   readonly ohneId: Antwort[] = [];
   #id = 0;
   constructor(pfad = ordner) {
-    this.kind = spawn(process.execPath, [SERVER, pfad], { stdio: ["pipe", "pipe", "ignore"] });
+    this.kind = spawn(process.execPath, [SERVER, pfad], { stdio: ["pipe", "pipe", "ignore"], env: FESTER_TAG });
     createInterface({ input: this.kind.stdout! }).on("line", (zeile) => {
       const antwort = JSON.parse(zeile) as Antwort & { jsonrpc: string };
       assert.equal(antwort.jsonrpc, "2.0");
@@ -62,7 +72,7 @@ after(() => {
   rmSync(basis, { recursive: true, force: true });
 });
 
-const cli = (...args: string[]) => spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args], { cwd: ordner, encoding: "utf8", env: { ...process.env, INIT_CWD: ordner } });
+const cli = (...args: string[]) => spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args], { cwd: ordner, encoding: "utf8", env: { ...FESTER_TAG, INIT_CWD: ordner } });
 
 test("Gleiche Zahlen wie im Terminal", async () => {
   const faelle: [string, Record<string, string | string[]>][] = [
@@ -138,6 +148,8 @@ test("Gleiche Zahlen wie im Terminal", async () => {
   const { result } = await v.frage("tools/list");
   const genannt = new Set(faelle.map(([name]) => name));
   assert.deepEqual(result.tools.map((t: { name: string }) => t.name).filter((n: string) => !genannt.has(n)), ["dateien", "anleitung"]);
+  const verspaetet = JSON.parse((await v.rufe("verspaetet", { datei: "verspaetet-2024.json" })).text);
+  assert.equal(verspaetet.stand, "2027-01-02"); // Die feste Uhr gilt auch im Programm, das der Server startet.
   for (const [name, werte] of faelle) {
     const args = Object.entries(werte).flatMap(([n, w]) => (n === "datei" || n === "ordner" ? [String(w)] : [w].flat().flatMap((x) => [`--${n}`, x])));
     const terminal = cli(name, ...args, ...(name === "pruefen" || name === "umfang" ? [] : ["--json"]));
