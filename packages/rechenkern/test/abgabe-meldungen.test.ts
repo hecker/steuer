@@ -23,6 +23,7 @@ interface Fall { dateien: string[]; mehr?: Partial<Abgabeeingabe>; rechne: (text
 const FAELLE: Fall[] = [
   { dateien: ["eu-kunden-2026.json"], mehr: { zeitraum: "2026-Q1" }, rechne: ([b]) => [leseBuchhaltung(b!), berechneVoranmeldung(buchungen(b!), "2026-Q1"), berechneZusammenfassendeMeldung(buchungen(b!), "2026-Q1")] },
   { dateien: ["eu-kunden-2026.json"], mehr: { zeitraum: "2026-02" }, rechne: ([b]) => [leseBuchhaltung(b!), berechneZusammenfassendeMeldung(buchungen(b!), "2026-02")] },
+  { dateien: ["auto-2026.json"], mehr: { zeitraum: "2026-Q2" }, rechne: ([b]) => [leseBuchhaltung(b!), berechneVoranmeldung(buchungen(b!), "2026-Q2")] },
   { dateien: ["jahreserklaerung-2026.json"], rechne: ([b]) => [leseBuchhaltung(b!), berechneEuer(buchungen(b!)), berechneJahreserklaerung(buchungen(b!))] },
   { dateien: ["gmbh-2026.json", "gmbh-abschluss-2026.json"], rechne: ([b, a]) => [leseBuchhaltung(b!), berechneGmbh(buchungen(b!), leseAbschlussangaben(a!))] },
   { dateien: ["maklerin-2025.json", "gewerbesteuer-2025.json"], rechne: ([b, a]) => [leseBuchhaltung(b!), berechneGewerbesteuererklaerung(buchungen(b!), leseGewerbesteuerangaben(a!))] },
@@ -52,7 +53,7 @@ const FAELLE: Fall[] = [
 
 /** Felder mit Texten, die keine Meldung sind: Nummern, Namen, Rechenwege und Anleitungen. Ein neues Feld gehört hierher oder nach src/abgabe/meldungen.ts. */
 const KEINE_MELDUNG = [
-  "nichtUnterstuetzt", "nachrichtlich", "anlageverzeichnis", "aveuer", "gwgVerzeichnis", "rechenweg", "buchungen", "gruende", "anhang", "schritte", "vorschriften", "passend", "kennzahlen", "hebtSichAuf", "erklaerung", "abweichend", "anteile", "abgaenge", "gemischteGeraete", "beteiligungen",
+  "nichtUnterstuetzt", "nachrichtlich", "anlageverzeichnis", "aveuer", "gwgVerzeichnis", "rechenweg", "buchungen", "gruende", "anhang", "schritte", "vorschriften", "passend", "kennzahlen", "hebtSichAuf", "erklaerung", "abweichend", "anteile", "abgaenge", "gemischteGeraete", "fahrzeuge", "beteiligungen",
   "kinder", "pflichtgruende", "eintragungen", "zellen", "auslandsrechnungen", "voranmeldungen", "ausstehendeEinlagen", "verteilung", "typischeFehler", "stichtage", "weg", "antragsteller", "immobilien", "termine", "folgen",
   "ausland", "anrechnungen", "anrechnung", "annahmen", "rechnungen", "zukaeufe", "bewegungen", "abgegrenzt", "darlehen", "quellen", "arten", "einzeln", "anlagen",
   // Teile davon stehen schon unter „offen“ und „hinweise“.

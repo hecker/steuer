@@ -258,3 +258,12 @@ test("Nachfrage: Fahrtkosten ohne Auto", () => {
   const { hinweise: h } = lies([AUTO], [KAUF, kosten("bahn", "fahrtkosten", "2026-02-02", { netto: "100,00", steuer: "7,00", steuerfall: "inland-7", fahrzeug: undefined })]);
   assert.match(h.join("\n"), /Gehören diese Fahrtkosten zu einem Auto.*„bahn“/);
 });
+
+test("Jahreserklärung: private Fahrten stehen bei den Wertabgaben zu 19 %", () => {
+  const nein = { einfuhr: false, vorsteuerberichtigung: false, entnahmen: false, wechsel: false, geschaeftsveraeusserung: false, steuerausweis: false, sonderregelungen: false };
+  const umsatzsteuerjahr = { trifftZu: nein, voranmeldungen: { "2026-Q1": "0,00", "2026-Q2": "0,00", "2026-Q3": "0,00", "2026-Q4": "0,00" } };
+  const j = berechneJahreserklaerung(lies([AUTO], [KAUF, ...LAUFEND], IMMER, 2026, { umsatzsteuerjahr }).buchhaltung);
+  const p = j.positionen.find((x) => x.anteile.some((a) => a.id === "auto"));
+  // 338,40 € × 12 = 4.060,80 €, volle Euro 4.060 €, davon 19 % = 771,40 €
+  assert.deepEqual([p?.kennzahl, p?.betragCent, p?.steuerCent], ["179", 406000, 77140]);
+});

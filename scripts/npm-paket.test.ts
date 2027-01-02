@@ -21,7 +21,7 @@ after(() => rmSync(ziel, { recursive: true, force: true }));
 
 const KONTO = "packages/cli/beispiel/konto";
 const AUFRUFE: readonly string[][] = [
-  ...["abgang-2026", "atelier-2025", "atelier-2026", "eu-kunden-2026", "gemischt-2026", "kleinunternehmer-2026", "jahreserklaerung-2026", "monatlich-2027", "steuerordner/2026/buchungen-2026"].flatMap((name) => {
+  ...["abgang-2026", "atelier-2025", "atelier-2026", "auto-2026", "eu-kunden-2026", "gemischt-2026", "kleinunternehmer-2026", "jahreserklaerung-2026", "monatlich-2027", "steuerordner/2026/buchungen-2026"].flatMap((name) => {
     const datei = `beispiel/${name}.json`;
     const jahr = /(\d{4})$/.exec(name)![1];
     return [["pruefen", datei], ["fristen", datei, "--json"], ["ustva", datei, "--zeitraum", jahr === "2027" ? "2027-01" : `${jahr}-Q1`, "--json"], ["euer", datei, "--json"], ["ust-jahr", datei, "--json"]];
