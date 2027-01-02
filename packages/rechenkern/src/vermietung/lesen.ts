@@ -2,14 +2,19 @@ import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { leseMietdenkmal } from "../denkmal/lesen.ts";
 import { jahrDerZahlung } from "../euer/abfluss.ts";
-import { type Tag, jahrVon, plusMonate, tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, istTag, jahrVon, plusMonate, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Cent, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { regelFuer, unbekannterStaat } from "../ausland/staaten.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
+import { FEWO_EINNAHMEN, FEWO_KOSTEN } from "./ferienwohnung-format.ts";
+import { leseEnthalten, leseFerienwohnung, leseFewoZuordnung } from "./ferienwohnung-lesen.ts";
 import {
-  EINNAHME_ARTEN, ERHALTUNG_ARTEN, type Geldbewegung, KOSTEN_ARTEN, VERMIETUNG_AUSSCHLUESSE, VERMIETUNG_FORMAT, type Kaufnah, type Vermietung, ZUORDNUNGEN, type Zuordnung,
+  EINNAHME_ARTEN, ERHALTUNG_ARTEN, type Geldbewegung, KOSTEN_ARTEN, VERMIETUNG_AUSSCHLUESSE, VERMIETUNG_FORMAT, type Kaufnah, type MietEinnahmeArt, type MietKostenArt, type Vermietung, ZUORDNUNGEN, type Zuordnung,
 } from "./format.ts";
+
+export const NICHT_NUR_GAESTE = "Zinsen und Kosten der Finanzierung gehören zur ganzen Wohnung, nicht nur zu den Gästen. Nimm „zuordnung“: \"wohnung\" oder \"haus\" (BMF-Schreiben vom 08.10.2004, Rn. 40).";
 
 /** Betrag mit Tag der Zahlung oder ein fester Betrag für mehrere Monate. Zählt die Zahlung zu einem anderen Jahr, ist der Betrag 0. */
 export function leseGeld<A extends string>(l: HoldingLeser, arten: readonly A[], jahr: number, tage: number, hinweise: string[]): Geldbewegung<A> {
@@ -108,7 +113,12 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
   if (flaeche.vermietet > flaeche.gesamt) f.melde("„vermietet“ ist größer als „gesamt“.");
   f.unbekannteFelder();
   const ganz = flaeche.vermietet === flaeche.gesamt;
+  // Der Übergang steht im Gebäude, das erst später gelesen wird. Fehler darin meldet es selbst.
+  const gebaeudeRoh = kopf.roh("gebaeude");
+  const uebergangRoh = istObjekt(gebaeudeRoh) ? gebaeudeRoh["uebergang"] : null;
+  const ferienwohnung = kopf.hat("ferienwohnung") ? leseFerienwohnung(kopf.abschnitt("ferienwohnung"), jahr, typeof uebergangRoh === "string" && istTag(uebergangRoh) && jahrVon(uebergangRoh) <= jahr ? uebergangRoh : tag(jahr, 1, 1), ganz, gemeinsam, wissen) : null;
   const zuordnung = (l: HoldingLeser): Zuordnung => {
+    if (ferienwohnung) return leseFewoZuordnung(l, ferienwohnung, ganz);
     if (!ganz) return l.auswahl("zuordnung", ZUORDNUNGEN);
     if (l.hat("zuordnung")) l.auswahl("zuordnung", ZUORDNUNGEN);
     return "vermietet";
@@ -123,11 +133,44 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
   else if (staat && regel === null) kopf.melde(unbekannterStaat(staat, jahr));
   else if (staat && gemeinsam) kopf.melde("„staat“: Eine gemeinsame Vermietung im Ausland mit eigener Feststellungserklärung wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
   const gebaeude = leseGebaeude(kopf.abschnitt("gebaeude"), jahr, wissen, ganz, zuordnung);
+  const enthalten = ferienwohnung?.umsatzsteuer === "regelbesteuert" ? ferienwohnung.enthalten : null;
+  /** Steuer in einem Betrag. Zahlungen für mehrere Monate nennen sie je Monat, Beträge eines anderen Jahres zählen nicht. */
+  const steuerIn = (l: HoldingLeser, feld: "umsatzsteuer" | "vorsteuer", betrag: Cent): Cent => {
+    if (!l.hat(feld)) {
+      l.melde(`„${feld}“ fehlt: ${feld === "umsatzsteuer" ? "Wie viel Umsatzsteuer steckt in diesem Betrag?" : "Wie viel davon ziehst du als Vorsteuer ab?"} Keine: "0,00".`);
+      return 0;
+    }
+    const einzeln = leseBetrag(String(l.roh("betrag"))) ?? 0;
+    return einzeln <= 0 ? 0 : leseEnthalten(l, feld, einzeln) * (betrag / einzeln);
+  };
+  const einnahme = (l: HoldingLeser): Vermietung["einnahmen"][number] => {
+    if (!ferienwohnung) return leseGeld(l, EINNAHME_ARTEN, jahr, tage, hinweise);
+    const e = leseGeld<MietEinnahmeArt>(l, FEWO_EINNAHMEN, jahr, tage, hinweise);
+    if (!enthalten) {
+      if (e.art === "umsatzsteuer-erstattet") l.melde("„umsatzsteuer-erstattet“ gibt es nur bei normaler Umsatzsteuer. Als Kleinunternehmer bekommst du keine Vorsteuer zurück.");
+      return e;
+    }
+    if (e.art === "umsatzsteuer-erstattet") return e;
+    const steuer = steuerIn(l, "umsatzsteuer", e.betrag);
+    enthalten.vereinnahmt += steuer;
+    return { ...e, betrag: e.betrag - steuer };
+  };
+  const ausgabe = (l: HoldingLeser): Vermietung["ausgaben"][number] => {
+    if (!ferienwohnung) return { ...leseGeld(l, KOSTEN_ARTEN, jahr, tage, hinweise), zuordnung: zuordnung(l) };
+    const a = leseGeld<MietKostenArt>(l, FEWO_KOSTEN, jahr, tage, hinweise);
+    // Steuer auf Umsätze gehört immer zur Vermietung.
+    if (a.art === "umsatzsteuer-gezahlt") return { ...a, zuordnung: "vermietet" };
+    const z = zuordnung(l);
+    const geteilt = ferienwohnung.zeitanteil.zaehler < ferienwohnung.zeitanteil.nenner;
+    if (geteilt && z === "vermietet" && (a.art === "schuldzinsen" || a.art === "finanzierung")) l.melde(NICHT_NUR_GAESTE);
+    if (enthalten) enthalten.vorsteuer += steuerIn(l, "vorsteuer", a.betrag);
+    return { ...a, zuordnung: z };
+  };
   const v: Vermietung = {
     jahr, flaeche, hinweise, objekt, staat, eigentumswohnung, gebaeude,
     wohnungen: kopf.liste("wohnungen", (l) => ({ name: l.text("name"), vereinbart: l.groesserNull("vereinbarteWarmmiete"), ortsueblich: l.groesserNull("ortsueblicheWarmmiete"), angehoerige: l.antwort("angehoerige") })),
-    einnahmen: kopf.liste("einnahmen", (l) => leseGeld(l, EINNAHME_ARTEN, jahr, tage, hinweise)),
-    ausgaben: kopf.liste("ausgaben", (l) => ({ ...leseGeld(l, KOSTEN_ARTEN, jahr, tage, hinweise), zuordnung: zuordnung(l) })),
+    einnahmen: kopf.liste("einnahmen", einnahme),
+    ausgaben: kopf.liste("ausgaben", ausgabe),
     fahrten: kopf.liste("fahrten", (l) => {
       const fahrt = { text: l.text("text"), datum: l.tag("datum"), kilometer: l.ganzeZahl("kilometer", 1, 5000), zuordnung: zuordnung(l) };
       if (jahrVon(fahrt.datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}.`);
@@ -140,6 +183,11 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
       };
       if (jahrVon(e.bezahlt) !== jahr) l.melde(`„bezahlt“ liegt nicht in ${jahr}. Es zählt der Tag der Zahlung.`);
       if (e.netto > e.betrag) l.melde("„netto“ ist höher als „betrag“.");
+      if (enthalten) {
+        const vorsteuer = l.positiv("vorsteuer");
+        if (vorsteuer > e.betrag - e.netto) l.melde("„vorsteuer“ ist höher als der Unterschied zwischen „betrag“ und „netto“.");
+        enthalten.vorsteuer += vorsteuer;
+      }
       return e;
     }),
     weitereArbeiten: kopf.liste("weitereArbeiten", (l) => ({ text: l.text("text"), leistung: l.tag("leistung"), netto: l.groesserNull("netto"), zuordnung: zuordnung(l) })),
@@ -156,6 +204,7 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
       return e;
     }),
     denkmal: leseMietdenkmal(kopf, jahr, gebaeude.uebergang, gebaeude.erwerb === "kauf" ? endeKaufnah(gebaeude.uebergang, wissen) : null),
+    ferienwohnung,
   };
   kopf.unbekannteFelder();
   if (regel && !regel.eu && gebaeude.abschreibung === "degressiv") fehler.push("gebaeude: Die degressive Abschreibung gibt es nur für Gebäude in der EU und im EWR (§ 7 Abs. 5a EStG). Nimm „linear“.");
@@ -165,6 +214,16 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
     if (staat) kopf.melde("„denkmal“: Die erhöhte Abschreibung gibt es nur für Gebäude in Deutschland (§§ 7h und 7i EStG).");
     if (gemeinsam) kopf.melde(`„denkmal“: Erhöhte Abschreibung bei einer gemeinsamen Vermietung mit eigener Feststellungserklärung. ${nicht}`);
     if (gebaeude.abschreibung === "degressiv") kopf.melde(`„denkmal“: Erhöhte Abschreibung zusammen mit degressiver Abschreibung. ${nicht}`);
+  }
+
+  if (ferienwohnung) {
+    const nicht = "Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.";
+    ferienwohnung.enthalten.vorsteuer += summe(ferienwohnung.moebel.map((m) => m.vorsteuer));
+    if (v.wohnungen.length > 0) kopf.melde("„wohnungen“ muss bei einer Ferienwohnung leer sein: []. Der Vergleich mit der ortsüblichen Miete gilt für dauerhafte Vermietung.");
+    if (staat) kopf.melde(`„ferienwohnung“: Eine Ferienwohnung im Ausland. ${nicht}`);
+    if (v.denkmal.length > 0) kopf.melde(`„ferienwohnung“: Erhöhte Abschreibung als Denkmal oder im Sanierungsgebiet. ${nicht}`);
+    if (gebaeude.abschreibung === "degressiv") kopf.melde("„ferienwohnung“: Die degressive Abschreibung gibt es nur für Gebäude, die Wohnzwecken dienen. Eine Ferienwohnung zählt nicht dazu (R 7.2 Abs. 1 EStR, H 7.2 EStH). Nimm „linear“.");
+    if (v.erhaltung.some((e) => e.verteilenAufJahre > 1) || v.erhaltungFrueher.length > 0) kopf.melde("„ferienwohnung“: Reparaturen auf mehrere Jahre verteilen geht nur, wenn das Gebäude überwiegend Wohnzwecken dient (§ 82b EStDV). Eine Ferienwohnung zählt nicht dazu (R 7.2 Abs. 1 EStR, H 7.2 EStH). Liegt sie in einem Haus, das sonst bewohnt wird, oder wurde früher verteilt, frag eine Steuerberatung.");
   }
 
   const { uebergang } = v.gebaeude;
@@ -179,7 +238,7 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
   const jahre = v.erhaltungFrueher.map((e) => e.jahr);
   if (new Set(jahre).size !== jahre.length) fehler.push("erhaltungFrueher: Ein Jahr steht mehrfach in der Liste. Zähle die Beträge eines Jahres zusammen.");
   if (jahre.some((j) => j < jahrVon(uebergang))) fehler.push("erhaltungFrueher: Ein Eintrag liegt vor dem Jahr des Übergangs.");
-  if (v.wohnungen.length === 0 && v.einnahmen.length > 0) fehler.push("„wohnungen“ ist leer, es gibt aber Einnahmen. Trag jede vermietete Wohnung ein.");
+  if (!ferienwohnung && v.wohnungen.length === 0 && v.einnahmen.length > 0) fehler.push("„wohnungen“ ist leer, es gibt aber Einnahmen. Trag jede vermietete Wohnung ein.");
   if (new Set(v.wohnungen.map((w) => w.angehoerige)).size > 1) fehler.push("wohnungen: Ein Teil ist an Angehörige vermietet, ein Teil an andere. Das wird nicht unterstützt, weil die Einnahmen in verschiedene Zeilen gehören.");
   return v;
 }

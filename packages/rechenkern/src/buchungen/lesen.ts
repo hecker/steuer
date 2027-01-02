@@ -1,4 +1,5 @@
 import { type Tag, istTag, jahrVon, tag } from "../gemeinsam/datum.ts";
+import { zerlegeUebernachtung } from "./uebernachtung.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, leseBetrag, prozent } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
@@ -618,7 +619,16 @@ export function leseBuchhaltung(json: string): Gelesen {
   if (!Array.isArray(listeRoh)) fehler.push("Datei: Die Liste „buchungen“ fehlt.");
   if (!istObjekt(firmaRoh) || !Array.isArray(listeRoh)) throw new SteuernFehler(fehler);
 
-  const firma = leseFirma(new Leser(firmaRoh, "firma", fehler), jahr);
+  const { weitereTaetigkeit, ...firmaOhne } = firmaRoh;
+  const firma = leseFirma(new Leser(firmaRoh["rechtsform"] === "vermieter" ? firmaOhne : firmaRoh, "firma", fehler), jahr);
+  if (firma.rechtsform === "vermieter" && typeof weitereTaetigkeit !== "boolean") {
+    fehler.push("firma: „weitereTaetigkeit“ fehlt: Bist du noch in anderer Weise selbständig oder vermietest du noch etwas, das nicht in dieser Datei steht? true oder false. Bei gemeinsamem Eigentum zählt nur, was ihr zusammen macht.");
+  } else if (weitereTaetigkeit === true && firma.rechtsform === "vermieter") {
+    fehler.push("firma: „weitereTaetigkeit“: Für die Umsatzsteuer zählt alles zusammen, was du selbständig machst (§ 2 Abs. 1 UStG). Es gibt nur eine Voranmeldung und eine Grenze für Kleinunternehmer. Betrieb und private Vermietung in einer Meldung kann das Programm nicht. Bitte an eine Steuerberatung wenden.");
+  }
+  if (firma.rechtsform === "vermieter" && (fahrzeugeRoh !== undefined || listeRoh.some((b) => istObjekt(b) && (b["art"] === "homeoffice" || b["art"] === "kilometer")))) {
+    fehler.push("Datei: „fahrzeuge“, „homeoffice“ und „kilometer“ gibt es bei „vermieter“ nicht. Die Buchungsdatei ist hier nur für die Umsatzsteuer. Fahrten zur Wohnung gehören in die Vermietungsdatei.");
+  }
   let umsatzsteuerangaben: Umsatzsteuerangaben | null = null;
   if (istObjekt(angabenRoh)) umsatzsteuerangaben = leseUmsatzsteuerangaben(new Leser(angabenRoh, "umsatzsteuerangaben", fehler), jahr);
   else if (angabenRoh !== undefined) fehler.push("Datei: Der Abschnitt „umsatzsteuerangaben“ muss ein Objekt sein.");
@@ -630,6 +640,7 @@ export function leseBuchhaltung(json: string): Gelesen {
   else if (jahrRoh !== undefined) fehler.push("Datei: Der Abschnitt „umsatzsteuerjahr“ muss ein Objekt sein.");
   const ids = new Set<string>();
   const buchungen: Buchung[] = [];
+  const zerlegt: string[] = [];
   listeRoh.forEach((roh: unknown, i) => {
     if (!istObjekt(roh)) {
       fehler.push(`Buchung Nr. ${i + 1}: Eintrag ist kein Objekt.`);
@@ -638,10 +649,16 @@ export function leseBuchhaltung(json: string): Gelesen {
     const id = typeof roh["id"] === "string" ? roh["id"].trim() : "";
     const l = new Leser(roh, id ? `Buchung „${id}“` : `Buchung Nr. ${i + 1}`, fehler);
     l.text("id");
-    if (id && ids.has(id)) l.melde("Diese „id“ gibt es mehrfach.");
-    ids.add(id);
-    buchungen.push(leseBuchung(l, id, jahr));
-    l.unbekannteFelder();
+    const teile = roh["art"] === "uebernachtung" ? zerlegeUebernachtung(l, roh, id, firma, zerlegt) : [{ id, roh }];
+    for (const teil of teile) {
+      if (teil.id && ids.has(teil.id)) l.melde("Diese „id“ gibt es mehrfach.");
+      ids.add(teil.id);
+      // Von einer zerlegten Übernachtung meldet nur der erste Teil gemeinsame Fehler.
+      const t = teil.roh === roh ? l : new Leser(teil.roh, `Buchung „${teil.id}“`, fehler);
+      t.text("id");
+      buchungen.push(leseBuchung(t, teil.id, jahr));
+      t.unbekannteFelder();
+    }
   });
   const fahrzeuge: Fahrzeug[] = [];
   if (fahrzeugeRoh !== undefined && !Array.isArray(fahrzeugeRoh)) fehler.push("Datei: Der Abschnitt „fahrzeuge“ muss eine Liste sein.");
@@ -663,5 +680,6 @@ export function leseBuchhaltung(json: string): Gelesen {
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 
   const buchhaltung: Buchhaltung = { jahr, firma, buchungen: ergaenzeVorsteuerAnteil(mitStand, fahrzeuge, jahr), umsatzsteuerangaben, zusammenfassendeMeldung, umsatzsteuerjahr, fahrzeuge };
-  return { buchhaltung, ...pruefeZusammenhang(buchhaltung) };
+  const geprueft = pruefeZusammenhang(buchhaltung);
+  return { buchhaltung, ...geprueft, hinweise: [...zerlegt, ...geprueft.hinweise] };
 }

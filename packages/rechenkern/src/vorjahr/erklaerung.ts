@@ -93,7 +93,7 @@ export function auffaelligWeil(alt: number, neu: number, einheit: "Cent" | "Anza
 }
 
 const AV_GRUPPEN = { immateriell: "Immaterielle Wirtschaftsgüter", kfz: "Kraftfahrzeuge", buero: "Büroausstattung", andere: "Andere bewegliche Wirtschaftsgüter" } as const;
-const V_EINNAHMEN = /^(miete|mieteAngehoerige|nebenkosten|abrechnung|nebenkostenAngehoerige|abrechnungAngehoerige|nachzahlung|garage)$/;
+const V_EINNAHMEN = /^(miete|mieteAngehoerige|nebenkosten|abrechnung|nebenkostenAngehoerige|abrechnungAngehoerige|nachzahlung|garage|umsatzsteuer|umsatzsteuerErstattet)$/;
 const SUMMEN = /^summe|^ueberschuss$|ewinn/;
 
 /** Prüft die übertragenen Zeilen mit den Summen im Formular selbst. */
@@ -133,7 +133,7 @@ function pruefeSummen(v: Vorjahreserklaerung, alt: ReadonlyMap<string, Erklaerun
     if (pflicht("summeEinnahmen", "summeWerbungskosten", "ueberschuss")) {
       pruefe("Einzelne Einnahmen und Summe der Einnahmen", von((s) => V_EINNAHMEN.test(s)), wert("summeEinnahmen"));
       // „erhaltungGesamt“ nennt nur den ganzen Betrag, abgezogen wird der Teil dieses Jahres.
-      pruefe("Einzelne Kosten und Summe der Werbungskosten", von((s) => !V_EINNAHMEN.test(s) && s !== "erhaltungGesamt" && s !== "kuerzung"), wert("summeWerbungskosten"));
+      pruefe("Einzelne Kosten und Summe der Werbungskosten", von((s) => !V_EINNAHMEN.test(s) && s !== "erhaltungGesamt" && s !== "enthalteneVorsteuer" && s !== "kuerzung"), wert("summeWerbungskosten"));
       pruefe("Einnahmen minus Werbungskosten und Überschuss", wert("summeEinnahmen") - wert("summeWerbungskosten"), wert("ueberschuss"));
     }
   }
@@ -187,7 +187,7 @@ export function vergleicheVorjahr(v: Vorjahreserklaerung, neuerInhalt: string): 
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 
   // Der Gewinn steht in der EÜR dreimal, und diese Zeile nennt das Programm im neuen Jahr nur als Hinweis.
-  const ausgelassen = new Set(["korrigierterGewinn", "gewinnVorZinsen", "erhaltungGesamt"]);
+  const ausgelassen = new Set(["korrigierterGewinn", "gewinnVorZinsen", "erhaltungGesamt", "enthalteneVorsteuer"]);
   const altesFormular = ladeWissen(thema, v.jahr).datei.zeilen;
   const reihenfolge = Object.keys(altesFormular);
   const platz = (s: string): number => (reihenfolge.includes(s) ? reihenfolge.indexOf(s) : reihenfolge.length);

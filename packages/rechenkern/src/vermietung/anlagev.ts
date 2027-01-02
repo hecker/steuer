@@ -4,6 +4,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { regelFuer, steuerfolge, type Steuerfolge } from "../ausland/staaten.ts";
+import { FERIENWOHNUNG_NICHT_UNTERSTUETZT, type FerienwohnungErgebnis, fewoEintragungen, fewoHinweise, pruefeGewinnabsicht, schreibeMoebelAb, zeitanteilErgebnis, zeitanteilText } from "./ferienwohnung.ts";
 import type { Kaufnah, Vermietung, Zuordnung } from "./format.ts";
 import { endeKaufnah } from "./lesen.ts";
 
@@ -18,6 +19,7 @@ export const VERMIETUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Büro, Arbeitszimmer und Reisen mit Übernachtung für die Verwaltung. Ist die Wohnung deine erste Tätigkeitsstätte, weil du fast täglich dort bist, gelten auch für Fahrten andere Regeln",
   "Gewinn aus dem Verkauf der Wohnung innerhalb von zehn Jahren",
   DENKMAL_NICHT_UNTERSTUETZT.vermietung,
+  ...FERIENWOHNUNG_NICHT_UNTERSTUETZT,
 ];
 
 export interface VermietungPosition {
@@ -48,6 +50,8 @@ export interface AnlageV {
   abschreibung: { methode: "linear" | "degressiv"; satzProzent: number; monate: number; bemessungCent: Cent; gebaeudeCent: Cent; abziehbarCent: Cent; restwertEndeCent: Cent };
   /** Erhöhte Abschreibung je Maßnahme, nur für den vermieteten Teil (§§ 7h, 7i EStG) */
   denkmal: Mietdenkmaljahr[];
+  /** null: keine Ferienwohnung */
+  ferienwohnung: FerienwohnungErgebnis | null;
   /** Verteilte Reparaturen, auch aus Vorjahren: was danach noch bleibt (§ 82b EStDV) */
   verteilung: { ausJahr: number; betragCent: Cent; jahre: number; diesesJahrCent: Cent; restCent: Cent; letztesJahr: number }[];
   /** null nach eigenem Bau oder wenn die drei Jahre vor diesem Jahr endeten */
@@ -175,14 +179,28 @@ function auslandHinweise({ staat, folge }: NonNullable<AnlageV["ausland"]>, verl
 export function berechneAnlageV(v: Vermietung, kreditnehmerGefragt = false): AnlageV {
   const wissen = ladeWissen("vermietung", v.jahr);
   const { gesamt, vermietet } = v.flaeche;
-  const aufVermietet = (cent: Cent, z: Zuordnung): Cent => (z === "gemeinsam" ? anteil(cent, vermietet, gesamt) : cent);
+  const nachFlaeche = (cent: Cent, z: Zuordnung): Cent => (z === "gemeinsam" ? anteil(cent, vermietet, gesamt) : cent);
+  // Nur bei einer Ferienwohnung mit eigener Nutzung ist die Zeit kleiner als das Ganze.
+  const f = v.ferienwohnung;
+  const zeit = f?.zeitanteil ?? { zaehler: 1, nenner: 1 };
+  const aufVermietet = (cent: Cent, z: Zuordnung): Cent => {
+    if (z === "gemeinsam") return anteil(cent, vermietet * zeit.zaehler, gesamt * zeit.nenner);
+    return z === "wohnung" ? anteil(cent, zeit.zaehler, zeit.nenner) : cent;
+  };
   const rechenweg: string[] = [];
   const hinweise = [...v.hinweise];
   if (vermietet < gesamt) rechenweg.push(`Vermietet sind ${alsProzent(vermietet, gesamt)} % der Wohnfläche. Kosten für das ganze Haus zählen nur zu diesem Teil.`);
 
+  if (f) rechenweg.push(zeitanteilText(f));
+
   const verhaeltnis = pruefeMieten(v, wissen);
-  const kaufnah = pruefeKaufnah(v, wissen, aufVermietet, hinweise);
+  // Die 15-%-Grenze vergleicht ganze Kosten. Der Teil für die eigene Nutzung kürzt beide Seiten gleich.
+  const kaufnah = pruefeKaufnah(v, wissen, nachFlaeche, hinweise);
   const abschreibung = schreibeAb(v, wissen, aufVermietet, rechenweg, hinweise);
+
+  const moebel = f ? schreibeMoebelAb(f, v.jahr, aufVermietet, rechenweg, hinweise) : [];
+  const moebelSumme = (sofort: boolean): Cent => summe(moebel.filter((_, i) => (f?.moebel[i]?.nutzungsdauerJahre === null) === sofort).map((m) => m.abziehbarCent));
+  const kleinunternehmer = f?.umsatzsteuer === "kleinunternehmer";
 
   const denkmal = v.denkmal.map((m) => {
     const d = erhoehteAbschreibung(m, v.jahr, hinweise);
@@ -216,6 +234,8 @@ export function berechneAnlageV(v: Vermietung, kreditnehmerGefragt = false): Anl
     [angehoerige ? "abrechnungAngehoerige" : "abrechnung", "Nachzahlung oder Erstattung aus der Nebenkostenabrechnung", ein("nebenkosten-abrechnung")] as const,
     ["nachzahlung", "Mieten für frühere Jahre, verrechnete Kaution", ein("miete-frueherer-jahre")] as const,
     ["garage", "Garage oder Stellplatz", ein("garage")] as const,
+    ["umsatzsteuer", "Umsatzsteuer, die Gäste bezahlt haben", f?.enthalten.vereinnahmt ?? 0] as const,
+    ["umsatzsteuerErstattet", "Umsatzsteuer, die das Finanzamt erstattet hat", ein("umsatzsteuer-erstattet")] as const,
   ].filter(([, , cent]) => cent !== 0).map(([s, t, cent]) => position(s, t, cent, abgerundet(cent)));
 
   const kosten = (art: string): Cent => summe(v.ausgaben.filter((a) => a.art === art).map((a) => aufVermietet(a.betrag, a.zuordnung)));
@@ -243,18 +263,27 @@ export function berechneAnlageV(v: Vermietung, kreditnehmerGefragt = false): Anl
     return [`erhaltungVor${v.jahr - e.jahr}`, `Verteilte Reparaturen aus ${e.jahr}`, cent] as const;
   }).sort(([a], [b]) => (a < b ? 1 : -1));
 
+  const sonstigeMit = [
+    ...(fahrtkosten > 0 ? ["Fahrten"] : []),
+    ...(moebelSumme(true) > 0 ? ["sofort abgezogenen Möbeln"] : []),
+    ...(f?.moebel.some((m) => m.vorsteuer > 0) ? ["Vorsteuer aus Möbeln"] : []),
+    ...(kleinunternehmer && kosten("umsatzsteuer-gezahlt") > 0 ? ["Umsatzsteuer nach § 13b UStG"] : []),
+  ];
+  const sonstigeText = sonstigeMit.length > 0 ? `Sonstige Kosten mit ${sonstigeMit.join(", ")}` : "Sonstige Kosten";
   const werbungskosten = [
     ["abschreibung", `Abschreibung des Gebäudes, ${abschreibung.methode}`, abschreibung.abziehbarCent] as const,
     ["erhoeht", "Erhöhte Abschreibung, Denkmal oder Sanierungsgebiet", summe(denkmal.map((d) => d.betragCent))] as const,
+    ["moebel", "Abschreibung der Möbel und Geräte", moebelSumme(false)] as const,
     ["schuldzinsen", "Schuldzinsen, ohne Tilgung", kosten("schuldzinsen")] as const,
     ["geldbeschaffung", "Kosten der Finanzierung", kosten("finanzierung")] as const,
     ["erhaltungDirekt", "Reparaturen, sofort abgezogen", sofort("vermietet")] as const,
-    ["erhaltungAnteilig", "Reparaturen am ganzen Haus, nach Fläche", sofort("gemeinsam")] as const,
+    ["erhaltungAnteilig", f ? "Reparaturen, anteilig nach Fläche und Nutzung" : "Reparaturen am ganzen Haus, nach Fläche", sofort("gemeinsam") + sofort("wohnung")] as const,
     ["erhaltungVerteilt", `Verteilte Reparaturen aus ${v.jahr}`, verteilt] as const,
     ...frueher,
     ["umgelegt", "Umgelegte Kosten", kosten("umgelegt")] as const,
     ["nichtUmgelegt", "Nicht umgelegte Kosten", kosten("nicht-umgelegt")] as const,
-    ["sonstige", fahrtkosten > 0 ? "Sonstige Kosten mit Fahrten" : "Sonstige Kosten", kosten("sonstige") + fahrtkosten] as const,
+    ["umsatzsteuerGezahlt", "Umsatzsteuer, an das Finanzamt gezahlt", kleinunternehmer ? 0 : kosten("umsatzsteuer-gezahlt")] as const,
+    ["sonstige", sonstigeText, kosten("sonstige") + fahrtkosten + moebelSumme(true) + summe(f?.moebel.map((m) => m.vorsteuer) ?? []) + (kleinunternehmer ? kosten("umsatzsteuer-gezahlt") : 0)] as const,
   ].filter(([, , cent]) => cent !== 0).map(([s, t, cent]) => position(s, t, cent, aufgerundet(cent)));
 
   const euro = (liste: readonly VermietungPosition[]): number => liste.reduce((s, p) => s + (p.eintragenEuro ?? 0), 0);
@@ -280,10 +309,14 @@ export function berechneAnlageV(v: Vermietung, kreditnehmerGefragt = false): Anl
   if (!kreditnehmerGefragt && kosten("schuldzinsen") + kosten("finanzierung") > 0) hinweise.push("Kredit: Das Programm zieht die Zinsen ab, ohne zu wissen, wer den Kredit aufgenommen hat. Läuft er nur auf jemand anderen als den Eigentümer, z. B. auf den Ehepartner, sind die Zinsen oft nicht abziehbar (H 21.2 EStH). Frag dann vor der Abgabe eine Steuerberatung.");
   if (v.eigentumswohnung) hinweise.push("Eigentumswohnung: Was vom Hausgeld in die Erhaltungsrücklage geht, ist noch nicht abziehbar. Es zählt erst, wenn die Verwaltung das Geld für Reparaturen ausgibt (BFH vom 14.01.2025, IX R 19/24). Dein Anteil steht in der Jahresabrechnung und gehört unter „erhaltung“.");
   if (ein("miete") === 0) hinweise.push("Es gibt keine Miete. Kosten sind bei Leerstand nur abziehbar, wenn du ernsthaft vermieten willst. Heb Anzeigen und Nachrichten an Bewerber auf.");
-  else if (ein("nebenkosten") === 0) hinweise.push("Es gibt keine Nebenkosten vom Mieter. Sind sie im Mietvertrag nicht getrennt vereinbart, gibt es dafür in der Anlage V ein eigenes Feld.");
+  else if (ein("nebenkosten") === 0 && !f) hinweise.push("Es gibt keine Nebenkosten vom Mieter. Sind sie im Mietvertrag nicht getrennt vereinbart, gibt es dafür in der Anlage V ein eigenes Feld.");
   if (angehoerige) hinweise.push("Vermietung an Angehörige: Das Finanzamt erkennt sie nur an, wenn Vertrag und Zahlungen so sind wie unter Fremden (H 21.4 EStH).");
   if (v.gebaeude.bodenkosten === 0) hinweise.push("„bodenkosten“ ist 0. Zu fast jeder Wohnung gehört ein Anteil am Boden, und er ist nicht abschreibbar. Bitte prüfen.");
   const ueberschussCent = einnahmenCent - werbungskostenCent + kuerzungCent;
+  if (f) {
+    pruefeGewinnabsicht(f, ueberschussCent, wissen, hinweise);
+    hinweise.push(...fewoHinweise(f, { gezahlt: kosten("umsatzsteuer-gezahlt") > 0 }));
+  }
   if (ausland) hinweise.push(...auslandHinweise(ausland, regel?.eu === false && ueberschussCent < 0));
   if (frei) hinweise.push("Diese Rechnung zeigt nur den Überschuss nach deutschem Recht. Trag keine Zeile davon in die Anlage V ein.");
   else if (belegt("miete") === null) hinweise.push(`Die Zeilen der Anlage V ${v.jahr} sind noch offen: Den amtlichen Vordruck haben wir nicht geprüft.`);
@@ -291,7 +324,7 @@ export function berechneAnlageV(v: Vermietung, kreditnehmerGefragt = false): Anl
 
   return {
     art: "anlage-v", jahr: v.jahr, objekt: v.objekt, ausland, einnahmenCent, werbungskostenCent, kuerzungCent,
-    ueberschussCent, positionen, abschreibung, denkmal, verteilung: verteilung.sort((x, y) => x.ausJahr - y.ausJahr), kaufnah,
+    ueberschussCent, positionen, abschreibung, denkmal, ferienwohnung: f && { tage: f.tage, zeitanteil: zeitanteilErgebnis(f), moebel, eintragungen: fewoEintragungen(v, f, 1, 0) }, verteilung: verteilung.sort((x, y) => x.ausJahr - y.ausJahr), kaufnah,
     mieten: v.wohnungen.map((w) => ({ name: w.name, prozent: alsProzent(w.vereinbart, w.ortsueblich) })),
     rechenweg, hinweise, nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
   };

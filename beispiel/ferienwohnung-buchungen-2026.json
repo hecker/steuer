@@ -1,0 +1,11 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {"name": "Ferienwohnung Seeblick (erfunden)", "rechtsform": "vermieter", "weitereTaetigkeit": false, "umsatzsteuer": "ist", "voranmeldung": "quartal"},
+  "buchungen": [
+    {"id": "e1", "art": "uebernachtung", "text": "Gäste, 7 Nächte", "brutto": "1190,00", "enthalten": ["internet", "parkplatz"], "anteilExtras": "pauschale", "rechnungsdatum": "2026-07-11", "leistungsdatum": "2026-07-18", "zahlungsdatum": "2026-07-11"},
+    {"id": "e2", "art": "uebernachtung", "text": "Gäste, 5 Nächte, ohne Extras", "brutto": "535,00", "enthalten": [], "rechnungsdatum": "2026-08-20", "leistungsdatum": "2026-08-25", "zahlungsdatum": "2026-08-20"},
+    {"id": "a1", "art": "ausgabe", "text": "Gebühren des Buchungsportals in Irland", "kategorie": "uebrige", "steuerfall": "13b-eu-19", "netto": "200,00", "rechnungsdatum": "2026-07-11", "leistungsdatum": "2026-07-11", "zahlungsdatum": "2026-07-11"},
+    {"id": "a2", "art": "ausgabe", "text": "Endreinigung", "kategorie": "fremdleistungen", "steuerfall": "inland-19", "netto": "100,00", "steuer": "19,00", "rechnungsdatum": "2026-08-26", "leistungsdatum": "2026-08-25", "zahlungsdatum": "2026-08-27"}
+  ]
+}

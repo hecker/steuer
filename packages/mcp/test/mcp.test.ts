@@ -168,6 +168,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["uebersicht", { ordner: "fristen" }],
     ["anlage-v", { datei: "vermietung-2025.json" }],
     ["anlage-v", { datei: "vermietungen-2025.json" }],
+    ["anlage-v", { datei: "ferienwohnung-2025.json" }],
     ["rechnung", { datei: "e-rechnung-2026.xml", "bild-brutto": "385,56" }],
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.xml"] }],
     ["belege", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.xml"] }],

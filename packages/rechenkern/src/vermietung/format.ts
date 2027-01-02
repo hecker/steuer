@@ -2,15 +2,16 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Mietdenkmal } from "../denkmal/format.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Ferienwohnung } from "./ferienwohnung-format.ts";
 
 export const VERMIETUNG_FORMAT = "steuern-vermietung/1";
 
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
 export const VERMIETUNG_AUSSCHLUESSE = {
-  ferienwohnung: "Die Wohnung wird als Ferienwohnung oder nur kurz vermietet, auch zeitweise.",
+  ferienwohnung: "Die Wohnung wird als Ferienwohnung oder nur kurz vermietet, auch zeitweise, und „ferienwohnung“ steht nicht in der Datei.",
   befristet: "Die Vermietung ist nicht auf Dauer angelegt, z. B. weil bald verkauft oder selbst eingezogen werden soll.",
   keineVermietungsabsicht: "Die Wohnung stand leer, und es wurde nicht ernsthaft ein Mieter gesucht.",
-  umsatzsteuer: "Die Vermietung ist umsatzsteuerpflichtig.",
+  umsatzsteuer: "Die Vermietung ist umsatzsteuerpflichtig, und es ist keine Ferienwohnung mit dem Abschnitt „ferienwohnung“.",
   keinWohnraum: "Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis.",
   zimmer: "Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung).",
   ausland: "Du wohnst im Ausland, oder die Wohnung liegt im Ausland und „staat“ steht nicht in der Datei.",
@@ -24,19 +25,20 @@ export const VERMIETUNG_AUSSCHLUESSE = {
   sonderabschreibung: "Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006.",
   andereNutzungsdauer: "Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt.",
   zuschuesse: "Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück, außer Zuschüssen, die unter „denkmal“ stehen.",
-  einrichtung: "Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft.",
+  einrichtung: "Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft und stehen nicht unter „ferienwohnung“.",
 } as const;
 export type VermietungAusschluss = keyof typeof VERMIETUNG_AUSSCHLUESSE;
 
 export const EINNAHME_ARTEN = ["miete", "nebenkosten", "nebenkosten-abrechnung", "miete-frueherer-jahre", "garage"] as const;
-export type MietEinnahmeArt = (typeof EINNAHME_ARTEN)[number];
+export type MietEinnahmeArt = (typeof EINNAHME_ARTEN)[number] | "umsatzsteuer-erstattet";
 
 export const KOSTEN_ARTEN = ["schuldzinsen", "finanzierung", "umgelegt", "nicht-umgelegt", "sonstige"] as const;
-export type MietKostenArt = (typeof KOSTEN_ARTEN)[number];
+export type MietKostenArt = (typeof KOSTEN_ARTEN)[number] | "umsatzsteuer-gezahlt";
 
 /** Gehört die Ausgabe nur zum vermieteten Teil oder zum ganzen Haus? */
 export const ZUORDNUNGEN = ["vermietet", "gemeinsam"] as const;
-export type Zuordnung = (typeof ZUORDNUNGEN)[number];
+/** „wohnung“ gibt es nur bei Ferienwohnungen mit eigener Nutzung: Die Kosten zählen nach Zeit, nicht nach Fläche. */
+export type Zuordnung = (typeof ZUORDNUNGEN)[number] | "wohnung";
 
 export const ERHALTUNG_ARTEN = ["instandsetzung", "jaehrlich", "spaeterer-schaden"] as const;
 export type ErhaltungArt = (typeof ERHALTUNG_ARTEN)[number];
@@ -106,5 +108,7 @@ export interface Vermietung {
   erhaltungFrueher: { jahr: number; betrag: Cent; jahre: number; netto: Cent }[];
   /** Erhöhte Abschreibung nach den §§ 7h und 7i EStG. Leer ohne den Abschnitt „denkmal“ */
   denkmal: Mietdenkmal[];
+  /** null: keine Ferienwohnung */
+  ferienwohnung: Ferienwohnung | null;
   hinweise: string[];
 }

@@ -169,7 +169,7 @@ export function berichtigungNachWechsel(firma: Firma, b: Anlage, jahr: number): 
  * Sonst sagt ein Hinweis, womit gerechnet ist.
  */
 export function pruefeKaufstatus(firma: Firma, anlagen: readonly Anlage[], jahr: number, fehler: string[], hinweise: string[]): void {
-  const mitEuer = unterstuetzteJahre("euer").includes(jahr) && firma.rechtsform !== "ug" && firma.rechtsform !== "gmbh";
+  const mitEuer = unterstuetzteJahre("euer").includes(jahr) && !["ug", "gmbh", "vermieter"].includes(firma.rechtsform);
   const klein = istKlein(firma);
   const angenommen: string[] = [];
 

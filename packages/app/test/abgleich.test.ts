@@ -50,7 +50,7 @@ function euerFelder(felder: Felder, voll: string, roh: { jahr: number; buchungen
   verlauf(felder, e, roh);
 }
 
-const mitEuer = (roh: { jahr: number; firma: { rechtsform: string } }): boolean => unterstuetzteJahre("euer").includes(roh.jahr) && !["ug", "gmbh"].includes(roh.firma.rechtsform);
+const mitEuer = (roh: { jahr: number; firma: { rechtsform: string } }): boolean => unterstuetzteJahre("euer").includes(roh.jahr) && !["ug", "gmbh", "vermieter"].includes(roh.firma.rechtsform);
 
 /** Die Befehle, deren Ausgabe `erwartet` braucht */
 function befehleZu(pfad: string): string[][] {
@@ -115,6 +115,10 @@ function erwartet(pfad: string): Felder {
   }
   // UG und GmbH haben keine EÜR, ihre Bücher vergleicht buecherFelder.
   if (mitEuer(roh)) euerFelder(felder, voll, roh);
+  // Eine Übernachtung steht in der App als zwei Buchungen. Die Aufteilung prüft uebernachtung.test.ts von Hand.
+  for (const b of leseBuchhaltung(inhalt).buchhaltung.buchungen) {
+    if (b.art === "einnahme" && !roh.buchungen.some((r: { id: string; netto?: string }) => r.id === b.id && r.netto)) felder.set(`buchung.${b.id}.betrag`, b.netto).set(`buchung.${b.id}.steuer`, b.steuer);
+  }
   for (const b of roh.buchungen) {
     if (b.netto ?? b.betrag) felder.set(`buchung.${b.id}.betrag`, cent(b.netto ?? b.betrag));
     if (b.steuer) felder.set(`buchung.${b.id}.steuer`, cent(b.steuer));
@@ -216,7 +220,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
       kopierbar++;
     }
   }
-  assert.equal(soll.size, 33);
+  assert.equal(soll.size, 35);
   assert.ok(verglichen > 400, String(verglichen));
   assert.ok(kopierbar > 40, String(kopierbar));
 });
@@ -267,7 +271,7 @@ function vergleiche(): Vergleich[] {
     const { buchhaltung } = leseBuchhaltung(inhalt);
     const ids = buchhaltung.buchungen.map((b) => b.id);
     return [
-      ...(unterstuetzteJahre("euer").includes(buchhaltung.jahr) && !["ug", "gmbh"].includes(buchhaltung.firma.rechtsform) ? [{ seite: `/gewinn?${suche}`, befehl: ["euer", voll], ids }] : []),
+      ...(unterstuetzteJahre("euer").includes(buchhaltung.jahr) && !["ug", "gmbh", "vermieter"].includes(buchhaltung.firma.rechtsform) ? [{ seite: `/gewinn?${suche}`, befehl: ["euer", voll], ids }] : []),
       ...voranmeldungszeitraeume(buchhaltung.firma, buchhaltung.jahr).map(({ schluessel }) => ({ seite: `/umsatzsteuer?${suche}&zeitraum=${schluessel}`, befehl: ["ustva", voll, "--zeitraum", schluessel], ids })),
     ];
   });

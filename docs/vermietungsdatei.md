@@ -121,6 +121,52 @@ Fahrten mit dem eigenen Auto: `text`, `datum`, `kilometer` (ganze Zahl, hin und 
 
 **Bis zur Grenze** prüft das Finanzamt in diesen drei Jahren in der Regel nicht, ob die Wohnung besser wurde. Solche Arbeiten gehören dann meist unter `erhaltung`. Ausnahmen sind eine Sanierung in Raten und ein Haus mit mehreren Wohnungen, von denen nur einzelne besser werden (BMF-Schreiben vom 26.01.2026, Rn. 77).
 
+## Ferienwohnung
+
+Für eine ganze Wohnung oder ein Haus in Deutschland, tage- oder wochenweise an Gäste vermietet. Der Abschnitt `ferienwohnung` kommt dazu, `wohnungen` bleibt `[]`, und in `ausschluss` bleiben `ferienwohnung`, `umsatzsteuer` und `einrichtung` auf `false`. Beispiel: [`ferienwohnung-2025.json`](../beispiel/ferienwohnung-2025.json). Die Umsatzsteuer rechnet eine [Buchungsdatei](buchungsdatei.md#ferienwohnung-vermieter-und-uebernachtung).
+
+| Feld | Bedeutung |
+| --- | --- |
+| `einordnung` | fünf Merkmale für ein Gewerbe, je `nein`, `ja` oder `unklar`. Nur mit fünfmal `nein` rechnet das Programm |
+| `ausschluss` | eigene Fragen, siehe [unten](#ausschlussfragen) |
+| `umsatzsteuer` | `kleinunternehmer` oder `regelbesteuert` |
+| `nutzung` | `selbstnutzung` und die Tage `vermietet`, `selbst` und `leer`. Zusammen das ganze Jahr, nach einem Kauf ab dem Übergang |
+| `gewinnabsicht` | Ergebnis einer Prognose, ob die Vermietung auf Dauer mehr einbringt als sie kostet: `positiv`, `negativ` oder `offen`. Nötig bei eigener Nutzung und wenn die Wohnung mindestens 25 % weniger vermietet war als üblich. Das Programm rechnet die Prognose nicht |
+| `auslastung` | nur ohne eigene Nutzung: je Jahr `jahr`, `vermietet`, `ortsueblich`, bis zu fünf Jahre bis zum Steuerjahr. Unbekannt: `[]` |
+| `nachweise` | nur ohne eigene Nutzung, mit `true` oder `false`: `vermittlerSchliesstAus` (ein fremder Vermittler, der dir eigene Nutzung im Vertrag verbietet), `inDerNaehe` (im Haus, das du sonst selbst nutzt, oder ganz in der Nähe), `andereFerienwohnung` (am selben Ort noch eine, die du selbst nutzt) |
+| `moebel` | Möbel und Geräte, sonst `[]` |
+
+**`einordnung`** (H 15.7 (2) EStH):
+
+| Feld | Trifft das zu? |
+| --- | --- |
+| `verpflegung` | Gäste bekommen Frühstück oder andere Mahlzeiten |
+| `service` | Während des Aufenthalts wird geputzt, werden Betten gemacht oder Gäste betreut. Endreinigung und frische Wäsche zur Anreise zählen nicht |
+| `rezeption` | Es ist ständig jemand für die Gäste da, oder die Wohnung wird wie ein Hotelzimmer ohne Buchung vergeben |
+| `wohnanlage` | Ferienanlage mit vielen gleichartigen Wohnungen, und eine Organisation wirbt für alle und verwaltet sie wie ein Hotel |
+| `betrieb` | So viele Unterkünfte oder so häufiger Wechsel, dass du eine Organisation wie eine Pension brauchst |
+
+**Wie Leerstand zählt** (BMF-Schreiben vom 08.10.2004, Rn. 16 bis 23):
+
+| `selbstnutzung` | Bedeutung | Anteil der Vermietung |
+| --- | --- | --- |
+| `keine` | Du darfst die Wohnung nicht selbst nutzen und tust es nicht | alles |
+| `beschraenkt` | Nur in Zeiten, die vorher feststehen. Dazu `vorbehalten`: Zahl dieser Tage | alle übrigen Tage |
+| `jederzeit` | Immer, wenn sie frei ist | vermietet ÷ (vermietet + selbst) |
+| `unklar` | Die eigene Nutzung lässt sich nicht belegen | vermietete Tage und die Hälfte der leeren |
+
+**`zuordnung`** bei Ausgaben, Fahrten, Reparaturen und Möbeln: `gaeste` zählt ganz (Portal, Endreinigung), `wohnung` nach der Tabelle oben, `haus` zuerst nach Fläche. Ohne eigene Nutzung und bei ganz vermietetem Haus darf sie fehlen. Zinsen gehören nie nur zu den Gästen.
+
+**`moebel`:** `text`, `angeschafft`, `netto`, `umsatzsteuer` und `abschreibung`. `sofort` geht im Jahr des Kaufs bis 800 € netto je Gegenstand. `linear` braucht `nutzungsdauerJahre` und `bisherAbgeschrieben`.
+
+**`art`** bei Einnahmen: `miete` (alles, was der Gast bezahlt hat, vor Abzug der Gebühr des Portals), `garage`. Bei Ausgaben: `schuldzinsen`, `finanzierung`, `nicht-umgelegt` (Grundsteuer, Strom, Versicherung), `sonstige` (Portal, Reinigung) und `umsatzsteuer-gezahlt`, auch für die Steuer auf die Gebühr des Portals.
+
+**Bei `regelbesteuert`** nennt jede Einnahme, was darin an `umsatzsteuer` steckt, jede Ausgabe und Reparatur ihre `vorsteuer`, und jedes Möbelstück `bezahlt`. Dazu kommt die Einnahme `umsatzsteuer-erstattet`. Steckt keine Steuer darin: `"0,00"`.
+
+**Eigentümer:** Ein Ehepaar nimmt [die Datei für mehrere Objekte](#mehrere-objekte). Andere setzen `miteigentum` auf `true` und nehmen `feststellung`, aber nur ohne eigene Nutzung.
+
+**Abbruch** bei Ausland, Denkmal, degressiver Abschreibung, auf Jahre verteilten Reparaturen und bei eigener Nutzung zusammen mit `regelbesteuert`.
+
 ## Denkmal und Sanierungsgebiet
 
 Für Baukosten an einem Denkmal ([§ 7i EStG](https://www.gesetze-im-internet.de/estg/__7i.html)) oder in einem Sanierungsgebiet oder städtebaulichen Entwicklungsbereich ([§ 7h EStG](https://www.gesetze-im-internet.de/estg/__7h.html)) gibt es statt der normalen eine erhöhte Abschreibung: acht Jahre bis zu 9 %, dann vier Jahre bis zu 7 %. Das Programm nimmt immer den höchsten Satz. Das alte Gebäude schreibst du daneben normal ab.
@@ -184,7 +230,7 @@ Ein Eintrag in `objekte` hat alle Felder von oben außer `format` und `jahr`, da
 | `ausschluss` | bei zwei Eigentümern ohne `miteigentum` |
 | `vorjahr` | Zahlen aus der letzten Anlage V oder `null` |
 
-**`vorjahr`:** `ueberschuss` (vor einer Kürzung, Verlust mit Minus) und die Zeilen, die es gab: `miete`, `nebenkosten`, `abrechnung`, `nachzahlung`, `garage`, `abschreibung`, `erhoeht`, `schuldzinsen`, `geldbeschaffung`, `erhaltungSofort`, `erhaltungVerteilt`, `umgelegt`, `nichtUmgelegt`, `sonstige`. Geht die Rechnung nicht auf, sagt das Programm es. Auffällig nennt es Abweichungen ab 20 % und 200 €, bei linearer Abschreibung über 5 €. Das ist eine eigene Schwelle, keine des Finanzamts.
+**`vorjahr`:** `ueberschuss` (vor einer Kürzung, Verlust mit Minus) und die Zeilen, die es gab: `miete`, `nebenkosten`, `abrechnung`, `nachzahlung`, `garage`, `abschreibung`, `erhoeht`, `schuldzinsen`, `geldbeschaffung`, `erhaltungSofort`, `erhaltungVerteilt`, `umgelegt`, `nichtUmgelegt`, `sonstige`, bei einer Ferienwohnung auch `moebel`, `umsatzsteuer`, `umsatzsteuerErstattet`, `umsatzsteuerGezahlt`. Geht die Rechnung nicht auf, sagt das Programm es. Auffällig nennt es Abweichungen ab 20 % und 200 €, bei linearer Abschreibung über 5 €. Das ist eine eigene Schwelle, keine des Finanzamts.
 
 ### Darlehen aufteilen
 
@@ -216,10 +262,10 @@ Bei mehreren Objekten: `objekte` mit denselben Feldern, `anteile` und `vorjahr`,
 
 | Feld | `true`, wenn das zutrifft |
 | --- | --- |
-| `ferienwohnung` | Die Wohnung wird als Ferienwohnung oder nur kurz vermietet, auch zeitweise. |
+| `ferienwohnung` | Die Wohnung wird als Ferienwohnung oder nur kurz vermietet, auch zeitweise, und „ferienwohnung“ steht nicht in der Datei. |
 | `befristet` | Die Vermietung ist nicht auf Dauer angelegt, z. B. weil bald verkauft oder selbst eingezogen werden soll. |
 | `keineVermietungsabsicht` | Die Wohnung stand leer, und es wurde nicht ernsthaft ein Mieter gesucht. |
-| `umsatzsteuer` | Die Vermietung ist umsatzsteuerpflichtig. |
+| `umsatzsteuer` | Die Vermietung ist umsatzsteuerpflichtig, und es ist keine Ferienwohnung mit dem Abschnitt „ferienwohnung“. |
 | `keinWohnraum` | Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis. |
 | `zimmer` | Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung). |
 | `ausland` | Du wohnst im Ausland, oder die Wohnung liegt im Ausland und „staat“ steht nicht in der Datei. |
@@ -233,7 +279,18 @@ Bei mehreren Objekten: `objekte` mit denselben Feldern, `anteile` und `vorjahr`,
 | `sonderabschreibung` | Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006. |
 | `andereNutzungsdauer` | Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt. |
 | `zuschuesse` | Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück, außer Zuschüssen, die unter „denkmal“ stehen. |
-| `einrichtung` | Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft. |
+| `einrichtung` | Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft und stehen nicht unter „ferienwohnung“. |
+
+Unter `ferienwohnung`, im Abschnitt `ausschluss`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `auchLangfristig` | Die Wohnung war im selben Jahr auch auf Dauer an einen festen Mieter vermietet. |
+| `verbilligt` | Freunde, Angehörige oder andere Gäste haben weniger bezahlt als Fremde. Kostenlose Aufenthalte sind nicht gemeint, sie zählen als eigene Nutzung. |
+| `vorsteuerGebaeude` | Aus Kauf, Bau oder Umbau des Hauses wurde Vorsteuer abgezogen, oder das ist geplant. |
+| `wechsel` | Seit dem Kauf der Wohnung oder der Möbel hast du zwischen Kleinunternehmer und normaler Umsatzsteuer gewechselt. |
+| `moebelGebraucht` | Möbel oder Geräte, die noch abgeschrieben werden, hast du vorher privat genutzt oder geschenkt bekommen. |
+| `moebelAbgang` | Möbel oder Geräte, die noch abgeschrieben werden, wurden in diesem Jahr verkauft, weggeworfen oder privat mitgenommen. |
 
 Unter `paar`, nur bei zwei Namen:
 

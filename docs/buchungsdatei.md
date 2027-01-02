@@ -36,7 +36,8 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | --- | --- |
 | `name` | frei |
 | `steuernummer` | nur für die XML-Datei der Voranmeldung ([`ustva … --xml`](abgabe.md#4-dateien-zum-abgeben)): die 13-stellige Nummer aus „Mein ELSTER“, nur Ziffern, die fünfte ist 0. Sonst weglassen. |
-| `rechtsform` | `einzelunternehmen`, `freiberufler`, `gbr`, `ug`, `gmbh`. Bei einer GbR gehört nur hinein, was alle gemeinsam betrifft. Anteile, Homeoffice, Kilometer und eigene Kosten der Beteiligten stehen in der [Feststellungsdatei](feststellungsdatei.md). Für UG und GmbH geht nur die Umsatzsteuer. |
+| `rechtsform` | `einzelunternehmen`, `freiberufler`, `gbr`, `ug`, `gmbh`. Bei einer GbR gehört nur hinein, was alle gemeinsam betrifft. Anteile, Homeoffice, Kilometer und eigene Kosten der Beteiligten stehen in der [Feststellungsdatei](feststellungsdatei.md). Für UG und GmbH geht nur die Umsatzsteuer. `vermieter` ist für die Umsatzsteuer einer privaten Ferienwohnung, siehe [unten](#ferienwohnung-vermieter-und-uebernachtung). |
+| `weitereTaetigkeit` | nur bei `vermieter`, dann Pflicht: `true`, wenn du noch anders selbständig bist oder noch etwas vermietest, das nicht in dieser Datei steht. Dann bricht das Programm ab: Für die Umsatzsteuer zählt alles zusammen |
 | `umsatzsteuer` | `ist`: Steuer zählt, wenn der Kunde zahlt. `soll`: Steuer zählt, wenn du geleistet hast. `kleinunternehmer`: keine Umsatzsteuer auf deinen Rechnungen. `soll` ist der Normalfall. `ist` muss das Finanzamt genehmigt haben. |
 | `voranmeldung` | `monat`, `quartal` oder `befreit`. Kleinunternehmer tragen `quartal` ein. Weißt du es nicht, trag vorläufig `quartal` ein und ruf `pnpm steuern fristen` auf. |
 | `dauerfristverlaengerung` | `true`, wenn du einen Monat mehr Zeit beantragt hast. Sonst weglassen. |
@@ -542,6 +543,24 @@ Was das Programm daraus macht:
 | `kilometer` | `kilometer`: betriebliche Fahrten mit dem privaten Auto im Jahr, ohne Wege zwischen Wohnung und Betrieb |
 
 Einkommensteuer, Krankenkasse und andere private Zahlungen vom Geschäftskonto sind `privatentnahme`.
+
+## Ferienwohnung: `vermieter` und `uebernachtung`
+
+Wer eine Ferienwohnung privat vermietet, hat keine EÜR. Den Überschuss rechnet `anlage-v` aus der [Vermietungsdatei](vermietungsdatei.md#ferienwohnung). Die Buchungsdatei mit `"rechtsform": "vermieter"` ist nur für die Umsatzsteuer: `ustva`, `ust-jahr`, `fristen` und `abgabe`. Gehört die Wohnung euch gemeinsam und vermietet ihr sie zusammen, ist die Gemeinschaft der Unternehmer und hat eine eigene Datei. Beispiele: [`ferienwohnung-buchungen-2025.json`](../beispiel/ferienwohnung-buchungen-2025.json) für Kleinunternehmer, [`ferienwohnung-buchungen-2026.json`](../beispiel/ferienwohnung-buchungen-2026.json) mit normaler Umsatzsteuer.
+
+**Normale Umsatzsteuer:** Die Übernachtung hat 7 %, Extras haben 19 %, auch wenn der Gast dafür nichts extra zahlt (§ 12 Abs. 2 Nr. 11 UStG). `"art": "uebernachtung"` teilt den Preis auf. Zusätzlich zu `text`, `rechnungsdatum`, `leistungsdatum` (letzter Tag des Aufenthalts) und `zahlungsdatum`:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `brutto` | was der Gast bezahlt hat, vor Abzug der Gebühr des Portals |
+| `enthalten` | Extras im Preis: `internet`, `parkplatz`, `sauna`, `fitness`, `waesche` (Kleidung der Gäste waschen), `transport`, `sportgeraete`, `andere`. Keine: `[]`. Strom, Bettwäsche, Handtücher und Endreinigung gehören zur Übernachtung |
+| `anteilExtras` | nur mit Extras: `"pauschale"` oder ein Betrag mit Umsatzsteuer, den du geschätzt hast. Die Pauschale ist 20 % des Preises, ab Aufenthalten 2026 15 % (UStAE Abschnitt 12.16 Abs. 12). Sie gilt nicht für `sportgeraete` und `andere` |
+
+Zahlt der Gast ein Extra eigens, ist das eine `einnahme` mit `regel-19`. Behältst du Geld nach einer Stornierung, ist das meist Schadenersatz ohne Umsatzsteuer (Abschnitt 12.16 Abs. 6): `kein-umsatz`. In der Vermietungsdatei ist es trotzdem eine Einnahme. Kleinunternehmer nehmen für alles `einnahme` mit `kleinunternehmer`.
+
+**Gebühr des Portals:** Sitzt das Portal im EU-Ausland und steht auf der Rechnung keine deutsche Umsatzsteuer, nimm `13b-eu-19`, sonst im Ausland `13b-drittland-19`. Bei normaler Umsatzsteuer hebt sich das auf. Kleinunternehmer zahlen die 19 % und geben dafür eine Voranmeldung ab.
+
+**Noch offen:** Ob kostenloses Internet immer eine eigene Leistung zu 19 % ist, hat der BFH am 21.05.2026 (V R 11/26) nicht entschieden. Das Programm folgt dem Anwendungserlass.
 
 ## Später
 

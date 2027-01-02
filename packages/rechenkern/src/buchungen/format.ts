@@ -4,7 +4,8 @@ import type { Fahrzeug, Privatkosten } from "../fahrzeug/format.ts";
 
 export const FORMAT = "steuern-buchungen/1";
 
-export const RECHTSFORMEN = ["einzelunternehmen", "freiberufler", "gbr", "ug", "gmbh"] as const;
+/** „vermieter“: private Vermietung mit Umsatzsteuer, z. B. eine Ferienwohnung, auch gemeinsam. Nur für die Umsatzsteuer, der Überschuss kommt aus der Anlage V. */
+export const RECHTSFORMEN = ["einzelunternehmen", "freiberufler", "gbr", "ug", "gmbh", "vermieter"] as const;
 export type Rechtsform = (typeof RECHTSFORMEN)[number];
 
 export const UMSATZSTEUER_ARTEN = ["ist", "soll", "kleinunternehmer"] as const;
