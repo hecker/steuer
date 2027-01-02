@@ -25,7 +25,7 @@ Will jemand nur ausprobieren, nimm `beispiel/immobilienverkauf-2025.json` und ge
 
 Frag zuerst: Ist schon verkauft, oder geht es um einen Plan? Gehört das Objekt dir allein, euch als Ehepaar oder noch anderen?
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/immobilienverkauf/format.ts` unter `IMMOBILIENVERKAUF_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft trifft zu:
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/immobilienverkaufsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft trifft zu:
 
 - Bei Erbe, Schenkung oder Trennung wurde jemand ausgezahlt oder ein Kredit übernommen.
 - Geschwister oder eine Erbengemeinschaft verkaufen zusammen.
@@ -73,8 +73,6 @@ pnpm steuern immobilienverkauf ~/Steuerunterlagen/2025/immobilienverkauf-2025.js
 6. Alle Hinweise, was unter „Offen“ steht, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
 
 Ist der Verkauf noch nicht beurkundet und hängt viel Geld an einem Tag oder an der Nutzung, rate zu einer Prüfung durch eine Steuerberatung vor der Unterschrift.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 **Zuerst prüfen**, ob noch etwas offen ist:
 

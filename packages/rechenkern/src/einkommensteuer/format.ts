@@ -143,6 +143,11 @@ export interface Pflege {
   pflegende: number;
 }
 
+/** Steht im Abschnitt „parteispenden“ selbst, nicht unter „ausschluss“ */
+export const PARTEISPENDEN_AUSSCHLUESSE = {
+  ausgeschlosseneParteien: "Geld ging an eine Partei, die das Bundesverfassungsgericht von der staatlichen Finanzierung ausgeschlossen hat. Das senkt die Steuer nicht (§ 34g Satz 1 Nr. 1, § 10b Abs. 2 EStG).",
+} as const;
+
 export interface Einkommensteuerangaben {
   jahr: number;
   veranlagung: "einzeln" | "zusammen";

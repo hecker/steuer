@@ -38,7 +38,7 @@ Auch ein geplantes Darlehen lässt sich so durchrechnen: `zahlungen` ist dann `n
 | `beherrschung` | `"ja"`, `"nein"` oder `"unklar"`. Nötig, wenn in der Familie die Zinsen abgezogen werden oder eine nahestehende Person der Gesellschaft Geld leiht. Siehe unten |
 | `familie` | nur bei `familie`: `unabhaengig` (`true`, wenn beide volljährig und wirtschaftlich unabhängig sind) und `fuerAnschaffung` (`true`, wenn das Geld eine Anschaffung oder Herstellung bezahlt, z. B. eine Wohnung, und dafür sonst ein Kredit bei Fremden nötig gewesen wäre) |
 | `gesellschaft` | nur mit Gesellschaft, siehe unten |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## `rueckzahlung`
 
@@ -77,3 +77,30 @@ Nahestehend im Sinn der Steuer auf Zinsen ist nicht jeder Verwandte. Gemeint ist
 
 - **Holdingdatei:** Das Programm nennt `darlehen` und `vorgaenge`, wenn der Gesellschafter alle Anteile hält und die echten Zahlungen eingetragen sind. Bei mehreren Gesellschaftern trägst du das Darlehen selbst ein, mit den Feldern aus der [Holdingdatei](holdingdatei.md#gesellschafter-mehrere-gesellschafter). Gibt es mehrere Darlehen, braucht jedes ein eigenes `konto`. `marktueblich` musst du selbst beantworten.
 - **Abschlussdatei:** Bei einem Darlehen an die Gesellschaft nennt es den Eintrag für `darlehen` und die Zinsen für die Buchungsdatei.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `rangruecktritt` | Es gibt einen Rangrücktritt. Muss die Gesellschaft nur aus künftigen Gewinnen oder Einnahmen zurückzahlen, verschwindet die Schuld aus der Steuerbilanz und erhöht den Gewinn (§ 5 Abs. 2a EStG, BMF-Schreiben vom 08.09.2006). Der Wortlaut entscheidet. |
+| `verzicht` | Jemand verzichtet auf Darlehen oder Zinsen, auch nur teilweise, vorübergehend oder mit Besserungsschein. Bei einer Gesellschaft ist nur der Teil eine Einlage, der noch etwas wert war. Beim Gesellschafter gilt dieser Teil als zugeflossen, der Rest kann bei der Gesellschaft Gewinn sein (H 8.9 KStH). In der Familie kann es eine Schenkung sein. |
+| `ausfall` | Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen. |
+| `geaendert` | Der Vertrag wurde nach der ersten Auszahlung geändert, z. B. Zins, Rate oder Laufzeit, oder Zahlungen wurden gestundet. |
+| `ohneVertrag` | Es gibt gar keine Vereinbarung, das Geld läuft nur über ein Verrechnungskonto. |
+| `gewinnabhaengig` | Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE. |
+| `andereZinsen` | Der Zins ist nicht fest, es gibt Zinseszins, Gebühren, einen Abschlag bei der Auszahlung oder tilgungsfreie Zeiten mit späteren Raten. |
+| `fremdwaehrung` | Das Darlehen lautet auf eine fremde Währung. |
+| `ausland` | Jemand der Beteiligten wohnt oder sitzt nicht in Deutschland. |
+| `andereBeteiligte` | Auf einer Seite stehen mehrere Personen, eine Personengesellschaft wie GbR oder KG, eine Genossenschaft, eine Stiftung, oder zwei Gesellschaften leihen einander Geld. |
+| `betriebsvermoegen` | Der private Geldgeber hält das Darlehen in einem eigenen Betrieb, oder es gehört zu einer Betriebsaufspaltung. |
+| `minderjaehrig` | Jemand der Beteiligten ist minderjährig oder steht unter Betreuung. |
+| `geschenktesGeld` | Das verliehene Geld hat der Geldgeber vorher vom Geldnehmer oder von dessen Familie geschenkt bekommen. Dann zählt das Darlehen in der Familie oft nicht (BMF-Schreiben vom 23.12.2010, Rn. 10 bis 14). |
+| `dritter` | Eine Bank oder ein anderer Dritter ist verbunden, z. B. weil der Geldgeber für einen Kredit Geld anlegt oder bürgt (§ 32d Abs. 2 Nr. 1 Buchst. c EStG). |
+| `mittelbar` | Der Gesellschafter hält Anteile an der Gesellschaft auch oder nur über eine andere Gesellschaft oder einen Treuhänder. |
+| `anteilGewechselt` | Der Anteil an der Gesellschaft lag im Steuerjahr einmal unter und einmal ab 10 %, oder einmal bis und einmal über 50 %. |
+| `keinGeld` | Es wurde kein Geld verliehen, sondern z. B. ein Kaufpreis, ein Erbteil oder ein Gehalt gestundet. |
+| `lebenszeit` | Das Darlehen endet mit dem Tod einer Person, oder Geldgeber oder Geldnehmer sind seit der Auszahlung verstorben. |
+
+<!-- fragen:ende -->

@@ -38,7 +38,7 @@ Frag nach allen Briefen und Nachrichten im Postfach von „Mein ELSTER“, auch 
 
 **Bei Lastschrift:** Seit wann hat das Finanzamt das Mandat, und ist eine Abbuchung gescheitert?
 
-Frag dann, ob eine Steuerberatung beauftragt ist, und geh alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/verspaetung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben.
+Frag dann, ob eine Steuerberatung beauftragt ist, und geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/verspaetungsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben.
 
 ## 2. Datei schreiben
 
@@ -56,8 +56,6 @@ pnpm steuern verspaetet ~/Steuerunterlagen/verspaetet/verspaetet.json
 4. Alle Hinweise und zutreffenden Einträge aus „Nicht unterstützt“.
 
 Fehlt die Erklärung noch, biete an, sie mit der passenden Anleitung aus `AGENTS.md` vorzubereiten.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 4. Briefe
 

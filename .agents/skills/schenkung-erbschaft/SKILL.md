@@ -63,7 +63,7 @@ Das alles geht auch zusammen mit einem Firmenanteil, nur Immobilien und Steuer i
 - Welche Steuer genau, für wen und wofür? Gibt es Bescheid und Zahlungsbeleg? Betrifft sie auch andere Sachen oder Personen, teil sie nicht selbst auf, sondern schreib einen offenen Punkt.
 - Fremde Währung: Lass dir den amtlichen Briefkurs vom Todestag oder Tag der Schenkung nennen und die Umrechnung bestätigen.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/schenkung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` dort unter „Nicht unterstützt“ nennt.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/schenkungsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang --thema schenkung` unter „Nicht unterstützt“ nennt.
 
 Eltern sind zwei Personen: Jeder Elternteil hat einen eigenen Freibetrag und braucht eine eigene Datei. Frag, wem das Geld gehörte.
 
@@ -80,7 +80,7 @@ Frag dann einzeln, und lass dir Belege zeigen:
 - **Kosten und Schulden:** Notar und Register bei einer Schenkung. Im Erbfall letzte Rechnungen, Steuerschulden, Vermächtnisse. Jeder Eintrag unter `abzuege` braucht `art`.
 - **85 oder 100 %:** Das wählt der Mensch. Du kannst beides rechnen und nebeneinander zeigen, mit den längeren Fristen bei 100 %. Den Antrag stellt er selbst, er ist endgültig.
 
-Geh danach alle Fragen aus `firmenanteil.ausschluss` durch (`packages/rechenkern/src/schenkung/firmenanteil-format.ts`).
+Geh danach alle Fragen aus `firmenanteil.ausschluss` in kleinen Gruppen durch.
 
 ## 2. Datei schreiben
 
@@ -103,8 +103,6 @@ pnpm steuern schenkung ~/Steuerunterlagen/schenkung/schenkung.json
 Ob sich eine Schenkung lohnt oder wie man sie aufteilt, empfiehlst du nicht. Du kannst Varianten rechnen, die der Mensch nennt. Auch ob ein Nießbrauch sinnvoll ist oder jemand im Familienheim bleiben soll, entscheidet der Mensch. Vor einer Schenkung mit Haus rate zu Notar und Steuerberatung.
 
 Ist die Schenkung erst geplant und eine Rechtsfrage offen, sag, dass es vorher eine verbindliche Auskunft des Finanzamts geben kann: `.agents/skills/verbindliche-auskunft/SKILL.md`.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 4. Steuererklärung, nur wenn das Finanzamt sie verlangt
 

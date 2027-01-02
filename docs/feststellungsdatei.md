@@ -38,7 +38,7 @@ Fertige Beispiele, der Rechenweg steht in [`beispiel/README.md`](../beispiel/REA
 | `keineVerguetung` | freiwillig, nur mit Betrieb: Liste der `id` von Ausgaben, die eine beteiligte Person nennen, aber nicht ihre Arbeit bezahlen, z. B. erstattete Auslagen |
 | `gewerbesteuer` | nur bei `gewerblich`, siehe unten. Sonst `null` |
 | `paarZusammen` | nur bei `vermietung`: `true`, wenn ihr genau zwei seid und zusammen eine Einkommensteuererklärung abgebt. Ohne Feststellungserklärung ist für euch die [Datei für mehrere Objekte](vermietungsdatei.md#mehrere-objekte) einfacher. Nehmt für eine Wohnung nur einen der beiden Wege |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Welche Fragen es gibt, hängt von `art` ab. Die Namen stehen in den Beispielen, die Bedeutung in [`format.ts`](../packages/rechenkern/src/feststellung/format.ts) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Welche Fragen es gibt, hängt von `art` ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 **Eigener Laptop, Telefon, Auto:** Zu mehr als der Hälfte beruflich genutzt gehören sie steuerlich zum Betrieb ([R 4.2 EStR](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/inhalt.html)). Dann ist `eigeneWirtschaftsgueter` `true`, und das Programm bricht ab. Bei höchstens der Hälfte bleibt es `false`. Kosten für das Gerät selbst setzt dann niemand ab. Homeoffice geht, solange der Raum auch privat genutzt wird.
 
@@ -106,3 +106,44 @@ pnpm steuern est <einkommensteuerdatei> --anlage <feststellungsdatei> --anlage <
 ```
 
 Gültig ist am Ende der Feststellungsbescheid, auch wenn er von dieser Rechnung abweicht ([§ 182 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__182.html)).
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `andereGesellschaft` | Es geht um eine KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft, stille Gesellschaft, Erbengemeinschaft oder eine Gesellschaft nach ausländischem Recht. |
+| `andereBeteiligte` | Beteiligt ist jemand, der minderjährig ist, im Ausland wohnt, seinen Anteil für andere hält oder keine natürliche Person ist, z. B. eine GmbH oder eine andere GbR. |
+| `wechsel` | Im Jahr kam jemand dazu, ging oder starb, oder die Anteile haben sich geändert. Habt ihr die Gemeinschaft erst im Jahr gegründet und seid seitdem alle dabei, ist das kein Wechsel. |
+| `andereVerteilung` | Gewinn und Verlust werden nicht alle nach demselben festen Anteil verteilt, z. B. nach Umsatz, Gewinnstufen oder mit verzinstem Kapital, oder Verluste trägt nur ein Teil von euch. Ein fester Vorabgewinn in einer GbR mit Betrieb zählt hier nicht. |
+| `rueckwirkend` | Die Verteilung wurde erst nach Beginn des Jahres für das ganze Jahr vereinbart oder geändert (H 15.8 (3) EStH). |
+| `anteilUebernommen` | Jemand hat seinen Anteil gekauft, geerbt, geschenkt bekommen oder dafür etwas anderes als Geld eingebracht, z. B. einen Betrieb, ein Auto oder Geräte. |
+| `besondereEinkuenfte` | Die Gemeinschaft hatte Kapitalerträge, Spenden, Einkünfte aus dem Ausland, Anteile an anderen Firmen oder einbehaltene Steuern. |
+
+Dazu bei `freiberuflich` und `gewerblich`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `angehoerige` | Beteiligte sind miteinander verwandt, z. B. Eltern und Kinder oder Geschwister. Dann prüft das Finanzamt, ob die Verteilung angemessen ist (H 15.9 EStH). Ehe- und Lebenspartner zählen hier nicht. |
+| `eigeneWirtschaftsgueter` | Jemand überlässt der GbR eigene Räume, Grundstücke, Fahrzeuge, Geräte oder Rechte, hat ihr Geld geliehen oder seinen Anteil mit einem Kredit bezahlt. Auch kostenlos. Nicht gemeint sind ein eigener Laptop, ein Telefon oder ein Auto, die höchstens zur Hälfte beruflich genutzt werden (R 4.2 (1) und (2) EStR), und Homeoffice in einem Raum, der auch privat genutzt wird. |
+| `besondereKosten` | Jemand will eigene Kosten für die GbR absetzen, für die es eigene Regeln gibt: Auto im Betrieb, Arbeitszimmer, Geräte und Möbel, Zinsen, Essen auf Reisen, Bewirtung, Geschenke oder Wege zwischen Wohnung und Betrieb. |
+
+Dazu bei `freiberuflich`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `nichtAlleFreiberuflich` | Nicht alle Beteiligten arbeiten selbst in einem freien Beruf und eigenverantwortlich in der GbR mit. Dann hat die ganze GbR ein Gewerbe (H 15.6 EStH). |
+| `auchGewerblich` | Die GbR hatte auch gewerbliche Umsätze, z. B. aus dem Verkauf von Waren, auch kleine. Ob dann alles gewerblich ist, hängt von Grenzen ab (H 15.8 (5) EStH). |
+
+Dazu bei `vermietung`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `auchBetrieb` | Die Gemeinschaft hat neben der Vermietung einen Betrieb. |
+| `mehrereObjekte` | Der Gemeinschaft gehören weitere vermietete Häuser oder Wohnungen. |
+| `selbstGenutzt` | Jemand von euch wohnt im Haus oder mietet dort etwas, auch nur einen Teil. |
+| `verschiedenErworben` | Ihr habt eure Anteile zu verschiedenen Zeiten oder zu verschiedenen Preisen bekommen. Dann hat jeder eine eigene Abschreibung. |
+| `verwaltungBezahlt` | Jemand von euch bekommt Geld dafür, dass er die Vermietung verwaltet. |
+
+<!-- fragen:ende -->

@@ -61,6 +61,5 @@ Nenn zuerst alles, was **nicht passt**, dann was **offen** ist, mit dem Grund au
 - Beim Zwischenstand immer sagen: Das ist keine Bilanz, und die Liste „Noch nicht enthalten“ nennen. Aus dem vorläufigen Ergebnis keine Steuer und keine Ausschüttung ableiten.
 - Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte weitergeben.
 - Sag einmal: Die Dateien sind nicht gegen Änderungen geschützt. Was das Gesetz dazu verlangt, leistet dieses Programm nicht.
-- Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 Zum Selbstansehen: `pnpm app ~/Steuerunterlagen/gmbh-2026`, dort „Bücher“. Ein Klick führt bis zum Beleg.

@@ -53,7 +53,7 @@ Die Gewinn- und Verlustrechnung bleibt in allen Fällen privat. Hat eine Kleinst
 | `kredite` | Vorschüsse und Kredite an Geschäftsführung, Aufsichtsrat oder Beirat, sonst `[]` |
 | `anhang` | nur wenn ein Anhang nötig ist, siehe unten |
 | `beschluss` | nur für `--protokoll`, siehe unten |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 **`haftungen`:** `art` (`wechsel`, `buergschaft`, `gewaehrleistung`, `sicherheit-fuer-andere`), `betrag`, `sicherheit` (Text oder `null`), `gegenueberVerbundenen`, `altersversorgung` und `fuerOrgane`, alle drei mit `true` oder `false`. `fuerOrgane` heißt: zugunsten von Geschäftsführung, Aufsichtsrat oder Beirat.
 
@@ -100,3 +100,21 @@ Das Unternehmensregister nimmt ohne Zusatzprogramm RTF-, Word-, Excel- und PDF-D
 - Offenlegung: §§ [325](https://www.gesetze-im-internet.de/hgb/__325.html), [326](https://www.gesetze-im-internet.de/hgb/__326.html), [328](https://www.gesetze-im-internet.de/hgb/__328.html), [335](https://www.gesetze-im-internet.de/hgb/__335.html) HGB
 - Gesellschafter: §§ [4](https://www.gesetze-im-internet.de/gmbhg/__4.html), [5a](https://www.gesetze-im-internet.de/gmbhg/__5a.html), [29](https://www.gesetze-im-internet.de/gmbhg/__29.html), [42](https://www.gesetze-im-internet.de/gmbhg/__42.html), [42a](https://www.gesetze-im-internet.de/gmbhg/__42a.html), [46](https://www.gesetze-im-internet.de/gmbhg/__46.html) bis [48](https://www.gesetze-im-internet.de/gmbhg/__48.html), [51](https://www.gesetze-im-internet.de/gmbhg/__51.html) GmbHG
 - Dateien und Kosten: [Nutzungsbedingungen](https://www.publikations-plattform.de/order/D088.pdf), [Preisliste](https://www.publikations-plattform.de/order/D051Preisliste.pdf), [Kostenverzeichnis zum JVKostG](https://www.gesetze-im-internet.de/jvkostg/anlage.html)
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `abschlussWeichtAb` | Der aufgestellte Abschluss hat andere Zahlen als die Ausgabe von „holding“ oder „gmbh“. |
+| `vorjahrWeichtAb` | Die Bilanz des Vorjahres wurde mit anderen Zahlen oder anders gegliedert festgestellt, als es in „vorjahr“ steht, oder sie lässt sich aus einem anderen Grund nicht vergleichen. |
+| `schonEingereicht` | Für dieses Jahr wurde schon ein Abschluss eingereicht, der jetzt geändert oder ersetzt werden soll. |
+| `pruefung` | Der Abschluss muss von einer Wirtschaftsprüfung geprüft werden oder wurde freiwillig geprüft. |
+| `besondereGesellschaft` | Die Gesellschaft ist eine Bank, Versicherung, Investment- oder Unternehmensbeteiligungsgesellschaft oder ihre Anleihen werden an der Börse gehandelt. |
+| `konzern` | Die Gesellschaft wird in einen Konzernabschluss einbezogen oder nutzt deshalb Befreiungen bei der Offenlegung. |
+| `andereMethoden` | Bewertung oder Bilanzierung sind anders als im Vorjahr oder anders, als es das Programm rechnet, z. B. nicht lineare Abschreibung. |
+| `sonderposten` | Es gibt Derivate, Sicherungsgeschäfte, miteinander verrechnete Posten, latente Steuern oder einen gekauften Firmenwert. |
+| `besondereUmstaende` | Besondere Umstände führen dazu, dass der Abschluss kein zutreffendes Bild der Lage zeigt (§ 264 Abs. 2 HGB). |
+
+<!-- fragen:ende -->

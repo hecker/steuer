@@ -41,7 +41,7 @@ Lies `docs/verkaufsdatei.md`. Unterlagen: Entwurf oder Kaufvertrag, Gesellschaft
 - **Holding:** Hebesatz, Ergebnis des Jahres ohne den Verkauf, Verluste laut Bescheid, Buchwert der Anteile.
 - **Holding, immer fragen: Woher hat sie die Anteile?** Wurden sie eingebracht, läuft vielleicht eine Sperrfrist. Dann ist die Anteilstauschdatei nötig. Fehlt sie, zuerst `.agents/skills/anteilstausch/SKILL.md`.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/firmenverkauf/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Oft übersehen: eine Holding, die früher selbst einen Betrieb hatte und ihn in die GmbH ausgegliedert hat, ein Wettbewerbsverbot mit eigener Zahlung, ein Darlehen, das der Käufer ablöst, ein zweiter Verkauf im selben Jahr.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/verkaufsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Oft übersehen: eine Holding, die früher selbst einen Betrieb hatte und ihn in die GmbH ausgegliedert hat, ein Wettbewerbsverbot mit eigener Zahlung, ein Darlehen, das der Käufer ablöst, ein zweiter Verkauf im selben Jahr.
 
 Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 
@@ -59,7 +59,7 @@ pnpm steuern firmenverkauf ~/Steuerunterlagen/2027/verkauf.json --anlage ~/Steue
 
 Will der Mensch andere Zahlen sehen, ändere nur, was er nennt, und rechne neu. Privat und Holding vergleichst du nur, wenn beide Wege wirklich offen sind. Anteile kurz vor dem Verkauf in eine Holding zu bringen löst die Sperrfrist aus.
 
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“). Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
+Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 
 ## 5. Danach
 

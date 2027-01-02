@@ -102,4 +102,4 @@ Trag je Ordner oder Unterlage einen Eintrag unter `aufbewahrung` ein. Frag bei A
 
 ## Am Ende
 
-Gib alle Hinweise und zutreffenden Einträge aus „Nicht unterstützt“ weiter. Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
+Gib alle Hinweise und zutreffenden Einträge aus „Nicht unterstützt“ weiter.

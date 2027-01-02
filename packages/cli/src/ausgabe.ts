@@ -1,6 +1,6 @@
 import {
   type AbgangArt, type Euer, type EuerPosition, type Frist, NIE_ENTHALTEN, type Sondervorauszahlung, type Umsatzsteuerjahreserklaerung, type Voranmeldung, type Voranmeldungspflicht, type ZusammenfassendeMeldung,
-  alsText, tagAlsText, umfang,
+  alsText, tagAlsText, umfang, waehleThemen,
 } from "@steuern/rechenkern";
 
 type Spalten = readonly string[];
@@ -17,11 +17,25 @@ export const liste = (titel: string, punkte: readonly string[]): string[] => (pu
 export const nichtUnterstuetzt = (punkte: readonly string[]): string[] => liste("Nicht unterstützt. Trifft etwas davon zu, stimmt dieses Ergebnis nicht:", punkte);
 export const SCHLUSS = ["", "Eigene Berechnung, keine Steuerberatung. Bitte vor dem Absenden prüfen. Dieses Programm sendet nichts."];
 
-export function umfangText(): string {
+const jahre = (j: readonly number[]): string => j.join(", ").replace(/, (\d+)$/, " und $1");
+
+/** Kurze Liste der Themen. Die Fälle, die nicht gehen, stehen nur beim einzelnen Thema. */
+export function themenText(): string {
+  return [
+    "Themen des Programms", "",
+    ...umfang().map((u) => `${u.id}: ${u.titel}, ${jahre(u.jahre)}`),
+    ...liste("Gar nicht enthalten:", NIE_ENTHALTEN),
+    "", "Bei jedem Thema gibt es Fälle, die nicht gehen. Ruf sie ab, bevor du rechnest: mit „thema“ und dem Namen vor dem Doppelpunkt, im Terminal z. B. „pnpm steuern umfang --thema euer“.",
+    "",
+  ].join("\n");
+}
+
+/** Ohne Auswahl alle Themen */
+export function umfangText(gewaehlt: readonly string[] = []): string {
   return [
     "Was das Programm rechnet und was nicht",
-    ...umfang().flatMap((u) => [
-      "", `${u.titel}, ${u.jahre.join(", ").replace(/, (\d+)$/, " und $1")}`, `Für: ${u.fuerWen}`,
+    ...(gewaehlt.length === 0 ? umfang() : waehleThemen(umfang(), gewaehlt)).flatMap((u) => [
+      "", `${u.titel}, ${jahre(u.jahre)}`, `Für: ${u.fuerWen}`,
       ...liste("Nicht unterstützt. Trifft etwas davon zu, stimmt das Ergebnis nicht:", u.nichtUnterstuetzt),
       ...liste("Danach fragt das Programm. Trifft etwas davon zu, bricht es ab:", u.ausschluesse),
     ]),

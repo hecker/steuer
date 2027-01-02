@@ -5,7 +5,7 @@ import { alsText } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
-import { AKTIENVERGLEICH_FORMAT, AKTIEN_AUSSCHLUESSE, ANLAGEARTEN, ANLAGE_AUSSCHLUESSE, type Aktienvergleichsdatei, type Vergleichsanlage, GELDHERKUNFT } from "./format.ts";
+import { AKTIENVERGLEICH_FORMAT, AKTIEN_AUSSCHLUESSE, AKTIEN_IMMER_AUSSCHLUESSE, ANLAGEARTEN, ANLAGE_AUSSCHLUESSE, type Aktienvergleichsdatei, type Vergleichsanlage, GELDHERKUNFT } from "./format.ts";
 
 export const HOECHSTE_RENDITE = 20;
 /** Darüber würden Centbeträge über 40 Jahre zu groß für genaue ganze Zahlen. */
@@ -84,8 +84,7 @@ export function leseAktienvergleich(inhalt: string): Aktienvergleichsdatei {
   const freierPauschbetrag = l.positiv("freierPauschbetrag");
   if (freierPauschbetrag > wissen.wert("sparerPauschbetrag")) l.melde(`„freierPauschbetrag“ darf höchstens ${alsText(wissen.wert("sparerPauschbetrag"))} sein. Gemeint ist der Teil einer Person, den andere Geldanlagen nicht brauchen.`);
   const a = l.abschnitt("ausschluss");
-  const { fonds, auslaendischeAktien, keineAktien, ...immer } = AKTIEN_AUSSCHLUESSE;
-  const fragen: Record<string, string> = anlage.art === "aktien" ? AKTIEN_AUSSCHLUESSE : { ...immer, ...ANLAGE_AUSSCHLUESSE[anlage.art] };
+  const fragen: Record<string, string> = anlage.art === "aktien" ? AKTIEN_AUSSCHLUESSE : { ...AKTIEN_IMMER_AUSSCHLUESSE, ...ANLAGE_AUSSCHLUESSE[anlage.art] };
   const gruende = Object.entries(fragen).filter(([frage]) => a.antwort(frage)).map(([, text]) => `Nicht unterstützt: ${text}`);
   a.unbekannteFelder();
   l.unbekannteFelder();

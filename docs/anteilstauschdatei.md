@@ -84,7 +84,7 @@ Was geplant oder schon passiert ist. Jeder Schritt hat `art` und `am`. Das Ergeb
 
 ## `ausschluss`
 
-Sieben Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/anteilstausch/format.ts).
+Jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen).
 
 ## Was das Ergebnis sagt und was nicht
 
@@ -94,3 +94,19 @@ Sieben Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den 
 - **Fehlt ein Nachweis oder kam er zu spät,** nennt die Ausgabe den Tag, an dem die Anteile als verkauft gelten, und was noch möglich ist. Hängt das vom Finanzamt ab, steht eine Spanne da. Fehlen mehrere, nennt sie alle, gerechnet wird mit dem frühesten.
 - **Offene Rechtsfragen** stehen eigens da. Dort entscheidet das Programm nicht.
 - Nicht unterstützt sind die Fälle, die `pnpm steuern umfang` beim Anteilstausch nennt.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `betriebsvermoegen` | Die Anteile lagen vor der Einbringung in einem Betriebsvermögen, nicht im Privatvermögen. |
+| `keineNatuerlichePerson` | Eingebracht hat kein Mensch, sondern eine Gesellschaft, z. B. eine GbR oder eine andere GmbH. |
+| `ausland` | Gründer, Holding oder GmbH saß bei der Einbringung im Ausland, oder ein anderer Staat durfte den Gewinn aus den Anteilen besteuern. |
+| `andererWert` | Die Holding hat die Anteile in ihrer Steuerbilanz freiwillig mit mehr als dem Buchwert angesetzt, nicht nur wegen einer zu hohen Gegenleistung. |
+| `schonGesperrt` | Für die Anteile lief schon vorher eine Sperrfrist, z. B. aus einer früheren Einbringung oder Umwandlung. |
+| `mitBetrieb` | Zusammen mit den Anteilen wurde ein Betrieb oder ein Teil davon eingebracht. |
+| `verschiedeneTage` | Die Anteile sind an verschiedenen Tagen auf die Holding übergegangen. Dann braucht jeder Tag eine eigene Datei. |
+
+<!-- fragen:ende -->

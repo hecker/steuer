@@ -45,7 +45,7 @@ Lies `docs/beteiligungsdatei.md`. Unterlagen: alle Gesellschafterlisten seit der
 
 **Fortführung (§ 8d KStG):** Stell die sechs Fragen aus `docs/beteiligungsdatei.md`. Sie gelten für rund vier Jahre, nicht nur für heute.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/beteiligungswechsel/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Oft übersehen: Vorzugsanteile der Investoren, Treuhand, ein Wechsel bei einem Gesellschafter, der selbst eine Firma ist.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/beteiligungsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Oft übersehen: Vorzugsanteile der Investoren, Treuhand, ein Wechsel bei einem Gesellschafter, der selbst eine Firma ist.
 
 Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 
@@ -63,7 +63,7 @@ pnpm steuern beteiligungswechsel ~/Steuerunterlagen/2027/beteiligung.json
 
 Will der Mensch andere Zahlen sehen, ändere nur, was er nennt, und rechne neu.
 
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“). Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
+Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 
 ## 5. Danach
 

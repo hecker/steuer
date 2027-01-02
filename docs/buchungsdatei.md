@@ -91,7 +91,7 @@ Nur nötig für `pnpm steuern ust-jahr`, die Umsatzsteuer-Jahreserklärung für 
 | --- | --- |
 | `voranmeldungen` | je Zeitraum die zuletzt **gemeldete oder festgesetzte** Kennzahl 83, Erstattungen mit Minus. Nicht der gezahlte Betrag. Nullmeldung: `"0,00"`. Weder gemeldet noch festgesetzt: `null`. Fehlt ein nötiger Zeitraum, bricht das Programm ab und nennt ihn. Mit mehr Angaben: `{"betrag": …, "abgegeben": …, "kennzahlen": {…}}`. Die Sondervorauszahlung steht in `firma` und zählt von allein mit. |
 | `kennzahlen` | bei jeder Voranmeldung möglich und empfohlen: **alle** ausgefüllten Kennzahlen außer 83. Volle Euro dürfen ohne Nachkommastellen stehen. Nullmeldung: `{}`. Nur damit findet das Programm Fehler, die sich im selben Zeitraum aufheben. Ohne sie vergleicht es nur Kennzahl 83 und sagt das. |
-| `trifftZu` | Sieben Fragen, je `true` oder `false`. Fehlt eine, nennt das Programm sie im Wortlaut. Bei `true` bricht es ab, weil es den Fall nicht rechnet. Kleinunternehmer brauchen nur `wechsel`, `geschaeftsveraeusserung`, `steuerausweis` und `sonderregelungen`, nach einem Wechsel der Besteuerung auch `vorsteuerberichtigung`. |
+| `trifftZu` | Fragen, je `true` oder `false`, [unten](#ausschlussfragen). Fehlt eine, nennt das Programm sie. Bei `true` bricht es ab, weil es den Fall nicht rechnet. Kleinunternehmer brauchen nur `wechsel`, `geschaeftsveraeusserung`, `steuerausweis` und `sonderregelungen`, nach einem Wechsel der Besteuerung auch `vorsteuerberichtigung`. |
 | `festgesetzt` | nur wenn das Finanzamt die Umsatzsteuer für das ganze Jahr schon festgesetzt hat. Eine abgegebene Jahreserklärung gilt selbst als Festsetzung, bei einer Erstattung erst nach Zustimmung des Finanzamts (§ 168 AO). Der Betrag ersetzt Voranmeldungen und Sondervorauszahlung. |
 | `eingang` | Tag, an dem die Jahreserklärung beim Finanzamt eingeht. Dann nennt das Programm, wann die Abschlusszahlung fällig ist. |
 | `befreiungBestaetigt` | `true`, wenn du von Voranmeldungen befreit bist und eine Mitteilung des Finanzamts hast. Nur nötig, wenn das Programm danach fragt. |
@@ -467,3 +467,21 @@ Einkommensteuer, Krankenkasse und andere private Zahlungen vom Geschäftskonto s
 ## Später
 
 Das Format ist für die einfache Buchführung gedacht. Für den Jahresabschluss einer GmbH oder UG kommt die [Abschlussdatei](abschlussdatei.md) dazu. Für kleine Holdings mit doppelter Buchführung und Bilanz gibt es ein eigenes: [`holdingdatei.md`](holdingdatei.md). Die Umsatzsteuer-Voranmeldung nimmt schon heute Vorgänge aus jeder Quelle an (`ausVorgaengen` im Rechenkern).
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+Unter `trifftZu`, für die Umsatzsteuer-Jahreserklärung:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `einfuhr` | Hast du beim Zoll Umsatzsteuer für Waren aus Ländern außerhalb der EU bezahlt (Einfuhrumsatzsteuer) und willst du sie als Vorsteuer zurückholen? |
+| `vorsteuerberichtigung` | Trifft einer von zwei Fällen zu? Erstens: Nutzt du etwas, das du in den letzten fünf Jahren gekauft hast (Gebäude: zehn Jahre), jetzt für andere Umsätze als damals? Beispiel: Mit der Kamera hast du erst Fotos mit Umsatzsteuer verkauft, jetzt gibst du damit steuerfreien Unterricht (§ 15a UStG). Verkäufe und Entnahmen mit „abgang“ zählen hier nicht, die prüft das Programm selbst. Zweitens: Hast du in diesem Jahr Ware, Material oder Leistungen bekommen, verkauft oder verbraucht, die du gekauft oder angezahlt hast, als du anders besteuert wurdest als jetzt, also als Kleinunternehmer statt normal oder umgekehrt? Dann kann Vorsteuer zurückzuzahlen oder nachträglich abziehbar sein (§ 15a UStG). An-, Teil- und Restzahlungen für dieselbe Lieferung zählen zusammen. Geräte und andere Anlagegüter mit „art“: „anlage“ zählen hier nicht, die prüft das Programm selbst |
+| `entnahmen` | Hast du Waren oder Leistungen deiner Firma privat verbraucht, verschenkt oder beim Aufhören behalten, oder ein Firmenfahrzeug privat gefahren? Antworte mit Nein, wenn es nur um diese Fälle geht: Geräte und Verträge, bei denen „gemischteNutzung“ eingetragen ist. Geräte und andere Anlagegüter, bei denen „abgang“ eingetragen ist. Autos, die unter „fahrzeuge“ stehen. Kleine Geschenke für Kunden, Warenmuster und alles, wofür du beim Kauf keine Vorsteuer abziehen durftest |
+| `wechsel` | Hat sich in diesem Jahr geändert, wie du Umsatzsteuer zahlst? Das sind zwei Fälle: Du bist Kleinunternehmer geworden oder bist es nicht mehr. Oder du zahlst die Steuer jetzt erst, wenn der Kunde bezahlt hat (Ist), und vorher schon mit der Leistung (Soll), oder umgekehrt. War der Wechsel genau am 1. Januar, antworte nur mit Ja, wenn du freiwillig kein Kleinunternehmer mehr bist oder am 1. Januar noch Rechnungen oder Anzahlungen von vorher offen waren |
+| `geschaeftsveraeusserung` | Hast du einen ganzen Betrieb oder einen selbständigen Teil davon gekauft, verkauft, geschenkt bekommen oder abgegeben? |
+| `steuerausweis` | Stand auf einer deiner eigenen Rechnungen zu viel Umsatzsteuer, oder Umsatzsteuer, obwohl keine hingehört (§ 14c UStG)? |
+| `sonderregelungen` | Trifft mindestens eins davon zu? Du hast an Privatleute in anderen EU-Ländern verkauft und die Umsatzsteuer dort bezahlt, z. B. über das OSS-Verfahren. Du hast Solaranlagen mit 0 % Umsatzsteuer verkauft. Du handelst mit Gebrauchtem und versteuerst nur den Gewinn (Differenzbesteuerung). Du verkaufst eigene Reisen. Du hast einen Hof mit Pauschalsteuer (§ 24 UStG). Du hast ein neues Fahrzeug aus einem anderen EU-Land gekauft oder dorthin verkauft. Ware ging über drei Firmen in drei EU-Ländern direkt an die letzte (Dreiecksgeschäft). Du hast Waren in einem Umsatzsteuerlager. Du berechnest freiwillig Umsatzsteuer auf etwas, das sonst steuerfrei ist, z. B. Vermietung (§ 9 UStG). Deine Firma sitzt im Ausland. Du hast ein Grundstück gekauft und musst die Umsatzsteuer dafür selbst an das Finanzamt zahlen |
+
+<!-- fragen:ende -->

@@ -32,7 +32,7 @@ Beträge stehen in Euro und in Anführungszeichen, z. B. `"1234,56"`.
 | Feld | Bedeutung |
 | --- | --- |
 | `format`, `jahr` | `"steuern-ausland/1"`, dasselbe Jahr wie die Einkommensteuerdatei |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/ausland/format.ts) |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen) |
 | `einkuenfte` | je Person und Objekt oder Auftrag ein Eintrag |
 
 ### `einkuenfte`
@@ -66,3 +66,25 @@ Bei steuerfreier Miete fallen `steuer` und `behandlung` weg.
 - **Reihenfolge:** zuerst die ausländische Steuer, dann Gewerbesteuer und Handwerker.
 
 Für 2026 sind alle Zeilen der Anlage AUS offen: Den Vordruck haben wir am 01.01.2027 nicht gefunden. Heb Bescheide und Zahlungsbelege aus dem Ausland auf, das Finanzamt darf sie verlangen ([§ 68b EStDV](https://www.gesetze-im-internet.de/estdv_1955/__68b.html)). Noch keine Steuerberatung hat diesen Teil gegengelesen.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `umzug` | Jemand von euch ist in diesem Jahr nach Deutschland gezogen oder weggezogen, oder hatte auch im Ausland eine Wohnung zur eigenen Nutzung. |
+| `lohn` | Jemand hat im Ausland als Angestellter gearbeitet oder Lohn aus dem Ausland bekommen (Anlage N-AUS). |
+| `betrieb` | Jemand hat im Ausland ein Gewerbe, ein festes Büro oder eine Betriebsstätte, oder ist an einer ausländischen Gesellschaft mit mindestens 1 % oder als Mitunternehmer beteiligt. |
+| `lizenzen` | Kunden oder Plattformen im Ausland haben von Honoraren oder Lizenzen Steuer einbehalten, und mit diesem Staat gibt es ein Doppelbesteuerungsabkommen. |
+| `kapital` | Es gibt Zinsen, Dividenden oder Kursgewinne aus dem Ausland, die nicht in der Datei zur Anlage KAP stehen. |
+| `rente` | Jemand bekommt eine Rente oder Pension aus dem Ausland. |
+| `verkauf` | Jemand hat eine Immobilie im Ausland verkauft, oder ein Objekt wurde nicht das ganze Jahr nur zum Wohnen vermietet, sondern z. B. als Ferienwohnung. |
+| `familienstiftung` | Jemand ist Stifter oder Begünstigter einer ausländischen Familienstiftung oder eines Trusts. |
+| `verlustVorjahre` | Aus früheren Jahren gibt es einen noch nicht verrechneten Verlust aus einem Staat außerhalb der EU (§ 2a EStG). |
+| `anderesJahr` | Die ausländische Steuer gehört ganz oder zum Teil zu Einkünften eines anderen Jahres. |
+| `pauschal` | Du willst die ausländischen Einkünfte pauschal mit 25 % versteuern (§ 34c Abs. 5 EStG) oder eine fiktive Steuer anrechnen. |
+| `andersBehandelt` | Der andere Staat lässt die Einkünfte wegen des Abkommens frei, besteuert sie nur ermäßigt oder ordnet sie anders ein als Deutschland. |
+| `usBuerger` | Jemand ist Staatsbürger der USA oder hat eine Green Card. |
+
+<!-- fragen:ende -->

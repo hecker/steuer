@@ -21,7 +21,7 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 
 ## 1. Passt das Werkzeug?
 
-Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/anlage-av/format.ts` unter `ANLAGE_AV_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Nenn auch, was `pnpm steuern umfang` zur Anlage AV unter „Nicht unterstützt“ zeigt. Ein Paar mit gemeinsamer Erklärung bekommt eine Datei zusammen.
+Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/anlage-av-datei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Nenn auch, was `pnpm steuern umfang --thema anlage-av` unter „Nicht unterstützt“ zeigt. Ein Paar mit gemeinsamer Erklärung bekommt eine Datei zusammen.
 
 ## 2. Unterlagen und Fragen
 
@@ -47,7 +47,7 @@ pnpm steuern est ~/Steuerunterlagen/2025/einkommensteuer-2025.json --anlage ~/St
 - Dann, ob Zulage oder Abzug besser ist. Genau sagt das nur `est`, für 2025 und 2026. Beamte rechnet `est` nicht: Dann nennt der Mensch sein zu versteuerndes Einkommen für `zuVersteuerndesEinkommen`. Sag dazu, dass dieser Vergleich nur den Tarif nimmt.
 - Sag klar: Der Steuervorteil ist nur der Teil über der Zulage. Die Zulage geht in den Vertrag, nicht auf das Konto.
 - Nenn den letzten Tag für den Zulageantrag. Ohne Antrag gibt es keine Zulage, auch wenn der Abzug besser ist.
-- Alle Hinweise und offenen Punkte weitergeben. Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
+- Alle Hinweise und offenen Punkte weitergeben.
 
 Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 

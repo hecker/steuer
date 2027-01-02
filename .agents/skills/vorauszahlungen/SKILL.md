@@ -42,7 +42,7 @@ Lies `docs/vorauszahlungsdatei.md`. Frag nach:
 - **Kirchensteuer:** Sie fehlt im Ergebnis, das Programm nennt nur eine Größenordnung. Sag das deutlich, wenn jemand sie zahlt.
 - **Grund**, falls ein Antrag geplant ist: ein bis zwei Sätze in den Worten des Menschen. Erfinde keinen.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/vorauszahlungen/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Welche Fragen ohne Gewerbesteuer oder bei GmbH und UG wegfallen, steht in `docs/vorauszahlungsdatei.md`.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch. Sie stehen in `docs/vorauszahlungsdatei.md`, auch welche davon ohne Gewerbesteuer oder bei GmbH und UG wegfallen. Setz nie selbst `false`, ohne gefragt zu haben.
 
 Zeig die Angaben als kurze Tabelle und lass sie bestätigen, vor allem die Annahmen.
 
@@ -60,7 +60,7 @@ Kommt der Gewinn aus den Buchungen, häng die Buchungsdatei desselben Jahres an,
 4. Auf welchen Annahmen das beruht, in wenigen Sätzen.
 5. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
 
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“). Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
+Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 
 ## 4. Antrag vorbereiten
 

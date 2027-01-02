@@ -39,7 +39,7 @@ Auch eine geplante Schenkung lässt sich so durchrechnen: `am` darf dann in der 
 | `fruehere` | frühere Schenkungen derselben Person, sonst `[]` |
 | `adoption` | Gab es zwischen beiden eine Adoption: geführte Fragen zum Verhältnis, siehe unten. Sonst weglassen |
 | `erklaerung` | Zeigt die Zeilen der amtlichen Steuererklärung, siehe unten. Nur nötig, wenn das Finanzamt sie verlangt |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 Mögliche Werte für `verhaeltnis`: `ehepartner`, `kind` (auch Stief- und Adoptivkind), `enkel` (auch Stief- und Adoptivkind eines Kindes oder Stiefkindes), `enkel-elternteil-verstorben`, `urenkel`, `eltern-grosseltern`, `geschwister`, `nichte-neffe` (Kind, Stief- oder Adoptivkind von Bruder oder Schwester), `stiefelternteil`, `schwiegerkind` (auch Ehepartner eines Stiefkindes), `schwiegereltern`, `frueherer-ehepartner`, `sonstige`. Großnichte, Großneffe, Cousin und Partner ohne Trauschein sind `sonstige`.
 
@@ -258,7 +258,7 @@ Ein Anteil an genau einer GmbH oder UG, auch an einer Holding. `urkunde` muss be
 | `wirtschaftsjahrEnde` | z. B. `"12-31"`. Ende Februar ist immer `"02-28"` |
 | `stand` | freiwillig, siehe unten |
 | `verstoss` | nur wenn der Anteil verkauft oder die Gesellschaft aufgelöst ist, siehe unten |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) unter „Firmenanteil“ |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ### `ertragswert`
 
@@ -375,3 +375,36 @@ Alles, was dieselbe Person derselben Person in den letzten zehn Jahren geschenkt
 | `gleichesVerhaeltnis` | `false`, wenn das Verhältnis damals ein anderes war, z. B. noch nicht verheiratet |
 | `davorNochMehr` | `true`, wenn es in den zehn Jahren vor dieser Schenkung weitere gab, die hier nicht stehen |
 | `freibetragVerbraucht` | Freibetrag, der für diese Schenkung noch übrig war und verbraucht wurde, laut damaligem Bescheid oder Steuerberatung. War nichts mehr übrig: `"0,00"`. Pflicht bei `gleichesVerhaeltnis: false` oder `davorNochMehr: true`, und auch, wenn eine Schenkung in der Liste steht, die heute nicht mehr mitzählt, aber in den zehn Jahren vor dieser lag |
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `immobilie` | Zum Erwerb gehört eine Immobilie, die weder unter „immobilien“ noch unter „ausland“ steht, z. B. mit Erbbaurecht, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie oder für deren Kredit bestimmt. |
+| `betrieb` | Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Aktien einer nicht börsennotierten AG, Land- und Forstwirtschaft oder Anteile an mehr als einer GmbH, oder zu einem früheren Erwerb gehörte Firmenvermögen. Ein Anteil an genau einer GmbH oder UG geht über den Abschnitt „firmenanteil“. |
+| `nutzungsrecht` | Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, die weder bei einer Immobilie unter „nutzungsrecht“ noch unter „versorgung“ steht, z. B. Nießbrauch an Aktien, ein befristetes Recht oder eines, das nach dem Tod auf jemand anderen übergeht. Oder der Erwerb besteht aus einem solchen Recht oder dem Verzicht darauf. |
+| `steuerUebernommen` | Der Schenker oder jemand anderes übernimmt die Steuer, und „steuerUebernahme“ steht nicht auf true, oder er übernimmt nur einen Teil. |
+| `auslandOhneInland` | Weder der Schenker oder Verstorbene noch der Empfänger wohnt in Deutschland. |
+| `auslandssteuer` | Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, und sie steht nicht unter „ausland“. Oder der Schenker oder Verstorbene wohnte in Dänemark, Frankreich, Griechenland, der Schweiz oder den USA oder war dort Staatsbürger, und der Abschnitt „ausland“ fehlt. |
+| `nacherbe` | Es geht um eine Vor- oder Nacherbschaft oder um eine Familienstiftung. |
+| `schenkerUnklar` | Es ist unklar, wer der Schenker ist, z. B. weil Geld auf Wunsch von jemandem weitergegeben wurde oder von einer Firma kommt. |
+
+Unter `firmenanteil`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `ausland` | Die Gesellschaft hat weder Sitz noch Geschäftsleitung in Deutschland, der EU oder dem EWR. |
+| `nichtDirektGehalten` | Der Schenker oder Verstorbene hielt den Anteil nicht selbst, sondern über eine andere Gesellschaft, einen Treuhänder oder eine Unterbeteiligung. |
+| `eigeneAnteile` | Die Gesellschaft hält eigene Anteile. |
+| `andereVerteilung` | Gewinn, Vermögen oder Stimmen sind anders verteilt als das Stammkapital, oder der Vertrag enthält andere Regeln, die den Wert des Anteils ändern. |
+| `gegenleistungOderSchulden` | Der Empfänger zahlt etwas für den Anteil oder übernimmt Schulden, die mit ihm zusammenhängen. |
+| `weitergabe` | Der Empfänger muss den Anteil ganz oder teilweise weitergeben, oder Erben teilen ihn anders auf, als er ihnen zusteht. |
+| `familienunternehmen` | Es soll der zusätzliche Abschlag für Familienunternehmen gelten (§ 13a Abs. 9 ErbStG). |
+| `altersversorgung` | Vermögen der Gesellschaft ist für Betriebsrenten gesichert und dem Zugriff anderer Gläubiger entzogen. |
+| `investitionsplan` | Im Erbfall soll Verwaltungsvermögen nach einem Plan des Verstorbenen investiert oder für Löhne verwendet werden (§ 13b Abs. 5 ErbStG). |
+| `bankOderVersicherung` | Die Gesellschaft oder eine Tochter ist eine Bank, ein Finanzdienstleister oder eine Versicherung. |
+| `andererVerstoss` | Seit der Übertragung ist etwas anderes passiert als ein Verkauf des Anteils oder die Auflösung der Gesellschaft: Stammkapital zurückgezahlt, wichtige Teile des Betriebs verkauft und der Erlös verteilt, wichtige Teile des Betriebs in einer Insolvenz verkauft (auch ohne dass Erlös verteilt wurde), Poolvertrag aufgehoben, Anteil eingebracht, getauscht, zum Teil gegen Geld weitergegeben oder als Abfindung hingegeben. Dann läuft für die Anzeige beim Finanzamt meist nur ein Monat (§ 13a Abs. 7 ErbStG). |
+
+<!-- fragen:ende -->

@@ -28,7 +28,7 @@ Will jemand nur ausprobieren, nimm `beispiel/wegzug-2026.json` und geh gleich zu
 
 Ist er noch geplant, sag gleich: **Nichts kündigen und nicht umziehen, bevor die Steuer geklärt ist.** Sie entsteht mit dem Umzug, auch ohne Verkauf, und lässt sich danach meist nicht mehr ändern. Ist er passiert, geht es um Erklärung, Raten und Fristen.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/wegzug/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft übersehen: ein Zimmer bei den Eltern oder beim Partner, eine nur vermietete eigene Wohnung mit Rückkehrrecht, große ETF-Depots, geschenkte Anteile.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/wegzugsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft übersehen: ein Zimmer bei den Eltern oder beim Partner, eine nur vermietete eigene Wohnung mit Rückkehrrecht, große ETF-Depots, geschenkte Anteile.
 
 ## 2. Zeiten und Anteile
 
@@ -58,7 +58,7 @@ pnpm steuern wegzug ~/Steuerunterlagen/wegzug/wegzug.json
 
 Hat jemand Anteile in eine Holding eingebracht, prüf auch die Sperrfrist mit `.agents/skills/anteilstausch/SKILL.md`, Schritt `umzug`.
 
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“). Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
+Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 
 ## 5. Danach
 

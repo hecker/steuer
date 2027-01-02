@@ -17,7 +17,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | --- | --- |
 | `format`, `jahr` | `"steuern-anlage-n/1"`, 2025 oder 2026 |
 | `name` | Name für die Überschrift |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/anlage-n/format.ts) |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## `lohnsteuerbescheinigungen`
 
@@ -81,7 +81,7 @@ Jeder Tag steht nur in einem der beiden Felder. 6 € je Tag, höchstens 1.260 �
 | --- | --- |
 | `name`, `datum` | was und Tag des Kaufs |
 | `preis` | mit Umsatzsteuer |
-| `preisNetto` | ohne Umsatzsteuer, Pflicht bei `sofort` |
+| `preisNetto` | ohne Umsatzsteuer. Nur nötig bei `sofort` mit einem `preis` über 800 €, sonst weglassen. Ist er niedriger, als es zu 19 % Umsatzsteuer passt, bricht das Programm ab |
 | `beruflich` | beruflicher Anteil in Prozent, ohne Anführungszeichen |
 | `abzug` | `sofort`: bis 800 € ohne Umsatzsteuer, ganz im Jahr des Kaufs. `digital`: Computer, Zubehör und Software, ganz im Jahr des Kaufs. `verteilen`: auf die Nutzungsdauer |
 | `nutzungsdauer` | nur bei `verteilen`: Jahre laut amtlicher AfA-Tabelle. Im ersten Jahr zählt ab dem Monat des Kaufs. Auch in den Folgejahren eintragen |
@@ -118,3 +118,26 @@ Für `weitere` gibt es keine Pauschalen: Manche Programme setzen z. B. 16 € f�
 ## Ergebnis
 
 `abzug` sagt, ob Werbungskosten oder Pauschbetrag zählen, `einkuenfteCent` sind die Einkünfte aus nichtselbständiger Arbeit. Die Zeilen für 2025 stammen aus einem Nachdruck des amtlichen Vordrucks. Für 2026 haben wir ihn noch nicht gefunden, dort steht „offen“. Bei einer Pension steht der Rechenweg unter `versorgung`.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `versorgungsbezuege` | Versorgungsbezüge mit einem Betrag bei Nr. 9 oder 32 der Lohnsteuerbescheinigung (Nachzahlung für mehrere Jahre, Sterbegeld, Kapitalauszahlung), mit mehreren Werten bei Nr. 29 bis 31 oder mit einer neuen Berechnung des Freibetrags im Jahr. Eine laufende Pension oder Betriebsrente mit Nr. 8, 29 und 30 gehört in „versorgung“ und ist hier kein Ja. |
+| `abfindung` | Abfindung, Entschädigung oder Lohn für mehrere Jahre (Nr. 10 der Lohnsteuerbescheinigung). |
+| `lohnOhneSteuerabzug` | Lohn, von dem keine Lohnsteuer einbehalten wurde und der in keiner Lohnsteuerbescheinigung steht, z. B. von Arbeitgebern im Ausland. Ein pauschal versteuerter Minijob zählt nicht dazu. |
+| `ausland` | Arbeit im Ausland mit steuerfreiem Lohn, Grenzgänger oder Wohnsitz im Ausland. |
+| `behinderung` | Grad der Behinderung von mindestens 70, oder mindestens 50 mit Merkzeichen „G“. Statt der Entfernungspauschale sind dann die tatsächlichen Kosten möglich. |
+| `doppelteHaushaltsfuehrung` | Zweite Wohnung am Arbeitsort (doppelte Haushaltsführung). |
+| `arbeitszimmer` | Häusliches Arbeitszimmer als Mittelpunkt der gesamten Arbeit, abgezogen mit den tatsächlichen Kosten oder der Jahrespauschale. |
+| `homeofficeAndereTaetigkeit` | Die Homeoffice-Tagespauschale wird auch bei einer anderen Tätigkeit abgezogen, z. B. bei einer Selbständigkeit. Der Höchstbetrag gilt für alles zusammen. |
+| `einzelneWege` | An manchen Tagen wurde nur der Hinweg oder nur der Rückweg gefahren. Dann zählt nur die halbe Pauschale. |
+| `mehrereStaettenOhneRueckkehr` | An einem Tag mehrere erste Tätigkeitsstätten, ohne dazwischen nach Hause zu fahren. |
+| `faehreFlugSammelbefoerderung` | Arbeitsweg mit Fähre oder Flugzeug oder kostenlos mit dem Sammeltransport des Arbeitgebers. |
+| `ersteAusbildung` | Kosten für die erste Ausbildung oder das erste Studium ohne Arbeitsvertrag. Das sind keine Werbungskosten. |
+| `auslandsreisen` | Dienstreisen ins Ausland. Dort gelten andere Verpflegungspauschalen. |
+| `langeAuswaertstaetigkeit` | Länger als drei Monate an demselben auswärtigen Einsatzort. Die Verpflegungspauschale endet dann. |
+
+<!-- fragen:ende -->

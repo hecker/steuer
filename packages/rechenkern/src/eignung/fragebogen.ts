@@ -1,6 +1,6 @@
 /** Stellt zu den gewählten Themen die Fragen zusammen: jede nur einmal, nur nach echten Ausschlüssen, und zuerst nur die einfachen. */
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { OHNE_BEFEHL, type Umfang, umfang } from "../umfang.ts";
+import { OHNE_BEFEHL, type Umfang, umfang, waehleThemen } from "../umfang.ts";
 import { EIGNUNG_FORMAT } from "./format.ts";
 import { BAUT_AUF, BLOECKE, type Deckt, EINSTIEG, type Fristpunkt, JAHRESFRIST, JAHR_GEMEINT, NUR_HINWEIS } from "./fragen.ts";
 import { VORFRAGEN } from "./vorfragen.ts";
@@ -119,10 +119,9 @@ function einstieg(alle: readonly Umfang[]): Einstiegsfrage[] {
 /** `ja`: Kennungen der einfachen Fragen, auf die der Mensch ja gesagt hat. Dann kommen nur deren Einzelheiten. */
 export function erstelleFragebogen(gewaehlt: readonly string[], ja: readonly string[] = []): Fragebogen {
   const alle = themen();
-  const unbekannt = gewaehlt.filter((id) => !alle.some((u) => u.id === id));
-  if (unbekannt.length > 0) throw new SteuernFehler(`Das Thema „${unbekannt.join("“, „")}“ gibt es nicht. Möglich: ${alle.map((u) => u.id).join(", ")}.`);
+  const gewaehlte = waehleThemen(alle, gewaehlt);
   const ohneWahl = gewaehlt.length === 0;
-  const teil = ohneWahl ? alle : alle.filter((u) => gewaehlt.includes(u.id));
+  const teil = ohneWahl ? alle : gewaehlte;
   const alleFragen = fragenZu(gewaehlt);
   const einfach = alleFragen.filter((f) => f.jaWenn !== null);
   const fremd = ja.filter((id) => !einfach.some((f) => f.id === id));

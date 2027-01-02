@@ -38,7 +38,7 @@ Das Programm meldet nichts an und überweist nichts. Ob sich eine Ausschüttung 
 | `beschluss` | siehe unten |
 | `ausgezahltAm` | Tag der Überweisung, bis dahin `null`. Liegt er nach dem beschlossenen Tag, rechnet das Programm Steuer und Frist, gibt aber keine Steuerbescheinigung aus. Davor oder erst im nächsten Jahr bricht ab |
 | `gesellschafter` | alle Gesellschafter, siehe unten |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/ausschuettung/format.ts) |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ### `abschluss`
 
@@ -110,3 +110,25 @@ Bei einer GmbH oder UG mit laufendem Geschäft kommt `fuerAbschluss` aus `--json
 - Ob die Ausschüttung in Zeile 22 oder 23 der Anmeldung gehört. Lies im Formular den Text daneben.
 - Ob das Formular den Soli aus der abgerundeten Kapitalertragsteuer rechnet. Weicht es um wenige Cent ab, gilt das Formular.
 - Das Muster der Steuerbescheinigung für Auszahlungen 2025.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `zahlungsprobleme` | Nach der Auszahlung kann die Gesellschaft in den nächsten 24 Monaten vielleicht nicht alles bezahlen, oder sie ist vielleicht überschuldet. Dann darf sie nicht einfach ausschütten, und die Geschäftsführung haftet. |
+| `vorab` | Ausgeschüttet wird Gewinn eines Jahres, dessen Abschluss noch nicht festgestellt ist (Vorabausschüttung). |
+| `schonVerwendet` | Über den Gewinn aus diesem Abschluss gibt es schon einen anderen Beschluss. |
+| `ruecklagen` | Ausgeschüttet wird auch Geld aus der Kapitalrücklage, aus anderen Rücklagen oder aus einer Herabsetzung des Stammkapitals. |
+| `nichtNachAnteilen` | Die Gesellschafter bekommen nicht genau so viel, wie ihrem Anteil am Stammkapital entspricht, oder die Gesellschaft hält eigene Anteile. |
+| `keinGeld` | Statt Geld gibt es Sachwerte, oder die Ausschüttung wird gestundet, verrechnet oder in Raten gezahlt. |
+| `steuerUebernommen` | Die Gesellschaft zahlt den vollen Betrag aus und trägt die Steuer der Gesellschafter selbst. |
+| `andereEmpfaenger` | Ein Gesellschafter wohnt oder sitzt im Ausland, ist eine Personengesellschaft, ein Verein oder eine Stiftung, hält den Anteil in einem Betrieb, zusammen mit anderen oder für andere, oder jemand hat ein Recht am Gewinn (Nießbrauch, Pfand). |
+| `befreiung` | Ein Gesellschafter hat eine Bescheinigung vom Finanzamt, nach der keine oder weniger Kapitalertragsteuer abgezogen wird. |
+| `anteilswechsel` | Zwischen dem Ende des Geschäftsjahres und der Auszahlung wurden Anteile verkauft, verschenkt, vererbt, eingebracht oder neu ausgegeben. |
+| `ausschuettungssperre` | In der Bilanz stehen selbst entwickelte Software oder andere selbst geschaffene Werte, aktive latente Steuern oder Vermögen für Betriebsrenten, oder es gibt Rückstellungen für Betriebsrenten. |
+| `steuerbilanz` | Die Steuerbilanz weicht von der Handelsbilanz ab, oder das Geschäftsjahr ist nicht das Kalenderjahr. |
+| `umwandlung` | Die Gesellschaft ist durch Umwandlung oder Einbringung entstanden, hat eine andere aufgenommen, hat einen Gewinnabführungsvertrag oder ist aufgelöst. |
+
+<!-- fragen:ende -->

@@ -35,9 +35,7 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"200000,00"`, `"4,5"`.
 | `holding.davonFuerFonds` | nur bei Fonds: Teil der laufenden Kosten, der am Fonds hängt, z. B. das Depot. Er ist nur zum Teil abziehbar ([§ 21 InvStG](https://www.gesetze-im-internet.de/invstg_2018/__21.html)). |
 | `holding.gruendungskosten` | einmalige Kosten. Gibt es die Holding schon, `"0,00"`. |
 | `freierPauschbetrag` | Teil des Sparer-Pauschbetrags einer Person, den andere Geldanlagen nicht brauchen, höchstens `"1000,00"` |
-| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
-
-Die Fragen unter `ausschluss`: `fonds`, `auslaendischeAktien`, `keineAktien`, `finanzunternehmen`, `andereEinkuenfteHolding`, `geldAusEigenerGmbh`, `kredit`, `kirchensteuer`, `andereVerluste`, `wegzug`. Die genaue Bedeutung zeigt `pnpm steuern umfang`.
+| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 Bei anderen Anlagen fallen `fonds`, `auslaendischeAktien` und `keineAktien` weg. Dafür kommt eine Frage dazu: `besondereGesellschaft` bei ausländischen Aktien, `besondererFonds` bei Fonds, `andereKryptovorgaenge` bei Bitcoin.
 
@@ -105,3 +103,45 @@ Liegt das Geld noch in einer eigenen GmbH unter der Holding, kommt es bei einer 
 Offen ist, ob Buchhaltung und Abschluss einer Holding, die nur Fonds hält, zu den Kosten des Fonds gehören. Den Teil nennst du in `davonFuerFonds`. Im Zweifel rechne beides.
 
 Ebenso fehlen Immobilienfonds, andere Kryptowerte, Staking, Wechselkurse und alles, was `pnpm steuern umfang` nennt.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `finanzunternehmen` | Eine Holding, die Banken oder Finanzdienstleistern gehört oder selbst eine Bank oder ein Finanzdienstleister ist (§ 8b Abs. 7 KStG) |
+| `andereEinkuenfteHolding` | Andere Einnahmen, Verluste oder Kosten der Holding als in dieser Datei |
+| `geldAusEigenerGmbh` | Geld, das noch in einer eigenen GmbH liegt und erst ausgeschüttet werden müsste. Geld, das schon in der Holding liegt, geht mit "herkunft": "holding" |
+| `kredit` | Aktienkauf auf Kredit |
+| `kirchensteuer` | Kirchensteuer |
+| `andereVerluste` | Verluste aus früheren Jahren oder aus anderen Geldanlagen |
+| `wegzug` | Wohnsitz oder Holding außerhalb Deutschlands, oder ein geplanter Wegzug |
+
+Dazu bei `aktien`, also bei deutschen Aktien:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `fonds` | Fonds und ETF. Für sie gilt das Investmentsteuergesetz mit eigenen Sätzen |
+| `auslaendischeAktien` | Aktien ausländischer Firmen, bei denen ein anderer Staat Steuern auf die Dividende einbehält |
+| `keineAktien` | Anleihen, Zertifikate, Optionen, Edelmetalle oder Krypto statt Aktien |
+
+Dazu bei `auslaendische-aktien`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `besondereGesellschaft` | REITs, Fonds, Aktien aus mehreren Ländern mit verschiedenen Sätzen oder eine niedrig besteuerte Gesellschaft, für die das Außensteuergesetz gilt |
+
+Dazu bei `aktienfonds` und `mischfonds`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `besondererFonds` | Immobilienfonds, andere Fonds ohne feste Aktienquote, Spezialfonds, geschlossene Fonds oder ein Fonds, dessen Art nicht belegt ist |
+
+Dazu bei `bitcoin`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `andereKryptovorgaenge` | Staking, Lending, Mining, Tausch in andere Kryptowerte, Bitcoin-Zertifikate oder andere private Verkäufe im selben Jahr (§ 23 EStG) |
+
+<!-- fragen:ende -->

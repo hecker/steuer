@@ -51,7 +51,7 @@ Lässt sich eine davon nicht auswerten, steht das unter „Bitte klären“. Ist
 | `erledigt` | andere abgehakte Fristen, z. B. Vorauszahlungen: `{ "frist": "vorauszahlung-einkommensteuer-2026-Q4", "am": "2026-12-08" }`. Die Kennung steht in der Übersicht |
 | `weitere` | eigene Fristen: `{ "was": "…", "bis": "2026-11-30" }`, später mit `erledigtAm`. Ohne Beträge und lange Nummern, denn sie stehen im Kalender. Tage mit Punkt am Ende: `30.11.` |
 | `zahlungen` | Zahlungen an oder von einer anderen Akte, siehe unten |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 Alle Felder sind nötig, leere Listen als `[]`. Unbekannte Felder brechen ab, auch Tippfehler.
 
@@ -140,3 +140,18 @@ Gleich heißt: derselbe Betrag und dieselbe Art, höchstens sieben Tage auseinan
 `--ics` schreibt alles Offene und Überfällige als ganztägige Termine, am letzten Tag der Frist und ohne Erinnerung. Ist nichts offen, gibt es keine Datei. Im Kalender stehen Namen, Fristen und Tage, aber keine Beträge, Steuernummern und Transfertickets. Legst du ihn bei einem Anbieter wie Google oder Apple ab, sieht der diese Angaben.
 
 Die Datei ändert sich nicht von selbst. Hast du etwas erledigt, schreib sie neu. Dieselbe Frist behält ihre Kennung, damit ein Kalender sie wiedererkennt. Ob er beim erneuten Import alte Termine ersetzt oder löscht, hängt vom Kalender ab. Am einfachsten ist ein eigener Kalender nur für Steuern, den du vorher leerst. Zum Abonnieren muss die Datei an einem Ort liegen, den dein Kalender lesen kann. Das Programm lädt sie nirgends hoch.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `anderesWirtschaftsjahr` | Das Wirtschaftsjahr ist nicht das Kalenderjahr. Dann gelten andere Tage. |
+| `beendet` | Der Betrieb oder die Gesellschaft ist beendet, in Auflösung oder insolvent, oder die Person ist verstorben oder ins Ausland gezogen. |
+| `landwirtschaft` | Einkünfte aus Land- und Forstwirtschaft. |
+| `personengesellschaft` | Es geht um eine Personengesellschaft, z. B. GbR, OHG oder KG. |
+| `nichtKlein` | Die Gesellschaft ist mittelgroß oder groß (§ 267 HGB), an der Börse, eine Bank oder eine Versicherung. |
+| `wechselImJahr` | Meldungen begannen, endeten oder wechselten mitten im Jahr zwischen Monat und Quartal, oder die Dauerfristverlängerung galt nur für einen Teil des Jahres. Das meint nicht den Beginn der Tätigkeit, der steht unter „seit“. |
+
+<!-- fragen:ende -->

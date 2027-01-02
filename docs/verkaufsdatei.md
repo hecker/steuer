@@ -29,7 +29,7 @@ pnpm steuern firmenverkauf <verkaufsdatei> --json                          # zur
 | `verkaufskosten` | Kosten, die der Verkäufer für den Verkauf trägt, z. B. Notar, Anwalt, Makler. Ohne abziehbare Umsatzsteuer |
 | `anschaffungskosten` | privat: was die verkauften Anteile gekostet haben, mit Nebenkosten und späteren Einlagen (§ 17 Abs. 2a EStG). Holding: ihr Buchwert in der Steuerbilanz. Nur der Teil, der verkauft wird |
 | `privat` oder `holding` | je nach `verkaeufer`, siehe unten. Der andere Abschnitt fehlt ganz |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md), die Feldnamen im Beispiel |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ### `privat`
 
@@ -76,3 +76,45 @@ Die Ausgabe nennt den Betrag, den der Gründer versteuert, und ein Beispiel mit 
 4. Als Rechenbeispiel zeigt die Ausgabe, was ankommt, wenn die Holding den ganzen Gewinn an dich ausschüttet.
 
 **Offen:** In welche Zeile von Anlage G und den Erklärungen der Holding die Beträge gehören, ist nicht amtlich geprüft. Das Programm nennt deshalb keine Zeile.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `raten` | Der Preis kommt nicht auf einmal: Raten, Rente, ein gestundeter Teil, Geld auf einem Treuhandkonto oder ein Darlehen an den Käufer (R 17 Abs. 7 EStR). |
+| `preisOffen` | Der Preis steht noch nicht fest: Earn-out, Bonus nach Zielen oder eine spätere Anpassung des Preises. Für Verkäufe ab 2027 gibt es dafür eine neue Regel (§ 17 Abs. 2 Satz 7 EStG). |
+| `rueckbeteiligung` | Der Verkäufer bekommt Anteile an der Firma des Käufers oder beteiligt sich dort wieder. |
+| `andereZahlungen` | Der Käufer zahlt auch für etwas anderes als die Anteile, z. B. für ein Wettbewerbsverbot, Beratung, ein Gesellschafterdarlehen oder einen Gewinnanspruch (H 17 Abs. 7 EStH). |
+| `nichtMarktpreis` | Der Preis ist kein Preis wie unter Fremden, z. B. beim Verkauf an Angehörige, an die eigene Firma oder teilweise geschenkt. |
+| `ausland` | Verkäufer oder GmbH sitzt oder wohnt im Ausland, ist von dort zugezogen, oder der Preis ist nicht in Euro. |
+| `eigeneAnteile` | Die GmbH hält eigene Anteile, oder sie ist selbst der Käufer. |
+| `einlageOffen` | Auf die verkauften Anteile ist das Stammkapital nicht ganz eingezahlt. |
+| `geldAusEinlagen` | Die GmbH hat Einlagen zurückgezahlt, das Kapital herabgesetzt oder wird aufgelöst (§ 17 Abs. 4 EStG). |
+| `darlehenOderBuergschaft` | Ein Darlehen an die GmbH oder eine Bürgschaft für sie ist ausgefallen und soll mitzählen (§ 17 Abs. 2a EStG). |
+| `treuhand` | Jemand hält die Anteile als Treuhänder, oder es gibt Optionen, Vorverträge oder virtuelle Anteile für Mitarbeiter, die beim Verkauf bezahlt werden. |
+| `weitereVerkaeufe` | In demselben Jahr gibt es noch einen Verkauf von Anteilen an dieser oder einer anderen Firma, beim gemeinsamen Versteuern auch durch den Ehepartner. |
+
+Dazu bei `privat`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `betriebsvermoegen` | Die Anteile gehören zum Vermögen eines Einzelunternehmens oder einer Personengesellschaft, auch bei einer Betriebsaufspaltung (R 17 Abs. 1 EStR). |
+| `geschenktOderGeerbt` | Die Anteile sind ganz oder teilweise geschenkt oder geerbt (§ 17 Abs. 2 Satz 5 EStG). |
+| `ausEinbringung` | Die Anteile kamen aus einer Einbringung oder Umwandlung, z. B. Anteile an einer Holding, in die eine GmbH eingebracht wurde. Dafür gilt § 22 UmwStG, siehe den Befehl „anteilstausch“. |
+| `mitarbeiteranteile` | Die Anteile kamen verbilligt vom Arbeitgeber, oder der Gewinn kann Arbeitslohn sein. |
+| `besondereSteuer` | Für das Jahr gibt es Besonderheiten bei der Steuer: Elterngeld, Arbeitslosengeld oder ähnliche Zahlungen, ausländische Einkünfte, eine Abfindung mit ermäßigtem Steuersatz oder einen Verlust aus einem anderen Jahr. |
+
+Dazu bei `holding`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `ausBetriebseinbringung` | Die Holding hat Anteile an der GmbH bekommen, weil sie einen Betrieb oder einen Teil davon dort eingebracht oder ausgegliedert hat, oder die Anteile kommen aus einer Abspaltung oder anderen Umwandlung. Dann kann ein viel größerer Teil des Gewinns zu versteuern sein als 5 % (§ 22 Abs. 1, § 15 Abs. 2 UmwStG). |
+| `finanzunternehmen` | Die Holding ist eine Bank oder ein Finanzinstitut, oder einer Bank gehört mehr als die Hälfte der Holding und die Anteile waren von Anfang an zum schnellen Verkauf gedacht (§ 8b Abs. 7 KStG). |
+| `fruehereAbschreibung` | Die Holding hat die Anteile früher mit Wirkung für die Steuer abgeschrieben (§ 8b Abs. 2 Satz 4 KStG). |
+| `organschaft` | Zwischen Holding und GmbH oder zwischen Holding und ihrer Mutter gibt es einen Gewinnabführungsvertrag. |
+| `mehrereGemeinden` | Die Holding hat Betriebsstätten in mehr als einer Gemeinde (§ 28 GewStG). |
+| `abweichendesJahr` | Das Geschäftsjahr der Holding ist nicht das Kalenderjahr. |
+
+<!-- fragen:ende -->

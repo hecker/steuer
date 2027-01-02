@@ -32,7 +32,7 @@ Du kannst vorher planen: Trag erwartete Tage und Beträge ein und ersetze sie sp
 | `verteilung` | Tag der Schlussverteilung, frühestens am Tag nach dem Sperrjahr |
 | `abschluesse` | `"kalenderjahr"` oder `"zwoelf-monate"` ab der Auflösung. Das Gesetz sagt nur „für den Schluss eines jeden Jahres“. Beginnt die Liquidation am 1. Januar, ist beides gleich |
 | `hebesaetze` | Hebesatz der Gemeinde für jedes Jahr der Liquidation, z. B. `{ "2027": 410, "2028": 410 }` |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## `vermoegen` und `schulden`
 
@@ -101,3 +101,32 @@ Sonst `false`. Bleibt dann ein Verlust, rechnet das Programm ihn nicht.
 5. **Gesellschafter:** Auf den Kapitalertrag behält die GmbH 25 % und Soli ein. Der Rest wird mit den Anschaffungskosten verglichen.
 
 Die Bilanzen zeigen Zahlen, keine fertigen Abschlüsse. Was nicht amtlich geklärt ist, steht in der Ausgabe unter „Offen“.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `insolvenz` | Die GmbH kann fällige Rechnungen nicht bezahlen, das Vermögen deckt die Schulden womöglich nicht, oder ein Insolvenzverfahren läuft. Dann kann eine Pflicht zum Insolvenzantrag bestehen, auch für Liquidatoren (§ 15a InsO). Bitte sofort an eine Kanzlei für Insolvenzrecht wenden. |
+| `einlagenOffen` | Das Stammkapital ist nicht voll eingezahlt. |
+| `ausschuettungInLiquidation` | Nach der Auflösung wurde oder wird vor der Schlussverteilung schon etwas an Gesellschafter gezahlt, auch ein Gewinn aus einem früheren Jahr, ein Abschlag oder ein Darlehen. |
+| `sachverteilung` | Gesellschafter bekommen statt Geld auch Gegenstände, Rechte oder Forderungen. |
+| `andereVerteilung` | Der Gesellschaftsvertrag oder ein Beschluss verteilt den Rest anders als nach den Geschäftsanteilen, oder die GmbH hält eigene Anteile. |
+| `streitigeSchulden` | Eine Schuld ist streitig, noch nicht fällig oder der Gläubiger meldet sich nicht, sodass Geld hinterlegt oder Sicherheit geleistet werden muss. |
+| `gesellschafterSchuldet` | Ein Gesellschafter oder eine ihm nahestehende Person schuldet der GmbH Geld. |
+| `verdeckteAusschuettung` | Gesellschafter oder ihnen nahestehende Personen kaufen etwas unter Wert, oder die GmbH zahlt ihnen mehr als üblich. |
+| `glaeubigerVerzichtet` | Ein Gläubiger verzichtet auf sein Geld, auch ein Gesellschafter auf sein Darlehen. |
+| `immobilien` | Der GmbH gehört ein Grundstück oder Gebäude. |
+| `beteiligungen` | Die GmbH hält Anteile an anderen Gesellschaften, Fonds, Wertpapiere oder Krypto, oder es gibt einen Organkreis. |
+| `steuerabzug` | Die GmbH bekommt Zinsen oder andere Erträge, von denen schon Kapitalertragsteuer abgezogen ist. |
+| `andereSteuerwerte` | Ein Posten hat in der Steuerbilanz einen anderen Wert als in der Handelsbilanz. |
+| `abweichendesWirtschaftsjahr` | Das Geschäftsjahr war vor der Auflösung nicht das Kalenderjahr. Ein kurzes Geschäftsjahr bis zur Auflösung ist erlaubt. |
+| `mehrereGemeinden` | Es gab oder gibt Betriebsstätten in mehreren Gemeinden oder im Ausland, oder die GmbH zieht während der Liquidation um. |
+| `hoheFinanzierungskosten` | Zinsen, Mieten, Leasing und Lizenzen kosten in der ganzen Liquidation zusammen mehr als 200.000 €, oder andere Beträge sind bei der Gewerbesteuer hinzuzurechnen oder zu kürzen, z. B. Spenden. |
+| `verlusteUnsicher` | In den letzten fünf Jahren haben mehr als 50 % der Anteile den Besitzer gewechselt, und es gibt Verlustvorträge. |
+| `nichtKlein` | Die GmbH ist mittelgroß oder groß, oder ihr Abschluss muss geprüft werden. |
+| `auslandGesellschafter` | Ein Gesellschafter wohnt oder sitzt nicht in Deutschland. |
+| `nichtPrivatvermoegen` | Ein Mensch hält seine Anteile in einem Betrieb oder über eine Personengesellschaft oder Treuhand. |
+
+<!-- fragen:ende -->

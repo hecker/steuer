@@ -8,7 +8,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import { BUNDESLAENDER, type Bundesland } from "../immobilienkauf/format.ts";
 import {
-  BELASTUNGEN, type Behinderung, EST_AUSSCHLUESSE, EST_FORMAT, type Einkommensteuerangaben, type EstKind, type EstPerson, GEHBEHINDERUNGEN, GRUENDE_AB_18, type Gewerbesteuerangabe, KRANKENVERSICHERUNGEN, type Krankenversicherung, RELIGIONSGEMEINSCHAFTEN,
+  BELASTUNGEN, type Behinderung, EST_AUSSCHLUESSE, EST_FORMAT, type Einkommensteuerangaben, type EstKind, type EstPerson, GEHBEHINDERUNGEN, GRUENDE_AB_18, type Gewerbesteuerangabe, KRANKENVERSICHERUNGEN, type Krankenversicherung, PARTEISPENDEN_AUSSCHLUESSE, RELIGIONSGEMEINSCHAFTEN,
 } from "./format.ts";
 
 /** Ein Abschnitt, in dem alle Felder gelesen sein müssen */
@@ -124,7 +124,7 @@ function leseAktivrente(l: HoldingLeser, p: EstPerson, jahr: number): void {
 function leseParteispenden(l: HoldingLeser): { parteien: Cent; waehlervereinigungen: Cent } {
   const p = { parteien: l.positiv("parteien"), waehlervereinigungen: l.positiv("waehlervereinigungen") };
   l.nur("nachweise", true, "„nachweise“: Ohne Bestätigung oder Beleg zählt eine Zahlung an eine Partei oder Wählervereinigung nicht (§ 50 EStDV). Besorg den Nachweis, oder nimm den Betrag heraus.");
-  l.nur("ausgeschlosseneParteien", false, "„ausgeschlosseneParteien“: Zahlungen an eine Partei, die das Bundesverfassungsgericht von der staatlichen Finanzierung ausgeschlossen hat, senken die Steuer nicht (§ 34g Satz 1 Nr. 1, § 10b Abs. 2 EStG). Nimm diesen Betrag heraus und trag false ein.");
+  for (const [feld, text] of Object.entries(PARTEISPENDEN_AUSSCHLUESSE)) l.nur(feld, false, `„${feld}“: ${text} Nimm diesen Betrag heraus und trag false ein.`);
   return p;
 }
 

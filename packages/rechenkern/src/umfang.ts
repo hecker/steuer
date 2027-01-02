@@ -1,10 +1,11 @@
 /** Einzige Stelle, aus der README, Befehle, App und Freigaben nehmen, was das Programm kann und was nicht. */
+import { SteuernFehler } from "./gemeinsam/fehler.ts";
 import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT } from "./akte/format.ts";
 import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
 import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
 import { AUSZAHLUNG_AUSSCHLUESSE, AUSZAHLUNG_NICHT_UNTERSTUETZT } from "./auszahlungsvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, IMMOBILIEN_NICHT_UNTERSTUETZT } from "./immobilienvergleich/format.ts";
-import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_AUSSCHLUESSE, ANLAGE_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
+import { AKTIEN_DEUTSCH_AUSSCHLUESSE, AKTIEN_IMMER_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_AUSSCHLUESSE, ANLAGE_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
 import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_INV_AUSSCHLUESSE } from "./anlage-kap/fonds-format.ts";
@@ -161,7 +162,7 @@ export const umfang = (): readonly Umfang[] => [
     fuerWen: "GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland",
     jahre: unterstuetzteJahre("feststellung"),
     nichtUnterstuetzt: FESTSTELLUNG_NICHT_UNTERSTUETZT,
-    ausschluesse: FESTSTELLUNG_AUSSCHLUESSE,
+    ausschluesse: ([["", "immer"], ["Mit Betrieb: ", "betrieb"], ["Freie Berufe: ", "freiberuflich"], ["Vermietung: ", "vermietung"]] as const).flatMap(([wann, art]) => Object.values(FESTSTELLUNG_AUSSCHLUESSE[art]).map((t) => `${wann}${t}`)),
   },
   {
     id: "holding",
@@ -339,8 +340,8 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("aktienvergleich"),
     nichtUnterstuetzt: [...AKTIEN_NICHT_UNTERSTUETZT, ...ANLAGE_NICHT_UNTERSTUETZT],
     ausschluesse: [
-      ...[AKTIEN_AUSSCHLUESSE.fonds, AKTIEN_AUSSCHLUESSE.auslaendischeAktien, AKTIEN_AUSSCHLUESSE.keineAktien].map((x) => `Nur bei deutschen Aktien: ${x}`),
-      ...Object.entries(AKTIEN_AUSSCHLUESSE).filter(([k]) => !["fonds", "auslaendischeAktien", "keineAktien"].includes(k)).map(([, x]) => x),
+      ...Object.values(AKTIEN_DEUTSCH_AUSSCHLUESSE).map((x) => `Nur bei deutschen Aktien: ${x}`),
+      ...Object.values(AKTIEN_IMMER_AUSSCHLUESSE),
       `Nur bei ausländischen Aktien: ${ANLAGE_AUSSCHLUESSE["auslaendische-aktien"].besondereGesellschaft}`,
       `Nur bei Fonds: ${ANLAGE_AUSSCHLUESSE.aktienfonds.besondererFonds}`,
       `Nur bei Bitcoin: ${ANLAGE_AUSSCHLUESSE.bitcoin.andereKryptovorgaenge}`,
@@ -539,6 +540,13 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: [],
   },
 ];
+
+/** Die gewählten Themen in der Reihenfolge von `alle`. Ein unbekanntes bricht ab. */
+export function waehleThemen(alle: readonly Umfang[], gewaehlt: readonly string[]): readonly Umfang[] {
+  const unbekannt = gewaehlt.filter((id) => !alle.some((u) => u.id === id));
+  if (unbekannt.length > 0) throw new SteuernFehler(`Das Thema „${unbekannt.join("“, „")}“ gibt es nicht. Möglich: ${alle.map((u) => u.id).join(", ")}.`);
+  return alle.filter((u) => gewaehlt.includes(u.id));
+}
 
 /** Ganze Fälle, für die es keinen Befehl gibt */
 export const OHNE_BEFEHL: readonly string[] = [

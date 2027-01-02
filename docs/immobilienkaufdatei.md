@@ -27,7 +27,7 @@ Es ist eine Rechnung mit deinen Annahmen. Das Programm sagt nicht, ob du kaufen 
 | `nutzung` | `selbst`, `vermietet` oder `gemischt` (ein Haus, eine Wohnung für dich, eine vermietet) |
 | `kaufvertrag` | Tag beim Notar, 2026 oder 2027. Er bestimmt den Steuersatz |
 | `uebergang` | Tag, ab dem dir laut Vertrag Nutzen und Lasten gehören |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab. Die Texte zeigt `pnpm steuern umfang` |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 | `steuerbescheid` | Datum des Bescheids über die Grunderwerbsteuer, oder `null` |
 | `weitereKosten` | Liste mit `text` und `betrag`, z. B. Umzug oder Gutachten. Sie zählen nur für den Geldbedarf, nicht für die Steuer. Bei Vermietung darf kein Kredit sie bezahlen, dessen Zinsen du absetzt |
 
@@ -97,7 +97,7 @@ Nur bei `vermietet` und `gemischt`.
 | `mietbeginn`, `mieteImMonat` | erster Tag, ab dem du Miete bekommst, und Kaltmiete für den vermieteten Teil. Wohnt schon jemand dort, gilt der Tag aus `uebergang` |
 | `nichtUmgelegtImJahr`, `reparaturenImJahr` | Kosten im Jahr für den vermieteten Teil |
 | `steuer` | `zuVersteuerndesEinkommen` ohne diese Vermietung und `zusammenveranlagung`, oder `null` |
-| `ausschluss` | wieder Fragen mit `true` oder `false` |
+| `ausschluss` | wieder Fragen, [unten](#ausschlussfragen) |
 | `flaecheGesamt`, `flaecheVermietet` | nur bei `gemischt`: Wohnfläche in m², z. B. `"80,00"` |
 | `getrenntBezahlt` | nur bei `gemischt`: `true`, wenn der vermietete Teil nachweisbar getrennt aus seinem eigenen Kredit bezahlt wird |
 
@@ -124,3 +124,34 @@ Erfüllt eine Arbeit die Bedingungen nicht, bricht das Programm ab. Lass sie dan
 6. **Selbst bewohnt:** Handwerker 20 %, höchstens 1.200 € im Jahr ([§ 35a EStG](https://www.gesetze-im-internet.de/estg/__35a.html)). Energetische Sanierung ab 2027: drei Jahre je 5 %, höchstens 10.000 € im Jahr ([§ 35c EStG](https://www.gesetze-im-internet.de/estg/__35c.html)).
 
 **Offen:** ob Handwerker schon vor dem Einzug zählen, wie sich die 50 % für die Energieberatung auf die Jahre verteilen, ob das Finanzamt eine Aufteilung in Verträgen bis zum 22.12.2026 annimmt und ob Thüringen seinen Zuschuss zum ersten Eigenheim gerade zahlt. Die Steuersätze haben den Stand 01.01.2027. Liegt dein Kaufvertrag später, prüf den Satz vorher.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `unfertig` | Das Gebäude ist noch nicht fertig, oder du kaufst ein Grundstück und lässt darauf bauen. Dann kann auch der Bauvertrag Grunderwerbsteuer auslösen |
+| `zwangsversteigerung` | Kauf in der Zwangsversteigerung oder Tausch |
+| `erbbaurecht` | Erbbaurecht, oder zum Kauf gehören nur Anteile an einer Gesellschaft |
+| `unterWert` | Kauf unter Wert, z. B. von den Eltern. Der geschenkte Teil gehört in den Befehl „schenkung“, die Abschreibung folgt dann anderen Regeln |
+| `nutzungsrecht` | Der Verkäufer behält ein Wohnrecht oder Nießbrauch, oder ein Teil des Preises ist eine Rente oder Rate |
+| `gesellschaft` | Eine GmbH, GbR oder andere Gesellschaft kauft oder verkauft, oder der Kauf gehört zu einem Betrieb |
+| `verkaeuferGemischt` | Mehrere Verkäufer, zu denen ein Käufer unterschiedlich verwandt ist |
+| `ausland` | Das Haus liegt im Ausland oder in mehreren Bundesländern, oder ein Käufer wohnt im Ausland |
+| `umsatzsteuer` | Auf den Kaufpreis kommt Umsatzsteuer |
+| `gewerberaum` | Im Gebäude sind Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis, oder ein Arbeitszimmer, das abgesetzt werden soll |
+| `denkmal` | Erhöhte Abschreibung als Denkmal oder im Sanierungsgebiet, oder Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) |
+| `besondererKredit` | Kredit in fremder Währung, mit veränderlichem Zins, mit Auszahlung in Teilen oder mit Bausparvertrag oder Versicherung zur Tilgung |
+
+Bei der Vermietung:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `ferienwohnung` | Vermietung als Ferienwohnung, auf kurze Zeit oder nicht auf Dauer |
+| `verbilligt` | Miete unter 66 % der ortsüblichen Miete |
+| `selbstGenutzt` | Die vermieteten Räume sollen vorher oder zwischendurch selbst genutzt oder kostenlos überlassen werden |
+| `kuerzereNutzungsdauer` | Abschreibung nach einem Gutachten über eine kürzere Nutzungsdauer |
+| `andereAufteilung` | Haus mit eigener und vermieteter Wohnung, bei dem der Kaufpreis anders als nach der Wohnfläche verteilt werden soll |
+
+<!-- fragen:ende -->
