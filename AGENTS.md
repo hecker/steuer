@@ -8,6 +8,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 
 | Wunsch | Datei |
 | --- | --- |
+| Überblick: Regeln, die Steuern senken oder aufschieben, mit Bedingungen und Grenzen | `.agents/skills/steuern-senken/SKILL.md` |
 | Alle Fristen für Person, Betrieb und mehrere Firmen, Kalender | `.agents/skills/fristen-uebersicht/SKILL.md` |
 | Umsatzsteuer-Voranmeldung, Zusammenfassende Meldung | `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md` |
 | Umsatzsteuer-Jahreserklärung | `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md` |
@@ -77,6 +78,8 @@ Mit der Antwort geht es in der passenden Datei aus der Tabelle oben weiter.
 **Ins Netz** geht nur `pnpm abruf qonto` und `pnpm abruf stripe`. Starte das nur, wenn der Mensch es gerade ausdrücklich will, und lies vorher `docs/abruf.md`. Den Schlüssel gibt er selbst im Terminal ein. Frag nie danach und lies ihn nie aus dem Schlüsselbund.
 
 Schreib mit Nutzern einfach, kurz und auf Deutsch. Es ist ein Werkzeug zum Selbermachen, keine Steuerberatung.
+
+**Andere Sprache:** Schreibt der Mensch nicht auf Deutsch, antworte in seiner Sprache und erklär die deutschen Fachwörter darin. Das geht vor „auf Deutsch“ hier und in jedem Skill. Formulare und Felder behalten ihre deutschen Namen, und alles, was an Ämter, Gerichte und Register geht, bleibt deutsch.
 
 ## Fehler melden
 

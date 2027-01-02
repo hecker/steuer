@@ -1,6 +1,6 @@
 /**
  * Erzeugt aus den Vorlagen in packages/rechenkern/wissen/seiten je Steuerjahr eine lesbare Seite in docs/steuerwissen,
- * dazu die Übersicht, llms.txt, docs/was-geht-nicht.md und in der README den Auftrag für KI-Agenten und die Kurzfassung dessen, was unterstützt ist und was nicht. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
+ * dazu die Übersicht, llms.txt, docs/was-geht-nicht.md und in der README den Auftrag für KI-Agenten und die Kurzfassung dessen, was unterstützt ist und was nicht, und auf der Website den Mittelteil der zwei Ratgeber zu den Regeln, die Steuern senken. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
  *
  * node scripts/steuerwissen.ts            schreiben
  * node scripts/steuerwissen.ts --pruefen  nur vergleichen
@@ -17,11 +17,12 @@ import { abgabefrist, leseZeitraum } from "../packages/rechenkern/src/umsatzsteu
 const VORLAGEN = "packages/rechenkern/wissen/seiten";
 const ZIEL = "docs/steuerwissen";
 const UMFANG_DATEI = "docs/was-geht-nicht.md";
+const RATGEBER = "web/src/content/ratgeber";
 const REPO = "https://github.com/hecker/steuer/blob/main";
-const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", immobilienvergleich: "Vermietete Immobilie privat oder in der GmbH", altersvorsorgedepot: "Altersvorsorgedepot", aufgabe: "Selbständigkeit beenden oder in eine GmbH wechseln" };
+const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", immobilienvergleich: "Vermietete Immobilie privat oder in der GmbH", altersvorsorgedepot: "Altersvorsorgedepot", aufgabe: "Selbständigkeit beenden oder in eine GmbH wechseln", wege: "Regeln, mit denen Steuern sinken oder später fällig werden" };
 const KURZ = "Werkzeug, mit dem Selbstständige und kleine Firmen in Deutschland ihre Umsatzsteuer-Voranmeldung, EÜR und den Jahresabschluss einer kleinen Holding mit einem KI-Agenten selbst vorbereiten. Gerechnet wird in getestetem Code, abgegeben wird vom Menschen in „Mein ELSTER“.";
 
-interface Seite { datei: string; thema: string; jahr: number; titel: string; beschreibung: string; inhalt: string }
+interface Seite { datei: string; thema: string; jahr: number; titel: string; beschreibung: string; inhalt: string; text: string }
 
 function wertAlsText(wissen: Wissen, name: string): string {
   const cent = wissen.wert(name);
@@ -57,20 +58,28 @@ function baueSeite(name: string, vorlage: string, jahr: number, thema: string, k
   // {{ab:2027}}…{{/ab}} und {{bis:2026}}…{{/bis}}: Text nur für diese Jahre
   vorlage = vorlage.replace(/\{\{(ab|bis):(\d{4})\}\}\n?([\s\S]*?)\{\{\/\1\}\}\n?/g, (_, art: string, grenze: string, text: string) => ((art === "ab" ? jahr >= Number(grenze) : jahr <= Number(grenze)) ? text : ""));
   const wissen = ladeWissen(thema, jahr);
-  const { quellen, werte } = wissen.datei;
-  const stellen = new Map<string, Set<string>>();
-  const belege = (id: string, stelle: string, wo: string): void => {
-    if (!quellen[id]) throw new Error(`${name}: Quelle „${id}“ fehlt in ${jahr}/${thema}.json (${wo}).`);
-    const menge = stellen.get(id) ?? new Set<string>();
-    if (stelle) menge.add(stelle);
-    stellen.set(id, menge);
+  // „thema@jahr.name“ holt Wert oder Quelle aus einem anderen Thema, damit keine Zahl doppelt im Wissen steht.
+  const suche = (platz: string): { aus: Wissen; n: string } => {
+    const m = /^([a-z-]+)@(\d{4})\.(\w+)$/.exec(platz);
+    return m ? { aus: ladeWissen(m[1] ?? "", Number(m[2])), n: m[3] ?? "" } : { aus: wissen, n: platz };
   };
+  const stellen = new Map<string, { quelle: Quelle; stellen: Set<string> }>();
+  const belege = (platz: string, stelle: string, wo: string, aus = suche(platz).aus): Quelle => {
+    const quelle = aus.datei.quellen[suche(platz).n];
+    if (!quelle) throw new Error(`${name}: Quelle „${platz}“ fehlt in ${aus.datei.jahr}/${aus.datei.thema}.json (${wo}).`);
+    const eintrag = stellen.get(quelle.url) ?? { quelle, stellen: new Set<string>() };
+    if (stelle) eintrag.stellen.add(stelle);
+    stellen.set(quelle.url, eintrag);
+    return quelle;
+  };
+  const liste = (text: string): [string, string][] => [...text.matchAll(/([\w@.-]+)(?: \(([^)]*)\))?(?:, |$)/g)].map((m) => [m[1] ?? "", m[2] ?? ""]);
   const daten: string[] = [];
-  const wert = (n: string): string => {
-    const text = wertAlsText(wissen, n);
-    const w = werte[n];
+  const wert = (platz: string): string => {
+    const { aus, n } = suche(platz);
+    const text = wertAlsText(aus, n);
+    const w = aus.datei.werte[n];
     if (w) {
-      belege(w.quelle, w.stelle, n);
+      belege(w.quelle, w.stelle, n, aus);
       daten.push(w.geprueft);
     }
     return text;
@@ -87,6 +96,11 @@ function baueSeite(name: string, vorlage: string, jahr: number, thema: string, k
       daten.push(z.geprueft);
       return `Zeile ${z.zeile} (Kennzahl ${z.kennzahl})`;
     }
+    if (platz.startsWith("beleg:")) {
+      const belegt = liste(platz.slice(6)).map(([id, stelle]) => ({ q: belege(id, stelle, platz), stelle }));
+      if (belegt.length === 0) throw new Error(`${name}: „${platz}“ nennt keine Quelle.`);
+      return `${belegt.map(({ q, stelle }) => `[${q.titel}](${q.url})${stelle ? `, ${stelle}` : ""}`).join("; ")}. Geprüft am ${tagAlsText(belegt.map(({ q }) => q.geprueft).sort()[0] ?? "")}.`;
+    }
     return wert(platz);
   });
 
@@ -94,9 +108,9 @@ function baueSeite(name: string, vorlage: string, jahr: number, thema: string, k
   const beschreibung = fuelle(kopf["beschreibung"] ?? "");
   const text = fuelle(vorlage).trim();
   for (const n of (kopf["werte"] ?? "").split(",").map((s) => s.trim()).filter(Boolean)) wert(n);
-  for (const m of (kopf["quellen"] ?? "").matchAll(/([A-Za-z0-9]+)(?: \(([^)]*)\))?(?:, |$)/g)) belege(m[1] ?? "", m[2] ?? "", "Kopf");
+  for (const [id, stelle] of liste(kopf["quellen"] ?? "")) belege(id, stelle, "Kopf");
 
-  const eintraege = [...stellen].map(([id, s]): [Quelle, string[]] => [quellen[id] as Quelle, [...s]]);
+  const eintraege = [...stellen.values()].map((e): [Quelle, string[]] => [e.quelle, [...e.stellen]]);
   const geprueft = [...daten, ...eintraege.map(([q]) => q.geprueft)].sort()[0] ?? "";
   const quellenliste = eintraege.map(([q, s]) => `- [${q.titel}](${q.url})${s.length > 0 ? `: ${s.join("; ")}` : ""}. Geprüft am ${tagAlsText(q.geprueft)}.${q.hinweis ? ` ${q.hinweis}` : ""}`);
   const inhalt = `---
@@ -111,7 +125,7 @@ geprueft: ${geprueft}
 
 # ${titel}
 
-${text}
+${text.replaceAll("](/ratgeber/", `](${ADRESSE}/ratgeber/`)}
 
 ## Quellen
 
@@ -121,7 +135,7 @@ ${quellenliste.join("\n")}
 
 Diese Seite ist eine allgemeine Information, keine Steuerberatung. [Alle Themen](README.md) · [Mit KI-Agent selbst vorbereiten](../../README.md)
 `;
-  return { datei: `${name}-${jahr}.md`, thema, jahr, titel, beschreibung, inhalt };
+  return { datei: `${name}-${jahr}.md`, thema, jahr, titel, beschreibung, inhalt, text };
 }
 
 const punkte = (p: readonly string[]): string => p.map((x) => `- ${x}`).join("\n");
@@ -162,11 +176,12 @@ function auftrag(wurzel: string): string {
   return `\`\`\`text\n${text}\n\`\`\`\n\nMit fertigem Prompt öffnen: ${links}. Links für ${uebrige} stehen auf [${NAME}](${ADRESSE}/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.`;
 }
 
-function readme(wurzel: string): string {
-  const text = readFileSync(join(wurzel, "README.md"), "utf8").replaceAll("\r\n", "\n");
-  return Object.entries({ umfang: umfangKurz(), auftrag: auftrag(wurzel) }).reduce((bisher, [marke, inhalt]) => {
+/** Setzt Inhalte zwischen die Marken einer Datei, deren Rest von Hand geschrieben ist. */
+function zwischenMarken(wurzel: string, pfad: string, inhalte: Readonly<Record<string, string>>): string {
+  const text = readFileSync(join(wurzel, pfad), "utf8").replaceAll("\r\n", "\n");
+  return Object.entries(inhalte).reduce((bisher, [marke, inhalt]) => {
     const m = new RegExp(`^([\\s\\S]*<!-- ${marke}:anfang[^\\n]*-->\\n)[\\s\\S]*(<!-- ${marke}:ende -->[\\s\\S]*)$`).exec(bisher);
-    if (!m) throw new Error(`README.md: Die Marken „${marke}:anfang“ und „${marke}:ende“ fehlen.`);
+    if (!m) throw new Error(`${pfad}: Die Marken „${marke}:anfang“ und „${marke}:ende“ fehlen.`);
     return `${m[1]}\n${inhalt}\n\n${m[2]}`;
   }, text);
 }
@@ -183,6 +198,15 @@ export function erzeuge(wurzel: string): Map<string, string> {
     if (!THEMEN[thema] || !kopf["titel"] || !kopf["beschreibung"]) throw new Error(`${datei}: titel, beschreibung und bekanntes thema sind Pflicht.`);
     for (const jahr of unterstuetzteJahre(thema)) seiten.push(baueSeite(name, m[2] ?? "", jahr, thema, kopf));
   }
+  // Die Website zeigt dieselben Wege, aus derselben Vorlage. In einem Artikel wäre die Seite zu groß.
+  const ratgeber = seiten.filter((s) => s.thema === "wege").flatMap((s) => {
+    const schnitt = s.text.indexOf("\n## Familie");
+    if (schnitt < 0) throw new Error(`${s.datei}: Der Abschnitt „Familie“ fehlt, dort beginnt der zweite Artikel.`);
+    return [["steuern-senken-regeln-grenzen", s.text.slice(0, schnitt)], ["steuern-senken-familie-immobilien-geldanlage", s.text.slice(schnitt)]].map(([name, wege]): [string, string] => {
+      const pfad = `${RATGEBER}/${name}.md`;
+      return [pfad, zwischenMarken(wurzel, pfad, { wege: (wege ?? "").trim() })];
+    });
+  });
   // Nicht jedes Thema gibt es für jedes Jahr. Verweise auf fehlende Seiten entfallen.
   const namen = new Set(seiten.map((s) => s.datei));
   for (const s of seiten) s.inhalt = s.inhalt.replace(/^- \[[^\]]*\]\(([a-z0-9-]+-\d{4}\.md)\)\n/gm, (zeile, ziel: string) => (namen.has(ziel) ? zeile : "")).replace("## Siehe auch\n\n\n", "");
@@ -196,7 +220,7 @@ export function erzeuge(wurzel: string): Map<string, string> {
 
 # Steuerwissen für Selbstständige und kleine Firmen
 
-Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR und zur privaten Geldanlage, je Steuerjahr, mit amtlicher Quelle und Prüfdatum. Dieselben Werte nutzt der Rechenkern dieses Projekts.
+Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR, zur privaten Geldanlage und ein Überblick der Regeln, die Steuern senken oder aufschieben, je Steuerjahr, mit amtlicher Quelle und Prüfdatum. Dieselben Werte nutzt der Rechenkern dieses Projekts.
 
 ${abschnitte("", "##")}
 
@@ -269,7 +293,7 @@ ${auftrag(wurzel)}
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;
-  return new Map([...seiten.map((s): [string, string] => [`${ZIEL}/${s.datei}`, s.inhalt]), [`${ZIEL}/README.md`, uebersicht], ["llms.txt", llms], ["README.md", readme(wurzel)],
+  return new Map([...seiten.map((s): [string, string] => [`${ZIEL}/${s.datei}`, s.inhalt]), [`${ZIEL}/README.md`, uebersicht], ["llms.txt", llms], ["README.md", zwischenMarken(wurzel, "README.md", { umfang: umfangKurz(), auftrag: auftrag(wurzel) })], ...ratgeber,
     [UMFANG_DATEI, `<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/src/umfang.ts. Nicht von Hand ändern. -->\n\n# steuern: Was geht und was nicht\n\n${umfangMarkdown("##")}\n`]]);
 }
 

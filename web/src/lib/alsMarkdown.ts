@@ -2,6 +2,9 @@ import type { AstroIntegration } from 'astro'
 import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import Turndown from 'turndown'
+import { texte, type Sprache } from './texte.ts'
+
+const sprache = (e: Node) => texte[(e as Element).closest('[data-sprache]')!.getAttribute('data-sprache') as Sprache].markdown
 
 const wandler: Turndown = new Turndown({ headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '*' })
   // Bedienelemente, Zeichnungen und Navigation haben im Text keinen Nutzen.
@@ -27,15 +30,16 @@ const wandler: Turndown = new Turndown({ headingStyle: 'atx', bulletListMarker: 
   .addRule('auftrag', {
     filter: (e) => e.classList.contains('auftrag'),
     replacement: (_, e) =>
-      `\n\nGib diesen Prompt einem KI-Agenten, der Dateien lesen und Befehle ausführen darf:\n\n\`\`\`text\n${Array.from((e as HTMLElement).querySelectorAll('[data-auftrag] p')).map((z) => z.textContent).join('\n')}\n\`\`\`\n\n${(e as HTMLElement).querySelector('p.handy')!.textContent!.trim().replace(/\s+/g, ' ')}\n\n`,
+      `\n\n${sprache(e).prompt}\n\n\`\`\`text\n${Array.from((e as HTMLElement).querySelectorAll('[data-auftrag] p')).map((z) => z.textContent).join('\n')}\n\`\`\`\n\n${(e as HTMLElement).querySelector('p.handy')!.textContent!.trim().replace(/\s+/g, ' ')}\n\n`,
   })
   .addRule('begriff', { filter: 'dt', replacement: (text) => `\n\n**${text.trim()}**\n\n` })
 
 export function markdown(html: string): string {
   const adresse = /<link rel="canonical" href="([^"]+)"/.exec(html)![1]!
+  const lang = /<html lang="(\w+)"/.exec(html)![1] as Sprache
   const inhalt = /<main[^>]*>([\s\S]*)<\/main>/.exec(html)![1]!.replace(/&shy;|\u00ad/g, '').replace(/\s*<br[^>]*>\s*/g, ' ').replace(/href="(?=[/#])/g, (_, stelle, ganz) => (ganz[stelle + 6] === '#' ? `href="${adresse}` : `href="${new URL(adresse).origin}`))
-  const text = wandler.turndown(inhalt).replace(/^(-|\d+\.) {2,}/gm, '$1 ').replace(/^[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim()
-  return `${text.replace(/^# .*$/m, (titel: string) => `${titel}\n\nSeite: ${adresse}`)}\n`
+  const text = wandler.turndown(`<div data-sprache="${lang}">${inhalt}</div>`).replace(/^(-|\d+\.) {2,}/gm, '$1 ').replace(/^[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim()
+  return `${text.replace(/^# .*$/m, (titel: string) => `${titel}\n\n${texte[lang].markdown.seite}: ${adresse}`)}\n`
 }
 
 /** Legt nach dem Bauen neben jede Seite für Suchmaschinen denselben Text als Markdown. Vorlagen bringen ihre Datei selbst mit. */

@@ -2,13 +2,18 @@
 import { adresse } from '../lib/seiten'
 import Logo from './Logo.astro'
 import { agenten, jeLogo } from '../lib/agenten'
-import { auftrag, auftragHandy } from '../lib/auftrag'
+import { auftraege } from '../lib/auftrag'
+import { texte, type Sprache } from '../lib/texte'
+
+const { sprache = 'de' } = Astro.props as { sprache?: Sprache }
+const { rechner: auftrag, handy: auftragHandy } = auftraege[sprache]
+const { start, auftrag: t } = texte[sprache]
 ---
 
-<div class="auftrag" role="group" aria-label="KI-Agenten öffnen">
+<div class="auftrag" role="group" aria-label={t.gruppe} data-meldungen={Object.values(t.meldungen).join('|')}>
   <p class="rechner">
-    Klick auf deinen KI-Agenten. Er öffnet sich mit dem fertigen <span class="wort"
-      ><button type="button" class="kopieren" aria-label="Prompt kopieren">Prompt</button><span class="blase"
+    {t.satz} <span class="wort"
+      ><button type="button" class="kopieren" aria-label={t.kopieren}>{t.wort}</button><span class="blase"
         ><span role="status"></span><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4.5 10.5l4 4 7.5-8.5" /></svg></span
       ></span
     >.
@@ -26,11 +31,8 @@ import { auftrag, auftragHandy } from '../lib/auftrag'
       ))
     }
   </ul>
-  <p class="handy">
-    Am Handy öffnet sich nur Claude. Es läuft dort in der Cloud und ist zum Ausprobieren gedacht. Du brauchst ein bezahltes
-    Claude-Abo und ein GitHub-Konto.
-  </p>
-  <ul class="reihe handy" aria-label="Funktioniert mit">
+  <p class="handy">{t.handy}</p>
+  <ul class="reihe handy" aria-label={t.reihe}>
     {
       jeLogo.map((a) => (
         <li>
@@ -49,8 +51,8 @@ import { auftrag, auftragHandy } from '../lib/auftrag'
       ))
     }
   </ul>
-  <p class="handy">Mit echten Belegen und den anderen Agenten geht es am Rechner. Schick dir die Seite und öffne sie dort.</p>
-  <button type="button" class="knopf voll senden" data-adresse={`${adresse('/')}#ausprobieren`}>An deinen Rechner schicken</button>
+  <p class="handy">{t.rechner}</p>
+  <button type="button" class="knopf voll senden" data-adresse={`${adresse(start)}#${t.id}`}>{t.senden}</button>
   <div class="rechner" data-auftrag hidden>{auftrag.split('\n').map((z) => <p>{z}</p>)}</div>
   <p class="meldung" role="status"></p>
 </div>
@@ -60,6 +62,7 @@ import { auftrag, auftragHandy } from '../lib/auftrag'
   const finde = <E extends HTMLElement>(wahl: string) => kasten.querySelector<E>(wahl)!
   const text = finde('[data-auftrag]'), kopieren = finde('.kopieren'), senden = finde('.senden'), meldung = finde('.meldung')
   const wort = finde('.wort'), blase = finde('.blase [role=status]')
+  const [kurz, markiert, offen, schon, hierUnten, unter] = kasten.dataset.meldungen!.split('|') as [string, string, string, string, string, string]
   let zurueck = 0
 
   const kopiere = async () => {
@@ -73,7 +76,7 @@ import { auftrag, auftragHandy } from '../lib/auftrag'
   const zeige = (knopf: HTMLElement, dauer = 6000) => {
     clearTimeout(zurueck)
     kasten.querySelector('[data-fertig]')?.removeAttribute('data-fertig')
-    blase.textContent = knopf === wort ? 'kopiert' : ''
+    blase.textContent = knopf === wort ? kurz : ''
     knopf.dataset.fertig = ''
     zurueck = window.setTimeout(() => (knopf.removeAttribute('data-fertig'), (blase.textContent = '')), dauer)
   }
@@ -87,7 +90,7 @@ import { auftrag, auftragHandy } from '../lib/auftrag'
     // Ohne Zugriff auf die Zwischenablage reicht dann Strg+C
     text.hidden = false
     getSelection()!.selectAllChildren(text)
-    meldung.textContent = 'Der Text ist markiert. Kopier ihn mit Strg+C oder ⌘C.'
+    meldung.textContent = markiert
   })
 
   // Der Link öffnet den Agenten selbst. Ob das klappt, erfährt die Seite nicht, deshalb liegt der Prompt auch in der Zwischenablage.
@@ -100,10 +103,11 @@ import { auftrag, auftragHandy } from '../lib/auftrag'
       else if (unten) zeige(link)
       const [hier, dort] = unten ? [meldung, oben] : [oben, meldung]
       dort.textContent = ''
-      hier.textContent = `Öffnet sich ${name}? Dann lies den Prompt und schick ihn ab. ${
-        kopiert ? 'Sonst füg ihn selbst ein, er ist schon kopiert.' : unten ? 'Sonst kopier ihn von hier.' : 'Sonst kopier ihn unter '
-      }`
-      if (!kopiert && !unten) hier.append(Object.assign(document.createElement('a'), { href: '#ausprobieren', textContent: 'Ausprobieren' }), '.')
+      hier.textContent = `${offen.replace('NAME', name!)} ${kopiert ? schon : unten ? hierUnten : `${unter} `}`
+      if (!kopiert && !unten) {
+        const abschnitt = kasten.closest('section')!
+        hier.append(Object.assign(document.createElement('a'), { href: `#${abschnitt.id}`, textContent: abschnitt.querySelector('h2')!.textContent }), '.')
+      }
     })
 
   // Teilen gibt es nicht in jedem Browser

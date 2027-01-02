@@ -196,3 +196,32 @@ test('Ohne JavaScript bleiben Links und Auftrag, die Knöpfe fehlen', async ({ b
   }
   await page.close()
 })
+
+test('Englische Seite: derselbe Baustein mit englischem Prompt und englischen Meldungen', async ({ page }) => {
+  const englisch = lies('src/lib/auftrag-en.txt'), englischHandy = lies('src/lib/auftrag-handy-en.txt')
+  for (const a of agenten) expect(a.link(englisch).length, a.name).toBeLessThan(5_000)
+  await page.addInitScript(ablage, true)
+  await page.goto('/en')
+  for (const ort of ['.start', '.reihe']) expect(new URL((await page.locator(`${ort} [data-cloud]`).getAttribute('href'))!).searchParams.get('q')).toBe(englischHandy)
+  for (const [i, a] of agenten.entries()) await expect(page.locator('.agenten a').nth(i)).toHaveAttribute('href', a.link(englisch))
+  // Was Vorlesegeräte sagen, auch nach dem Umdrehen des Deckels
+  const deckel = page.locator('.figur button:visible')
+  await expect(deckel).toHaveAccessibleName(/^Sum on the beer coaster, in German: Umsatzsteuer 380/)
+  await deckel.click()
+  await expect(deckel).toHaveAccessibleName(/^Sum on the beer coaster, in German: Einnahmen 4200/)
+  await expect(page.locator('.fuss').getByRole('link', { name: 'Deutsch' })).toHaveAttribute('href', '/')
+  if (await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches)) {
+    await page.getByRole('button', { name: 'Send to your computer' }).click()
+    return expect(await page.evaluate(() => (window as any).geteilt.url)).toMatch(/\/en#try-it$/)
+  }
+  if (amHandy()) return
+  await page.locator('.start').getByRole('link', { name: 'Open in Codex' }).click()
+  await expect(page.locator('.start .meldung')).toHaveText('Did Codex open? Then read the prompt and send it. If it did not, paste the prompt yourself. It is already copied.')
+  expect(await kopiert(page)).toBe(englisch)
+  await page.getByRole('button', { name: 'Copy prompt' }).click()
+  await expect(page.locator('.blase [role=status]')).toHaveText('copied')
+  await page.evaluate(() => Object.assign(navigator.clipboard, { writeText: () => Promise.reject(new Error('nein')) }))
+  await page.locator('.start').getByRole('link', { name: 'Open in Codex' }).click()
+  await expect(page.locator('.start .meldung')).toHaveText('Did Codex open? Then read the prompt and send it. If it did not, copy the prompt under Try it.')
+  await expect(page.locator('.start .meldung a')).toHaveAttribute('href', '#try-it')
+})

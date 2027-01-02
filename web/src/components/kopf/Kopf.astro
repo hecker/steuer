@@ -4,32 +4,34 @@ import { FORMEN, STAPEL } from '../../lib/kopf/feldbau'
 import { ALLEIN, ansage, FELD, knapp } from '../../lib/kopf/paar'
 import '../../styles/kopf.css'
 import { jeLogo } from '../../lib/agenten'
-import { auftrag, auftragHandy } from '../../lib/auftrag'
+import { auftraege } from '../../lib/auftrag'
+import { texte, type Sprache } from '../../lib/texte'
 import Logo from '../Logo.astro'
 import Paar from './Paar.astro'
+
+/** Überschrift und Satz kommen von der Seite. */
+const { sprache = 'de' } = Astro.props as { sprache?: Sprache }
+const { rechner: auftrag, handy: auftragHandy } = auftraege[sprache]
+const { kopf: t, auftrag: unten } = texte[sprache]
 ---
 
 <div class="auftakt">
-  <h1>Steuern, so einfach <br />wie auf dem Bierdeckel.</h1>
-  <p>
-    Für Selbstständige und kleine Firmen: Eine KI liest deine Belege, feste Regeln rechnen, und du gibst die Zahlen in
-    ELSTER ab.
-  </p>
+  <slot />
   <div class="start" role="group" aria-labelledby="start">
-    <span id="start">Mit deinem KI-Agenten starten</span>
+    <span id="start">{t.starten}</span>
     <ul>
       {
         jeLogo.map((a) => (
           <li>
-            <a class="rechner" href={a.link(auftrag)} data-agent={a.name} title={`In ${a.name} öffnen`} aria-label={`In ${a.name} öffnen`}>
+            <a class="rechner" href={a.link(auftrag)} data-agent={a.name} title={t.oeffnen(a.name)} aria-label={t.oeffnen(a.name)}>
               <Logo name={a.logo} />
             </a>
             {a.handy ? (
-              <a class="handy" href={a.handy.link(auftragHandy)} data-agent={a.name} data-cloud aria-label="In Claude öffnen">
+              <a class="handy" href={a.handy.link(auftragHandy)} data-agent={a.name} data-cloud aria-label={t.oeffnen('Claude')}>
                 <Logo name={a.logo} wieder />
               </a>
             ) : (
-              <a class="handy" href="#ausprobieren" data-senden={a.name} aria-label={`${a.name} öffnet sich am Rechner: Seite dorthin schicken`}>
+              <a class="handy" href={`#${unten.id}`} data-senden={a.name} aria-label={t.schicken(a.name)}>
                 <Logo name={a.logo} wieder />
               </a>
             )}
@@ -37,14 +39,14 @@ import Paar from './Paar.astro'
         ))
       }
     </ul>
-    <p class="hinweis handy">Claude öffnet sich in der Cloud, zum Ausprobieren. Die anderen öffnen sich nur am Rechner.</p>
+    <p class="hinweis handy">{t.handy}</p>
     <p class="meldung" role="status"></p>
   </div>
 
   <!-- Das Stylesheet zeigt genau eine der beiden Figuren, das Skript lädt nur deren Bewegung. -->
   <div class="figur allein">
     <svg viewBox={`0 0 ${FELD.b} ${FELD.h}`} aria-hidden="true"><Paar blick={ALLEIN} /></svg>
-    <button type="button" aria-label={ansage(0)} hidden></button>
+    <button type="button" aria-label={ansage(0, sprache)} hidden></button>
   </div>
 
   <div class="figur tresen" style={`--hoch:${TRESEN.h};--ab:${MITTE.ox - TRESEN.b / 2};--fuss:${MITTE.oy};--mm:${MITTE.s}`}>
@@ -73,7 +75,7 @@ import Paar from './Paar.astro'
       <use data-t="kante" class="kante" href="#umriss0" style="display:none" />
       <Paar blick={MITTE} />
     </svg>
-    <button type="button" aria-label={ansage(0)} hidden></button>
+    <button type="button" aria-label={ansage(0, sprache)} hidden></button>
   </div>
 </div>
 

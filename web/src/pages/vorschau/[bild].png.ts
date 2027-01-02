@@ -9,6 +9,7 @@ import { vorlagen } from '../../lib/vorlagen'
 /** Vorschaubilder für geteilte Links, je Seite eines. Entstehen beim Bauen aus Überschrift und Figur. */
 export const getStaticPaths = (async () => [
   { params: { bild: 'start' }, props: { titel: 'Steuern, so einfach wie auf dem Bierdeckel.' } },
+  { params: { bild: 'en' }, props: { titel: 'Do your German taxes with your AI agent.' } },
   { params: { bild: 'fristen' }, props: { titel: 'Steuerfristen 2027' } },
   { params: { bild: 'warum' }, props: { titel: `Warum ${config.name}` } },
   { params: { bild: 'design' }, props: { titel: `Gestaltung von ${config.name}` } },

@@ -70,7 +70,7 @@ test('Ratgeber: Zahl und %, € oder Euro bleiben in einer Zeile', async ({ page
 
 test('Handy: was allein steht, ist groß genug zum Tippen', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
-  for (const pfad of ['/ratgeber/gmbh-aufloesen', '/vorlagen/rechnung-mit-umsatzsteuer', '/design']) {
+  for (const pfad of ['/ratgeber/gmbh-aufloesen', '/vorlagen/rechnung-mit-umsatzsteuer', '/design', '/en']) {
     await page.goto(pfad)
     const hoehen = await page.locator('.kopf a:visible, .rueckweg a, .uebersicht summary, .downloads a, .verweis, a[href="/design.md"], .fuss > a').evaluateAll((e) => e.map((x) => [x.textContent!.trim(), x.getBoundingClientRect().height] as const))
     expect(hoehen.filter(([, h]) => h < 44), pfad).toEqual([])
@@ -100,6 +100,8 @@ const DESIGN = { ...GRENZEN, bilder: 40, anfragen: 9 }
 const WARUM = { ...GRENZEN, skripte: 6, anfragen: 5 }
 /** Die Links zu den Agenten tragen je den ganzen Prompt und stehen im Kopf und im Abschnitt, damit sie auch ohne JavaScript gehen. */
 const STARTSEITE = { html: 150, skripte: 30, bilder: 70, schrift: 35, anfragen: 10 }
+/** Der englische Prompt ist länger als der deutsche, und er steht in jedem Link. */
+const ENGLISCH = { ...STARTSEITE, html: 160 }
 
 test('Größe, eigene Dateien und ruhiges Laden', async ({ page: erste, browser, baseURL }) => {
   for (const pfad of await alleSeiten(erste)) {
@@ -132,7 +134,7 @@ test('Größe, eigene Dateien und ruhiges Laden', async ({ page: erste, browser,
     if (process.env.ZEIGEN) console.log(pfad, JSON.stringify(Object.fromEntries(Object.entries(kb).map(([k, v]) => [k, +v.toFixed(1)]))), 'CLS', verschoben.toFixed(3))
     expect(fremd, `${pfad}: fremde Adressen`).toEqual([])
     expect(verschoben, `${pfad}: Verschiebung beim Laden`).toBeLessThan(0.02)
-    const grenzen = pfad === '/' ? STARTSEITE : pfad === '/warum' ? WARUM : pfad === '/design' ? DESIGN : GRENZEN
+    const grenzen = pfad === '/' ? STARTSEITE : pfad === '/en' ? ENGLISCH : pfad === '/warum' ? WARUM : pfad === '/design' ? DESIGN : GRENZEN
     for (const [name, grenze] of Object.entries(grenzen)) expect(kb[name as keyof typeof kb], `${pfad}: ${name}`).toBeLessThanOrEqual(grenze)
     await page.close()
   }
