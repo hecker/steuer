@@ -87,6 +87,11 @@ function depotText(d: Depotabschluss | null): string[] {
       d.positionen.map((p) => [`${p.name} (${p.zuordnung === "anlage" ? "Anlage" : "Umlauf"})`, p.menge, alsText(p.anschaffungskostenCent), alsText(p.kurswertCent), alsText(p.handelsbilanzCent), alsText(p.steuerbilanzCent), alsText(p.vorabpauschalenCent)]),
       [1, 2, 3, 4, 5, 6],
     ), "Vorabpauschalen: schon versteuert, stehen nur in der Steuerbilanz und mindern später den Gewinn beim Verkauf."]),
+    "", ...tabelle(
+      ["Gewinn und Verlust im Depot", "Verkäufe", "Erträge", "Bewertung", "Gebühren", "Quellensteuer", "Zusammen"],
+      [...d.wertpapiere.map((w) => [w.name, w.summe] as const), ["Zusammen", d.summe] as const].map(([name, s]) => [name, ...[s.verkauf, s.ertraege, s.bewertung, s.gebuehren, s.quellensteuer, s.ergebnis].map((cent) => alsText(cent))]),
+      [1, 2, 3, 4, 5, 6],
+    ), "Werte der Handelsbilanz, vor den Steuern der Gesellschaft. Gebühren beim Kauf gehören zu den Anschaffungskosten, Gebühren beim Verkauf mindern den Gewinn daraus.",
     ...rechnung("Korrekturen aus dem Depot für die Steuer", [
       ["Andere Werte in der Steuerbilanz", k.andereBewertung],
       ["Vorabpauschalen der Fonds", k.vorabpauschalen],

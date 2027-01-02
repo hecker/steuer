@@ -19,6 +19,7 @@ export { type AbgangEintrag, type Anlagegut, type Euer, type EuerPosition, type 
 export { type Umfang, NIE_ENTHALTEN, umfang } from "./umfang.ts";
 export * from "./holding/format.ts";
 export { DEPOT_AUSSCHLUESSE, type Depot, type Depotbewegung } from "./holding/depot/format.ts";
+export type { Depotrechnung, Depotschritt, Depotschrittart, Depotwirkung, Depotzeile } from "./holding/depot/schritte.ts";
 export { type Auslandseinkuenfte, type Depotkorrekturen, type Depotposition } from "./holding/depot/rechnen.ts";
 export { type Depotabschluss } from "./holding/abschluss.ts";
 export { leseHolding } from "./holding/lesen.ts";

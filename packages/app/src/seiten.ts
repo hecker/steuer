@@ -20,7 +20,7 @@ export interface Rahmen {
 /** So viele Einträge stehen auf einer Seite, danach führt ein Verweis weiter. */
 const KURZ = 20;
 
-type Bereich = "/datei" | "/umsatzsteuer" | "/gewinn" | "/offen" | "/buchungen" | "/buecher";
+type Bereich = "/datei" | "/umsatzsteuer" | "/gewinn" | "/offen" | "/buchungen" | "/buecher" | "/depot";
 
 /** Immer relativ: Die Seiten liegen unter einem zufälligen Pfad, den nur der Server kennt. */
 export function adresse(weg: string, werte: Record<string, string> = {}): string {
@@ -103,6 +103,7 @@ export function geruest(r: Rahmen, titel: string, datei: Datei | null, bereich: 
   const buecher = datei !== null && fuehrtBuecher(datei);
   const wege: readonly (readonly [Bereich, string])[] = datei?.art === "betrieb"
     ? [["/datei", "Übersicht"], ["/umsatzsteuer", "Umsatzsteuer"], buecher ? ["/buecher", "Bücher"] : ["/gewinn", "Gewinn"], ["/offen", "Offen"], ["/buchungen", "Buchungen"]]
+    : datei?.art === "holding" && datei.abschluss.depot ? [["/datei", "Übersicht"], ["/depot", "Depot"], ...(buecher ? [["/buecher", "Bücher"] as const] : [])]
     : buecher ? [["/datei", "Übersicht"], ["/buecher", "Bücher"]] : [];
   return html`<!doctype html>
 <html lang="de">
@@ -329,7 +330,7 @@ const belegWeg = (d: Betrieb): Buchung[] => d.buchhaltung.buchungen.filter((b) =
 /** Ohne das, was schon unter „Bitte klären“ steht */
 const programmhinweise = (d: Betrieb): string[] => [...new Set([...d.hinweise, ...(d.euer?.hinweise ?? [])])].filter((t) => !d.klaeren.includes(t));
 
-function schaetzungsblock(schaetzungen: readonly Schaetzung[]): Html | false {
+export function schaetzungsblock(schaetzungen: readonly Schaetzung[]): Html | false {
   return schaetzungen.length > 0 && abschnitt("Geschätzte Angaben", html`<p>Kommt der Beleg, ersetzt er die Schätzung. Dann fällt der Eintrag hier weg.</p><div data-fremd>${punkte(schaetzungen.map((s) => schaetzungText(s)))}</div>`, "schaetzungen");
 }
 
@@ -666,11 +667,14 @@ ${steuerzeile("Körperschaftsteuer", a.koerperschaftsteuer.koerperschaftsteuer, 
 ${steuerzeile("Solidaritätszuschlag", a.koerperschaftsteuer.solidaritaetszuschlag, -a.koerperschaftsteuer.erstattungSolidaritaetszuschlag, "holding.koerperschaftsteuer.solidaritaetszuschlag", "holding.koerperschaftsteuer.-erstattungSolidaritaetszuschlag")}
 ${steuerzeile("Gewerbesteuer", a.gewerbesteuer.gewerbesteuer, a.gewerbesteuer.nachzahlung, "holding.gewerbesteuer.gewerbesteuer", "holding.gewerbesteuer.nachzahlung")}
 </tbody></table>`)}
+${a.depot && abschnitt("Depot", html`<p><a href="${adresse("/depot", { datei: d.pfad })}">Depot öffnen</a>: jedes Wertpapier, und von jeder Summe zu den einzelnen Buchungen.</p>
+<table><tbody><tr><th scope="row">Ergebnis des Depots vor Steuern</th><td class="zahl">${geld(a.depot.summe.ergebnis, "depot.summe.ergebnis")}</td></tr>
+<tr><th scope="row">Buchwert am 31.12.</th><td class="zahl">${geld(a.depot.endbestand.handelsbilanz, "depot.endbestand.handelsbilanz")}</td></tr></tbody></table>`)}
 ${abschnitt("Bilanz", html`${postentabelle("Vermögen", a.bilanz.aktiva, "holding.aktiva", ["Summe", a.bilanz.summeCent, "holding.bilanz.summeCent"])}
 ${postentabelle("Kapital und Schulden", a.bilanz.passiva, "holding.passiva", ["Summe", a.bilanz.summeCent, "holding.bilanz.summeCent"])}`)}
 ${abschnitt("Gewinn und Verlust", postentabelle("Gewinn- und Verlustrechnung", a.guv, "holding.guv", [wort, a.jahresergebnisCent, "holding.jahresergebnisCent"]))}
 ${a.hinweise.length > 0 && abschnitt("Hinweise", html`<div data-fremd>${punkte(a.hinweise)}</div>`)}
-${abschnitt("Noch nicht in der App", html`<p>Offenlegung, Anhang, Ausfüllhilfe, Rechenweg der Steuern und das Depot im Einzelnen zeigt die App bei Holdings noch nicht. Das vollständige Ergebnis liefert der Befehl <code>pnpm steuern holding</code>.</p>`)}
+${abschnitt("Noch nicht in der App", html`<p>Offenlegung, Anhang, Ausfüllhilfe und Rechenweg der Steuern zeigt die App bei Holdings noch nicht. Das vollständige Ergebnis liefert der Befehl <code>pnpm steuern holding</code>.</p>`)}
 ${nichtEnthalten(a.nichtUnterstuetzt)}`);
 }
 
