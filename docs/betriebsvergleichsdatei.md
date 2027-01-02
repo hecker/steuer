@@ -51,11 +51,15 @@ Kosten und Steuer des Wechsels kommen aus der [Einbringungsdatei](einbringungsda
 
 Die Steuer ist der Unterschied zwischen dem letzten Jahr mit und ohne Wechsel. Zur Gewerbesteuer zählt dabei nur der Teil, der aus dem Umstieg von der EÜR auf die Bilanz kommt, z. B. offene Rechnungen. Was aus der Einbringung selbst kommt oder bei dir bleibt, zählt nicht ([R 7.1 Abs. 3 GewStR](https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/II-Bemessung-der-Gewerbesteuer/Paragraf-7/inhalt.html)).
 
-**Steuer, die nur früher kommt.** Offene Rechnungen an Kunden und das Lager zählen beim Wechsel sofort als Gewinn, offene Schulden als Minus ([R 4.6 EStR mit Anlage](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/r-4-6-anlage.html)). Als Selbstständiger käme dieselbe Steuer später auch, wenn das Geld fließt oder du aufhörst. Deshalb zeigt die Ausgabe drei Beträge:
+**Steuer, die nur früher kommt.** Offene Rechnungen an Kunden und das Lager zählen beim Wechsel sofort als Gewinn, offene Schulden als Minus ([R 4.6 EStR mit Anlage](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/r-4-6-anlage.html)). Als Selbstständiger käme dieselbe Steuer später auch, wenn das Geld fließt oder du aufhörst. Deshalb teilt die Ausgabe die Kosten des Wechsels so auf:
 
-- **Zusammen sofort nötig:** So viel Geld brauchst du für den Wechsel.
-- **Davon nur früher:** Steuer und Krankenkasse auf offene Rechnungen, Lager und offene Schulden. Der Teil zählt nicht im Ergebnis, nicht bei „wieder drin“ und nicht bei den Grenzen. Das gilt auch, wenn er Steuer spart.
-- **Zählt im Vergleich:** der Rest, also deine Kosten und die Steuer, die nur durch den Wechsel entsteht.
+- **Kosten, die du trägst:** aus der Einbringungsdatei.
+- **Steuer auf offene Rechnungen, Lager und offene Schulden:** manchmal auch Krankenkasse. Der Teil zählt nicht im Ergebnis, nicht bei „wieder drin“ und nicht bei den Grenzen. Das gilt auch, wenn er Steuer spart.
+- **Übrige Steuer:** was nur durch den Wechsel entsteht. Steht ein Minus davor, sparst du hier, weil deine Kosten den Gewinn senken.
+- **Zusammen sofort nötig:** die Summe. So viel Geld brauchst du für den Wechsel. Sparst du zusammen, steht dort „Zusammen sofort, Minus heißt gespart“.
+- **Zählt im Vergleich:** deine Kosten und die übrige Steuer.
+
+In `--json` stehen die ersten drei unter `wechsel.posten`, jeweils mit `text` und `betragCent`. Posten mit 0 € fehlen. Die Summe steht in `wechsel.gesamtCent`, der Betrag für den Vergleich in `wechsel.zaehltCent`.
 
 Ist dein Steuersatz später ein anderer, bleibt ein Unterschied. Er zählt nicht mit, weil niemand den späteren Satz kennt.
 

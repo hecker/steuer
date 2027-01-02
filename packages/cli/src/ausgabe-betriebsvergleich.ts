@@ -1,4 +1,4 @@
-import { type Betriebskippgrenze, type Betriebsvergleich, type Betriebsweg, type Wechsel, alsText, tagAlsText } from "@steuern/rechenkern";
+import { OFFENE_BETRAEGE, type Betriebskippgrenze, type Betriebsvergleich, type Betriebsweg, type Wechsel, alsText, tagAlsText } from "@steuern/rechenkern";
 import { KURZE_STUECKE, SCHLUSS, kippzeilen, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 import { ZEILEN } from "./ausgabe-projektvergleich.ts";
 
@@ -15,11 +15,23 @@ function jahre(w: Betriebsweg): string[] {
 }
 
 function wechselText(w: Wechsel): string[] {
-  const zeilen: [string, number][] = [["Kosten, die du trägst", w.kostenCent], ["Gewerbesteuer", w.gewerbesteuerCent], ["Einkommensteuer mit Soli", w.steuerCent], ["Krankenkasse, geschätzt", w.krankenkasseCent]];
-  const summen: [string, number][] = [["Zusammen sofort nötig", w.gesamtCent], ...(w.nurFrueherCent === 0 ? [] : [["Davon nur früher, kommt als Selbstständiger später auch", w.nurFrueherCent], ["Zählt im Vergleich", w.zaehltCent]] satisfies [string, number][])];
+  const uebrig = w.posten.at(-1)?.text ?? "";
+  const gewinn = alsText(Math.abs(w.gewinnCent));
+  const trotz = w.kostenCent > 0 ? " trotz der Kosten" : "";
+  const weil = w.nurFrueherCent > 0 ? ", auch weil offene Rechnungen oder Lager sofort zählen" : "";
+  const gewinnsatz = w.gewinnCent === 0 ? "bleibt dein Gewinn gleich, mit Kosten" : w.gewinnCent < 0 ? `sinkt dein Gewinn um ${gewinn}, mit Kosten` : `steigt dein Gewinn${trotz} um ${gewinn}${weil}`;
+  const kasse = w.krankenkasseCent !== 0 || w.nurFrueherKrankenkasseCent !== 0;
+  const arten: [string, number][] = [["Gewerbesteuer", w.gewerbesteuerCent], ["Einkommensteuer mit Soli", w.steuerCent], ["Krankenkasse, geschätzt", w.krankenkasseCent]];
+  const darin = arten.filter(([name, x]) => x !== 0 || (kasse && name.startsWith("Krankenkasse"))).map(([name, x]) => `${name}: ${alsText(x)}`);
+  const zeilen: [string, number][] = [
+    ...w.posten.map((p): [string, number] => [p.text, p.betragCent]), [w.gesamtCent < 0 ? "Zusammen sofort, Minus heißt gespart" : "Zusammen sofort nötig", w.gesamtCent],
+    ...(w.nurFrueherCent === 0 ? [] : [[`Zählt im Vergleich, ohne die ${w.nurFrueherKrankenkasseCent === 0 ? "Steuer" : "Steuer und Krankenkasse"} auf ${OFFENE_BETRAEGE}`, w.zaehltCent] satisfies [string, number]]),
+  ];
   return [
-    "", `Was der Wechsel kostet, im Jahr ${w.jahr}:`, ...tabelle(["Posten", "Betrag"], [...zeilen.filter(([, x]) => x !== 0), ...summen].map(([name, x]) => [name, alsText(x)]), [1]),
-    `Steuer entsteht, weil durch den Wechsel ${alsText(w.gewinnCent)} ${w.gewinnCent < 0 ? "Minus" : "Gewinn"} dazukommen, mit Kosten. Was darin steckt, zeigt „pnpm steuern einbringung“.`,
+    "", `Was der Wechsel kostet, im Jahr ${w.jahr}:`, ...tabelle(["Posten", "Betrag"], zeilen.map(([name, x]) => [name, alsText(x)]), [1]),
+    ...(darin.length > 0 ? [`In ${kasse ? "Steuer und Krankenkasse" : "der Steuer"} zusammen enthalten: ${darin.join(". ")}.`] : []),
+    ...(w.kostenCent > 0 && w.zaehltCent < w.kostenCent ? [`Minus bei „${uebrig.split(",")[0]}“: Deine Kosten senken den Gewinn und damit ${uebrig.includes("Krankenkasse") ? "Steuer und Krankenkasse" : "die Steuer"}.`] : []),
+    `Durch den Wechsel ${gewinnsatz}. Danach richtet sich die Steuer. Was darin steckt, zeigt „pnpm steuern einbringung“.`,
   ];
 }
 

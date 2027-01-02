@@ -34,6 +34,8 @@ export interface Wechsel {
   nurFrueherKrankenkasseCent: Cent;
   /** Der Rest. Nur er kommt durch den Wechsel dazu. */
   zaehltCent: Cent;
+  /** Ergibt zusammen `gesamtCent`. Gewerbesteuer, Einkommensteuer und Krankenkasse stecken darin. */
+  posten: { text: string; betragCent: Cent }[];
   /** Verkauf der Anteile in der Sperrfrist. Beträge sind null, wenn der Wert des Betriebs oder Angaben zur Steuer fehlen. */
   sperrfrist: { ende: Tag; jahre: Verkaufsjahr[]; einkommenCent: Cent | null };
   vertragAm: Tag;
@@ -42,6 +44,19 @@ export interface Wechsel {
   /** Tag, ab dem die Holding in der Einbringungsdatei steht. null: kein Tag */
   holdingAm: Tag | null;
   quellen: Pick<Quelle, "titel" | "url">[];
+}
+
+/** Worauf der Betrag entfällt, der nur früher kommt */
+export const OFFENE_BETRAEGE = "offene Rechnungen, Lager und offene Schulden";
+
+function wechselposten(kostenCent: Cent, frueher: { cent: Cent; kasse: Cent }, rest: { cent: Cent; kasse: Cent }): Wechsel["posten"] {
+  const was = (kasse: Cent): string => (kasse === 0 ? "Steuer" : "Steuer und Krankenkasse");
+  const gespart = (cent: Cent): string => (cent < 0 ? ", Minus heißt gespart" : "");
+  return [
+    { text: "Kosten, die du trägst", betragCent: kostenCent },
+    { text: `${was(frueher.kasse)} auf ${OFFENE_BETRAEGE}${gespart(frueher.cent)}`, betragCent: frueher.cent },
+    { text: `${frueher.cent === 0 ? "" : "Übrige "}${was(rest.kasse)}${gespart(rest.cent)}`, betragCent: rest.cent },
+  ].filter((p) => p.betragCent !== 0);
 }
 
 export function rechneWechsel(d: Betriebsvergleichsdatei, inhalt: string, person: Person, heute: Tag): Wechsel {
@@ -70,11 +85,14 @@ export function rechneWechsel(d: Betriebsvergleichsdatei, inhalt: string, person
   const abgaben = (x: ReturnType<typeof lage>): Cent => x.gewerbesteuer + x.steuerCent + x.krankenkasseCent;
   // Der Übergang holt nur nach, was die EÜR noch nicht gezählt hat (R 4.6 EStR). Er kommt oben auf den Rest.
   const [ohne, ohneUebergang, mit] = [lage(0, 0), lage(gewinnCent - uebergang, 0), lage(gewinnCent, uebergang)];
-  const posten = { kostenCent: r.kostenCent, gewerbesteuerCent: mit.gewerbesteuer - ohne.gewerbesteuer, steuerCent: mit.steuerCent - ohne.steuerCent, krankenkasseCent: mit.krankenkasseCent - ohne.krankenkasseCent };
+  const summen = { kostenCent: r.kostenCent, gewerbesteuerCent: mit.gewerbesteuer - ohne.gewerbesteuer, steuerCent: mit.steuerCent - ohne.steuerCent, krankenkasseCent: mit.krankenkasseCent - ohne.krankenkasseCent };
   const nurFrueherCent = abgaben(mit) - abgaben(ohneUebergang);
+  const nurFrueherKrankenkasseCent = mit.krankenkasseCent - ohneUebergang.krankenkasseCent;
+  const rest = { cent: abgaben(ohneUebergang) - abgaben(ohne), kasse: ohneUebergang.krankenkasseCent - ohne.krankenkasseCent };
   return {
-    jahr: d.startjahr - 1, betrieb: e.betrieb, gesellschaft: e.gesellschaft, gewinnCent, gewerbegewinnCent: hebesatz === null ? 0 : uebergang, ...posten,
-    gesamtCent: r.kostenCent + abgaben(mit) - abgaben(ohne), nurFrueherCent, nurFrueherKrankenkasseCent: mit.krankenkasseCent - ohneUebergang.krankenkasseCent, zaehltCent: r.kostenCent + abgaben(ohneUebergang) - abgaben(ohne),
+    jahr: d.startjahr - 1, betrieb: e.betrieb, gesellschaft: e.gesellschaft, gewinnCent, gewerbegewinnCent: hebesatz === null ? 0 : uebergang, ...summen,
+    gesamtCent: r.kostenCent + abgaben(mit) - abgaben(ohne), nurFrueherCent, nurFrueherKrankenkasseCent, zaehltCent: r.kostenCent + rest.cent,
+    posten: wechselposten(r.kostenCent, { cent: nurFrueherCent, kasse: nurFrueherKrankenkasseCent }, rest),
     sperrfrist: { ende: r.sperrfrist.ende, jahre: r.jahre, einkommenCent: datei.steuer?.einkommen ?? null }, vertragAm: datei.einbringung!.vertragAm, gegenleistungCent: datei.einbringung!.sonstigeGegenleistung, holdingAm: e.holding?.am ?? null, quellen: e.quellen,
   };
 }
