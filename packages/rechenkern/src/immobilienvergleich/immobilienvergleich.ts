@@ -1,12 +1,14 @@
 import { abgeltungsteuer, koerperschaftsteuersatz } from "../aktienvergleich/aktienvergleich.ts";
-import { spaetestesEnde } from "../beteiligungswechsel/beteiligungswechsel.ts";
-import { type Tag, plusMonate, plusTage, tagAlsText } from "../gemeinsam/datum.ts";
+import type { Tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
-import { abgerundet, dividendensteuer, gewerbesteuer, hinzurechnungFinanzierung, verlustabzug } from "../holding/steuern.ts";
+import { abgerundet, dividendensteuer, gewerbesteuer } from "../holding/steuern.ts";
 import { linearerSatz } from "../vermietung/anlagev.ts";
+import {
+  type Firmenjahr, type Firmenobjektjahr, GEPLANTE_GESETZE, KUERZUNGEN, Konto, type Kuerzung, firmensteuer, kreditplan, mitVerlusten, persoenlicheSteuer, rechneVermieter, teileinkuenftesteuer, vomSatz, wachse, zehnjahresfrist,
+} from "./bausteine.ts";
 import { IMMOBILIEN_NICHT_UNTERSTUETZT, type Immobilienvergleichsdatei, KUERZUNG_FRAGEN, type Kuerzungsfrage, type Vermieterfirma } from "./format.ts";
 import { leseImmobilienvergleich } from "./lesen.ts";
 
@@ -16,21 +18,12 @@ const AFA_STAND = 2026;
 /** Offene Punkte, die nur zählen, wenn jemand in der Wohnung der Firma wohnt. „fristWochenende“ steht nie da, weil das Programm dann abbricht. */
 const NUR_EIGENNUTZUNG: readonly string[] = ["verdeckteAusschuettungKuerzung", "angemesseneMiete"];
 
-/** Ob Mieten und Verkauf frei von Gewerbesteuer bleiben: immer, nur vor dem Jahr des Verkaufs, oder nie */
-export type Kuerzung = "immer" | "ohne-verkaufsjahr" | "keine";
-export const KUERZUNGEN: readonly Kuerzung[] = ["immer", "ohne-verkaufsjahr", "keine"];
+export { type Firmenjahr, KUERZUNGEN, type Kuerzung } from "./bausteine.ts";
 
 /** Was die Immobilie in einem Jahr bringt, unabhängig vom Weg */
-interface Objektjahr { jahr: number; mieteCent: Cent; kostenCent: Cent; grundsteuerCent: Cent; abschreibungCent: Cent; wertEndeCent: Cent }
-interface Kreditjahr { zinsenCent: Cent; tilgungCent: Cent; restschuldCent: Cent }
+interface Objektjahr extends Firmenobjektjahr { wertEndeCent: Cent }
 
 export interface Privatjahr { zinsenCent: Cent; tilgungCent: Cent; ueberschussCent: Cent; /** Minus: Die Steuer auf andere Einkünfte sinkt */ steuerCent: Cent; nachgelegtCent: Cent; guthabenCent: Cent }
-export interface Firmenjahr {
-  zinsenCent: Cent; tilgungCent: Cent; firmenkostenCent: Cent;
-  /** Gewinn für die Körperschaftsteuer vor Abzug alter Verluste, im letzten Jahr mit Verkauf */
-  einkommenCent: Cent;
-  koerperschaftsteuerCent: Cent; solidaritaetszuschlagCent: Cent; gewerbesteuerCent: Cent; nachgelegtCent: Cent; guthabenCent: Cent;
-}
 export interface Vergleichsjahr extends Objektjahr { koerperschaftsteuersatz: number; privat: Privatjahr; holding: Firmenjahr; eigeneGmbh: Firmenjahr }
 
 export interface Immobilienprivatweg {
@@ -70,68 +63,25 @@ export interface Immobilienvergleich {
   kuerzungBedingungen: string[]; annahmen: string[]; hinweise: string[]; geplant: string[]; offen: string[]; nichtUnterstuetzt: readonly string[]; quellen: Quelle[];
 }
 
-const vomSatz = (betrag: Cent, satz: number): Cent => anteil(betrag, satz, 100 * EIN_PROZENT);
-const wachse = (betrag: Cent, satz: number): Cent => vomSatz(betrag, 100 * EIN_PROZENT + satz);
 const satzText = (satz: Prozent): string => `${String(satz / EIN_PROZENT).replace(".", ",")} %`;
 
-function kreditplan(betrag: Cent, zins: Prozent, tilgung: Prozent, jahre: number): Kreditjahr[] {
-  const rate = vomSatz(betrag, zins + tilgung);
-  let rest = betrag;
-  return Array.from({ length: jahre }, () => {
-    const zinsen = vomSatz(rest, zins);
-    const getilgt = Math.min(Math.max(rate - zinsen, 0), rest);
-    rest -= getilgt;
-    return { zinsenCent: zinsen, tilgungCent: getilgt, restschuldCent: rest };
-  });
-}
-
-/** Geld auf dem Konto eines Weges. Fehlt etwas, legt der Mensch es aus eigenem Geld nach. */
-class Konto {
-  stand = 0;
-  eingezahlt: Cent;
-  constructor(anfangs: Cent) { this.eingezahlt = anfangs; }
-  buche(zufluss: Cent): Cent {
-    const neu = this.stand + zufluss;
-    const nachgelegt = Math.max(-neu, 0);
-    this.stand = neu + nachgelegt;
-    this.eingezahlt += nachgelegt;
-    return nachgelegt;
-  }
-}
-
 interface Grundlage { d: Immobilienvergleichsdatei; w: Wissen; saetze: Wissen; ausschuettung: Wissen; objekt: Objektjahr[]; eigenesGeld: Cent; buchwert: Cent; preis: Cent; verkaufskosten: Cent; firmenkosten: (ersteJahreskosten: Cent) => Cent[] }
-
-/** Einkommensteuer mit dem eigenen Satz und Solidaritätszuschlag. Ein Minus ist eine Ersparnis bei anderen Einkünften. */
-function persoenlicheSteuer(betrag: Cent, satz: Prozent, g: Grundlage): Cent {
-  const steuer = vomSatz(Math.abs(betrag), satz);
-  const gesamt = steuer + (g.d.privat.solidaritaetszuschlag ? abgerundet(steuer, g.saetze.wert("soli"), 1) : 0);
-  return betrag < 0 && gesamt > 0 ? -gesamt : gesamt;
-}
-
-/** Auf Antrag statt 25 %: Ein Teil der Ausschüttung bleibt frei, der Rest zählt mit dem eigenen Satz. Der Sparer-Pauschbetrag gilt dann nicht (§ 32d Abs. 2 Nr. 3 Satz 2 EStG). */
-const teileinkuenftesteuer = (ausschuettung: Cent, satz: Prozent, g: Grundlage): Cent =>
-  persoenlicheSteuer(ausschuettung - anteil(ausschuettung, g.ausschuettung.wert("teileinkuenfteSteuerfrei"), 100), satz, g);
 
 function rechnePrivat(g: Grundlage): { weg: Immobilienprivatweg; jahre: Privatjahr[] } {
   const { d, w, objekt } = g;
   const kredit = kreditplan(d.kredit.betrag, d.kredit.zinssatzPrivat, d.kredit.tilgung, d.jahre);
   const konto = new Konto(g.eigenesGeld);
-  const fristende = plusMonate(d.kauf.vertrag, 12 * w.wert("haltefristJahre"));
-  const sicher = spaetestesEnde(fristende);
-  if (d.verkauf.vertrag > fristende && d.verkauf.vertrag <= sicher) {
-    throw new SteuernFehler(`Die zehn Jahre seit dem Kaufvertrag enden am ${tagAlsText(fristende)}, an einem Wochenende oder Feiertag, vielleicht nur in manchen Bundesländern. Ob sich das Ende verschiebt (§ 108 Abs. 3 AO), ist hier nicht eindeutig. Sicher ist ein Verkaufsvertrag ab dem ${tagAlsText(plusTage(sicher, 1))}.`);
-  }
-  const steuerpflichtig = d.verkauf.vertrag <= fristende;
+  const { steuerpflichtig, steuerfreiAb } = zehnjahresfrist(d.kauf.vertrag, d.verkauf.vertrag, w.wert("haltefristJahre"));
   const gewinn = summe([g.preis, -g.verkaufskosten, -g.buchwert]);
   // Ein Verlust mindert nur andere private Verkäufe (§ 23 Abs. 3 Satz 7 EStG). Die Freigrenze gilt für „weniger als“ 1.000 €.
-  const steuerVerkauf = steuerpflichtig && gewinn >= w.wert("freigrenzeVerkauf") ? persoenlicheSteuer(gewinn, d.privat.steuersatzVerkauf, g) : 0;
+  const steuerVerkauf = steuerpflichtig && gewinn >= w.wert("freigrenzeVerkauf") ? persoenlicheSteuer(gewinn, d.privat.steuersatzVerkauf, d.privat.solidaritaetszuschlag, g.saetze) : 0;
   const jahre = objekt.map((o, i): Privatjahr => {
     const k = kredit[i]!;
     const ueberschuss = summe([o.mieteCent, -o.kostenCent, -k.zinsenCent, -o.abschreibungCent]);
     if (ueberschuss < 0 && !d.privat.verlusteVerrechenbar) {
       throw new SteuernFehler(`Privat entsteht ${o.jahr} ein Verlust aus der Vermietung von ${alsText(-ueberschuss)}. „verlusteVerrechenbar“ ist false. Wie ein Verlust in andere Jahre wandert, rechnet das Programm hier nicht.`);
     }
-    const steuer = persoenlicheSteuer(ueberschuss, d.privat.steuersatz, g);
+    const steuer = persoenlicheSteuer(ueberschuss, d.privat.steuersatz, d.privat.solidaritaetszuschlag, g.saetze);
     const letztes = i === objekt.length - 1;
     const verkauf = letztes ? summe([g.preis, -g.verkaufskosten, -k.restschuldCent, -steuerVerkauf]) : 0;
     const nachgelegt = konto.buche(summe([o.mieteCent, -o.kostenCent, -k.zinsenCent, -k.tilgungCent, -steuer, verkauf]));
@@ -140,68 +90,20 @@ function rechnePrivat(g: Grundlage): { weg: Immobilienprivatweg; jahre: Privatja
   return {
     jahre,
     weg: {
-      eingezahltCent: konto.eingezahlt, steuernLaufendCent: summe(jahre.map((j) => j.steuerCent)), verkaufsgewinnCent: gewinn, verkaufSteuerpflichtig: steuerpflichtig, steuerfreiAb: plusTage(sicher, 1),
+      eingezahltCent: konto.eingezahlt, steuernLaufendCent: summe(jahre.map((j) => j.steuerCent)), verkaufsgewinnCent: gewinn, verkaufSteuerpflichtig: steuerpflichtig, steuerfreiAb,
       steuerVerkaufCent: steuerVerkauf, amEndePrivatCent: konto.stand, plusCent: konto.stand - konto.eingezahlt,
     },
   };
-}
-
-function mitVerlusten(steuer: "koerperschaftsteuer" | "gewerbesteuer", gewinn: Cent, vortrag: Cent, jahr: number, g: Grundlage): { rest: Cent; zuVersteuern: Cent } {
-  const sockel = g.saetze.wert("verlustSockel");
-  if (gewinn > sockel && vortrag > sockel) {
-    throw new SteuernFehler(`Firma ${jahr}: Gewinn und alte Verluste liegen beide über 1 Million €. Der begrenzte Verlustabzug wird hier nicht unterstützt.`);
-  }
-  // Ohne diesen Fall ist der Abzug immer voll, egal welcher Satz über dem Sockel gilt.
-  const { abzug, rest } = verlustabzug(steuer, gewinn, vortrag, g.d.startjahr);
-  return { rest, zuVersteuern: Math.max(gewinn, 0) - abzug };
-}
-
-function firmensteuer(zuVersteuern: Cent, jahr: number, saetze: Wissen): { kst: Cent; soli: Cent } {
-  const kst = abgerundet(zuVersteuern, koerperschaftsteuersatz(jahr, saetze), saetze.wert("rundungKoerperschaftsteuer"));
-  return { kst, soli: abgerundet(kst, saetze.wert("soli"), 1) };
-}
-
-/** Die Firma, der die Immobilie gehört, bis nach dem Verkauf */
-function rechneVermieter(g: Grundlage, firma: Vermieterfirma, kuerzung: Kuerzung): { jahre: Firmenjahr[]; konto: Konto } {
-  const { d, objekt } = g;
-  const kredit = kreditplan(d.kredit.betrag, d.kredit.zinssatzFirma, d.kredit.tilgung, d.jahre);
-  const firmenkosten = g.firmenkosten(firma.laufendeKosten);
-  const konto = new Konto(g.eigenesGeld + firma.gruendungskosten);
-  let vortrag = 0;
-  let vortragGewerbe = 0;
-  const jahre = objekt.map((o, i): Firmenjahr => {
-    const k = kredit[i]!;
-    const letztes = i === objekt.length - 1;
-    const verkaufsgewinn = letztes ? summe([g.preis, -g.verkaufskosten, -g.buchwert]) : 0;
-    const einkommen = summe([o.mieteCent, -o.kostenCent, -firmenkosten[i]!, -k.zinsenCent, -o.abschreibungCent, verkaufsgewinn]);
-    const verrechnet = mitVerlusten("koerperschaftsteuer", einkommen, vortrag, o.jahr, g);
-    vortrag = verrechnet.rest;
-    const { kst, soli } = firmensteuer(verrechnet.zuVersteuern, o.jahr, g.saetze);
-
-    // Gewinn, ein Viertel der Zinsen über dem Freibetrag, minus Grundsteuer (§ 9 Nr. 1 Satz 1 GewStG).
-    const gewerbeertrag = summe([einkommen, hinzurechnungFinanzierung(k.zinsenCent, d.startjahr), -o.grundsteuerCent]);
-    let gewst = 0;
-    // Die erweiterte Kürzung gibt es nur auf Antrag. In einem Verlustjahr bringt sie nichts, der Verlust bleibt dann für später.
-    if (gewerbeertrag <= 0 || kuerzung === "keine" || (letztes && kuerzung === "ohne-verkaufsjahr")) {
-      const gewerbe = mitVerlusten("gewerbesteuer", gewerbeertrag, vortragGewerbe, o.jahr, g);
-      vortragGewerbe = gewerbe.rest;
-      gewst = gewerbesteuer(gewerbe.zuVersteuern, firma.hebesatz, d.startjahr).gewerbesteuer;
-    }
-    const verkauf = letztes ? summe([g.preis, -g.verkaufskosten, -k.restschuldCent]) : 0;
-    const nachgelegt = konto.buche(summe([o.mieteCent, -o.kostenCent, -firmenkosten[i]!, -k.zinsenCent, -k.tilgungCent, -kst, -soli, -gewst, verkauf]));
-    return {
-      zinsenCent: k.zinsenCent, tilgungCent: k.tilgungCent, firmenkostenCent: firmenkosten[i]!, einkommenCent: einkommen, koerperschaftsteuerCent: kst, solidaritaetszuschlagCent: soli, gewerbesteuerCent: gewst,
-      nachgelegtCent: nachgelegt, guthabenCent: konto.stand,
-    };
-  });
-  return { jahre, konto };
 }
 
 interface Lauf { jahre: Firmenjahr[]; weg: Omit<Immobilienfirmenweg, "jeKuerzung" | "kuerzungGruende" | "kuerzung"> }
 
 function rechneFirma(g: Grundlage, firma: Vermieterfirma, kuerzung: Kuerzung, darueber: Immobilienvergleichsdatei["eigeneGmbh"]["holding"] | null): Lauf {
   const { d, saetze } = g;
-  const { jahre, konto } = rechneVermieter(g, firma, kuerzung);
+  const { jahre, konto } = rechneVermieter({
+    startjahr: d.startjahr, saetze, objekt: g.objekt, kredit: { betrag: d.kredit.betrag, zinssatz: d.kredit.zinssatzFirma, tilgung: d.kredit.tilgung }, firmenkosten: g.firmenkosten(firma.laufendeKosten),
+    hebesatz: firma.hebesatz, kuerzung, anfangsCent: g.eigenesGeld + firma.gruendungskosten, verkauf: { preisCent: g.preis, kostenCent: g.verkaufskosten, buchwertCent: g.buchwert },
+  });
   let eingezahlt = konto.eingezahlt;
   let bleibt = konto.stand;
   let steuerHolding = 0;
@@ -213,8 +115,8 @@ function rechneFirma(g: Grundlage, firma: Vermieterfirma, kuerzung: Kuerzung, da
     const dividende = Math.max(konto.stand - konto.eingezahlt, 0);
     const pflichtig = dividendensteuer(dividende, true, 100 * EIN_PROZENT, d.startjahr).nichtAbziehbar;
     const alteKosten = summe(kosten);
-    const { kst, soli } = firmensteuer(mitVerlusten("koerperschaftsteuer", pflichtig, alteKosten, jahr, g).zuVersteuern, jahr, saetze);
-    const gewst = gewerbesteuer(mitVerlusten("gewerbesteuer", pflichtig, alteKosten, jahr, g).zuVersteuern, d.holding.hebesatz, d.startjahr).gewerbesteuer;
+    const { kst, soli } = firmensteuer(mitVerlusten("koerperschaftsteuer", pflichtig, alteKosten, jahr, d.startjahr, saetze).zuVersteuern, jahr, saetze);
+    const gewst = gewerbesteuer(mitVerlusten("gewerbesteuer", pflichtig, alteKosten, jahr, d.startjahr, saetze).zuVersteuern, d.holding.hebesatz, d.startjahr).gewerbesteuer;
     steuerHolding = kst + soli + gewst;
     bleibt -= steuerHolding;
     eingezahlt += darueber.gruendungskosten + alteKosten;
@@ -223,7 +125,7 @@ function rechneFirma(g: Grundlage, firma: Vermieterfirma, kuerzung: Kuerzung, da
   // Erst der Gewinn, dann die Einlagen (§ 27 Abs. 1 Satz 3 KStG).
   const ausschuettung = Math.max(bleibt - eingezahlt, 0);
   const steuerAusschuettung = abgeltungsteuer(ausschuettung, d.privat.freierPauschbetrag, saetze);
-  const steuerTeileinkuenfte = teileinkuenftesteuer(ausschuettung, d.privat.steuersatzAusschuettung, g);
+  const steuerTeileinkuenfte = teileinkuenftesteuer(ausschuettung, d.privat.steuersatzAusschuettung, d.privat.solidaritaetszuschlag, saetze, g.ausschuettung);
   const steuern = jahre.map((j) => j.koerperschaftsteuerCent + j.solidaritaetszuschlagCent + j.gewerbesteuerCent);
   return {
     jahre,
@@ -253,7 +155,7 @@ function rechneEigennutzung(e: NonNullable<Immobilienvergleichsdatei["eigennutzu
   return {
     angemesseneMieteCent: e.angemesseneMiete, gezahlteMieteCent: e.gezahlteMiete, verdeckteAusschuettungCent: verdeckt, koerperschaftsteuerCent: kst, solidaritaetszuschlagCent: soli,
     gewerbesteuerCent: weg.kuerzung === "keine" ? gewerbesteuer(verdeckt, g.d.holding.hebesatz, g.d.startjahr).gewerbesteuer : null,
-    steuerPrivatCent: abgeltungsteuer(verdeckt, 0, g.saetze), steuerPrivatTeileinkuenfteCent: teileinkuenftesteuer(verdeckt, g.d.privat.steuersatz, g),
+    steuerPrivatCent: abgeltungsteuer(verdeckt, 0, g.saetze), steuerPrivatTeileinkuenfteCent: teileinkuenftesteuer(verdeckt, g.d.privat.steuersatz, g.d.privat.solidaritaetszuschlag, g.saetze, g.ausschuettung),
   };
 }
 
@@ -346,10 +248,7 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
       "Kommt eine privat gekaufte Immobilie innerhalb von zehn Jahren in deine Firma, kann auch der Wertzuwachs steuerpflichtig werden.",
       "Wohnst du selbst in der Wohnung der Firma, muss deine Miete Kosten, Verzinsung und Gewinn decken, auch wenn das mehr ist als ortsüblich. Was fehlt, gilt als verdeckte Gewinnausschüttung. In der eigenen Wohnung zahlst du keine Miete, ziehst aber auch keine Kosten ab, und ein Verkauf ist oft schon vor zehn Jahren frei.",
     ],
-    geplant: [
-      "Einkommensteuerreformgesetz 2027: Der Entwurf der Bundesregierung sieht 45 % ab 250.000 € und 47 % ab 280.000 € Einkommen vor, schon ab 2027. Am 01.01.2027 nicht beschlossen, nicht eingerechnet.",
-      "Gesetz zur Weiterentwicklung der Grunderwerbsteuer: Ein Entwurf des Bundesfinanzministeriums vom 23.11.2026 will ab 01.07.2027 mehr Fälle mit Anteilen besteuern und Umbauten in Konzernen breiter befreien. Nicht beschlossen, nicht eingerechnet.",
-    ],
+    geplant: [...GEPLANTE_GESETZE],
     offen: Object.entries(w.datei.werte).filter(([name, x]) => x.status === "offen" && name !== "fristWochenende" && (d.eigennutzung !== null || !NUR_EIGENNUTZUNG.includes(name))).map(([, x]) => x.text),
     nichtUnterstuetzt: IMMOBILIEN_NICHT_UNTERSTUETZT,
     quellen: [

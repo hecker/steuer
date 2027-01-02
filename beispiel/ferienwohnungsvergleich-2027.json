@@ -1,0 +1,37 @@
+{
+  "format": "steuern-ferienwohnungsvergleich/1",
+  "name": "Ferienwohnung am Mustersee (erfunden), Kauf",
+  "startjahr": 2027,
+  "jahre": 12,
+  "ausgangslage": "kauf",
+  "kauf": { "kaufpreis": "300000.00", "vertrag": "2026-11-16", "nebenkosten": "6000.00", "grunderwerbsteuersatz": "5", "gebaeudeanteil": "80" },
+  "gebaeude": { "fertigstellungsjahr": 1998, "bauantragNachMaerz1985": true },
+  "moebel": { "netto": "20000.00", "umsatzsteuer": "3800.00", "jahre": 10 },
+  "kredit": { "betrag": "200000.00", "tilgung": "2", "zinssatzPrivat": "4", "zinssatzFirma": "4.5" },
+  "einnahmen": { "gaeste": "40000.00", "davon19": "3000.00", "entwicklung": "2" },
+  "kosten": {
+    "gaeste": { "netto": "8000.00", "umsatzsteuer": "1520.00" },
+    "wohnung": { "netto": "5000.00", "umsatzsteuer": "600.00" },
+    "davonGrundsteuer": "400.00",
+    "entwicklung": "2"
+  },
+  "nutzung": { "selbstnutzung": "keine", "vermietet": 210, "selbst": 0, "leer": 155 },
+  "eigeneMiete": null,
+  "einordnung": { "art": "vermietung", "merkmale": { "verpflegung": "nein", "service": "nein", "rezeption": "nein", "wohnanlage": "nein", "betrieb": "nein" } },
+  "umsatzsteuer": { "privat": "regelbesteuert", "gbr": "regelbesteuert", "firma": "regelbesteuert", "andererUmsatz": "0.00" },
+  "verkauf": { "vertrag": "2038-11-15", "wertentwicklung": "2", "kosten": "3", "uebergangZumJahresende": true },
+  "verlusteVerrechenbar": true,
+  "personen": [
+    { "name": "Mia Muster", "anteile": { "privat": "100", "gbr": "50", "firma": "50" }, "steuersatz": "42", "steuersatzVerkauf": "42", "steuersatzAusschuettung": "42", "solidaritaetszuschlag": false, "freierPauschbetrag": "0.00" },
+    { "name": "Ben Muster", "anteile": { "privat": "0", "gbr": "50", "firma": "50" }, "steuersatz": "24", "steuersatzVerkauf": "30", "steuersatzAusschuettung": "30", "solidaritaetszuschlag": false, "freierPauschbetrag": "500.00" }
+  ],
+  "gbr": { "laufendeKosten": "300.00", "gruendungskosten": "500.00", "anteilGeschenkt": false },
+  "ug": { "hebesatz": 380, "laufendeKosten": "2200.00", "gruendungskosten": "800.00" },
+  "gmbh": { "hebesatz": 380, "laufendeKosten": "2500.00", "gruendungskosten": "2500.00" },
+  "auszahlung": "jaehrlich",
+  "kuerzung": { "andereTaetigkeit": false, "gewerblicheBeteiligung": false, "fuerGesellschafterbetrieb": false, "andereEinnahmen": false },
+  "ausschluss": {
+    "keineGanzeWohnung": false, "auchLangfristig": false, "verbilligt": false, "vorsteuerGebaeude": false, "geldAusEigenerFirma": false, "bestehendeFirma": false, "firmaAlsGesellschafter": false, "andereAbschreibung": false,
+    "grosseArbeiten": false, "kaufVonNahestehenden": false, "teilweiseGeschenktOderGeerbt": false, "ausBetrieb": false, "selbstGebaut": false, "kreditVonNahestehenden": false, "grundstueckshandel": false, "kirchensteuer": false, "ausland": false
+  }
+}

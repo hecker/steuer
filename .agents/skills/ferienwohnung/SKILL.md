@@ -105,6 +105,8 @@ Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.m
 
 Eintragen und absenden macht der Mensch selbst in „Mein ELSTER“.
 
+Fragt er, ob eine GbR oder Firma mehr übrig lässt, geht es mit `ferienwohnungsvergleich` weiter.
+
 ## Einzelnes Zimmer
 
 Die Datei bekommt den Abschnitt `zimmer`, siehe „Zimmer in der eigenen Wohnung“ in `docs/vermietungsdatei.md`. Bei Gästen für Tage oder Wochen kommt `ferienwohnung` dazu, bei festen Mietern nicht. Zum Ausprobieren: `beispiel/zimmer-untermiete-2025.json` und `beispiel/zimmer-gaeste-2025.json`.
