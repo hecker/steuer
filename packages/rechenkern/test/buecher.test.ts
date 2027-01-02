@@ -378,3 +378,10 @@ test("Holding mit Depot: Belege, Zwischenstand und Gegenprobe der Steuern", () =
   assert.ok(juni.fehltNoch.some((t) => /^Depot: Kurse vom Jahresende/.test(t)));
   bricht(() => leseJahresdateien([JSON.stringify(roh)]), /„ende“ fehlt/);
 });
+
+test("Im Vorjahr bezahlt ohne „von“: Der Zwischenstand geht, das ganze Jahr bricht ab", () => {
+  const lies = (name: string): string => readFileSync(new URL(`../../../beispiel/${name}`, import.meta.url), "utf8");
+  const d = leseJahresdateien([lies("gmbh-2026.json"), lies("gmbh-abschluss-2026.json").replace('"bis": "2026-06-30"', '"bis": "2027-06-30"')]);
+  assert.equal(berechneBuecher(d, { stand: "2026-09-30" }).konten.find((k) => k.konto === "1600")?.endeCent, 300_00);
+  assert.throws(() => berechneBuecher(d), /„von“ fehlt/);
+});

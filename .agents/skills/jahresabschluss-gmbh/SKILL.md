@@ -60,7 +60,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen.
 ## 3. Nachfragen
 
 - **Eigenes Stammkapital, jedes Jahr:** Wie hoch ist es laut Gesellschaftsvertrag oder Handelsregister, und ist es voll eingezahlt? Lass nachsehen und trag die Zahl in `stammkapitalLautVertrag` ein, nicht den Wert aus der alten Bilanz. Steht dort „Eingefordertes Kapital“, ist ein Teil offen. Fehlt noch etwas aus der Gründung, lies `einlagen` in `docs/abschlussdatei.md` und frag, was in diesem Jahr eingefordert und gezahlt wurde. Fehlt etwas aus einer Erhöhung, hier aufhören. Nie den eingezahlten Teil eintragen und nie deshalb die Rechtsform ändern.
-- **Über den Jahreswechsel:** Gilt eine Rechnung für einen Zeitraum, z. B. Versicherung, Software-Abo, Wartung? Dann braucht es `abgrenzungen`.
+- **Über den Jahreswechsel:** Gilt eine Rechnung für einen Zeitraum, z. B. Versicherung, Software-Abo, Wartung? Dann braucht es `abgrenzungen`. Was im Vorjahr bezahlt wurde und noch weiterläuft, steht unter `vorjahr.abgegrenzt`. Frag dort nach dem ersten Tag laut Rechnung (`von`).
 - **Rückstellungen:** Welche Kosten gehören in das Jahr, aber die Rechnung fehlt noch? Frag nach Jahresabschluss, Steuererklärungen, nicht genommenem Urlaub. Den Betrag nennt der Mensch.
 - **Alte Rückstellungen:** Kam die Rechnung, und wie hoch war sie?
 - **Gesellschafter:** Gehalt, Miete und Darlehen vorher schriftlich vereinbart und so, wie es auch ein Fremder machen würde? Bei Nein hier aufhören.

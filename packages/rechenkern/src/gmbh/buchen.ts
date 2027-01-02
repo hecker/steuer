@@ -35,10 +35,14 @@ const SACHBEZUG = /sachbez|geldwert|privatnutzung|private[nr]? (kfz-|pkw-|auto)?
 
 /** Abzüge, die wirklich an Finanzamt oder Krankenkasse gehen, und Gutscheine. Steht noch etwas anderes dabei, wird lieber nachgefragt. */
 const ECHTE_ZAHLUNG = /^(lohnsteuer|lohnsteuer-anmeldung|sozialabgaben|sozialversicherung|sozialversicherungsbeiträge|krankenkasse)\b/iu;
-const nurAbzug = (text: string): boolean => ECHTE_ZAHLUNG.test(text.trim()) && !/\b(und|samt|inklusive|inkl|plus|mit)\b|[,;+&/]/iu.test(text);
+/** „03/2026“ ist ein Monat und trennt nichts. */
+const MONAT = /\b(0?[1-9]|1[0-2])\/20\d\d\b/gu;
+const nurAbzug = (text: string): boolean => ECHTE_ZAHLUNG.test(text.trim()) && !/\b(und|samt|inklusive|inkl|plus|mit)\b|[,;+&/]/iu.test(text.replace(MONAT, ""));
 const nurGutschein = (text: string): boolean => /gutschein/iu.test(text) && !/auto|wagen|kfz|pkw|fahrzeug|privat/iu.test(text) && !/\b(und|samt|inklusive|inkl|plus|mit)\b|[,;+&/]/iu.test(text);
 
 const SONDERZAHLUNG = /sonderzahlung|anzahlung|einmalzahlung/iu;
+/** „ohne Anzahlung“ sagt das Gegenteil. */
+const istSonderzahlung = (text: string): boolean => SONDERZAHLUNG.test(text.replace(/\b(ohne|keine) (leasing-?)?(sonder|an|einmal)zahlung\b/giu, ""));
 
 /** Tanken, Strom und Werkstatt stehen in der Buchungsdatei bei den Fahrtkosten. Mit „fahrzeug“ sind es Autokosten. */
 const kostenart = (b: Ausgabe): Ausgabe["kategorie"] => (b.kategorie === "fahrtkosten" && b.fahrzeug ? "kfzSteuernVersicherung" : b.kategorie);
@@ -79,8 +83,6 @@ export class GmbhBuchhalter {
   einlagenrueckgewaehr: Cent = 0;
   /** Buchungen ohne Zeitraum, die ganz ab dem Beginn zählen */
   readonly kostenAbGewerbesteuer: string[] = [];
-  /** Geleaste Autos, deren Sonderzahlung aus dem Vorjahr erst ab dem Beginn des Leasings zählt */
-  private readonly leasingbeginn = new Set<string>();
   private readonly b: Buchhaltung;
   private readonly a: Abschlussangaben;
   private readonly jahr: number;
@@ -221,7 +223,7 @@ export class GmbhBuchhalter {
       if (abgrenzung) {
         const rest = spaeter(b.netto, abgrenzung.von, abgrenzung.bis, this.jahr);
         j.schliesse(this.ende, erloes, "2600", rest, `Erlös für die Zeit ab 01.01.${this.jahr + 1}: ${b.text}`);
-        this.abgegrenzt.push({ text: b.text, art: "umsatz", betrag: rest, bis: abgrenzung.bis, beleg: b.beleg });
+        this.abgegrenzt.push({ text: b.text, art: "umsatz", betrag: rest, von: abgrenzung.von, bis: abgrenzung.bis, beleg: b.beleg });
       }
     }
     if (zahlung !== "jahr" || b.zahlungsdatum === null) return;
@@ -301,7 +303,7 @@ export class GmbhBuchhalter {
     if (imJahr && abgrenzung) {
       const rest = spaeter(betrag, abgrenzung.von, abgrenzung.bis, this.jahr);
       this.journal.schliesse(this.ende, "1600", konto, rest, `Kosten für die Zeit ab 01.01.${this.jahr + 1}: ${b.text}`);
-      if (rest !== 0) this.abgegrenzt.push({ text: b.text, art: kostenart(b), betrag: rest, bis: abgrenzung.bis, beleg: b.beleg });
+      if (rest !== 0) this.abgegrenzt.push({ text: b.text, art: kostenart(b), betrag: rest, von: abgrenzung.von, bis: abgrenzung.bis, beleg: b.beleg });
     }
     const g = this.a.gruendung;
     // Waren zählen erst mit dem Verkauf. Nicht abziehbare Kosten sind im Gewinn für die Gewerbesteuer schon wieder enthalten.
@@ -408,12 +410,13 @@ export class GmbhBuchhalter {
 
   /** Eine Sonderzahlung gilt für die ganze Laufzeit (§ 250 Abs. 1 HGB). */
   private pruefeSonderzahlungen(): void {
+    const reste = this.a.vorjahr.abgegrenzt.filter((x) => x.art === "kfzLeasing");
     for (const f of firmenwagen(this.b)) {
       if (!f.leasing || f.leasing.ende < tag(this.jahr, 1, 1)) continue;
       const { beginn, ende, sonderzahlung: s } = f.leasing;
       const raten = this.b.buchungen.filter((b): b is Ausgabe => b.art === "ausgabe" && b.kategorie === "kfzLeasing" && b.fahrzeug === f.id);
       if (!s) {
-        const b = raten.find((x) => this.lage(x.leistungsdatum) !== "vorher" && SONDERZAHLUNG.test(x.text));
+        const b = raten.find((x) => this.lage(x.leistungsdatum) !== "vorher" && istSonderzahlung(x.text));
         if (b) throw new SteuernFehler(`Fahrzeug „${f.id}“: Buchung „${b.id}“ klingt nach einer Sonderzahlung für das Leasing, bei „sonderzahlung“ steht aber null. Trag dort „kosten“ und „bezahltAm“ ein, damit sie auf die Laufzeit verteilt wird (§ 250 Abs. 1 HGB). Ist es eine normale Rate, nenn sie im Text so.`);
         continue;
       }
@@ -423,13 +426,17 @@ export class GmbhBuchhalter {
         melde(`Bezahlt ist sie erst am ${tagAlsText(s.bezahltAm)}, das Leasing lief aber schon ${jahrVon(beginn)}. Dann gehört ein Teil der Kosten in ein Jahr vor der Zahlung. Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
       }
       if (jahrVon(s.bezahltAm) > this.jahr) {
-        const b = raten.find((x) => this.lage(x.leistungsdatum) === "jahr" && (SONDERZAHLUNG.test(x.text) || kosten(this.b.firma, x, this.jahr) === s.kosten));
+        const b = raten.find((x) => this.lage(x.leistungsdatum) === "jahr" && (istSonderzahlung(x.text) || kosten(this.b.firma, x, this.jahr) === s.kosten));
         if (b) melde(`Buchung „${b.id}“ zählt ${this.jahr} schon als Kosten, obwohl das Leasing noch nicht begonnen hat. „leistungsdatum“ ist der Beginn des Leasings, nicht der Tag der Rechnung.`);
         continue;
       }
       if (jahrVon(s.bezahltAm) < this.jahr) {
-        if (!this.a.vorjahr.abgegrenzt.some((x) => x.art === "kfzLeasing" && x.bis === ende)) melde(`Der Rest aus dem Vorjahr fehlt. Er gehört in „vorjahr“ unter „abgegrenzt“, mit „art“: „kfzLeasing“ und „bis“: „${ende}“.`);
-        if (beginn > tag(this.jahr, 1, 1) && !this.leasingbeginn.has(f.id)) melde(`Am 1. Januar hatte es noch nicht begonnen. Dann muss die Sonderzahlung in „vorjahr“ unter „abgegrenzt“ noch ganz stehen, mit ${alsText(s.kosten)}.`);
+        // Jedes Auto braucht seinen eigenen Eintrag. Einer mit passendem „von“ geht vor.
+        const passt = (von: Tag | null): number => reste.findIndex((x) => x.von === von && x.bis === ende && (beginn <= tag(this.jahr, 1, 1) || x.betrag === s.kosten));
+        const nr = passt(beginn) >= 0 ? passt(beginn) : passt(null);
+        if (nr >= 0) reste.splice(nr, 1);
+        else if (beginn > tag(this.jahr, 1, 1) && reste.some((x) => x.bis === ende)) melde(`Am 1. Januar hatte es noch nicht begonnen. Dann muss die Sonderzahlung in „vorjahr“ unter „abgegrenzt“ noch ganz stehen, mit ${alsText(s.kosten)} und „von“: „${beginn}“.`);
+        else melde(`Der Rest aus dem Vorjahr fehlt. Er gehört in „vorjahr“ unter „abgegrenzt“, mit „art“: „kfzLeasing“, „von“: „${beginn}“ und „bis“: „${ende}“.`);
         continue;
       }
       const buchung = raten.find((b) => b.zahlungsdatum === s.bezahltAm && kosten(this.b.firma, b, this.jahr) === s.kosten);
@@ -438,26 +445,30 @@ export class GmbhBuchhalter {
     }
   }
 
-  /** Im Vorjahr bezahlt, das Leasing beginnt erst in diesem Jahr oder später: Verteilt wird ab dem Beginn, nicht ab Neujahr. */
-  private beginnNachNeujahr(r: AbgrenzungVorjahr): Tag | null {
-    if (r.art !== "kfzLeasing") return null;
-    const f = firmenwagen(this.b).find(({ id, leasing: l }) => l?.sonderzahlung && !this.leasingbeginn.has(id) && l.ende === r.bis && l.beginn > tag(this.jahr, 1, 1) && jahrVon(l.sonderzahlung.bezahltAm) < this.jahr && l.sonderzahlung.kosten === r.betrag);
-    if (!f?.leasing) return null;
-    this.leasingbeginn.add(f.id);
-    return f.leasing.beginn;
+  /** Beginn des Zeitraums aus dem Eintrag. Fehlt er bei einer Sonderzahlung für das Leasing, steht er beim Auto. */
+  private beginn(r: AbgrenzungVorjahr): Tag | null {
+    if (r.von !== null || r.art !== "kfzLeasing") return r.von;
+    const tage = new Set(firmenwagen(this.b).flatMap(({ leasing: l }) => (l?.sonderzahlung && l.ende === r.bis && jahrVon(l.sonderzahlung.bezahltAm) < this.jahr ? [l.beginn] : [])));
+    return tage.size === 1 ? [...tage][0] ?? null : null;
   }
 
+  /** Verteilt wird ab dem Beginn, frühestens ab Neujahr: Was davor lag, steht schon im Vorjahr. */
   private vorjahrAbgrenzungen(): void {
     const neujahr = tag(this.jahr, 1, 1);
+    const fehlt: string[] = [];
     for (const [i, r] of this.a.vorjahr.abgegrenzt.entries()) {
       this.angabe(`vorjahr.abgegrenzt Nr. ${i + 1}`, r.text, r.beleg);
       const umsatz = r.art === "umsatz";
       this.merkeAnfang(umsatz ? "2600" : "1600", r.betrag);
-      const rest = spaeter(r.betrag, this.beginnNachNeujahr(r) ?? neujahr, r.bis, this.jahr);
+      const von = this.beginn(r);
+      // Endet der Zeitraum in diesem Jahr, gehört der Rest ganz hierher. Ein Zwischenstand verteilt noch nichts.
+      if (von === null && r.bis > this.ende && this.journal.bis === null) fehlt.push(`vorjahr.abgegrenzt Nr. ${i + 1}, „${r.text}“: „von“ fehlt. Der Zeitraum endet erst am ${tagAlsText(r.bis)}. Wie viel davon auf ${this.jahr} entfällt, hängt vom ersten Tag ab. Trag ihn ein, so wie er auf der Rechnung steht, auch wenn er vor ${this.jahr} liegt.`);
+      const rest = spaeter(r.betrag, von !== null && von > neujahr ? von : neujahr, r.bis, this.jahr);
       if (r.art === "umsatz") this.journal.schliesse(this.ende, "2600", "4090", r.betrag - rest, `Erlös aus dem Vorjahr: ${r.text}`);
       else this.journal.schliesse(this.ende, AUFWANDSKONTO[r.art], "1600", r.betrag - rest, `Kosten aus dem Vorjahr: ${r.text}`);
-      if (rest !== 0) this.abgegrenzt.push({ ...r, betrag: rest });
+      if (rest !== 0) this.abgegrenzt.push({ ...r, von, betrag: rest });
     }
+    if (fehlt.length > 0) throw new SteuernFehler(fehlt);
   }
 
   private darlehen(): void {
