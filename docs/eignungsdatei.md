@@ -22,6 +22,8 @@ pnpm steuern eignung --thema euer --thema est     # Schritt 2: wenige einfache F
 pnpm steuern eignung --thema euer --thema est --ja <Kennung>   # Schritt 3: nur nach einem Ja, die Einzelheiten dazu, --ja auch mehrmals
 ```
 
+Schritt 1 nennt auch die Vergleiche für Fragen wie „Lohnt sich das?“ oder „Privat oder Firma?“, mit den Angaben, die das Ergebnis am ehesten ändern, und häufige Fragen ohne Vergleich. Eine Eignungsdatei brauchst du dafür nicht.
+
 Wer keine Besonderheiten hat, ist nach Schritt 2 fertig. Angestellte beantworten dafür nach der Auswahl der Themen zehn einfache Fragen und nennen das Jahr.
 
 Ein vollständiges Beispiel mit erfundenen Angaben: [`beispiel/eignung-2025.json`](../beispiel/eignung-2025.json). Die Kennungen der Fragen hängen von den gewählten Themen ab. Nimm deshalb immer die Vorlage aus der Ausgabe.

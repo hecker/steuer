@@ -9,6 +9,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Wunsch | Datei |
 | --- | --- |
 | Kann ich das selbst machen? Unterlagen für eine einmalige Prüfung durch eine Steuerberatung | `.agents/skills/eignung/SKILL.md` |
+| „Lohnt sich das?“, „Privat oder Firma?“, „Was ist günstiger?“: passenden Vergleich finden | `.agents/skills/eignung/SKILL.md` |
 | Überblick: Regeln, die Steuern senken oder aufschieben, mit Bedingungen und Grenzen | `.agents/skills/steuern-senken/SKILL.md` |
 | Alle Fristen für Person, Betrieb und mehrere Firmen, Kalender | `.agents/skills/fristen-uebersicht/SKILL.md` |
 | Mehreres zugleich, z. B. Job, Gewerbe, Holding und GmbH: Was muss ich alles abgeben, bis wann, womit? | `.agents/skills/gesamtbild/SKILL.md` |

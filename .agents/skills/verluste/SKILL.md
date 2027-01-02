@@ -60,7 +60,7 @@ pnpm steuern verluste ~/Steuerunterlagen/2026/verluste.json --anlage ~/Steuerunt
 ```
 
 1. Jede Zeile mit „ACHTUNG“: Was fehlt oder weicht ab?
-2. Was aus welchem Jahr zurückkommt und was dafür zu tun ist.
+2. **Zuerst zwei Sätze:** Was bringen Rücktrag und Verzicht, mit den Beträgen aus der Ausgabe? Und woher kommt der Unterschied vor allem? Steht ein Abstand nicht in der Ausgabe, nenn beide Beträge und rechne ihn nicht aus. Dann, was aus welchem Jahr zurückkommt und was dafür zu tun ist.
 3. Rücktrag und Verzicht nebeneinander. Sag dazu, dass die späteren Jahre Annahmen sind. Steht dort „OFFEN“, gib den Satz weiter, ab wann der Verzicht mehr bringt.
 4. Die Frist und wo der Verzicht beantragt wird.
 5. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.

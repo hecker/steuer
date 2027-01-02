@@ -54,9 +54,10 @@ pnpm steuern darlehenskrise ~/Steuerunterlagen/darlehen/krise.json
 ```
 
 1. **Den Hinweis zur Insolvenz** zuerst, vollständig.
-2. **Die Gesellschaft:** Was ist Gewinn, was ist Einlage? Ein Gewinn ohne Geld auf dem Konto überrascht viele. Sag, dass trotzdem Steuer anfallen kann.
-3. **Der Geldgeber:** Welcher Verlust zählt, wo, und ab wann? Steht „noch nicht“, „offen“ oder „Jahr klären“ da, sag den Grund und was zu klären ist, und nenn keinen eigenen Betrag und kein eigenes Jahr.
-4. **Offenes und Hinweise.**
+2. Dann das Ergebnis. **Zuerst zwei Sätze:** Was bedeutet der Schritt für die Firma und was für den Geldgeber, mit den Beträgen aus der Ausgabe? Und woran liegt das vor allem?
+3. **Die Gesellschaft:** Was ist Gewinn, was ist Einlage? Ein Gewinn ohne Geld auf dem Konto überrascht viele. Sag, dass trotzdem Steuer anfallen kann.
+4. **Der Geldgeber:** Welcher Verlust zählt, wo, und ab wann? Steht „noch nicht“, „offen“ oder „Jahr klären“ da, sag den Grund und was zu klären ist, und nenn keinen eigenen Betrag und kein eigenes Jahr.
+5. **Offenes und Hinweise.**
 
 ## 4. Werte übernehmen
 

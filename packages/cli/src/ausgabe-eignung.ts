@@ -15,6 +15,10 @@ export function fragebogenText(f: Fragebogen): string {
       "", "Nur zu dem, was passt, geht es weiter:",
       ...f.einstieg.flatMap((e, i) => ["", `${buchstabe(i)}. ${e.frage}`, ...e.auswahl.map((a) => `   - ${a.text}: ${wahl(a.themen)}`)]),
       "", `${buchstabe(f.einstieg.length)}. Brauchst du etwas davon? Dafür gibt es hier keinen Befehl. Es gehört später unter „anderes“:`, ...f.ohneBefehl.map((x) => `   - ${x}`),
+      "", "Oder fragst du „Lohnt sich das?“, „Privat oder Firma?“ oder „Was ist günstiger?“ Dafür gibt es Vergleiche mit deinen Annahmen, ohne Empfehlung:",
+      ...f.vergleiche.flatMap((v) => ["", `   ${v.titel}: pnpm steuern ${v.thema}`, `   Fragen wie: ${v.fragen.join(" ")}`, `   Passt, wenn: ${v.passtWenn}`, "   Das ändert das Ergebnis am ehesten:", ...v.zuerstFragen.map((z) => `   - ${z}`)]),
+      "", "Keinen Vergleich gibt es für:", ...f.ohneVergleich.map((o) => `   - ${o.frage} Stattdessen: ${o.stattdessen} ${wahl(o.themen)}`),
+      "   - jede andere Frage dieser Art, die oben nicht steht",
       "", "Schritt 2: Häng die passenden Themen an, jedes einmal, z. B. „pnpm steuern eignung --thema anlage-n --thema est“.", "",
     ].join("\n");
   }

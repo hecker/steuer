@@ -1,6 +1,6 @@
 ---
 name: eignung
-description: Vor der Arbeit klären, ob ein Steuerfall zum Selbermachen taugt. Kurzer Fragebogen über alle Themen, Ergebnis je Thema „geht hier“, „geht mit Vorsicht“ oder „lass es prüfen“, längere Frist mit Steuerberatung, Unterlagen für eine einmalige Prüfung. Verwenden bei „Kann ich das selbst machen?“, „Brauche ich eine Steuerberatung?“, „Steuerberater nur zum Prüfen“, „Frist mit Steuerberater“ und wenn unklar ist, ob ein Fall unterstützt ist.
+description: Vor der Arbeit klären, ob ein Steuerfall zum Selbermachen taugt. Kurzer Fragebogen über alle Themen, Ergebnis je Thema „geht hier“, „geht mit Vorsicht“ oder „lass es prüfen“, längere Frist mit Steuerberatung, Unterlagen für eine einmalige Prüfung. Verwenden bei „Kann ich das selbst machen?“, „Brauche ich eine Steuerberatung?“, „Steuerberater nur zum Prüfen“, „Frist mit Steuerberater“, bei Fragen wie „Lohnt sich das?“, „Privat oder Firma?“, „Was ist günstiger?“ und wenn unklar ist, ob ein Fall unterstützt ist.
 ---
 
 # Kann ich das selbst machen?
@@ -21,6 +21,17 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst.
 
 Will jemand nur ausprobieren, nimm `beispiel/eignung-2025.json` und geh gleich zu Schritt 4.
+
+## Lohnt sich das? Privat oder Firma? Was ist günstiger?
+
+Solche Fragen beantwortet ein Vergleich, nicht du. `pnpm steuern eignung` nennt am Ende jeden Vergleich mit Fragen, die zu ihm passen, und häufige Fragen, für die es keinen gibt.
+
+1. **Passenden Vergleich suchen.** Ist offen, worum es geht, z. B. nur „Privat oder Firma?“, frag genau das: Wohnung, Ferienwohnung, Geldanlage, neues Projekt, der laufende Betrieb oder Gewinn der eigenen Firma? Prüf dann „Passt, wenn“. Stimmt das nicht, nimm den Vergleich nicht.
+2. **Keiner passt?** Sag es sofort: „Dafür gibt es hier keinen Vergleich.“ Sag, was es stattdessen gibt, und rate für die Entscheidung zu einer Steuerberatung. Nimm keinen ähnlichen Vergleich, und beantworte die Frage nicht aus dem Gedächtnis.
+3. **Zuerst fragen, was das Ergebnis ändert:** die Punkte unter dem Vergleich. Lies danach den Skill dazu und folge ihm. Er nennt die übrigen Angaben und die Ausschlussfragen, die du nicht weglassen darfst. Was weder in die Datei gehört noch dort ausschließt, fragst du nicht.
+4. **Ergebnis in zwei Sätzen erklären:** was der Unterschied ist und woher er vor allem kommt. Sag nie „mach das“ oder „das lohnt sich“.
+
+Den Fragebogen unten brauchst du dafür nicht.
 
 ## 1. Themen finden
 

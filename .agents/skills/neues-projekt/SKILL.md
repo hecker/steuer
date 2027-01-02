@@ -55,7 +55,7 @@ pnpm steuern projektvergleich ~/Steuerunterlagen/2027/projekt.json
 ```
 
 1. Sag zuerst: dasselbe Projekt auf jedem Weg, eigene Annahmen, keine Empfehlung.
-2. Nenn die zwei Sätze ganz oben: was gilt, wenn das Geld in der Firma bleibt, und was, wenn er alles privat braucht. Steht darunter „Achtung“, sag das sofort dazu. Zeig dann die Tabelle. Erklär A und B: In A liegt noch Geld in der Firma, auf das später Steuer kommt. In B ist alles privat.
+2. **Zuerst zwei Sätze:** Nenn die beiden ganz oben in der Ausgabe: was gilt, wenn das Geld in der Firma bleibt, und was, wenn er alles privat braucht. Steht darunter „Achtung“, sag das sofort dazu. Zeig dann die Tabelle. Erklär A und B: In A liegt noch Geld in der Firma, auf das später Steuer kommt. In B ist alles privat.
 3. Sag, wo mehr übrig bleibt, und lies den Satz mit dem Warum dazu vor.
 4. Nenn die Grenzen unter „Ab wann kippt es?“ und dass sie nur mit den übrigen Angaben gelten.
 5. Bei einem Verlust am Anfang: Selbstständig mindert er die Steuer auf das Gehalt, in der Firma bleibt er liegen. Nenn den Hinweis zur Gewinnabsicht.
