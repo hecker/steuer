@@ -143,7 +143,7 @@ const WEGTEXT = (d: Betriebsvergleichsdatei): Record<Projektwegname, string> => 
 /** Mit der Steuer, die beide Seiten einmal trifft, nur zu verschiedenen Zeiten */
 function wechselkosten({ nurFrueherCent: x, nurFrueherKrankenkasseCent, zaehltCent, gesamtCent, jahr }: Wechsel): string[] {
   const was = nurFrueherKrankenkasseCent === 0 ? "Steuer" : "Steuer und Krankenkasse";
-  if (x > 0 && zaehltCent >= 0) return [`Für den Wechsel brauchst du sofort ${alsText(gesamtCent)}. Im Vergleich zählen davon ${alsText(zaehltCent)}. Die übrigen ${alsText(x)} sind ${was}, die du als Selbstständiger später auch zahlen würdest.`];
+  if (x > 0 && zaehltCent >= 0) return [`Für den Wechsel brauchst du sofort ${alsText(gesamtCent)}. Im Vergleich sind davon ${alsText(zaehltCent)} abgezogen. Die übrigen ${alsText(x)} sind ${was}, die du als Selbstständiger später auch zahlen würdest.`];
   const einmal = `Der Wechsel kostet einmal ${alsText(zaehltCent)}. Das ist schon abgezogen.`;
   if (x === 0) return [einmal];
   const zusammen = gesamtCent < 0 ? `Zusammen zahlst du für ${jahr} sogar ${alsText(-gesamtCent)} weniger.` : `Zusammen brauchst du beim Wechsel sofort ${alsText(gesamtCent)}.`;

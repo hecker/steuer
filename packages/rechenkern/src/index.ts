@@ -91,7 +91,7 @@ export * from "./hausuebertragung/format.ts";
 export { HAUSWEGE, type Hausantwort, type Hausgeschenk, type Hausjahr, type Hausuebertragungsvergleich, type Hausweg, type Hauswegart, type Rueckkauf, berechneHausuebertragung } from "./hausuebertragung/hausuebertragung.ts";
 export * from "./betriebsvergleich/format.ts";
 export { type Betriebskippgrenze, type Betriebsvergleich, type Betriebsweg, berechneBetriebsvergleich } from "./betriebsvergleich/betriebsvergleich.ts";
-export { type Wechsel } from "./betriebsvergleich/wechsel.ts";
+export { OFFENE_BETRAEGE, type Wechsel } from "./betriebsvergleich/wechsel.ts";
 export * from "./projektvergleich/format.ts";
 export { type AlterVerlust, type Projektkippgrenze, type Projektmass, type Projektrang, type Projektvergleich, type Projektweg, berechneProjektvergleich } from "./projektvergleich/projektvergleich.ts";
 export { PROJEKTWEGE, type Projektjahr, type Projektwegname, type Projektzahlen } from "./projektvergleich/wege.ts";

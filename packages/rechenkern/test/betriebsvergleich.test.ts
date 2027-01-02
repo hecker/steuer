@@ -22,7 +22,16 @@ function datei(gewinne: string[], t: Teile = {}): string {
     ausschluss: Object.fromEntries(Object.keys(BETRIEB_AUSSCHLUESSE).map((k) => [k, false])), ...oben,
   });
 }
-const rechne = (gewinne: string[], t: Teile = {}, einbringung: string | null = null): Betriebsvergleich => berechneBetriebsvergleich(datei(gewinne, t), einbringung, HEUTE);
+/** Prüft bei jedem Fall mit, dass die Posten des Wechsels aufgehen */
+function rechne(gewinne: string[], t: Teile = {}, einbringung: string | null = null): Betriebsvergleich {
+  const v = berechneBetriebsvergleich(datei(gewinne, t), einbringung, HEUTE);
+  const w = v.wechsel;
+  if (w) {
+    const summe = w.posten.reduce((x, p) => x + p.betragCent, 0);
+    assert.deepEqual([summe, summe - w.nurFrueherCent, summe - w.kostenCent], [w.gesamtCent, w.zaehltCent, w.gewerbesteuerCent + w.steuerCent + w.krankenkasseCent]);
+  }
+  return v;
+}
 const weg = (v: Betriebsvergleich, name: Projektwegname): Betriebsweg => v.wege.find((w) => w.weg === name)!;
 const jahre = (gewinn: string, n: number): string[] => Array.from({ length: n }, () => gewinn);
 const bricht = (f: () => unknown, muster: RegExp): void => assert.throws(f, (e: Error) => muster.test(e.message) || assert.fail(e.message));
@@ -74,10 +83,11 @@ test("Betriebsvergleich: Steuer auf den Wechsel, nur der Übergang zählt für d
   assert.deepEqual([w.jahr, w.gewinnCent, w.gewerbegewinnCent, w.kostenCent, w.gewerbesteuerCent, w.steuerCent, w.krankenkasseCent, w.gesamtCent], [2026, 460_000, 860_000, 500_000, 123_410, 72_800, 0, 696_210]);
   // Ohne den Übergang: 1.000 − 5.000 = −4.000, × 42 % = 1.680 weniger Steuer. Es zählen 5.000 − 1.680 = 3.320, nur früher kommen 1.234,10 + 728 + 1.680.
   assert.deepEqual([w.zaehltCent, w.nurFrueherCent], [332_000, 364_210]);
+  assert.deepEqual(w.posten.map((p) => [p.text, p.betragCent]), [["Kosten, die du trägst", 500_000], ["Steuer auf offene Rechnungen, Lager und offene Schulden", 364_210], ["Übrige Steuer, Minus heißt gespart", -168_000]]);
   assert.deepEqual(v.wege.map((x) => x.wechselCent), [0, 332_000, 332_000]);
   assert.deepEqual([weg(v, "eigene-firma").bleibtCent, weg(v, "eigene-firma").allesPrivatCent], [7_428_695 - 332_000, 7_428_695 - 332_000]);
   assert.match(v.raenge[0]!.saetze.join(" "), /Wechsel 3\.320,00 € höher/);
-  assert.match(v.ergebnis.join("\n"), /Für den Wechsel brauchst du sofort 6\.962,10 €\. Im Vergleich zählen davon 3\.320,00 €\. Die übrigen 3\.642,10 € sind Steuer, die du als Selbstständiger später auch zahlen würdest\./);
+  assert.match(v.ergebnis.join("\n"), /Für den Wechsel brauchst du sofort 6\.962,10 €\. Im Vergleich sind davon 3\.320,00 € abgezogen\. Die übrigen 3\.642,10 € sind Steuer, die du als Selbstständiger später auch zahlen würdest\./);
   // Freier Beruf: keine Gewerbesteuer und keine Anrechnung. 1.932 ESt, Soli 11,9 % × 12.446 − 11,9 % × 10.514 = 1.481,07 − 1.251,16 = 229,91.
   const frei = rechne(["110000,00"], { betrieb: { art: "freier-beruf", hebesatz: null } }, wechsel()).wechsel!;
   assert.deepEqual([frei.gewerbesteuerCent, frei.steuerCent, frei.gesamtCent], [0, 216_191, 716_191]);
@@ -87,6 +97,7 @@ test("Betriebsvergleich: Krankenkasse im Betrag, der nur früher kommt", () => {
   // Grenze 76.500. Mit dem Wechsel 78.000 + 4.600, ohne ihn 78.000: beide darüber, kein Unterschied. Ohne den Übergang 78.000 − 4.000 = 74.000: 2.500 × 21,1 % = 527,50 weniger.
   const v = rechne(["78000,00"], { betrieb: { gewinnDavor: "78000,00" }, person: { krankenversicherung: "freiwillig" }, krankenkasse: KASSE }, wechsel());
   assert.deepEqual([v.wechsel!.krankenkasseCent, v.wechsel!.nurFrueherKrankenkasseCent], [0, 52_750]);
+  assert.deepEqual(v.wechsel!.posten.slice(1).map((p) => p.text), ["Steuer und Krankenkasse auf offene Rechnungen, Lager und offene Schulden", "Übrige Steuer und Krankenkasse, Minus heißt gespart"]);
   assert.match(v.ergebnis.join("\n"), /sind Steuer und Krankenkasse, die du als Selbstständiger später auch zahlen würdest/);
   assert.match(v.annahmen.join("\n"), /Steuer und Krankenkasse auf offene Rechnungen.*beides dann gleich hoch/);
 });
@@ -98,6 +109,7 @@ test("Betriebsvergleich: Offene Beträge behandeln beide Seiten gleich", () => {
   const ohne = mit({});
   // 5.000 − 42 % × 5.000
   assert.deepEqual([ohne.wechsel!.nurFrueherCent, ohne.wechsel!.zaehltCent, ohne.wechsel!.gesamtCent], [0, 290_000, 290_000]);
+  assert.deepEqual(ohne.wechsel!.posten.map((p) => [p.text, p.betragCent]), [["Kosten, die du trägst", 500_000], ["Steuer, Minus heißt gespart", -210_000]]);
   assert.doesNotMatch(ohne.ergebnis.join("\n"), /später auch/);
   for (const b of [{ rechnungen: 10_000 }, { lager: 20_000 }, { schulden: 12_000 }, { rechnungen: 30_000, lager: 5_000, schulden: 7_000 }]) assert.deepEqual(kern(mit(b)), kern(ohne));
   // Mehr Schulden als Forderungen. Gewerbesteuer 73.500 × 3,5 % = 2.572 statt 2.992: −420 × 410 % = −1.722. ESt 12.000 × 42 % = 5.040, Anrechnung 1.680 weniger.
