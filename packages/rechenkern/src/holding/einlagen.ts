@@ -122,7 +122,7 @@ export function einlagenhinweise(s: Einlagenstand, quelle: Gruendung | Einlagen 
  */
 export function pruefeDeckung(ruecklagen: Cent, offen: Cent, mitErgebnis = false): string | null {
   if (offen === 0 || ruecklagen >= offen) return null;
-  return `Am Anfang des Jahres der Ausschüttung waren ${alsText(offen)} vom Stammkapital nicht eingefordert. Sicher erlaubt ist die Ausschüttung, wenn danach Rücklagen und Gewinnvortrag ${mitErgebnis ? "mit dem Ergebnis dieses Jahres " : ""}noch mindestens so hoch sind. Hier ${ruecklagen < 0 ? "fehlen sogar" : "bleiben nur"} ${alsText(Math.abs(ruecklagen))}. Ob das Stammkapital trotzdem unberührt bleibt (§ 30 Abs. 1 GmbHG), haben wir nicht amtlich belegt. Das wird nicht unterstützt. Ist alles eingefordert, gilt diese Grenze ab dem nächsten Jahr nicht mehr.`;
+  return `Am Anfang des Jahres der Ausschüttung waren ${alsText(offen)} vom Stammkapital nicht eingefordert. Sicher erlaubt ist die Ausschüttung, wenn danach Rücklagen und Gewinnvortrag ${mitErgebnis ? "mit dem Ergebnis dieses Jahres " : ""}noch mindestens so hoch sind. Hier ${ruecklagen < 0 ? "fehlen sogar" : "bleiben nur"} ${alsText(Math.abs(ruecklagen))}. Einlagen ab dem Tag der ${mitErgebnis ? "ersten " : ""}Ausschüttung zählen nicht mit. Ob das Stammkapital trotzdem unberührt bleibt (§ 30 Abs. 1 GmbHG), haben wir nicht amtlich belegt. Das wird nicht unterstützt. Ist alles eingefordert, gilt diese Grenze ab dem nächsten Jahr nicht mehr.`;
 }
 
 /** Das Stammkapital laut Vertrag als eigene Angabe: Steht auf 2000 nur der eingezahlte Teil, ginge die Bilanz sonst trotzdem auf. */

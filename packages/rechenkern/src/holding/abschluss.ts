@@ -367,13 +367,13 @@ export function pruefeKapital({ jahr, rechtsform, eigenkapital, stammkapital, ni
 }
 
 /** Was anders wäre, wenn die Wandlung ein Tausch ist (§ 6 Abs. 6 EStG) */
-function andereAnsicht({ darlehen, safe, kosten, wert }: Merkposten["wandlungen"][number]): string {
+function andereAnsicht({ darlehen, safe, kosten, wert, zuzahlung }: Merkposten["wandlungen"][number]): string {
   if (wert === null) return `„${darlehen}“: Wie viel Gewinn das wäre, steht hier nicht, weil „wertDerForderung“ fehlt.`;
   const gewinn = wert - kosten;
   if (gewinn === 0) return `„${darlehen}“: Die Forderung war genauso viel wert wie gebucht. Dann entsteht auch danach kein Gewinn.`;
   if (gewinn < 0) return `„${darlehen}“: Das wären ${alsText(-gewinn)} Verlust. Ob er die Steuer mindert, ist offen.`;
   const steuer = safe ? "Ist der SAFE eine Forderung, wäre er voll zu versteuern, ist er wie ein Anteil, blieben 95 % frei (§ 8b Abs. 2 und 3 KStG)." : "Er wäre voll zu versteuern, weil § 8b Abs. 2 KStG nur Gewinne aus Anteilen freistellt.";
-  return `„${darlehen}“: Das wären ${alsText(gewinn)} mehr Gewinn in diesem Jahr. ${steuer} Die Anteile kosten steuerlich dann ${alsText(wert)} statt ${alsText(kosten)}, und ein späterer Verkaufsgewinn ist um ${alsText(gewinn)} kleiner.`;
+  return `„${darlehen}“: Das wären ${alsText(gewinn)} mehr Gewinn in diesem Jahr. ${steuer} Die Anteile kosten steuerlich dann ${alsText(wert)} statt ${alsText(kosten)}${zuzahlung ? ", beides ohne die Zuzahlung, die als eigener Kauf dazukommt" : ""}, und ein späterer Verkaufsgewinn ist um ${alsText(gewinn)} kleiner.`;
 }
 
 function erklaereAnnahmen(h: Holding, wandlungen: Merkposten["wandlungen"]): Annahme[] {
@@ -527,7 +527,10 @@ export function berechneHolding(h: Holding): Holdingabschluss {
     const fehler = pruefeStand(stand, rechtsform, h.jahr, true);
     if (fehler.length > 0) throw new SteuernFehler(fehler);
   }
-  const ungedeckt = h.vorgaenge.some((v) => v.art === "ausschuettung") ? pruefeDeckung(eigenkapital - stammkapital + stand.nichtEingefordert, 0 - (h.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0), true) : null;
+  const ausgeschuettet = h.vorgaenge.filter((v) => v.art === "ausschuettung").map((v) => v.datum).sort()[0];
+  // Einlagen nach der ersten Ausschüttung zählen nicht mit, sonst verdecken sie, dass an dem Tag zu wenig da war.
+  const spaetereEinlagen = summe(h.vorgaenge.map((v) => (v.art === "einlage" && ausgeschuettet !== undefined && v.datum >= ausgeschuettet ? v.betrag : 0)));
+  const ungedeckt = ausgeschuettet !== undefined ? pruefeDeckung(eigenkapital - spaetereEinlagen - stammkapital + stand.nichtEingefordert, 0 - (h.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0), true) : null;
   if (ungedeckt) throw new SteuernFehler(`Ausschüttung: ${ungedeckt}`);
   const kapitalhinweise = pruefeKapital({ jahr: h.jahr, rechtsform, eigenkapital, stammkapital, nichtEingefordert: stand.nichtEingefordert, ruecklage: j.saldo("2015") });
   const ruecklage = ugRegelnGelten(rechtsform, stammkapital, h.jahr) ? ugRuecklage(ergebnis, Math.max(-vortrag, 0), h.jahr) : 0;

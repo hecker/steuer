@@ -5,7 +5,9 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { summe } from "../gemeinsam/geld.ts";
 import type { Saldo } from "../holding/abschluss.ts";
 import { OHNE_GRUENDUNG, eroeffnungsbilanz, eroeffnungssalden, pruefeEinzahlung } from "../holding/gruendung.ts";
-import { type Gmbhabschluss, verzichtseinlage } from "./abschluss.ts";
+import type { Gmbhabschluss } from "./abschluss.ts";
+import { verzichtseinlage } from "./buchen.ts";
+import { wandlungseinlage } from "./wandlung.ts";
 import type { Abschlussangaben } from "./format.ts";
 import { GMBH_KONTEN } from "./konten.ts";
 
@@ -70,9 +72,9 @@ export function erstelleGmbhEBilanz({ firma }: Buchhaltung, a: Abschlussangaben,
       ] as const) if (cent !== 0) p.addiere(position, cent);
     },
     jahresergebnisCent: abschluss.jahresergebnisCent, einstellungRuecklageCent: abschluss.einstellungRuecklageCent, bilanzsummeCent: abschluss.bilanz.summeCent,
-    // Eingefordertes Stammkapital erhöht das Eigenkapital ohne Gewinn. Dazu kommt der werthaltige Teil eines Verzichts auf ein Darlehen. Andere Einlagen sind ausgeschlossen.
+    // Eingefordertes Stammkapital erhöht das Eigenkapital ohne Gewinn. Dazu kommt der werthaltige Teil eines Verzichts auf ein Darlehen. Bei einer Umwandlung in Anteile zählen Stammkapital und Kapitalrücklage. Andere Einlagen sind ausgeschlossen.
     vorjahr: a.vorjahr.salden, eroeffnung: a.gruendung && { am: a.gruendung.vertrag, eigenkapitalCent: eroeffnungsbilanz(a.gruendung).summeCent },
     // Im Gründungsjahr zählt, was nach der Eröffnungsbilanz eingefordert wurde.
-    einlagenCent: (a.gruendung ? a.gruendung.eingefordert - a.gruendung.sofortFaellig : a.einlagen?.eingefordert ?? 0) + verzichtseinlage(a), ausschuettungenCent: summe(a.ausschuettungen.map((x) => x.betrag)),
+    einlagenCent: (a.gruendung ? a.gruendung.eingefordert - a.gruendung.sofortFaellig : a.einlagen?.eingefordert ?? 0) + verzichtseinlage(a) + wandlungseinlage(a), ausschuettungenCent: summe(a.ausschuettungen.map((x) => x.betrag)),
   }, erstellt);
 }

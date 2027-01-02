@@ -62,4 +62,4 @@ pnpm steuern darlehenskrise ~/Steuerunterlagen/darlehen/krise.json
 
 ## 4. Werte übernehmen
 
-Übernimm den Eintrag für die Abschlussdatei oder Holdingdatei unverändert. Danach geht es mit `.agents/skills/jahresabschluss-gmbh/SKILL.md` oder `.agents/skills/jahresabschluss-holding/SKILL.md` weiter. Nennt das Programm keinen Eintrag, sag den Grund. Erfinde keinen.
+Übernimm den Eintrag für die Abschlussdatei oder Holdingdatei unverändert. Gibt es zum Darlehen schon eine Darlehensdatei, kommt der Eintrag dafür auch dort hinein (`.agents/skills/darlehen/SKILL.md`). Danach geht es mit `.agents/skills/jahresabschluss-gmbh/SKILL.md` oder `.agents/skills/jahresabschluss-holding/SKILL.md` weiter. Nennt das Programm keinen Eintrag, sag den Grund. Erfinde keinen.

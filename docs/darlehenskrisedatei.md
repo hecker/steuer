@@ -108,6 +108,8 @@ Wann verzichtet wird, entscheidet (H 8.9 KStH):
 
 Am Ende nennt das Programm den Eintrag für die [Abschlussdatei](abschlussdatei.md#verzicht) der Gesellschaft oder für `vorgaenge` in der [Holdingdatei](holdingdatei.md). Geht das nicht, steht der Grund da.
 
+Rechnest du das Darlehen mit dem Befehl `darlehen`, nennt es auch den Eintrag für die [Darlehensdatei](darlehensdatei.md): `verzicht`, `zinsverzicht`, `zinspause` oder `ausfall`. Einen Ausfall gibt es dort erst, wenn er endgültig ist.
+
 ## Ausschlussfragen
 
 Ein `true` bricht ab.

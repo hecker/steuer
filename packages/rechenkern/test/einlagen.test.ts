@@ -200,6 +200,11 @@ test("Holding: offene Einlagen im Folgejahr, Ausschüttung nur mit voller Deckun
   assert.equal(ohne("35000,00", "22500,00", "27637,50")().bilanz.nichtEingefordertCent, 1250000);
   bricht(ohne("34999,99", "22499,99", "27637,49"), /Ausschüttung.*bleiben nur 12\.499,99 €.*§ 30 Abs\. 1 GmbHG/);
   bricht(ohne("35000,00", "22500,00", "27637,49", [{ art: "kosten", datum: "2026-07-01", text: "Porto", kategorie: "sonstige", betrag: "0,01", zahlungsdatum: "2026-07-01" }]), /mit dem Ergebnis dieses Jahres.*12\.499,99 €/);
+  // Eine Einlage deckt den Verlust nur, wenn sie vor der Ausschüttung kam.
+  const porto = { art: "kosten", datum: "2026-07-01", text: "Porto", kategorie: "sonstige", betrag: "0,01", zahlungsdatum: "2026-07-01" };
+  const einlage = (datum: string): Datei => ({ art: "einlage", datum, text: "Zuzahlung", betrag: "1000,00" });
+  bricht(ohne("35000,00", "22500,00", "28637,49", [porto, einlage("2026-08-01")]), /bleiben nur 12\.499,99 €\. Einlagen ab dem Tag der ersten Ausschüttung zählen nicht mit\./);
+  assert.equal(ohne("35000,00", "22500,00", "28637,49", [porto, einlage("2026-06-01")])().steuerlichesEinlagekontoCent, 100000);
   bricht(() => leseHolding(holding(NICHTS, "87500,00", (h) => { h.gesellschaft.rechtsform = "ug"; h.vorjahr.salden["2000"] = h.vorjahr.stammkapitalLautVertrag = "24000,00"; h.vorjahr.salden["1500"] = "86500,00"; })), /§ 5a Abs\. 2 GmbHG/);
   const h = leseHolding(holding(TEIL_2026, "92500,00"));
   const w = werte(erstelleEBilanz(h, berechneHolding(h), "2027-03-01" as never));

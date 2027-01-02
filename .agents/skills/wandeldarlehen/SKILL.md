@@ -7,7 +7,7 @@ description: Geld an eine junge GmbH oder UG einordnen, das zu Anteilen werden s
 
 Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf Deutsch. Du bist keine Steuerberatung und keine Rechtsberatung. Sag das einmal am Anfang. Du brauchst nur Dateien und die Befehle unten.
 
-Es geht um den, der das Geld gegeben hat. Den Abschluss der Firma, die es bekommen hat, macht das Programm mit einer Umwandlung nicht. Ob sich so ein Vertrag lohnt, sagst du nicht.
+Es geht um den, der das Geld gegeben hat. Gehört dem Menschen die Firma, die es bekommen hat, liefert das Programm bei einer Umwandlung auch den Eintrag für ihren Abschluss. Ob sich so ein Vertrag lohnt, sagst du nicht.
 
 ## Feste Regeln
 
@@ -35,6 +35,7 @@ Lass dir zuerst den Vertrag zeigen.
 - **Anteile:** Hatte sie schon vorher Anteile an der Firma, auch über eine andere Firma? Wie viel höchstens? Bei einer Privatperson zählen die letzten fünf Jahre, bei einer Holding die ganze Zeit.
 - Sieht der Vertrag Zinsen vor? Wie viel ist entstanden und nicht gezahlt? Steht die Zahl nicht in einer Abrechnung der Firma, lass sie dort nachfragen.
 - **Umwandlung:** Wann stand die Kapitalerhöhung im Handelsregister? Wie viel Prozent kamen dazu, wurde noch etwas in Geld gezahlt, und gab es einen Abschlag? Was haben andere in derselben Runde je Anteil gezahlt? Hätte die Firma die Zinsen auch in Geld zahlen können?
+- **Abschluss der Firma**, nur wenn er gebraucht wird: Wie hoch ist das neue Stammkapital laut Notarvertrag, und wann kam die Zuzahlung bei der Firma an? Das gehört unter `firma`. Hätte sie Darlehen und Zinsen an diesem Tag voll zahlen können?
 - **Verkauf:** Preis, Kosten, und wer hat gekauft?
 - **Ausfall:** Woran sieht man, dass nichts mehr kommt? Lass dir das Schreiben vom Gericht oder Insolvenzverwalter zeigen.
 - **Holding über 25 %, bei Verkauf oder Ausfall:** Könnte sie nachweisen, dass auch ein Fremder das Geld so gegeben hätte? Im Zweifel `unklar`.
@@ -61,3 +62,5 @@ Geht es um viel Geld und steht die Umwandlung noch bevor, nenn die verbindliche 
 ## 4. Werte übernehmen
 
 Bei einer Holding übernimm die Einträge unverändert und in dieser Reihenfolge in die Holdingdatei. Danach geht es mit `.agents/skills/jahresabschluss-holding/SKILL.md` weiter. Bei einer Umwandlung sag dazu: Der Abschluss rechnet ohne Gewinn, das ist amtlich nicht geklärt, und nach der anderen Ansicht kommt der genannte Betrag als Gewinn dazu. Nennt das Programm keinen Eintrag, sag den Grund. Erfinde keinen.
+
+Bei der Firma kommt der Abschnitt `wandlung` zum Darlehen in die Abschlussdatei. `vollWerthaltig` trägst du nur nach einem klaren Ja ein. Danach geht es mit `.agents/skills/jahresabschluss-gmbh/SKILL.md` weiter.

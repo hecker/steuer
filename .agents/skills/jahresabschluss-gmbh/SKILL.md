@@ -65,6 +65,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen.
 - **Rückstellungen:** Welche Kosten gehören in das Jahr, aber die Rechnung fehlt noch? Frag nach Jahresabschluss, Steuererklärungen, nicht genommenem Urlaub. Den Betrag nennt der Mensch.
 - **Alte Rückstellungen:** Kam die Rechnung, und wie hoch war sie?
 - **Verzicht auf ein Darlehen oder Zinsen:** Hat ein Gesellschafter in diesem Jahr verzichtet, oder gab es einen Rangrücktritt? Dann zuerst `.agents/skills/darlehenskrise/SKILL.md`.
+- **Wandeldarlehen:** Hat jemand Geld gegeben, das zu Anteilen werden kann oder in diesem Jahr wurde? Dann lies `wandlung` in `docs/abschlussdatei.md`. Frag nach dem Tag der Eintragung im Handelsregister, dem neuen Stammkapital, gewandelten Zinsen und gezahltem Geld, und ob die Firma alles an diesem Tag voll hätte zahlen können. Bei Nein oder Unsicherheit hier aufhören. Ein SAFE geht nicht.
 - **Gesellschafter:** Gehalt, Miete und Darlehen vorher schriftlich vereinbart und so, wie es auch ein Fremder machen würde? Bei Nein hier aufhören.
 - **Waren:** Ist etwas unverkäuflich oder weniger wert als im Einkauf?
 - **Zinsen an Gesellschafter:** Nur für die E-Bilanz: Wie viel Zinsen bekam wer für dieses Jahr, und hält die Person mehr als 25 %?

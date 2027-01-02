@@ -123,7 +123,7 @@ Kosten der Gründung, z. B. Notar und Handelsregister, bekommen beim Vorgang `ko
 
 - **Gewerbesteuer** beginnt mit der Eintragung oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR). Kosten davor zieht das Programm dort nicht ab. Gründung und Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15). Der Hinweis im Ergebnis nennt den Betrag.
 - **Zeitraum:** Gilt eine Rechnung für Monate vor und nach diesem Tag, gib `zeitraum` an, auch wenn er vor dem 31.12. endet. Sonst zählt der Tag der Leistung für den ganzen Betrag.
-- **Erst ein Teil eingezahlt?** Bei einer GmbH geht das mit `eingefordert`, siehe [Abschlussdatei](abschlussdatei.md#gruendung). In den Jahren danach gehört der Abschnitt [`einlagen`](abschlussdatei.md#einlagen) dazu. War am 1. Januar ein Teil nicht eingefordert, geht eine Ausschüttung nur, wenn Rücklagen und Gewinnvortrag danach noch mindestens so hoch sind.
+- **Erst ein Teil eingezahlt?** Bei einer GmbH geht das mit `eingefordert`, siehe [Abschlussdatei](abschlussdatei.md#gruendung). In den Jahren danach gehört der Abschnitt [`einlagen`](abschlussdatei.md#einlagen) dazu. War am 1. Januar ein Teil nicht eingefordert, geht eine Ausschüttung nur, wenn Rücklagen und Gewinnvortrag danach noch mindestens so hoch sind. Einlagen ab dem Tag der Ausschüttung zählen dabei nicht mit.
 - **Abbruch:** Sacheinlage, offene Einlagen zusammen mit Aufgeld, mehr eingezahlt als eingefordert, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag.
 - **E-Bilanz:** Es gibt zwei Dateien, [die Eröffnungsbilanz und den Jahresabschluss](#ebilanz).
 - **Unternehmensregister:** `offenlegung` zeigt für das erste Jahr nur eine Spalte, ohne Vorjahr. Die Eröffnungsbilanz gehört nicht dazu.

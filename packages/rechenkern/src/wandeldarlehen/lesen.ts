@@ -30,7 +30,17 @@ function leseGeldgeber(l: HoldingLeser, ereignis: Wandelereignis, abzugsverbot: 
   return g;
 }
 
-function leseEreignis(l: HoldingLeser, art: Wandelereignis, kopf: { gezahlt: Cent; zinsenOffen: Cent; geldgeber: Wandelgeldgeber }, w: Wissen): Wandeldatei["ereignis"] {
+/** Nur für den Abschluss der Firma, die das Geld bekommen hat */
+function leseFirma(l: HoldingLeser, zuzahlung: Cent, kopf: { safe: boolean; datum: Tag }): { neuesStammkapital: Cent; zuzahlungAm: Tag | null } {
+  const f = { neuesStammkapital: l.groesserNull("neuesStammkapital"), zuzahlungAm: zuzahlung > 0 ? l.tag("zuzahlungAm") : null };
+  if (kopf.safe) l.melde("Den Abschluss einer Firma mit SAFE kann das Programm nicht. Lass „firma“ weg.");
+  if (f.neuesStammkapital % 100 !== 0) l.melde("„neuesStammkapital“ muss auf volle Euro lauten (§ 5 Abs. 2 GmbHG).");
+  if (f.zuzahlungAm !== null && f.zuzahlungAm > kopf.datum) l.melde("„zuzahlungAm“ liegt nach der Umwandlung. Das wird nicht unterstützt.");
+  l.unbekannteFelder();
+  return f;
+}
+
+function leseEreignis(l: HoldingLeser, art: Wandelereignis, kopf: { safe: boolean; datum: Tag; gezahlt: Cent; zinsenOffen: Cent; geldgeber: Wandelgeldgeber }, w: Wissen): Wandeldatei["ereignis"] {
   let e: Wandeldatei["ereignis"];
   if (art === "wandlung") {
     const neuerAnteil = l.prozent("neuerAnteil", 100);
@@ -41,7 +51,8 @@ function leseEreignis(l: HoldingLeser, art: Wandelereignis, kopf: { gezahlt: Cen
     if (wertDerAnteile !== null && nachweis === null) l.melde("„nachweis“ fehlt: Woher kommt der Wert, z. B. Preis je Anteil aus derselben Finanzierungsrunde?");
     const zinsen = kopf.zinsenOffen > 0 ? l.auswahl("zinsen", ["gewandelt", "bar"] as const) : "gewandelt";
     if (kopf.zinsenOffen > 0) l.nur("zinsenVollWert", true, `Nicht unterstützt: Die Firma hätte die Zinsen an diesem Tag nicht voll zahlen können. Dann gilt nur der Teil als zugeflossen, der noch etwas wert war. ${BERATUNG}`);
-    e = { art, neuerAnteil, zuzahlung: l.positiv("zuzahlung"), zinsen, wertDerAnteile, nachweis, mitAbschlag: l.antwort("mitAbschlag") };
+    e = { art, neuerAnteil, zuzahlung: l.positiv("zuzahlung"), zinsen, wertDerAnteile, nachweis, mitAbschlag: l.antwort("mitAbschlag"), firma: null };
+    if (l.hat("firma") && l.roh("firma") !== null) e.firma = leseFirma(l.abschnitt("firma"), e.zuzahlung, kopf);
   } else if (art === "verkauf") e = { art, preis: l.positiv("preis"), kosten: l.positiv("kosten") };
   else {
     const g = kopf.geldgeber;
@@ -72,7 +83,7 @@ export function leseWandeldatei(inhalt: string, heute: Tag): Wandeldatei {
   const geldgeber = leseGeldgeber(l.abschnitt("geldgeber"), art, w.wert("abzugsverbot"));
   const d: Wandeldatei = {
     gesellschaft: l.text("gesellschaft"), darlehen: l.text("darlehen"), form, gezahltAm: l.tag("gezahltAm"), gezahlt, zinslos, zinsenOffen, datum, geldgeber,
-    ereignis: leseEreignis(l.abschnitt(art), art, { gezahlt, zinsenOffen, geldgeber }, w),
+    ereignis: leseEreignis(l.abschnitt(art), art, { safe: form === "safe", datum, gezahlt, zinsenOffen, geldgeber }, w),
   };
   if (d.gezahltAm > datum) l.melde("„gezahltAm“ liegt nach „datum“.");
   if (d.gezahltAm < stichtag(w, "ersterTagAbgeltung")) l.melde(`Nicht unterstützt: Das Geld floss vor 2009. Dafür gelten andere Regeln. ${BERATUNG}`);

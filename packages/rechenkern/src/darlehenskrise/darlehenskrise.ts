@@ -1,3 +1,4 @@
+import { ENDGUELTIGE_AUSFAELLE } from "../darlehen/format.ts";
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { stichtag } from "../fahrzeug/monate.ts";
@@ -72,6 +73,8 @@ export interface Krisenergebnis {
   /** Abschnitt für den Jahresabschluss. null: geht nicht, der Grund steht in `uebernahmeText` */
   uebernahme: { datei: "abschlussdatei" | "holdingdatei"; werte: Record<string, unknown> } | null;
   uebernahmeText: string;
+  /** Abschnitt für die Darlehensdatei des privaten Geldgebers. null: gibt es hier nicht */
+  darlehensdatei: Record<string, unknown> | null;
   offeneRechtsfragen: string[];
   hinweise: string[];
   quellen: Quelle[];
@@ -132,7 +135,7 @@ function firma(d: Darlehenskrise): Firmenfolge {
   };
 }
 
-export const ENDGUELTIG: readonly string[] = ["mangels-masse-abgelehnt", "masseunzulaenglich", "beendet-ohne-rueckzahlung"];
+export const ENDGUELTIG: readonly string[] = ENDGUELTIGE_AUSFAELLE;
 
 /** So viel war der Betrag wert, als die Krise kam. Nur dieser Teil gehört zu § 17 EStG (BMF vom 07.06.2022, Rn. 11 bis 18). */
 function wertBeiKrise(d: Darlehenskrise, jetzt: Cent): Cent {
@@ -309,6 +312,26 @@ function zinsuebernahme(d: Darlehenskrise, e: Extract<Darlehenskrise["ereignis"]
   };
 }
 
+/** Der Befehl „darlehen“ führt das Darlehen danach weiter. Ihn gibt es nur für private Geldgeber. */
+function fuerDarlehensdatei(d: Darlehenskrise, g: Geberfolge, geplant: boolean): Krisenergebnis["darlehensdatei"] {
+  const e = d.ereignis;
+  if (geplant || d.geldgeber.art === "holding" || e.art === "rangruecktritt") return null;
+  if (e.art === "ausfall") {
+    if (g.stand !== "gerechnet") return null;
+    const teil = (art: Krisenteil): string => alsEingabe(g.posten.find((p) => p.teil === art)?.betragCent ?? 0);
+    return { ausfall: { datum: d.datum, grund: e.grund, betrag: alsEingabe(d.betrag), paragraf17: teil("paragraf17"), paragraf20: teil("paragraf20"), zaehltNicht: teil("zaehlt-nicht") } };
+  }
+  if (d.geldgeber.art !== "gesellschafter") return null;
+  if (e.art === "zinsverzicht") {
+    if (e.vorEntstehung) return { zinspause: { datum: d.datum, von: e.von, bis: e.bis } };
+    // Ohne Kapitalrücklage oder mit Anteilen über andere Firmen steht beim Geldgeber oder im Abschluss etwas offen.
+    if (e.werthaltig === null || g.stand !== "gerechnet" || (e.werthaltig > 0 && !e.kapitalruecklage)) return null;
+    return { zinsverzicht: { datum: d.datum, betrag: alsEingabe(d.betrag), werthaltig: alsEingabe(e.werthaltig), ...(e.werthaltig === 0 ? {} : { kapitalruecklage: true }) } };
+  }
+  if (e.werthaltig === null || (e.werthaltig > 0 && !e.kapitalruecklage)) return null;
+  return { verzicht: { datum: d.datum, betrag: alsEingabe(d.betrag), werthaltig: alsEingabe(e.werthaltig), ...(e.werthaltig === 0 ? {} : { kapitalruecklage: true }), besserungsschein: e.besserungsschein } };
+}
+
 function uebernahme(d: Darlehenskrise, f: Firmenfolge, g: Geberfolge, geplant: boolean, abzugsverbot: number): Pick<Krisenergebnis, "uebernahme" | "uebernahmeText"> {
   const e = d.ereignis;
   const nicht = (uebernahmeText: string) => ({ uebernahme: null, uebernahmeText });
@@ -359,7 +382,7 @@ export function berechneDarlehenskrise(inhalt: string, heute: Tag): Krisenergebn
   const ohneWert = e.art !== "ausfall" && f.stand === "spanne";
   return {
     art: "darlehenskrise", insolvenz: insolvenzhinweis(w), jahr, gesellschaft: d.gesellschaft, darlehen: d.darlehen, geldgeber: g.name, ereignis: e.art, datum: d.datum, geplant, betragCent: d.betrag,
-    firma: f, geber: folge, besserung: besser, ...uebernahme(d, f, folge, geplant, w.wert("abzugsverbot")),
+    firma: f, geber: folge, besserung: besser, ...uebernahme(d, f, folge, geplant, w.wert("abzugsverbot")), darlehensdatei: fuerDarlehensdatei(d, folge, geplant),
     offeneRechtsfragen: [
       ...(ohneWert ? [`Was ${e.art === "zinsverzicht" ? "war die Forderung auf Zinsen" : "war das Darlehen"} an diesem Tag noch wert? Dafür braucht es einen Nachweis, z. B. eine Zwischenbilanz und eine Planung. Ohne ihn steht weder der Gewinn der Gesellschaft noch ${e.art === "zinsverzicht" ? "der Kapitalertrag" : "der Verlust"} des Geldgebers fest.`] : []),
       ...(e.art === "rangruecktritt" && f.stand === "gerechnet" && einlage ? ["Die Einlage beim Rangrücktritt gilt nur, wenn er mit den Anteilen zu tun hat, nicht mit einem Geschäft (BFH, Urteil vom 15.04.2015, I R 44/14)."] : []),
@@ -379,7 +402,7 @@ export function berechneDarlehenskrise(inhalt: string, heute: Tag): Krisenergebn
       ...(g.art === "holding" ? ["Prüf auch die Beteiligung selbst: Ist sie weniger wert, muss die Holding sie vielleicht abschreiben."] : []),
       ...(folge.posten.some((p) => p.teil === "einlage" || p.teil === "paragraf17") && g.art !== "holding" ? ["Die Befehle „firmenverkauf“ und „liquidation“ rechnen diese Anschaffungskosten nicht von selbst mit."] : []),
       ...(e.art === "ausfall" ? [`Offene Zinsen rechnet das Programm hier nicht mit.${g.art === "holding" ? "" : " Zinsen, die nie versteuert wurden, sind kein Verlust (BMF vom 14.05.2025, Rn. 60)."}`] : []),
-      ...(e.art === "verzicht" ? ["Verzichtet der Geldgeber auch auf Zinsen? Dann braucht es dafür eine zweite Datei mit „zinsverzicht“."] : []),
+      ...(e.art === "verzicht" ? ["Verzichtet der Geldgeber auch auf Zinsen? Dann braucht es dafür eine zweite Datei mit „zinsverzicht“. Der Befehl „darlehen“ nimmt beide Einträge zusammen."] : []),
     ],
     quellen: Object.values(w.datei.quellen),
     nichtUnterstuetzt: DARLEHENSKRISE_NICHT_UNTERSTUETZT,

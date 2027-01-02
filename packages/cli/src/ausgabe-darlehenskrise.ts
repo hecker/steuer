@@ -34,6 +34,7 @@ export function darlehenskriseText(e: Krisenergebnis): string {
     e.betragCent === 0 ? "Es geht um Zinsen, die noch nicht entstanden sind." : `Es geht um ${alsText(e.betragCent)}.`,
     ...firma(e), ...geber(e), ...besserung(e),
     "", "Jahresabschluss", e.uebernahmeText, ...(e.uebernahme ? [JSON.stringify(e.uebernahme.werte)] : []),
+    ...(e.darlehensdatei ? ["", "Darlehen", "Führst du das Darlehen mit dem Befehl „darlehen“? Dann trag dort diesen Abschnitt in die Darlehensdatei ein. Zinsen, Rest und Verlust rechnet er ab diesem Tag neu.", JSON.stringify(e.darlehensdatei)] : []),
     ...liste("Offen:", e.offeneRechtsfragen),
     ...liste("Hinweise:", e.hinweise),
     ...liste("Quellen:", e.quellen.map((q) => `${q.titel}: ${q.url}`)),
