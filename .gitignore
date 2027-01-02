@@ -14,6 +14,10 @@ node_modules/
 /belege/
 /kontoauszuege/
 /ergebnisse/
+/[Ss]teuer*/
+/[Uu]nterlagen*/
+/[Rr]echnungen/
+/[Bb]uchhaltung/
 *.local.json
 *.pfx
 *.p12

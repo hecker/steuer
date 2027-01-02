@@ -3,7 +3,7 @@ import { eingabepfad, enthaelt, ermittleStand, oeffneOrdner, standText } from "@
 import { bediene } from "./protokoll.ts";
 
 const HILFE = `Aufruf:
-  pnpm mcp <ordner>
+  pnpm mcp <ordner>           z. B. ~/Steuerunterlagen
 
 Verbindet ein KI-Programm mit dem Rechenprogramm. Es kann nur in diesem Ordner lesen, ändert nichts und sendet nichts ab.
 Was das KI-Programm liest, geht an seinen Anbieter. Mehr dazu: docs/mcp.md
