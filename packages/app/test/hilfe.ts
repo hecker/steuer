@@ -79,3 +79,17 @@ export async function hoechstens(t: TestContext, was: string, mal: number, vergl
   t.diagnostic(`${was}: ${b.toFixed(1)} ms, Vergleich ${a.toFixed(1)} ms, Verhältnis ${(b / a).toFixed(1)} von höchstens ${mal}`);
   if (b > a * mal) throw new Error(`${was} ist zu langsam: ${(b / a).toFixed(1)}-mal so lange wie der Vergleich, erlaubt ist ${mal}.`);
 }
+
+/** Die App zeigt statt der Kennung einen Verweis auf die Buchung. Zum Vergleich wird beides zur Kennung. */
+export function ausApp(text: string): string[] {
+  const abschnitt = /<h2>Hinweise<\/h2>[\s\S]*?<\/section>/.exec(text)?.[0] ?? "";
+  return [...abschnitt.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, li = ""]) =>
+    li.replace(/<a href="[^"]*[?;]id=([^"&]+)"[^>]*>[^<]*<\/a>/g, (_, id: string) => `[${decodeURIComponent(id)}]`)
+      .replace(/<[^>]*>/g, "").replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&"));
+}
+
+/** Erledigt alles, aber höchstens `zugleich` auf einmal. Sonst stehen sich die Programme auf kleinen Rechnern im Weg. */
+export async function nebeneinander<T>(liste: readonly T[], zugleich: number, erledige: (x: T) => Promise<void>): Promise<void> {
+  const rest = liste.values();
+  await Promise.all(Array.from({ length: zugleich }, async () => { for (const x of rest) await erledige(x); }));
+}

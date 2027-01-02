@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, execFile, spawn, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
 const SERVER = join(wurzel, "packages/mcp/src/main.ts");
@@ -67,12 +68,21 @@ class Verbindung {
 
 const v = new Verbindung();
 await v.anmelden();
+// Ein Server beantwortet Aufrufe nacheinander. Wo viele unabhängig sind, teilen sich mehrere Server die Arbeit.
+const server = [v, new Verbindung(), new Verbindung(), new Verbindung()];
+await Promise.all(server.slice(1).map((s) => s.anmelden()));
+async function nebeneinander<T>(liste: readonly T[], mit: readonly Verbindung[], erledige: (x: T, s: Verbindung) => Promise<void>): Promise<void> {
+  const rest = liste.values();
+  await Promise.all(mit.map(async (s) => { for (const x of rest) await erledige(x, s); }));
+}
 after(() => {
-  v.ende();
+  for (const s of server) s.ende();
   rmSync(basis, { recursive: true, force: true });
 });
 
-const cli = (...args: string[]) => spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args], { cwd: ordner, encoding: "utf8", env: { ...FESTER_TAG, INIT_CWD: ordner } });
+const CLI = join(wurzel, "packages/cli/src/main.ts");
+const IM_ORDNER = { cwd: ordner, encoding: "utf8", env: { ...FESTER_TAG, INIT_CWD: ordner }, maxBuffer: 50_000_000 } as const;
+const cli = (...args: string[]) => spawnSync(process.execPath, [CLI, ...args], IM_ORDNER);
 
 test("Gleiche Zahlen wie im Terminal", async () => {
   const faelle: [string, Record<string, string | string[]>][] = [
@@ -156,16 +166,20 @@ test("Gleiche Zahlen wie im Terminal", async () => {
   const { result } = await v.frage("tools/list");
   const genannt = new Set(faelle.map(([name]) => name));
   assert.deepEqual(result.tools.map((t: { name: string }) => t.name).filter((n: string) => !genannt.has(n)), ["dateien", "anleitung"]);
-  const verspaetet = JSON.parse((await v.rufe("verspaetet", { datei: "verspaetet-2024.json" })).text);
-  assert.equal(verspaetet.stand, "2027-01-02"); // Die feste Uhr gilt auch im Programm, das der Server startet.
-  for (const [name, werte] of faelle) {
+  const ergebnisse = new Map<string, string>();
+  // Zwei Server und daneben je ein Terminal: höchstens vier Programme zugleich
+  await nebeneinander(faelle, server.slice(0, 2), async ([name, werte], s) => {
     const args = Object.entries(werte).flatMap(([n, w]) => (n === "datei" || n === "ordner" ? [String(w)] : [w].flat().flatMap((x) => [`--${n}`, x])));
-    const terminal = cli(name, ...args, ...(name === "pruefen" || name === "umfang" ? [] : ["--json"]));
-    assert.equal(terminal.status, 0, terminal.stderr);
-    assert.deepEqual(await v.rufe(name, werte), { text: terminal.stdout, isError: false }, name);
-  }
+    // Endet das Programm nicht mit 0, schlägt execFile fehl und nennt Befehl und Meldung.
+    const [terminal, antwort] = await Promise.all([promisify(execFile)(process.execPath, [CLI, name, ...args, ...(name === "pruefen" || name === "umfang" ? [] : ["--json"])], IM_ORDNER), s.rufe(name, werte)]);
+    assert.deepEqual(antwort, { text: terminal.stdout, isError: false }, name);
+    ergebnisse.set([name, ...args].join(" "), antwort.text);
+  });
+  assert.equal(ergebnisse.size, faelle.length);
+  const ergebnis = (befehl: string) => JSON.parse(ergebnisse.get(befehl) ?? "");
+  assert.equal(ergebnis("verspaetet verspaetet-2024.json").stand, "2027-01-02"); // Die feste Uhr gilt auch im Programm, das der Server startet.
   // Von Hand gerechnet, siehe beispiel/README.md
-  const ustva = JSON.parse((await v.rufe("ustva", { datei: "atelier-2025.json", zeitraum: "2025-Q1" })).text);
+  const ustva = ergebnis("ustva atelier-2025.json --zeitraum 2025-Q1");
   assert.equal(ustva.positionen.at(-1).eingabe, "114,50");
 });
 
@@ -189,16 +203,18 @@ test("Außerhalb des Ordners ist nichts lesbar, auch nicht über Links", async (
   } catch (fehler) {
     assert.equal(process.platform, "win32", String(fehler)); // Dort sind Links ohne besondere Rechte verboten.
   }
-  for (const datei of pfade) {
+  const aufrufe = pfade.flatMap((datei) => {
     // Alle Wege, auf denen ein Befehl Dateien liest. Jeder Pfad einmal, die wichtigsten auf jedem Weg.
     const wege = [["pruefen", { datei }], ["belege", { datei }], ["belege", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["rechnung", { datei }], ["konto", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: datei }], ["gmbh", { datei: "gmbh-2026.json", angaben: datei }], ["est", { datei: "familie-einkommensteuer-2025.json", anlage: ["familie-anlage-n-2025.json", datei] }], ["ordner", { datei }], ["ordner", { datei: "atelier-2025.json", stand: [datei] }]] as const;
-    for (const [name, werte] of /^\.\.\/|^link|^\.versteckt/.test(datei) || datei === join(basis, "privat.json") ? wege : wege.slice(0, 1)) {
-      const { text, isError } = await v.rufe(name, werte);
-      assert.ok(isError, `${name} ${datei}`);
-      assert.match(text, /nur im freigegebenen Ordner|Versteckte Dateien|nicht erlaubt|Symbolische Links|lässt sich nicht lesen/, `${name} ${datei}`);
-      assert.doesNotMatch(text, /Atelier|26134/, `${name} ${datei}`);
-    }
-  }
+    const alle = /^\.\.\/|^link|^\.versteckt/.test(datei) || datei === join(basis, "privat.json");
+    return (alle ? wege : wege.slice(0, 1)).map(([name, werte]) => ({ datei, name, werte }));
+  });
+  await nebeneinander(aufrufe, server, async ({ datei, name, werte }, s) => {
+    const { text, isError } = await s.rufe(name, werte);
+    assert.ok(isError, `${name} ${datei}`);
+    assert.match(text, /nur im freigegebenen Ordner|Versteckte Dateien|nicht erlaubt|Symbolische Links|lässt sich nicht lesen/, `${name} ${datei}`);
+    assert.doesNotMatch(text, /Atelier|26134/, `${name} ${datei}`);
+  });
   const liste = JSON.parse((await v.rufe("dateien")).text);
   assert.ok(liste.dateien.includes("atelier-2025.json"));
   assert.deepEqual(liste.dateien.filter((d: string) => /privat|versteckt|link/.test(d)), []);
