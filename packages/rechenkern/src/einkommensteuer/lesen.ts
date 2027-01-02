@@ -3,6 +3,7 @@ import { istObjekt } from "../buchungen/lesen.ts";
 import { leseEigenheime } from "../denkmal/lesen.ts";
 import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import type { Cent } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import { BUNDESLAENDER, type Bundesland } from "../immobilienkauf/format.ts";
@@ -119,6 +120,14 @@ function leseAktivrente(l: HoldingLeser, p: EstPerson, jahr: number): void {
   else if (l.hat("aktivrente")) l.nur("aktivrente", false, "„aktivrente“ passt nicht. Steuerfreier Lohn nach der Regelaltersgrenze setzt Lohn ab 2026 und einen passenden Geburtstag voraus.");
 }
 
+/** Spenden und Mitgliedsbeiträge nach § 34g EStG. Ob die Wählervereinigung die Bedingungen erfüllt, zeigt ihre Bestätigung. */
+function leseParteispenden(l: HoldingLeser): { parteien: Cent; waehlervereinigungen: Cent } {
+  const p = { parteien: l.positiv("parteien"), waehlervereinigungen: l.positiv("waehlervereinigungen") };
+  l.nur("nachweise", true, "„nachweise“: Ohne Bestätigung oder Beleg zählt eine Zahlung an eine Partei oder Wählervereinigung nicht (§ 50 EStDV). Besorg den Nachweis, oder nimm den Betrag heraus.");
+  l.nur("ausgeschlosseneParteien", false, "„ausgeschlosseneParteien“: Zahlungen an eine Partei, die das Bundesverfassungsgericht von der staatlichen Finanzierung ausgeschlossen hat, senken die Steuer nicht (§ 34g Satz 1 Nr. 1, § 10b Abs. 2 EStG). Nimm diesen Betrag heraus und trag false ein.");
+  return p;
+}
+
 const geburtstag = (geboren: Tag, alter: number): string => `${jahrVon(geboren) + alter}${geboren.slice(4)}`;
 /** Monate, zu deren Beginn das Kind jünger als `alter` ist, ab dem Monat der Geburt (§ 32 Abs. 3 EStG) */
 function monateUnter(geboren: Tag, alter: number, jahr: number): number {
@@ -180,6 +189,7 @@ export function leseEinkommensteuer(json: string): Einkommensteuerangaben {
     verschiedeneWohnungen: kopf.hat("verschiedeneWohnungen") ? namen(kopf, "verschiedeneWohnungen", "„verschiedeneWohnungen“ muss eine Liste mit Namen aus Vermietungs- und Feststellungsdatei sein.") : [],
     kinder: kopf.liste("kinder", (l) => leseKind(l, jahr, veranlagung === "zusammen")),
     spenden: kopf.positiv("spenden"),
+    parteispenden: kopf.hat("parteispenden") && kopf.roh("parteispenden") !== null ? abschnitt(kopf, "parteispenden", leseParteispenden) : null,
     kirchensteuer: abschnitt(kopf, "kirchensteuer", (l) => {
       const k = { gezahlt: l.positiv("gezahlt"), erstattet: l.positiv("erstattet") };
       if (k.erstattet > k.gezahlt) l.melde(UEBERHANG);

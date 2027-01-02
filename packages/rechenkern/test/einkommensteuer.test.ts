@@ -1084,3 +1084,126 @@ test("Private Verkäufe bei Paaren: Verlust der einen mindert den steuerpflichti
   const mitKrypto = rechne(2025, { veranlagung: "zusammen", personen: [person({ anlagen: MIT_IMMOBILIE }), person({ name: "Bo", anlagen: { ...ANLAGEN, krypto: true } })] }, immobilie("205000,00"), krypto("600,00", "0,00", "Bo"));
   assert.deepEqual(mitKrypto.personen.map((p) => [p.privateVerkaeufeCent, p.kryptoCent]), [[460_000, null], [null, 30_000]]);
 });
+
+/** Abschnitt für Parteien und Wählervereinigungen */
+const partei = (parteien: string, waehlervereinigungen = "0,00", rest: Felder = {}): Felder => ({ parteispenden: { parteien, waehlervereinigungen, nachweise: true, ausgeschlosseneParteien: false, ...rest } });
+const alsErmaessigung = (e: Einkommensteuer): number[] => [e.ermaessigungParteispendenCent, e.parteispenden?.sonderausgabenCent ?? -1, e.parteispenden?.ohneWirkungCent ?? -1];
+
+test("Parteispende: 50 € senken die Steuer um 25 €, aufgerundet auf volle Euro", () => {
+  // 30.036 - 36 = 30.000: 4.217
+  const ohne = est(2026, "30036,00");
+  const mit = est(2026, "30036,00", {}, partei("50,00"));
+  assert.deepEqual([ohne.einkommensteuerCent, mit.einkommensteuerCent, mit.zuVersteuernCent], [421700, 419200, 3000000]);
+  assert.equal(ohne.parteispenden, null);
+  // 50,01 → 51, die Hälfte 25,50 → 26
+  assert.deepEqual(alsErmaessigung(est(2026, "30036,00", {}, partei("50,01"))), [2600, 0, 0]);
+  assert.match(mit.hinweise.join(), /§ 50 Abs\. 8 EStDV/);
+  assert.match(mit.hinweise.join(), /keine Betriebsausgaben/);
+  assert.equal(est(2026, "30036,00", {}, { parteispenden: null }).parteispenden, null);
+});
+
+test("Parteispende: Höchstbeträge je Jahr, allein und als Paar, auf den Euro genau", () => {
+  const faelle: [number, boolean, string, number, number, number][] = [
+    // Jahr, Paar, gezahlt, Ermäßigung, Sonderausgabe, ohne Wirkung
+    [2025, false, "1648,00", 824, 0, 0], [2025, false, "1650,00", 825, 0, 0], [2025, false, "1651,00", 825, 1, 0], [2025, false, "3300,00", 825, 1650, 0], [2025, false, "3301,00", 825, 1650, 1],
+    [2025, true, "3300,00", 1650, 0, 0], [2025, true, "3301,00", 1650, 1, 0], [2025, true, "6600,00", 1650, 3300, 0], [2025, true, "6601,00", 1650, 3300, 1],
+    [2026, false, "3300,00", 1650, 0, 0], [2026, false, "3301,00", 1650, 1, 0], [2026, false, "6600,00", 1650, 3300, 0], [2026, false, "6601,00", 1650, 3300, 1],
+    [2026, true, "6600,00", 3300, 0, 0], [2026, true, "6601,00", 3300, 1, 0], [2026, true, "13200,00", 3300, 6600, 0], [2026, true, "13201,00", 3300, 6600, 1],
+  ];
+  for (const [jahr, paar, betrag, ...soll] of faelle) {
+    const e = rechne(jahr, { ...(paar ? PAAR : { personen: [person({ anlagen: mitBetrieb })] }), ...partei(betrag) }, betrieb(jahr, "100000,00"));
+    assert.deepEqual(alsErmaessigung(e), soll.map((x) => x * 100), `${jahr} ${paar ? "Paar" : "allein"} ${betrag}`);
+  }
+});
+
+test("Parteien und Wählervereinigungen haben je einen eigenen Höchstbetrag, Sonderausgabe nur bei Parteien", () => {
+  // Parteien 3.000: 825, darüber 1.350. Wählervereinigung 2.000: 825, darüber 350 ohne Wirkung
+  const e = est(2025, "60000,00", {}, partei("3000,00", "2000,00"));
+  assert.deepEqual(alsErmaessigung(e), [165000, 135000, 35000]);
+  // 60.000 - 1.350 = 58.650, der Pauschbetrag von 36 entfällt. z = 4,1207: (176,64 × 4,1207 + 2.397) × 4,1207 + 1.015,13 = 13.891,8
+  assert.deepEqual([e.zuVersteuernCent, e.tariflicheSteuerCent, e.einkommensteuerCent], [5865000, 1389100, 1224100]);
+  assert.match(e.hinweise.join(), /350,00 €.*nicht in andere Jahre/);
+  assert.match(e.hinweise.join(), /immer ihre Bestätigung/);
+  // 20 € über der Grenze sind weniger als der Pauschbetrag
+  const klein = est(2025, "60000,00", {}, partei("1670,00"));
+  assert.deepEqual([klein.uebrigeSonderausgaben.parteispendenCent, klein.uebrigeSonderausgaben.pauschbetrag, klein.zuVersteuernCent], [2000, true, 5996400]);
+  // Die 20 % für andere Spenden bleiben davon frei: 2.000 + 1.650 von 10.000 mehr
+  assert.deepEqual(est(2025, "60000,00", {}, { spenden: "12000,00", ...partei("3300,00") }).uebrigeSonderausgaben.abziehbarCent, 1365000);
+});
+
+test("Parteispende: nach der Gewerbesteuer, vor der Hilfe im Haushalt", () => {
+  // Gewinn 30.036, Versorgungswerk 12.000: 18.000, z = 0,0557: 1.149. Messbetrag 5.500 × 3,5 % = 192, mal vier 768. Übrig 381
+  // Partei 400: 200. Handwerker 20 % von 1.000 = 200, es bleiben 181
+  const e = est(2025, "30036,00", { altersvorsorge: { ...VORSORGE, versorgungswerk: "12000,00" }, gewerbesteuer: { hebesatz: 400, hinzurechnungenOderKuerzungen: false } }, { haushalt: { minijob: "0,00", dienste: "0,00", handwerker: "1000,00" }, ...partei("400,00") }, GEWERBE);
+  assert.deepEqual([e.tariflicheSteuerCent, e.ermaessigungGewerbesteuerCent, e.ermaessigungParteispendenCent, e.ermaessigungHaushaltCent, e.einkommensteuerCent], [114900, 76800, 20000, 18100, 0]);
+  // Ausländische Steuer zuerst, sie ändert sich nicht
+  const ausland = (rest: Felder) => berechneEinkommensteuer(leseEinkommensteuer(JSON.stringify({ ...JSON.parse(lies("ausland-einkommensteuer-2025.json")), ...rest })), ["maklerin-2025.json", "ausland-vermietungen-2025.json", "ausland-2025.json"].map(lies), HEUTE);
+  const [a, b] = [ausland({}), ausland(partei("50,00"))];
+  assert.ok(a.auslaendischeSteuerCent > 0);
+  assert.deepEqual([b.auslaendischeSteuerCent, b.ermaessigungGewerbesteuerCent, b.einkommensteuerCent], [a.auslaendischeSteuerCent, a.ermaessigungGewerbesteuerCent, a.einkommensteuerCent - 2500]);
+});
+
+test("Parteispende senkt Soli und Kirchensteuer, aber nicht die feste Steuer auf Kapitalerträge", () => {
+  // 75.000: 20.364, 11,9 % von 14 = 1,66. Mit 14 € Ermäßigung genau die Freigrenze 20.350
+  assert.deepEqual([est(2026, "75036,00"), est(2026, "75036,00", {}, partei("28,00"))].map((e) => e.solidaritaetszuschlagCent), [166, 0]);
+  // 14.219 - 25, dazu unverändert 1.000 + 55 + 90
+  const fest = kirchlich("60000,00", kapital("Ada", KIRCHE), {}, partei("50,00"));
+  assert.deepEqual([fest.kapital?.steuerCent, fest.abschluss.summeCent], [100000, 1419400 + 114500]);
+});
+
+test("§ 34g EStG mindert auch die Basis der Kirchensteuer auf Kapitalerträge im normalen Tarif", () => {
+  // Steuer ohne Kapitalerträge 256, mit ihnen 1.091. Wählervereinigung 600: 300 Ermäßigung
+  const e = kirchlich("14036,00", kapital("Ada", { ...KIRCHE, ...BANK("1000,00", "55,00", "90,00") }, null), {}, partei("0,00", "600,00"));
+  assert.deepEqual([e.kapital?.besteuerung, e.einkommensteuerCent], ["tarif", 79100]);
+  // Basis ohne 0, mit 791: 9 % = 71,19. Ohne § 34g in der Basis wären es 9 % × 835 = 75,15
+  assert.deepEqual(e.kirchensteuerKapital, { satz: 9, betragCent: 7119, einbehaltenCent: 9000, restCent: -1881 });
+  assert.equal(e.abschluss.summeCent, 79100 - 100000 - 5500 - 1881);
+});
+
+test("Parteispende kann die Günstigerprüfung für Kapitalerträge drehen", () => {
+  // 22.964: 2.319, mit Kapitalerträgen 27.054: 3.401. Dazu 1.082, mehr als 1.022 + 56,21
+  const handwerker = { haushalt: { minijob: "0,00", dienste: "0,00", handwerker: "6000,00" } };
+  const ohne = kirchlich("23000,00", kapital("Ada"), { kirchensteuerpflichtig: false }, handwerker);
+  assert.deepEqual([ohne.kapital?.besteuerung, ohne.einkommensteuerCent], ["abgeltung", 231900 - 120000 + 102200]);
+  // Wählervereinigung 1.650: Mit festem Satz bleiben nur 669 für Handwerker, im Tarif alle 1.200: 3.401 - 1.650 - 1.200 = 551
+  const mit = kirchlich("23000,00", kapital("Ada"), { kirchensteuerpflichtig: false }, { ...handwerker, ...partei("0,00", "3300,00") });
+  assert.deepEqual([mit.kapital?.besteuerung, mit.einkommensteuerCent], ["tarif", 55100]);
+});
+
+test("Parteispende mit Kindern: nach dem Freibetrag, das Kindergeld kommt danach dazu", () => {
+  // 58.112 - 1.650 + 3.060. Soli: 11,9 % von 56.462 - 39.900 = 1.970,87
+  const e = rechne(2025, { ...PAAR, kinder: [kind()], ...partei("3300,00") }, betrieb(2025, "200000,00"));
+  assert.deepEqual([e.kinder[0]?.freibetragBesser, e.einkommensteuerCent, e.solidaritaetszuschlagCent], [true, 5952200, 197087]);
+});
+
+test("Parteispende: Die Steuer reicht nicht für die Ermäßigung", () => {
+  // 14.000: 256. Ermäßigung 500, also verfallen 244. Ob der Rest Sonderausgabe wäre, ändert an null nichts.
+  const e = est(2026, "14036,00", {}, partei("1000,00"));
+  assert.deepEqual([e.ermaessigungParteispendenCent, e.einkommensteuerCent], [25600, 0]);
+  assert.match(e.hinweise.join(), /244,00 € verfallen/);
+  assert.equal(est(2026, "14036,00", {}, partei("512,00")).einkommensteuerCent, 0);
+  assert.doesNotMatch(est(2026, "14036,00", {}, partei("512,00")).hinweise.join(), /verfallen/);
+});
+
+test("Parteispende: Abbruch, wenn offen ist, ob der Rest als Sonderausgabe zählt, und das Ergebnis davon abhängt", () => {
+  // Ohne Kapitalerträge brauchen Gewerbesteuer und Ermäßigung die Steuer auf. In der Basis der Kirchensteuer auf Kapitalerträge zählt § 35 EStG aber nicht, dort wirkt jeder Euro Sonderausgabe.
+  const p = { altersvorsorge: { ...VORSORGE, versorgungswerk: "12000,00" }, gewerbesteuer: { hebesatz: 400, hinzurechnungenOderKuerzungen: false } };
+  const mit = (rest: Felder) => () => kirchlich("28000,00", kapital("Ada", KIRCHE), p, rest, GEWERBE);
+  bricht(mit(partei("1000,00")), /Steuer ist zu niedrig für die ganze Ermäßigung.*wird nicht unterstützt/);
+  // Für Wählervereinigungen gibt es keine Sonderausgabe, also auch keine offene Frage
+  assert.equal(mit(partei("0,00", "1000,00"))().ermaessigungParteispendenCent, 50000);
+});
+
+test("Parteispenden: Nachweis, ausgeschlossene Partei, unbekannte Felder, Zeilen", () => {
+  const mit = (rest: Felder, betrag = "50,00") => () => est(2025, "30036,00", {}, partei(betrag, "20,00", rest));
+  bricht(mit({ nachweise: false }), /Ohne Bestätigung oder Beleg/);
+  bricht(mit({ ausgeschlosseneParteien: true }), /staatlichen Finanzierung ausgeschlossen/);
+  bricht(mit({ nachweise: undefined }), /nachweise/);
+  bricht(mit({ stiftung: "1,00" }), /stiftung/);
+  bricht(mit({}, "-50,00"), /parteien/);
+  bricht(() => est(2025, "30036,00", {}, { ausschluss: { ...AUSSCHLUSS, parteispenden: true } }), /Abschnitt „parteispenden“/);
+  const zeilen = (jahr: number) => est(jahr, "60000,00", {}, partei("9000,00", "20,00")).eintragungen.filter((x) => /Parteien|Wählervereinigungen/.test(x.text)).map((x) => [x.zeile, x.kennzahl, x.eingabe]);
+  // Immer der volle Betrag
+  assert.deepEqual(zeilen(2025), [[7, "127", "9000"], [8, "129", "20"]]);
+  assert.deepEqual(zeilen(2026), [[null, null, "9000"], [null, null, "20"]]);
+});
