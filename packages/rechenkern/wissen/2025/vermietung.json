@@ -53,6 +53,7 @@
     "garage": {"zeile": 26, "kennzahl": "07", "text": "Garage oder Stellplatz", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
     "summeEinnahmen": {"zeile": 32, "kennzahl": "", "text": "Summe der Einnahmen", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
     "abschreibung": {"zeile": 35, "kennzahl": "30", "text": "Abschreibung des Gebäudes", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "erhoeht": {"zeile": 41, "kennzahl": "31", "text": "Erhöhte Absetzungen nach den §§ 7h und 7i EStG, Summe", "quelle": "vordruck", "geprueft": "2027-01-02", "status": "belegt"},
     "schuldzinsen": {"zeile": 48, "kennzahl": "33", "text": "Schuldzinsen", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
     "geldbeschaffung": {"zeile": 51, "kennzahl": "34", "text": "Kosten der Finanzierung, z. B. Grundschuld", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
     "erhaltungDirekt": {"zeile": 55, "kennzahl": "36", "text": "Reparaturen, sofort abgezogen, direkt zugeordnet", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},

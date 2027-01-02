@@ -83,6 +83,7 @@ function doppelte(objekte: readonly Vermietung[], darlehen: readonly Objektdarle
   for (const o of objekte) {
     o.ausgaben.filter((a) => a.betrag > 0).forEach((a) => pruefe(o.objekt, a.text, `${a.art} ${a.betrag}`));
     o.erhaltung.forEach((e) => pruefe(o.objekt, e.text, `${e.bezahlt} ${e.betrag}`));
+    o.denkmal.forEach((m) => pruefe(o.objekt, m.text, `${m.beginn} ${m.kosten}`));
     o.fahrten.forEach((f) => pruefe(o.objekt, f.text, `${f.datum} ${f.kilometer}`));
     const namen = new Set(darlehen.map((d) => d.text.toLowerCase()));
     o.ausgaben.filter((a) => namen.has(a.text.toLowerCase())).forEach((a) => treffer.push(`„${a.text}“ steht unter „darlehen“ und bei „${o.objekt}“. Zinsen und Kosten eines aufgeteilten Darlehens gehören nur unter „darlehen“.`));
@@ -138,7 +139,7 @@ export function leseVermietungen(json: string): Vermietungen {
   hinweise.push(...doppelte(objekte.map((o) => o.angaben), darlehen));
   for (const { angaben: a } of objekte) {
     const geliehen = summe(darlehen.flatMap((d) => d.verwendung.filter((w) => w.objekt === a.objekt).map((w) => w.betrag)));
-    const kosten = summe([a.gebaeude.gebaeudekosten, a.gebaeude.bodenkosten, ...a.gebaeude.nachtraeglich.map((n) => n.betrag), ...a.erhaltung.map((e) => e.betrag), ...a.erhaltungFrueher.map((e) => e.betrag)]);
+    const kosten = summe([a.gebaeude.gebaeudekosten, a.gebaeude.bodenkosten, ...a.gebaeude.nachtraeglich.map((n) => n.betrag), ...a.erhaltung.map((e) => e.betrag), ...a.erhaltungFrueher.map((e) => e.betrag), ...a.denkmal.map((m) => m.kosten)]);
     if (geliehen > kosten) hinweise.push(`„${a.objekt}“: Aus den Darlehen sollen ${alsText(geliehen)} in das Objekt geflossen sein. Kauf und Arbeiten in der Datei kosten zusammen nur ${alsText(kosten)}. Bitte „verwendung“ prüfen.`);
   }
   return { jahr, personen, objekte, darlehen, hinweise };

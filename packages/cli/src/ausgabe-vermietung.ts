@@ -10,6 +10,7 @@ function koerper(a: Omit<AnlageV, "art" | "jahr" | "nichtUnterstuetzt">, anteile
   return [
     ...tabelle(["Zeile", "Kz", "Was", "Genau", "Eintragen"], zeilen.map((p) => [p.zeile === null ? (frei(a) ? "–" : "offen") : String(p.zeile), p.kennzahl ?? "", p.text, p.betragCent === null ? "" : alsText(p.betragCent), p.eintragenEuro === null ? "" : `${p.eintragenEuro} €`]), [0, 1, 3, 4]),
     ...liste("Rechenweg:", a.rechenweg),
+    ...liste("Erhöhte Abschreibung, so geht es weiter:", a.denkmal.map((d) => `${d.text}: ${d.plan.length > 0 ? d.plan.map((p) => `${p.jahr} ${alsText(p.betragCent)}`).join(", ") : "damit fertig"}`)),
     ...liste("Verteilte Reparaturen, so geht es weiter:", a.verteilung.map((v) => `aus ${v.ausJahr}: ${alsText(v.betragCent)} auf ${v.jahre} Jahre, jetzt ${alsText(v.diesesJahrCent)}, ${v.restCent > 0 ? `danach noch ${alsText(v.restCent)} bis ${v.letztesJahr}` : "damit fertig"}`)),
     ...liste("Miete im Vergleich zur ortsüblichen Miete:", a.mieten.map((m) => `${m.name}: ${m.prozent} %`)),
   ];

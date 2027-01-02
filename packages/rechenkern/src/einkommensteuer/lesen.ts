@@ -1,5 +1,6 @@
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
+import { leseEigenheime } from "../denkmal/lesen.ts";
 import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
@@ -173,6 +174,7 @@ export function leseEinkommensteuer(json: string): Einkommensteuerangaben {
     pflege: kopf.liste("pflege", (l) => ({ pflegegrad: l.ganzeZahl("pflegegrad", 2, 5), hilflos: l.antwort("hilflos"), pflegende: l.ganzeZahl("pflegende", 1, 20) })),
     haushalt: abschnitt(kopf, "haushalt", (l) => ({ minijob: l.positiv("minijob"), dienste: l.positiv("dienste"), handwerker: l.positiv("handwerker") })),
     vorauszahlungen: abschnitt(kopf, "vorauszahlungen", (l) => ({ einkommensteuer: l.positiv("einkommensteuer"), solidaritaetszuschlag: l.positiv("solidaritaetszuschlag") })),
+    denkmal: kopf.hat("denkmal") ? abschnitt(kopf, "denkmal", (l) => leseEigenheime(l, jahr, veranlagung === "zusammen")) : [],
   };
   kopf.unbekannteFelder();
   const erwartet = veranlagung === "zusammen" ? 2 : 1;

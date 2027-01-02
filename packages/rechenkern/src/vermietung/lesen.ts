@@ -1,5 +1,6 @@
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
+import { leseMietdenkmal } from "../denkmal/lesen.ts";
 import { jahrDerZahlung } from "../euer/abfluss.ts";
 import { type Tag, jahrVon, plusMonate, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
@@ -154,9 +155,17 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
       if (e.jahr + e.jahre <= jahr) l.melde(`Die Verteilung aus ${e.jahr} endete schon ${e.jahr + e.jahre - 1}. Lass den Eintrag weg.`);
       return e;
     }),
+    denkmal: leseMietdenkmal(kopf, jahr, gebaeude.uebergang, gebaeude.erwerb === "kauf" ? endeKaufnah(gebaeude.uebergang, wissen) : null),
   };
   kopf.unbekannteFelder();
   if (regel && !regel.eu && gebaeude.abschreibung === "degressiv") fehler.push("gebaeude: Die degressive Abschreibung gibt es nur für Gebäude in der EU und im EWR (§ 7 Abs. 5a EStG). Nimm „linear“.");
+
+  if (v.denkmal.length > 0) {
+    const nicht = "Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.";
+    if (staat) kopf.melde("„denkmal“: Die erhöhte Abschreibung gibt es nur für Gebäude in Deutschland (§§ 7h und 7i EStG).");
+    if (gemeinsam) kopf.melde(`„denkmal“: Erhöhte Abschreibung bei einer gemeinsamen Vermietung mit eigener Feststellungserklärung. ${nicht}`);
+    if (gebaeude.abschreibung === "degressiv") kopf.melde(`„denkmal“: Erhöhte Abschreibung zusammen mit degressiver Abschreibung. ${nicht}`);
+  }
 
   const { uebergang } = v.gebaeude;
   const vorher = (wo: string, text: string, leistung: string): void => {
