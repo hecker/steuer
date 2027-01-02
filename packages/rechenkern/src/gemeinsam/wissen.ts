@@ -135,6 +135,10 @@ export interface EBilanzwissen {
   stand: string;
   /** Konten der Holding */
   konten: Record<string, Taxonomieposition>;
+  /** Positionen, die es nur in der Steuerbilanz gibt: für die Überleitungsrechnung */
+  ueberleitung: Record<"ausgleichsposten" | "aufloesung" | "vorjahre" | "ergebnis", Taxonomieposition>;
+  /** Warum ein Konto des Depots oder ein Eintrag der Überleitung an seiner Position steht, mit der amtlichen Bezeichnung */
+  belege: Record<string, { text: string; quelle: string; stelle: string; status: string }>;
   /** Konten der GmbH mit laufendem Geschäft */
   kontenGmbh: Record<string, Taxonomieposition>;
   ergebnisverwendung: Record<string, Taxonomieposition>;

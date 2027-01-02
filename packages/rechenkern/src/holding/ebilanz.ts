@@ -1,7 +1,8 @@
-import { type Positionen, schreibeEBilanz } from "../ebilanz/datei.ts";
+import { type Abweichung, type Positionen, schreibeEBilanz } from "../ebilanz/datei.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
+import { type EBilanzwissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Holdingabschluss } from "./abschluss.ts";
 import { NICHT_EINGEFORDERT } from "./einlagen.ts";
 import type { EBilanzangaben, Holding } from "./format.ts";
@@ -48,17 +49,43 @@ function bucheAnlagen(p: Positionen, h: Holding, a: Holdingabschluss, angaben: E
     else if (s.soll.startsWith("25")) p.addiere("gross.addition", -s.betragCent);
     else p.addiere("gross.release", s.betragCent);
   }
+  const depot = a.depot?.anlagen;
+  if (!depot) return;
+  for (const [position, cent] of [
+    ["grossCost.beginning", depot.kostenAnfangCent], ["accDepr.beginning", depot.abschreibungenAnfangCent], ["gross.addition", depot.zugangCent], ["gross.release", depot.abgangCent],
+    ["accDepr.release", depot.abgangAbschreibungenCent], ["accDepr.DeprPeriod.extraordinary", depot.abschreibungCent], ["revaluation", depot.zuschreibungCent],
+  ] as const) if (cent !== 0) p.addiere(position, cent);
+}
+
+/** Was im Depot in der Steuerbilanz anders ist, je Position der Taxonomie */
+function depotabweichungen({ depot }: Holdingabschluss, w: EBilanzwissen): Abweichung[] {
+  if (!depot) return [];
+  const { bestand, erfolg, ausgleichsposten: a } = depot.ueberleitung;
+  const stelle = (position: readonly string[] | undefined, was: string): string => position?.[0] ?? fehlt(was);
+  const fehlt = (was: string): never => { throw new SteuernFehler(`E-Bilanz: Für ${was} fehlt die Position in der Überleitung.`); };
+  const { andereBewertung, vorabpauschalen, verrechneteVorabpauschalen } = depot.korrekturen;
+  const u = w.ueberleitung;
+  return [
+    ...bestand.map((b) => ({ position: stelle(w.konten[b.konto], `das Konto ${b.konto}`), vorjahreCent: b.vorjahreCent, jahrCent: b.jahrCent })),
+    ...erfolg.map((e) => ({ position: stelle(w.konten[e.konto], `das Konto ${e.konto}`), vorjahreCent: 0, jahrCent: e.jahrCent })),
+    { position: stelle(u.ausgleichsposten, "den Ausgleichsposten"), vorjahreCent: a.vorjahreCent, jahrCent: a.zugangCent - a.aufloesungCent },
+    { position: stelle(u.aufloesung, "die Auflösung"), vorjahreCent: 0, jahrCent: a.aufloesungCent },
+    { position: stelle(u.vorjahre, "die Vorjahre"), vorjahreCent: summe([...bestand.map((b) => b.vorjahreCent), a.vorjahreCent]), jahrCent: 0 },
+    // Aus den steuerlichen Korrekturen, nicht aus den Konten: So fällt auf, wenn beides nicht zusammenpasst.
+    { position: stelle(u.ergebnis, "das Ergebnis"), vorjahreCent: 0, jahrCent: summe([andereBewertung, vorabpauschalen, verrechneteVorabpauschalen]) },
+  ];
 }
 
 /** E-Bilanz der kleinen Holding */
 export function erstelleEBilanz(h: Holding, a: Holdingabschluss, erstellt: Tag): string {
   if (h.gruendung) throw new SteuernFehler("Die E-Bilanz-Datei für das Gründungsjahr wird nicht unterstützt: Zeitraum, fehlendes Vorjahr und Eröffnungsbilanz brauchen eigene Felder. Die Konten gibt --saldenliste aus.");
-  if (h.depot) throw new SteuernFehler("Die E-Bilanz-Datei mit Depot wird nicht unterstützt: Wertpapiere, Kryptowerte und die Werte der Steuerbilanz brauchen eigene Felder. Die Konten gibt --saldenliste aus.");
   const angaben = h.ebilanz;
   if (!angaben) throw new SteuernFehler("Für die E-Bilanz fehlt der Abschnitt „ebilanz“ in der Holdingdatei: Steuernummer, Adresse, Geschäftstätigkeit, Beginn des Vorjahres und frühere Abschreibungen. Ein Beispiel steht in docs/holdingdatei.md.");
   if (a.steuerbilanz.abgrenzungHandelsbilanzCent !== a.steuerbilanz.abgrenzungSteuerbilanzCent || h.vorjahr.abgrenzungNurHandelsbilanz !== 0) {
     throw new SteuernFehler("E-Bilanz: Handelsbilanz und Steuer weichen bei der Abgrenzung voneinander ab. Dafür braucht die E-Bilanz eine Überleitungsrechnung (§ 60 Abs. 2 EStDV). Das wird nicht unterstützt.");
   }
+  const wissen = ladeWissen("ebilanz", h.jahr).datei.ebilanz;
+  if (!wissen) throw new SteuernFehler("Interner Fehler: Die Taxonomie fehlt.");
   const plan = kontenplan(h);
   const vonArt = (art: "einlage" | "ausschuettung"): Cent => summe(h.vorgaenge.flatMap((v) => (v.art === art ? [v.betrag] : [])));
   return schreibeEBilanz({
@@ -76,5 +103,6 @@ export function erstelleEBilanz(h: Holding, a: Holdingabschluss, erstellt: Tag):
     anlagen: (p) => bucheAnlagen(p, h, a, angaben),
     jahresergebnisCent: a.jahresergebnisCent, einstellungRuecklageCent: a.einstellungRuecklageCent, bilanzsummeCent: a.bilanz.summeCent,
     vorjahr: h.vorjahr.salden, einlagenCent: vonArt("einlage") + (h.einlagen?.eingefordert ?? 0), ausschuettungenCent: vonArt("ausschuettung"),
+    abweichungen: depotabweichungen(a, wissen),
   }, erstellt);
 }

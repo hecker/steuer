@@ -14,15 +14,24 @@ const LISTE: readonly (readonly [string, string, Kontoart, string])[] = [
   ["3415", "Ausschüttungen, Fonds im Umlaufvermögen", "ertrag", "11"],
   ["3420", "Zinsen, Anleihen im Anlagevermögen", "ertrag", "10"],
   ["3425", "Zinsen, Anleihen im Umlaufvermögen", "ertrag", "11"],
-  ["3430", "Gewinn aus Wertpapieren", "ertrag", "4"],
-  ["3440", "Gewinn aus Kryptowerten", "ertrag", "4"],
-  ["3450", "Zuschreibungen im Depot", "ertrag", "4"],
-  ["4210", "Verlust aus Wertpapieren", "aufwand", "8"],
-  ["4220", "Verlust aus Kryptowerten", "aufwand", "8"],
-  ["4230", "Abschreibung auf Wertpapiere und Kryptowerte im Anlagevermögen und Wertpapiere im Umlaufvermögen", "aufwand", "12"],
+  ["3430", "Gewinn aus Wertpapieren im Anlagevermögen", "ertrag", "4"],
+  ["3435", "Gewinn aus Wertpapieren im Umlaufvermögen", "ertrag", "4"],
+  ["3440", "Gewinn aus Kryptowerten im Anlagevermögen", "ertrag", "4"],
+  ["3445", "Gewinn aus Kryptowerten im Umlaufvermögen", "ertrag", "4"],
+  ["3450", "Zuschreibungen im Anlagevermögen des Depots", "ertrag", "4"],
+  ["3455", "Zuschreibungen im Umlaufvermögen des Depots", "ertrag", "4"],
+  ["4210", "Verlust aus Wertpapieren im Anlagevermögen", "aufwand", "8"],
+  ["4215", "Verlust aus Wertpapieren im Umlaufvermögen", "aufwand", "8"],
+  ["4220", "Verlust aus Kryptowerten im Anlagevermögen", "aufwand", "8"],
+  ["4225", "Verlust aus Kryptowerten im Umlaufvermögen", "aufwand", "8"],
+  ["4230", "Abschreibung auf Aktien im Anlagevermögen", "aufwand", "12"],
+  ["4232", "Abschreibung auf Fonds im Anlagevermögen", "aufwand", "12"],
+  ["4234", "Abschreibung auf Anleihen und Kryptowerte im Anlagevermögen", "aufwand", "12"],
+  ["4236", "Abschreibung auf Wertpapiere im Umlaufvermögen", "aufwand", "12"],
   ["4240", "Abschreibung auf Kryptowerte im Umlaufvermögen", "aufwand", "8"],
   ["4250", "Depotgebühren", "aufwand", "8"],
-  ["4440", "Ausländische Quellensteuer", "aufwand", "14"],
+  ["4440", "Ausländische Quellensteuer, anrechenbar", "aufwand", "14"],
+  ["4445", "Ausländische Quellensteuer, nicht anrechenbar", "aufwand", "14"],
 ];
 
 /** Gibt es nur, wenn die Datei ein Depot hat. */
@@ -35,10 +44,26 @@ export const DEPOT_GUV = {
   "12": "Abschreibungen auf Finanzanlagen und auf Wertpapiere des Umlaufvermögens",
 } as const;
 
-/** Auf welche Konten ein Wertpapier gebucht wird. Kryptowerte haben keinen laufenden Ertrag. */
-export function depotkonten({ art, zuordnung }: Pick<Wertpapier, "art" | "zuordnung">): { bestand: string; ertrag: string; gewinn: string; verlust: string; abschreibung: string } {
+export interface Wertpapierkonten {
+  bestand: string;
+  ertrag: string;
+  gewinn: string;
+  verlust: string;
+  abschreibung: string;
+  zuschreibung: string;
+}
+
+/** Auf welche Konten ein Wertpapier gebucht wird. Kryptowerte haben keinen laufenden Ertrag. Anlage- und Umlaufvermögen sind getrennt, weil die E-Bilanz das verlangt. */
+export function depotkonten({ art, zuordnung }: Pick<Wertpapier, "art" | "zuordnung">): Wertpapierkonten {
   const anlage = zuordnung === "anlage";
-  if (art === "krypto") return { bestand: anlage ? "1710" : "1730", ertrag: "3440", gewinn: "3440", verlust: "4220", abschreibung: anlage ? "4230" : "4240" };
-  const ertrag = { aktie: 3400, fonds: 3410, anleihe: 3420 }[art] + (anlage ? 0 : 5);
-  return { bestand: anlage ? "1700" : "1720", ertrag: String(ertrag), gewinn: "3430", verlust: "4210", abschreibung: "4230" };
+  const zuschreibung = anlage ? "3450" : "3455";
+  if (art === "krypto") {
+    return anlage
+      ? { bestand: "1710", ertrag: "3440", gewinn: "3440", verlust: "4220", abschreibung: "4234", zuschreibung }
+      : { bestand: "1730", ertrag: "3445", gewinn: "3445", verlust: "4225", abschreibung: "4240", zuschreibung };
+  }
+  const ertrag = String({ aktie: 3400, fonds: 3410, anleihe: 3420 }[art] + (anlage ? 0 : 5));
+  return anlage
+    ? { bestand: "1700", ertrag, gewinn: "3430", verlust: "4210", abschreibung: { aktie: "4230", fonds: "4232", anleihe: "4234" }[art], zuschreibung }
+    : { bestand: "1720", ertrag, gewinn: "3435", verlust: "4215", abschreibung: "4236", zuschreibung };
 }
