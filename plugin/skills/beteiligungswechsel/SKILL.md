@@ -1,0 +1,15 @@
+---
+name: beteiligungswechsel
+description: Investoren, Kapitalerhöhung oder neue Gesellschafter bei einer GmbH oder UG durchrechnen, für 2025 bis 2027. Anteile vor und nach jedem Schritt zeigen und prüfen, ob alte Verluste wegfallen (§ 8c KStG), mit stillen Reserven und dem Antrag nach § 8d KStG. Verwenden bei „Investor steigt ein“, „Kapitalerhöhung“, „Verwässerung“, „Cap Table“, „Verlustvortrag bei Gesellschafterwechsel“, „Verlustuntergang“, „fortführungsgebundener Verlustvortrag“.
+---
+
+Lies jetzt `${CLAUDE_PLUGIN_ROOT}/.agents/skills/beteiligungswechsel/SKILL.md` vollständig und folge der Anleitung dort.
+
+Lies vorher in `${CLAUDE_PLUGIN_ROOT}/AGENTS.md` den Abschnitt „Regeln, die immer gelten“. Im Plugin gilt außerdem:
+
+- **Befehle:** Statt `pnpm steuern …` schreibst du `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" …`, statt `pnpm app …` `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" app …`. Sie laufen in jedem Ordner. `pnpm install` ist nicht nötig. `pnpm abruf` gibt es im Plugin nicht.
+- **Pfade:** `docs/…`, `beispiel/…`, `packages/…`, `holding/…` und `.agents/…` liegen in `${CLAUDE_PLUGIN_ROOT}`.
+- **Unterlagen:** Lies nur in dem Ordner, den der Mensch nennt, z. B. `~/Steuerunterlagen`. Speichere nie etwas in `${CLAUDE_PLUGIN_ROOT}`, auch nicht in einem anderen Ordner unter `plugins` von Claude Code. Ein Update kann ihn löschen.
+- **Ohne Terminal:** Nimm die Werkzeuge des MCP-Servers „steuern“, zuerst `anleitung`. Er liest nur in dem Ordner, der beim Plugin eingestellt ist. Steht bei `dateien` ein `hinweis`, sind es nur erfundene Beispiele.
+
+<!-- Erzeugt mit "pnpm skills". Nicht von Hand ändern. -->

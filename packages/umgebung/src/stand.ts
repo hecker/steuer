@@ -50,12 +50,13 @@ function ausGit(wurzel: string): Herkunft | null {
   }
 }
 
-/** Im Archiv, auch im ZIP von GitHub, hat Git die Platzhalter in archiv.txt ersetzt. */
 function ausArchiv(wurzel: string): Herkunft {
   const text = readFileSync(join(wurzel, "packages/umgebung/archiv.txt"), "utf8");
   const namen = /^namen (.*)$/m.exec(text)?.[1] ?? "";
+  // Claude kopiert das Plugin ohne Git in einen Ordner, der wie der Commit heißt: „…/cache/steuer-so/steuern/0123456789ab“.
+  const ausPlugin = /[\\/]plugins[\\/]cache[\\/][^\\/]+[\\/]steuern[\\/]([0-9a-f]{12})$/.exec(wurzel)?.[1];
   return {
-    commit: /^commit ([0-9a-f]{40,64})\r?$/m.exec(text)?.[1] ?? null,
+    commit: /^commit ([0-9a-f]{40,64})\r?$/m.exec(text)?.[1] ?? ausPlugin ?? null,
     geaendert: null,
     marken: [...namen.matchAll(/tag: ([^,\s]+)/g)].map((m) => m[1] ?? ""),
   };

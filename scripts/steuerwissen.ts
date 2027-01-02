@@ -302,6 +302,7 @@ ${auftrag(wurzel)}
 - [Abruf](${REPO}/docs/abruf.md): Umsätze und Belege aus Qonto und Stripe holen
 - [E-Rechnung](${REPO}/docs/e-rechnung.md): XRechnung und ZUGFeRD lesen und prüfen
 - [MCP-Server](${REPO}/docs/mcp.md): KI-Programm ohne Terminal verbinden
+- [Plugin für Claude](${REPO}/docs/plugin.md): einrichten, Ordner wählen, aktualisieren
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;

@@ -1,0 +1,15 @@
+---
+name: liquidation
+description: Kleine GmbH oder UG auflösen. Termine vom Beschluss bis zur Löschung, Sperrjahr, Eröffnungsbilanz, Abschlüsse und Schlussbilanz, Körperschaftsteuer und Gewerbesteuer der Liquidation, Verteilung an die Gesellschafter und deren Steuern. Verwenden bei „GmbH auflösen“, „UG auflösen“, „GmbH schließen“, „Liquidation“, „Liquidator“, „Sperrjahr“, „Gläubigeraufruf“, „GmbH löschen“.
+---
+
+Lies jetzt `${CLAUDE_PLUGIN_ROOT}/.agents/skills/liquidation/SKILL.md` vollständig und folge der Anleitung dort.
+
+Lies vorher in `${CLAUDE_PLUGIN_ROOT}/AGENTS.md` den Abschnitt „Regeln, die immer gelten“. Im Plugin gilt außerdem:
+
+- **Befehle:** Statt `pnpm steuern …` schreibst du `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" …`, statt `pnpm app …` `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" app …`. Sie laufen in jedem Ordner. `pnpm install` ist nicht nötig. `pnpm abruf` gibt es im Plugin nicht.
+- **Pfade:** `docs/…`, `beispiel/…`, `packages/…`, `holding/…` und `.agents/…` liegen in `${CLAUDE_PLUGIN_ROOT}`.
+- **Unterlagen:** Lies nur in dem Ordner, den der Mensch nennt, z. B. `~/Steuerunterlagen`. Speichere nie etwas in `${CLAUDE_PLUGIN_ROOT}`, auch nicht in einem anderen Ordner unter `plugins` von Claude Code. Ein Update kann ihn löschen.
+- **Ohne Terminal:** Nimm die Werkzeuge des MCP-Servers „steuern“, zuerst `anleitung`. Er liest nur in dem Ordner, der beim Plugin eingestellt ist. Steht bei `dateien` ein `hinweis`, sind es nur erfundene Beispiele.
+
+<!-- Erzeugt mit "pnpm skills". Nicht von Hand ändern. -->

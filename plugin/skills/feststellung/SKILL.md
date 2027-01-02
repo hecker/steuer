@@ -1,0 +1,15 @@
+---
+name: feststellung
+description: Gewinn einer GbR oder Überschuss einer gemeinsamen Vermietung auf die Beteiligten aufteilen und die Erklärung zur gesonderten und einheitlichen Feststellung vorbereiten, für 2025 oder 2026. Anteile, Vorabgewinn, Vergütungen und eigene Kosten klären, mit dem Rechenkern rechnen, durch „Mein ELSTER“ führen, Anteile an die Einkommensteuer übergeben. Verwenden bei „GbR“, „Feststellungserklärung“, „gesonderte und einheitliche Feststellung“, „Gewinnverteilung“, „Sonderbetriebsausgaben“, „Wohnung gehört uns zusammen“.
+---
+
+Lies jetzt `${CLAUDE_PLUGIN_ROOT}/.agents/skills/feststellung/SKILL.md` vollständig und folge der Anleitung dort.
+
+Lies vorher in `${CLAUDE_PLUGIN_ROOT}/AGENTS.md` den Abschnitt „Regeln, die immer gelten“. Im Plugin gilt außerdem:
+
+- **Befehle:** Statt `pnpm steuern …` schreibst du `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" …`, statt `pnpm app …` `node "${CLAUDE_PLUGIN_ROOT}/plugin/start.mjs" app …`. Sie laufen in jedem Ordner. `pnpm install` ist nicht nötig. `pnpm abruf` gibt es im Plugin nicht.
+- **Pfade:** `docs/…`, `beispiel/…`, `packages/…`, `holding/…` und `.agents/…` liegen in `${CLAUDE_PLUGIN_ROOT}`.
+- **Unterlagen:** Lies nur in dem Ordner, den der Mensch nennt, z. B. `~/Steuerunterlagen`. Speichere nie etwas in `${CLAUDE_PLUGIN_ROOT}`, auch nicht in einem anderen Ordner unter `plugins` von Claude Code. Ein Update kann ihn löschen.
+- **Ohne Terminal:** Nimm die Werkzeuge des MCP-Servers „steuern“, zuerst `anleitung`. Er liest nur in dem Ordner, der beim Plugin eingestellt ist. Steht bei `dateien` ein `hinweis`, sind es nur erfundene Beispiele.
+
+<!-- Erzeugt mit "pnpm skills". Nicht von Hand ändern. -->
