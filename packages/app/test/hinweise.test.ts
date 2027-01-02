@@ -1,77 +1,11 @@
-/** Jede Ergebnisseite muss jeden Hinweis zeigen, den der Befehl für dasselbe Ergebnis ausgibt. */
+/** Hinweise und offene Angaben auf den Seiten. Ob sie dieselben sind wie bei den Befehlen, prüft abgleich.test.ts. */
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { promisify } from "node:util";
-import { leseBuchhaltung, unterstuetzteJahre, voranmeldungszeitraeume } from "@steuern/rechenkern";
-import { neuerOrdner, starte, wurzel } from "./hilfe.ts";
+import { ausApp, neuerOrdner, starte, wurzel } from "./hilfe.ts";
 
 const BEISPIELE = join(wurzel, "beispiel");
-const VORLAEUFIG = "Der Zeitraum ist noch nicht vorbei. Das Ergebnis ist vorläufig.";
-
-interface Vergleich {
-  seite: string;
-  befehl: string[];
-  ids: string[];
-}
-
-function vergleiche(): Vergleich[] {
-  const dateien = (readdirSync(BEISPIELE, { recursive: true }) as string[]).map((p) => p.replaceAll("\\", "/")).filter((p) => p.endsWith(".json"));
-  return dateien.flatMap((datei): Vergleich[] => {
-    const voll = join(BEISPIELE, datei);
-    const inhalt = readFileSync(voll, "utf8");
-    const suche = `datei=${encodeURIComponent(datei)}`;
-    // Die Hinweise zum Anteilstausch hängen am heutigen Tag, siehe tausch.test.ts.
-    if (JSON.parse(inhalt).format.startsWith("steuern-anteilstausch")) return [];
-    // Ergänzen nur die Buchungsdatei oder haben in der App keine Seite.
-    if (/^(depotangaben|steuern-(abschluss|vermietung|vermietungen|krypto|aktienvergleich|finanzierungsvergleich|auszahlungsvergleich|immobilienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-r|anlage-av|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|anmeldung|aufgabe|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|immobilienverkauf|zugewinn|wegzug|immobilienkauf|offenlegung|ausschuettung|darlehen|verspaetet|eignung|vorjahr|akte|pruefung|stand|belege|feststellung|ausland))\//.test(JSON.parse(inhalt).format)) return [];
-    if (JSON.parse(inhalt).format.startsWith("steuern-holding")) return [{ seite: `/datei?${suche}`, befehl: ["holding", voll], ids: [] }];
-    const { buchhaltung } = leseBuchhaltung(inhalt);
-    const ids = buchhaltung.buchungen.map((b) => b.id);
-    return [
-      ...(unterstuetzteJahre("euer").includes(buchhaltung.jahr) && !["ug", "gmbh"].includes(buchhaltung.firma.rechtsform) ? [{ seite: `/gewinn?${suche}`, befehl: ["euer", voll], ids }] : []),
-      ...voranmeldungszeitraeume(buchhaltung.firma, buchhaltung.jahr).map(({ schluessel }) => ({ seite: `/umsatzsteuer?${suche}&zeitraum=${schluessel}`, befehl: ["ustva", voll, "--zeitraum", schluessel], ids })),
-    ];
-  });
-}
-
-/** Die App zeigt statt der Kennung einen Verweis auf die Buchung. Zum Vergleich wird beides zur Kennung. */
-function ausApp(text: string): string[] {
-  const abschnitt = /<h2>Hinweise<\/h2>[\s\S]*?<\/section>/.exec(text)?.[0] ?? "";
-  return [...abschnitt.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, li = ""]) =>
-    li.replace(/<a href="[^"]*[?;]id=([^"&]+)"[^>]*>[^<]*<\/a>/g, (_, id: string) => `[${decodeURIComponent(id)}]`)
-      .replace(/<[^>]*>/g, "").replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&"));
-}
-
-function ausBefehl(text: string, ids: readonly string[]): string {
-  const liste = /^(.*nicht enthalten: )(.+)\.$/.exec(text);
-  if (liste) return `${liste[1]}${(liste[2] ?? "").split(", ").map((id) => `[${id}]`).join(", ")}.`;
-  return text.replace(/„[^“]+“ \(([^)]+)\)/g, (alles, id: string) => (ids.includes(id) ? `[${id}]` : alles)).replace(/„([^“]+)“/g, (alles, id: string) => (ids.includes(id) ? `[${id}]` : alles));
-}
-
-test("Alle Beispiele und Zeiträume: App und Befehle zeigen dieselben Hinweise", async (t) => {
-  const d = new Date();
-  const heute = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
-  const app = await starte(t, BEISPIELE, heute);
-  const alle = vergleiche();
-  assert.ok(alle.length >= 5 * 5 + 1, String(alle.length));
-  const zahlen = await Promise.all(alle.map(async ({ seite, befehl, ids }) => {
-    const [{ stdout }, { status, text }] = await Promise.all([
-      promisify(execFile)(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...befehl, "--json"], { encoding: "utf8", cwd: wurzel }),
-      app.seite(seite),
-    ]);
-    assert.equal(status, 200, seite);
-    const soll: string[] = JSON.parse(stdout).hinweise;
-    // „vorläufig“ steht in der App unter der Überschrift statt bei den Hinweisen.
-    assert.equal(/<h1>[\s\S]*?<\/h1><p class="leise">[^\n]*vorläufig/i.test(text), soll.includes(VORLAEUFIG), `${seite}: vorläufig`);
-    const rest = soll.filter((h) => h !== VORLAEUFIG);
-    assert.deepEqual(ausApp(text), [...new Set(rest)].map((h) => ausBefehl(h, ids)), seite);
-    return rest.length;
-  }));
-  assert.ok(zahlen.reduce((a, b) => a + b, 0) > 20);
-});
 
 test("Ungeklärte Verteilung der Privatnutzung steht bei Voranmeldung und Gewinn", async (t) => {
   const app = await starte(t, BEISPIELE);

@@ -133,13 +133,17 @@ test("CI: Die zwei Hälften ergeben zusammen „pnpm test“", () => {
   assert.deepEqual(teile, [1, 2].map((n) => ganz.replace("node --test ", `node --test --test-shard=${n}/2 `)));
 });
 
-test("CI: Auch beim Paket laufen auf jedem System beide Hälften von „pnpm protokoll“", () => {
+test("CI: Auch beim Paket laufen auf jedem System und jeder Node-Version alle Teile von „pnpm protokoll“", () => {
   const ci = readFileSync(join(wurzel, ".github/workflows/paket.yml"), "utf8");
   const ganz: string = JSON.parse(readFileSync(join(wurzel, "package.json"), "utf8")).scripts.protokoll;
-  assert.match(ci, /^ {8}teil: \[1, 2\]$/m);
-  assert.doesNotMatch(ci, /exclude:/);
+  // Drei Teile, unter macOS zwei. Ausgenommen ist nur der dritte Teil dort, und jede Stelle rechnet mit derselben Zahl.
+  const von = "${{ matrix.system == 'macos' && 2 || 3 }}";
+  assert.match(ci, /^ {8}system: \[ubuntu, windows, macos\]\n {8}node: \["22", latest\]\n(?: {8}#.*\n)* {8}teil: \[1, 2, 3\]\n {8}exclude:\n {10}- system: macos\n {12}teil: 3\n {4}runs-on:/m);
+  assert.equal(ci.match(/exclude:|include:/g)?.length, 1);
+  assert.ok(ci.includes(`Teil \${{ matrix.teil }} von ${von}\n`));
+  assert.ok(ci.includes(`node-\${{ matrix.node }}-teil-\${{ matrix.teil }}-von-${von}\n`));
   const befehle = [...ci.matchAll(/^ {6}- run: pnpm exec (node --test .+)$/gm)].map((m) => m[1]);
-  assert.deepEqual(befehle, [ganz.replace("node --test ", "node --test --test-shard=${{ matrix.teil }}/2 ")]);
+  assert.deepEqual(befehle, [ganz.replace("node --test ", `node --test --test-shard=\${{ matrix.teil }}/${von} `)]);
 });
 
 test("CLA: Vorlage für Pull Requests nennt die aktuelle Fassung", () => {

@@ -1,21 +1,34 @@
-/** Jede Zahl der App muss die Zahl aus der Ausgabe des Kommandozeilenwerkzeugs sein. */
+/** Jede Zahl und jeder Hinweis der App muss aus der Ausgabe des Kommandozeilenwerkzeugs stammen. Beide Vergleiche stehen in einer Datei, damit jeder Befehl nur einmal läuft. */
 import assert from "node:assert/strict";
-import { execFile, spawnSync } from "node:child_process";
-import { copyFileSync, readFileSync } from "node:fs";
+import { execFile } from "node:child_process";
+import { copyFileSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import { berechneAnteilstausch, leseBuchhaltung, unterstuetzteJahre, voranmeldungszeitraeume } from "@steuern/rechenkern";
-import { alleSeiten, neuerOrdner, starte, wurzel } from "./hilfe.ts";
+import { alleSeiten, ausApp, nebeneinander, neuerOrdner, starte, wurzel } from "./hilfe.ts";
 
 const BEISPIELE = join(wurzel, "beispiel");
 type Felder = Map<string, number>;
 type Position = { kennzahl: string; schluessel: string; betragCent: number; steuerCent: number | null; summeAnteileCent: number; anteile: { id: string; betragCent: number }[] };
 
-function cli(...args: string[]) {
-  const { stdout, status } = spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args, "--json"], { encoding: "utf8", cwd: wurzel });
-  assert.equal(status, 0, args.join(" "));
-  return JSON.parse(stdout);
+/** So viele Befehle laufen höchstens zugleich */
+const ZUGLEICH = 4;
+const ausgaben = new Map<string, any>();
+
+/** Startet die Befehle wie im Terminal und merkt sich ihre Ausgabe. Was schon gelaufen ist, läuft nicht noch einmal. */
+async function starteBefehle(befehle: readonly (readonly string[])[]): Promise<void> {
+  const neu = new Map(befehle.map((b) => [b.join(" "), b] as const).filter(([name]) => !ausgaben.has(name)));
+  await nebeneinander([...neu], ZUGLEICH, async ([name, befehl]) => {
+    const { stdout } = await promisify(execFile)(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...befehl, "--json"], { encoding: "utf8", cwd: wurzel, maxBuffer: 2 ** 24 });
+    ausgaben.set(name, JSON.parse(stdout));
+  });
+}
+
+function cli(...befehl: string[]) {
+  const ausgabe = ausgaben.get(befehl.join(" "));
+  assert.ok(ausgabe, `Nicht gestartet: ${befehl.join(" ")}`);
+  return ausgabe;
 }
 
 const cent = (text: string): number => Number(text.replace(",", ""));
@@ -35,6 +48,18 @@ function euerFelder(felder: Felder, voll: string, roh: { jahr: number; buchungen
   for (const g of e.gemischteGeraete) for (const f of ["aufwandCent", "privatCent", "umsatzsteuerPrivatCent"]) felder.set(`gemischt.${g.id}.${f}`, g[f]);
   for (const a of e.fahrzeuge) for (const f of ["privatCent", "wegeCent", "pauschaleCent", "umsatzsteuerCent"]) felder.set(`auto.${a.id}.${f}`, a[f]);
   verlauf(felder, e, roh);
+}
+
+const mitEuer = (roh: { jahr: number; firma: { rechtsform: string } }): boolean => unterstuetzteJahre("euer").includes(roh.jahr) && !["ug", "gmbh"].includes(roh.firma.rechtsform);
+
+/** Die Befehle, deren Ausgabe `erwartet` braucht */
+function befehleZu(pfad: string): string[][] {
+  const voll = join(BEISPIELE, pfad);
+  const inhalt = readFileSync(voll, "utf8");
+  const roh = JSON.parse(inhalt);
+  if (roh.format.startsWith("steuern-anteilstausch")) return [];
+  for (const art of ["schenkung", "holding"]) if (roh.format.startsWith(`steuern-${art}`)) return [[art, voll]];
+  return [...voranmeldungszeitraeume(leseBuchhaltung(inhalt).buchhaltung.firma, roh.jahr).map((z) => ["ustva", voll, "--zeitraum", z.schluessel]), ...(mitEuer(roh) ? [["euer", voll]] : [])];
 }
 
 /** Alles, was die Befehle und die Buchungsdatei zu dieser Firma hergeben */
@@ -89,7 +114,7 @@ function erwartet(pfad: string): Felder {
     for (const p of v.positionen) position(felder, `ustva.${zeitraum}.${p.kennzahl}`, p);
   }
   // UG und GmbH haben keine EÜR, ihre Bücher vergleicht buecherFelder.
-  if (unterstuetzteJahre("euer").includes(roh.jahr) && !["ug", "gmbh"].includes(roh.firma.rechtsform)) euerFelder(felder, voll, roh);
+  if (mitEuer(roh)) euerFelder(felder, voll, roh);
   for (const b of roh.buchungen) {
     if (b.netto ?? b.betrag) felder.set(`buchung.${b.id}.betrag`, cent(b.netto ?? b.betrag));
     if (b.steuer) felder.set(`buchung.${b.id}.steuer`, cent(b.steuer));
@@ -100,14 +125,17 @@ function erwartet(pfad: string): Felder {
   return felder;
 }
 
-/** Zahlen der Bücher zu einem Stand, so wie `buecher` sie ausgibt */
-async function buecherFelder(datei: string, stand: string): Promise<Felder> {
-  const felder: Felder = new Map();
+function buecherBefehl(datei: string, stand: string): string[] {
   const jahr = Number(stand.slice(0, 4));
   const gmbh = datei.startsWith("gmbh");
-  const { stdout } = await promisify(execFile)(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), "buecher", join(BEISPIELE, datei), "--json", ...(gmbh ? ["--angaben", join(BEISPIELE, `gmbh-abschluss-${jahr}.json`)] : []),
-    ...(gmbh && jahr === 2026 ? ["--vorjahr", join(BEISPIELE, "gmbh-2025.json"), "--vorjahr", join(BEISPIELE, "gmbh-abschluss-2025.json")] : []), ...(stand.length > 4 ? ["--stand", stand] : [])], { encoding: "utf8", cwd: wurzel, maxBuffer: 2 ** 24 });
-  const b = JSON.parse(stdout);
+  return ["buecher", join(BEISPIELE, datei), ...(gmbh ? ["--angaben", join(BEISPIELE, `gmbh-abschluss-${jahr}.json`)] : []),
+    ...(gmbh && jahr === 2026 ? ["--vorjahr", join(BEISPIELE, "gmbh-2025.json"), "--vorjahr", join(BEISPIELE, "gmbh-abschluss-2025.json")] : []), ...(stand.length > 4 ? ["--stand", stand] : [])];
+}
+
+/** Zahlen der Bücher zu einem Stand, so wie `buecher` sie ausgibt */
+function buecherFelder(datei: string, stand: string): Felder {
+  const felder: Felder = new Map();
+  const b = cli(...buecherBefehl(datei, stand));
   const setze = (name: string, wert: number | null) => wert !== null && felder.set(`buecher.${stand}.${name}`, wert);
   for (const f of ["summeCent", "ergebnisCent"]) setze(f, b[f]);
   setze("summeCent.vorjahrCent", b.summeVorjahrCent);
@@ -159,14 +187,11 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
   const adressen = seiten.map(([p]) => new URL(p, "http://x").searchParams);
   const staende = [...new Set(adressen.filter((a) => a.has("stand")).map((a) => `${a.get("datei")} ${a.get("stand")}`))];
   assert.equal(staende.length, 13 + 11 + 11 + 11 + 11); // GmbH 2025 alle Monate, GmbH und drei Holdings 2026 bis Oktober, dazu je das ganze Jahr
+  const dateien = new Set(adressen.flatMap((s) => s.get("datei") ?? []));
+  const paare = staende.map((s) => s.split(" ") as [string, string]);
+  await starteBefehle([...paare.map((p) => buecherBefehl(...p)), ...[...dateien, "atelier-2025.json"].flatMap(befehleZu)]);
   const buecher: Felder = new Map();
-  // Vier auf einmal, damit der Test den Rechner nicht auslastet
-  for (let i = 0; i < staende.length; i += 4) {
-    await Promise.all(staende.slice(i, i + 4).map(async (s) => {
-      const [datei = "", stand = ""] = s.split(" ");
-      for (const [feld, zahl] of await buecherFelder(datei, stand)) buecher.set(`${datei} ${feld}`, zahl);
-    }));
-  }
+  for (const [datei, stand] of paare) for (const [feld, zahl] of buecherFelder(datei, stand)) buecher.set(`${datei} ${feld}`, zahl);
   let verglichen = 0, kopierbar = 0;
   for (const [pfad, text] of seiten) {
     const datei = new URL(pfad, "http://x").searchParams.get("datei");
@@ -218,4 +243,59 @@ test("Gemischt genutzte Geräte: Privatanteil und Umsatzsteuer darauf mit Herkun
     / 122 .*? 496,72 €.*?Laptop Private Nutzung mit Umsatzsteuer 496,72 €/, / 183 .*? 51,99 €.*?Handy Betrieblicher Teil der Abschreibung 51,99 €/, /Laptop Betrieblich 60 %, das Gerät gehört zum Betrieb/);
   await zeigt(`/buchung?${datei}&id=a01`, /Nutzung 60 % betrieblich, 40 % privat/);
   await zeigt(`/buchung?${datei}&id=k01`, /Nutzung 50 % betrieblich, 50 % privat/);
+});
+
+const VORLAEUFIG = "Der Zeitraum ist noch nicht vorbei. Das Ergebnis ist vorläufig.";
+
+interface Vergleich {
+  seite: string;
+  befehl: string[];
+  ids: string[];
+}
+
+function vergleiche(): Vergleich[] {
+  const dateien = (readdirSync(BEISPIELE, { recursive: true }) as string[]).map((p) => p.replaceAll("\\", "/")).filter((p) => p.endsWith(".json"));
+  return dateien.flatMap((datei): Vergleich[] => {
+    const voll = join(BEISPIELE, datei);
+    const inhalt = readFileSync(voll, "utf8");
+    const suche = `datei=${encodeURIComponent(datei)}`;
+    // Die Hinweise zum Anteilstausch hängen am heutigen Tag, siehe tausch.test.ts.
+    if (JSON.parse(inhalt).format.startsWith("steuern-anteilstausch")) return [];
+    // Ergänzen nur die Buchungsdatei oder haben in der App keine Seite.
+    if (/^(depotangaben|steuern-(abschluss|vermietung|vermietungen|krypto|aktienvergleich|finanzierungsvergleich|auszahlungsvergleich|immobilienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-r|anlage-av|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|anmeldung|aufgabe|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|immobilienverkauf|zugewinn|wegzug|immobilienkauf|offenlegung|ausschuettung|darlehen|verspaetet|eignung|vorjahr|akte|pruefung|stand|belege|feststellung|ausland))\//.test(JSON.parse(inhalt).format)) return [];
+    if (JSON.parse(inhalt).format.startsWith("steuern-holding")) return [{ seite: `/datei?${suche}`, befehl: ["holding", voll], ids: [] }];
+    const { buchhaltung } = leseBuchhaltung(inhalt);
+    const ids = buchhaltung.buchungen.map((b) => b.id);
+    return [
+      ...(unterstuetzteJahre("euer").includes(buchhaltung.jahr) && !["ug", "gmbh"].includes(buchhaltung.firma.rechtsform) ? [{ seite: `/gewinn?${suche}`, befehl: ["euer", voll], ids }] : []),
+      ...voranmeldungszeitraeume(buchhaltung.firma, buchhaltung.jahr).map(({ schluessel }) => ({ seite: `/umsatzsteuer?${suche}&zeitraum=${schluessel}`, befehl: ["ustva", voll, "--zeitraum", schluessel], ids })),
+    ];
+  });
+}
+
+function ausBefehl(text: string, ids: readonly string[]): string {
+  const liste = /^(.*nicht enthalten: )(.+)\.$/.exec(text);
+  if (liste) return `${liste[1]}${(liste[2] ?? "").split(", ").map((id) => `[${id}]`).join(", ")}.`;
+  return text.replace(/„[^“]+“ \(([^)]+)\)/g, (alles, id: string) => (ids.includes(id) ? `[${id}]` : alles)).replace(/„([^“]+)“/g, (alles, id: string) => (ids.includes(id) ? `[${id}]` : alles));
+}
+
+test("Alle Beispiele und Zeiträume: App und Befehle zeigen dieselben Hinweise", async (t) => {
+  const d = new Date();
+  const heute = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+  const app = await starte(t, BEISPIELE, heute);
+  const alle = vergleiche();
+  assert.ok(alle.length >= 5 * 5 + 1, String(alle.length));
+  await starteBefehle(alle.map((x) => x.befehl));
+  let gezeigt = 0;
+  for (const { seite, befehl, ids } of alle) {
+    const { status, text } = await app.seite(seite);
+    assert.equal(status, 200, seite);
+    const soll: string[] = cli(...befehl).hinweise;
+    // „vorläufig“ steht in der App unter der Überschrift statt bei den Hinweisen.
+    assert.equal(/<h1>[\s\S]*?<\/h1><p class="leise">[^\n]*vorläufig/i.test(text), soll.includes(VORLAEUFIG), `${seite}: vorläufig`);
+    const rest = soll.filter((h) => h !== VORLAEUFIG);
+    assert.deepEqual(ausApp(text), [...new Set(rest)].map((h) => ausBefehl(h, ids)), seite);
+    gezeigt += rest.length;
+  }
+  assert.ok(gezeigt > 20, String(gezeigt));
 });
