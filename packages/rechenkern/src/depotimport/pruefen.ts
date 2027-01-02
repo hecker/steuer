@@ -1,4 +1,5 @@
 /** Prüft alle Zeilen zusammen: Vorzeichen, doppelte Geschäfte, eigene Steuerzeilen. */
+import { plusTage, tagAlsText } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Rohzeile, Zeilenart } from "./format.ts";
 import { type Zeilenmeldungen, zeilenText } from "./meldungen.ts";
@@ -64,14 +65,38 @@ function gleicheZeit(a: Rohzeile, b: Rohzeile): boolean {
 }
 
 /**
+ * So viele Tage dürfen zwei Dateien für dasselbe Geschäft auseinanderliegen, z. B. Handelstag und Valuta oder Zahltag und Buchungstag.
+ * Börsengeschäfte werden spätestens am zweiten Geschäftstag danach erfüllt (Art. 5 Abs. 2 VO (EU) Nr. 909/2014). Vor Ostern sind das
+ * sechs Tage: Gründonnerstag bis Mittwoch. Ab sieben Tagen wäre jeder wöchentliche Sparplan verdächtig.
+ */
+const TAGE_ABSTAND = 6;
+const ABSTAENDE = Array.from({ length: TAGE_ABSTAND }, (_, i) => [-i - 1, i + 1]).flat();
+
+/** Zwei Zeilen aus zwei Dateien, die vielleicht dasselbe Geschäft sind. Entscheiden muss der Mensch. */
+export interface Verdacht { z: Rohzeile; vorher: Rohzeile }
+
+/** Beide zählen, deshalb steht das unter „Noch offen“. */
+export function verdachtAlsText(verdacht: readonly Verdacht[]): string[] {
+  const text = (liste: readonly Verdacht[], mitTag: boolean, grund: string): string[] => {
+    const stelle = (z: Rohzeile): string => `${z.datei}, Zeile ${z.zeile}${mitTag ? ` (${tagAlsText(z.tag)})` : ""}`;
+    const paare = liste.slice(0, 5).map((v) => `${stelle(v.z)} und ${stelle(v.vorher)}`).join("; ");
+    return liste.length === 0 ? [] : [`Vielleicht dasselbe Geschäft in zwei Dateien: ${paare}${liste.length > 5 ? ` und ${liste.length - 5} weitere` : ""}. ${grund} Das Programm behandelt sie als verschiedene Geschäfte. Prüf das, bevor du etwas übernimmst.`];
+  };
+  return [
+    ...text(verdacht.filter((v) => v.z.tag === v.vorher.tag), false, "Tag und Wertpapier sind gleich, Betrag oder Uhrzeit nicht."),
+    ...text(verdacht.filter((v) => v.z.tag !== v.vorher.tag), true, "Art, Wertpapier und Betrag sind gleich, die Tage liegen nah beieinander. Manche Dateien nennen den Handelstag oder Zahltag, andere den Tag der Buchung."),
+  ];
+}
+
+/**
  * Dasselbe Geschäft in zwei Dateien zählt sonst zweimal. In einer Datei können es zwei echte Ausführungen sein.
  * Die Dateien dürfen verschieden aufgebaut sein, deshalb zählen die fertigen Werte. `wer` nennt das Wertpapier einheitlich.
  */
-export function pruefeDoppelte(zeilen: readonly Rohzeile[], wer: (z: Rohzeile) => string, m: Zeilenmeldungen): string[] {
+export function pruefeDoppelte(zeilen: readonly Rohzeile[], wer: (z: Rohzeile) => string, m: Zeilenmeldungen): { hinweise: string[]; verdacht: Verdacht[] } {
   const nummern = new Map<string, Rohzeile>();
   const inDatei = new Map<string, Rohzeile[]>();
   const gruppen = new Map<string, Vergleichszeile[]>();
-  const aehnlich: string[] = [];
+  const verdacht: Verdacht[] = [];
   const doppelt = (z: Rohzeile, vorher: Rohzeile): void => m.melde(z.datei, z.zeile, `Dasselbe Geschäft steht schon in ${vorher.datei}, Zeile ${vorher.zeile}. Überschneiden sich die Dateien? Nimm jeden Zeitraum und jedes Geschäft nur einmal.`, true);
   for (const z of zeilen) {
     if (z.nummer !== null) {
@@ -86,22 +111,25 @@ export function pruefeDoppelte(zeilen: readonly Rohzeile[], wer: (z: Rohzeile) =
     if (gleiche) gleiche.push(z);
     else inDatei.set(genau, [z]);
 
-    const schluessel = JSON.stringify([z.tag, z.art, wer(z)]);
+    const name = wer(z);
+    const schluessel = (tag: string): string => JSON.stringify([tag, z.art, name]);
     const v = zumVergleich(z);
-    const gruppe = gruppen.get(schluessel) ?? [];
+    const gruppe = gruppen.get(schluessel(z.tag)) ?? [];
     const handel = z.art === "kauf" || z.art === "verkauf";
-    const andere = gruppe.filter((x) => x.z.datei !== z.datei && (!handel || gleicheStuecke(x, v)));
+    const passt = (x: Vergleichszeile): boolean => x.z.datei !== z.datei && (!handel || gleicheStuecke(x, v));
+    const andere = gruppe.filter(passt);
     const vorher = andere.find((x) => gleicherBetrag(x, v) && gleicheZeit(x.z, z));
     if (vorher) doppelt(z, vorher.z);
-    else if (andere[0] && (handel || z.art === "dividende")) aehnlich.push(`${z.datei}, Zeile ${z.zeile} und ${andere[0].z.datei}, Zeile ${andere[0].z.zeile}`);
+    else if (andere[0] && (handel || z.art === "dividende")) verdacht.push({ z, vorher: andere[0].z });
+    for (const tage of ABSTAENDE) {
+      const nah = gruppen.get(schluessel(plusTage(z.tag, tage)))?.find((x) => passt(x) && (gleicherBetrag(x, v) || (x.z.waehrung === z.waehrung && Math.abs(x.nach - v.nach) <= 1)));
+      if (nah) { verdacht.push({ z, vorher: nah.z }); break; }
+    }
     gruppe.push(v);
-    gruppen.set(schluessel, gruppe);
+    gruppen.set(schluessel(z.tag), gruppe);
   }
   const gleiche = [...inDatei.values()].filter((g) => g.length > 1);
-  return [
-    ...gleiche.map((g) => `${g[0]?.datei}, ${zeilenText(g.map((z) => z.zeile))}: gleicher Tag, gleiche Stücke, gleicher Betrag. Alle zählen. Sind es wirklich mehrere Geschäfte?`),
-    ...(aehnlich.length === 0 ? [] : [`Vielleicht dasselbe Geschäft in zwei Dateien: ${aehnlich.slice(0, 5).join("; ")}${aehnlich.length > 5 ? ` und ${aehnlich.length - 5} weitere` : ""}. Tag und Wertpapier sind gleich, Betrag oder Uhrzeit nicht. Beide zählen. Prüf das, bevor du etwas übernimmst.`]),
-  ];
+  return { hinweise: gleiche.map((g) => `${g[0]?.datei}, ${zeilenText(g.map((z) => z.zeile))}: gleicher Tag, gleiche Stücke, gleicher Betrag. Alle zählen. Sind es wirklich mehrere Geschäfte?`), verdacht };
 }
 
 /**

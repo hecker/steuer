@@ -11,7 +11,7 @@ import {
   AUFBAU_QUELLEN, DEPOTIMPORT_NICHT_UNTERSTUETZT, type Depotangaben, type Depotimport, HOECHSTENS_ZEILEN, type Importwertpapier, type Rohzeile, type Depotsteuervergleich, type Tabelle, type Vorschauzeile, type Zeilenergebnis,
 } from "./format.ts";
 import { Zeilenmeldungen, zeilenText } from "./meldungen.ts";
-import { ordneSteuernZu, pruefeDoppelte, pruefeVorzeichen } from "./pruefen.ts";
+import { ordneSteuernZu, pruefeDoppelte, pruefeVorzeichen, verdachtAlsText } from "./pruefen.ts";
 import { EINS, alsCent, betragVon, teile } from "./zahl.ts";
 
 const MILLIONSTEL = 10n ** 12n;
@@ -283,7 +283,8 @@ export function baueDepotimport(a: Depotangaben, tabellen: readonly Tabelle[]): 
     if (!tabellen[i]?.zeilen.some((z) => z.nummer === s.zeile)) m.melde(s.datei, s.zeile, "Unter „selbst“ genannt, aber dort stehen keine Daten.");
   }
   for (const g of gedeutet) pruefeVorzeichen(g.zeilen, m);
-  const hinweise = [...gedeutet.flatMap((g) => g.hinweise), ...pruefeDoppelte(gedeutet.flatMap((g) => g.zeilen), (z) => a.wertpapiere.find((w) => z.kennungen.includes(w.kennung))?.name ?? z.kennungen[0] ?? "", m)];
+  const doppelte = pruefeDoppelte(gedeutet.flatMap((g) => g.zeilen), (z) => a.wertpapiere.find((w) => z.kennungen.includes(w.kennung))?.name ?? z.kennungen[0] ?? "", m);
+  const hinweise = [...gedeutet.flatMap((g) => g.hinweise), ...doppelte.hinweise];
   m.wirf();
 
   const alle = geordnet(gedeutet.map((g) => g.zeilen));
@@ -346,6 +347,10 @@ export function baueDepotimport(a: Depotangaben, tabellen: readonly Tabelle[]): 
   }));
   const offen: string[] = [];
   if (zaehlung.vonHand > 0) offen.push(zaehlung.vonHand === 1 ? "Eine Zeile trägst du selbst ein. Sie steht unten mit Grund und fehlt im Abschnitt." : `${zaehlung.vonHand} Zeilen trägst du selbst ein. Sie stehen unten mit Grund und fehlen im Abschnitt.`);
+  // Zählt von zwei Zeilen keine, etwa wegen des Jahres, ist nichts zu prüfen. Zählt eine, kann ihr Jahr falsch sein.
+  const stelle = (z: { datei: string; zeile: number }): string => `${z.datei}\n${z.zeile}`;
+  const gezaehlt = new Set(ergebnisse.filter((e) => e.stand === "uebernommen").map(stelle));
+  offen.push(...verdachtAlsText(doppelte.verdacht.filter((v) => gezaehlt.has(stelle(v.z)) || gezaehlt.has(stelle(v.vorher)))));
   if (abgleich && !abgleich.passt) {
     offen.push("Die Steuer in der CSV passt nicht zur Bescheinigung. In die Steuererklärung gehören die Beträge der Bescheinigung. Mögliche Gründe: fehlende Zeilen, eine zweite CSV, Steuer auf die Vorabpauschale, Erstattung nach Verlusten oder ausländische Steuer, die nicht angerechnet wird. Frag sonst die Bank.");
   }

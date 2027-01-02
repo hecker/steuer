@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, test } from "node:test";
 import { type Depotimport, SteuernFehler, berechneAnlageKap, berechneHolding, berechneKrypto, leseAnlageKap, leseHolding } from "@steuern/rechenkern";
+import { depotimportText } from "../src/ausgabe-depotimport.ts";
 import { importiereDepot } from "../src/depotimport.ts";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
@@ -135,4 +136,16 @@ test("Befehl: Vorschau und JSON, ohne CSV eine klare Meldung", () => {
   const ohne = cli("depotimport", pfad);
   assert.equal(ohne.status, 2);
   assert.match(ohne.stderr, /CSV-Datei angeben/);
+});
+
+test("Vielleicht doppelt an verschiedenen Tagen: steht über der Vorschau, nicht bei den Hinweisen am Ende", () => {
+  const { steuerbescheinigung: _, ...angaben } = json("depotimport/depot-holding-2026.json");
+  const [titel, kopf] = lies("depotimport/depot-holding-2026.csv").split("\n");
+  const schreibe = (name: string, tag: string): string => {
+    writeFileSync(join(ordner, name), [titel, kopf, `${tag};Ertrag;XX0000000041;Bluebird Tools Inc.;;;300,00;;;;45,00;EUR;R-1`, ""].join("\n"));
+    return join(ordner, name);
+  };
+  const text = depotimportText(importiereDepot(JSON.stringify(angaben), [schreibe("zahltag.csv", "15.09.2026"), schreibe("buchungstag.csv", "16.09.2026")]));
+  const stellen = ["Noch offen:", "Vielleicht dasselbe Geschäft in zwei Dateien: buchungstag.csv, Zeile 3 (16.09.2026) und zahltag.csv, Zeile 3 (15.09.2026)", "Datei, Zeile", "Hinweise:"].map((s) => text.indexOf(s));
+  assert.ok(stellen.every((s, i) => s > (stellen[i - 1] ?? -1)), `${stellen.join()}\n${text}`);
 });

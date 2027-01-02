@@ -270,14 +270,63 @@ test("Ähnliche Geschäfte aus zwei Dateien: Hinweis, kein Abbruch. Zwei gleiche
   // Anderer Betrag, obwohl beide Dateien ihre Gebühr nennen
   const d = zwei([kauf], ["2026-06-02|buy|XX1|10|1010.00|5.00|"]);
   assert.equal(d.zaehlung.uebernommen, 2);
-  assert.match(d.hinweise.join(), /Vielleicht dasselbe Geschäft in zwei Dateien: c\.csv, Zeile 2 und b\.csv, Zeile 2/);
+  assert.match(d.offen.join(), /Vielleicht dasselbe Geschäft in zwei Dateien: c\.csv, Zeile 2 und b\.csv, Zeile 2/);
   // Dividende netto ohne jede Angabe der Steuer
-  assert.match(zwei(["02.06.2026|Dividende|XX1|||100,00|||EUR"], ["2026-06-02|div|XX1||85.00||"]).hinweise.join(), /Vielleicht dasselbe/);
-  // Andere Stückzahl oder anderer Tag: nichts
-  assert.doesNotMatch(zwei([kauf], ["2026-06-02|buy|XX1|11|1105.00|5.00|", "2026-06-03|buy|XX1|10|1005.00|5.00|"]).hinweise.join(), /Vielleicht dasselbe/);
+  assert.match(zwei(["02.06.2026|Dividende|XX1|||100,00|||EUR"], ["2026-06-02|div|XX1||85.00||"]).offen.join(), /Vielleicht dasselbe/);
+  // Andere Stückzahl, auch am Tag danach: nichts
+  assert.deepEqual(zwei([kauf], ["2026-06-02|buy|XX1|11|1105.00|5.00|", "2026-06-03|buy|XX1|11|1005.00|5.00|"]).offen, []);
   const beide = holding([kauf, kauf]);
   assert.equal(beide.zaehlung.uebernommen, 2);
   assert.match(beide.hinweise.join(), /Zeilen 2 und 3: gleicher Tag/);
+});
+
+test("Dasselbe Geschäft mit verschiedenen Tagen in zwei Dateien steht unter „Noch offen“", () => {
+  const dividende = (tag: string, steuer = ""): string => `${tag}|Dividende|XX1|||100,00||${steuer}|EUR`;
+  const kauf = (tag: string): string => `${tag}|Kauf|XX1|10|100,00|1.000,00|5,00||EUR`;
+  const nah = (b: string[], c: string[]): string => zwei(b, c).offen.join();
+  // Zahltag und Buchungstag, in beiden Richtungen
+  const d = zwei([dividende("02.03.2026")], ["2026-03-03|div|XX1||100.00||"]);
+  assert.equal(d.zaehlung.uebernommen, 2);
+  assert.match(d.offen.join(), /c\.csv, Zeile 2 \(03\.03\.2026\) und b\.csv, Zeile 2 \(02\.03\.2026\)\. Art, Wertpapier und Betrag sind gleich/);
+  assert.doesNotMatch(d.hinweise.join(), /Vielleicht dasselbe/);
+  assert.match(nah([dividende("03.03.2026")], ["2026-03-02|div|XX1||100.00||"]), /Vielleicht dasselbe/);
+  // 100,00 brutto und 85,00 netto, mit und ohne Angabe der Steuer
+  assert.match(nah([dividende("02.03.2026", "15,00")], ["2026-03-03|div|XX1||85.00||15.00"]), /Vielleicht dasselbe/);
+  assert.match(nah([dividende("02.03.2026", "15,00")], ["2026-03-03|div|XX1||85.00||"]), /Vielleicht dasselbe/);
+  // Nur der Betrag nach Abzügen ist gleich: 100,00 - 15,00 = 85,00 und 95,00 - 10,00 = 85,00
+  assert.match(nah([dividende("02.03.2026", "15,00")], ["2026-03-03|div|XX1||85.00||10.00"]), /Vielleicht dasselbe/);
+  // 23:30 ohne Zeitzone und 00:30 am Tag danach
+  assert.match(nah([dividende("03.03.2026")], ["2026-03-02T23:30:00|div|XX1||100.00||"]), /Vielleicht dasselbe/);
+  // Handelstag und Valuta. Ostern 2026: Donnerstag 02.04. bis Mittwoch 08.04. sind sechs Tage
+  assert.match(nah([kauf("02.03.2026")], ["2026-03-04|buy|XX1|10|1005.00|5.00|"]), /Vielleicht dasselbe/);
+  assert.match(nah([kauf("02.04.2026")], ["2026-04-08|buy|XX1|10|1005.00|5.00|"]), /Vielleicht dasselbe/);
+  assert.equal(nah([kauf("02.04.2026")], ["2026-04-09|buy|XX1|10|1005.00|5.00|"]), "");
+  // Anderer Betrag oder andere Art am Tag danach, oder beide Zeilen in derselben Datei: nichts
+  assert.equal(nah([dividende("02.03.2026")], ["2026-03-03|div|XX1||99.00||", "2026-03-03|buy|XX1|1|100.00||"]), "");
+  assert.deepEqual(holding([dividende("02.03.2026"), dividende("03.03.2026")]).offen, []);
+});
+
+test("Verschiedene Tage über den Jahreswechsel: auch wenn nur eine der beiden Zeilen zählt", () => {
+  const b = (tag: string): string => `${tag}|Dividende|XX1|||100,00|||EUR`;
+  const ende = zwei([b("31.12.2026")], ["2027-01-02|div|XX1||100.00||"]);
+  assert.equal(ende.zaehlung.nichtNoetig, 1);
+  assert.match(ende.offen.join(), /c\.csv, Zeile 2 \(02\.01\.2027\) und b\.csv, Zeile 2 \(31\.12\.2026\)/);
+  const anfang = zwei([b("30.12.2025")], ["2026-01-02|div|XX1||100.00||"]);
+  assert.equal(anfang.zaehlung.nichtNoetig, 1);
+  assert.match(anfang.offen.join(), /Vielleicht dasselbe/);
+  // Beide außerhalb des Jahres: nichts zu prüfen
+  assert.deepEqual(zwei([b("29.12.2025")], ["2025-12-30|div|XX1||100.00||"]).offen, []);
+});
+
+test("Sparrate und Ausschüttung jeden Monat, Sparplan jede Woche: kein Fehlalarm", () => {
+  const monate = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
+  const b = monate.slice(0, 6).flatMap((m) => [`02.${m}.2026|Kauf|XX1|1|50,00|50,00|||EUR`, `15.${m}.2026|Dividende|XX1|||10,00|||EUR`]);
+  const c = monate.slice(6).flatMap((m) => [`2026-${m}-02|buy|XX1|1|50.00||`, `2026-${m}-15|div|XX1||10.00||`]);
+  assert.deepEqual(zwei(b, c).offen, []);
+  // Zwei Depots mit derselben Rate am 2. und am 15.: der kürzeste Abstand sind 13 Tage
+  assert.deepEqual(zwei(monate.map((m) => `02.${m}.2026|Kauf|XX1|1|50,00|50,00|||EUR`), monate.map((m) => `2026-${m}-15|buy|XX1|1|50.00||`)).offen, []);
+  // Jede Woche, die Datei wechselt mittendrin
+  assert.deepEqual(zwei(["02.03.2026|Kauf|XX1|1|50,00|50,00|||EUR", "09.03.2026|Kauf|XX1|1|50,00|50,00|||EUR"], ["2026-03-16|buy|XX1|1|50.00||", "2026-03-23|buy|XX1|1|50.00||"]).offen, []);
 });
 
 test("Zwei Uhrzeiten: gleiche Minute ohne Sekunden ist dasselbe, eine andere Minute nur ein Hinweis", () => {
@@ -286,7 +335,7 @@ test("Zwei Uhrzeiten: gleiche Minute ohne Sekunden ist dasselbe, eine andere Min
   const c = ["2026-06-02T10:15:42|buy|XX1|10|1005.00|5.00|"];
   bricht(() => zwei([kauf("10:15")], c, spalten), /Dasselbe Geschäft/);
   bricht(() => zwei([kauf("00:00:00")], c, spalten), /Dasselbe Geschäft/);
-  assert.match(zwei([kauf("10:16")], c, spalten).hinweise.join(), /Vielleicht dasselbe/);
+  assert.match(zwei([kauf("10:16")], c, spalten).offen.join(), /Vielleicht dasselbe/);
 });
 
 test("Weltzeit wird deutsche Zeit, auch in der Sommerzeit und am Jahreswechsel", () => {
