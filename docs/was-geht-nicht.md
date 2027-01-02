@@ -64,13 +64,8 @@
 - Einfuhrumsatzsteuer für Waren von außerhalb der EU
 - Verkauf an Privatkunden im EU-Ausland (OSS), Dreiecksgeschäfte, neue Fahrzeuge aus dem EU-Ausland
 - Umsätze zu 0 % (z. B. Photovoltaik), Differenzbesteuerung, Reiseleistungen, Durchschnittssätze für Landwirte
-- Autos in einer GbR, UG oder GmbH und Autos, die Angestellte nutzen
-- Lastwagen, Werkstattwagen und andere Fahrzeuge, die nach ihrer Bauart nicht für private Fahrten taugen, Motorräder, Fahrräder, E-Bikes und Anhänger
-- Elektroautos und Hybride, für die noch der Batterieabzug gilt: Kauf vor 2019, Hybride ohne genug Reichweite auch bis Ende 2022
-- Ein privates Auto in den Betrieb einlegen, Kauf im Ausland, nur teilweise Zuordnung in der Umsatzsteuer
-- Degressive Abschreibung und die Abschreibung von 75 % im ersten Jahr für Elektroautos (§ 7 Abs. 2 und 2a EStG)
-- Fahrten zu mehreren Betriebsstätten, doppelte Haushaltsführung, Wege von Menschen mit Behinderung, Fahrten für andere Einkünfte
-- Sonderzahlung beim Leasing zusammen mit Fahrtenbuch oder einem Anteil nach Kilometern
+- Autos in einer GbR, UG oder GmbH, Autos für Angestellte, Lastwagen, Motorräder und Fahrräder
+- Bei Autos: Einlage, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel
 - Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
 - Verkauf unter Wert an Angehörige oder Gesellschafter (Mindestbemessungsgrundlage, § 10 Abs. 5 UStG)
 - Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war
@@ -108,13 +103,8 @@
 
 - Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Käufe vor diesem Wechsel mit Rechnung oder Gutschrift danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung
 - Berichtigung der Vorsteuer (§ 15a UStG) für Ware, Material oder Leistungen, die vor einem solchen Wechsel gekauft oder angezahlt und erst danach geliefert, verkauft oder verbraucht wurden
-- Autos in einer GbR, UG oder GmbH und Autos, die Angestellte nutzen
-- Lastwagen, Werkstattwagen und andere Fahrzeuge, die nach ihrer Bauart nicht für private Fahrten taugen, Motorräder, Fahrräder, E-Bikes und Anhänger
-- Elektroautos und Hybride, für die noch der Batterieabzug gilt: Kauf vor 2019, Hybride ohne genug Reichweite auch bis Ende 2022
-- Ein privates Auto in den Betrieb einlegen, Kauf im Ausland, nur teilweise Zuordnung in der Umsatzsteuer
-- Degressive Abschreibung und die Abschreibung von 75 % im ersten Jahr für Elektroautos (§ 7 Abs. 2 und 2a EStG)
-- Fahrten zu mehreren Betriebsstätten, doppelte Haushaltsführung, Wege von Menschen mit Behinderung, Fahrten für andere Einkünfte
-- Sonderzahlung beim Leasing zusammen mit Fahrtenbuch oder einem Anteil nach Kilometern
+- Autos in einer GbR, UG oder GmbH, Autos für Angestellte, Lastwagen, Motorräder und Fahrräder
+- Bei Autos: Einlage, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel
 - Organschaft, Anlage UN für Unternehmen mit Sitz im Ausland
 - Ist-Versteuerung nur für einen Teil des Unternehmens
 - Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt
@@ -142,7 +132,8 @@
 - Ein privates Auto in den Betrieb einlegen, Kauf im Ausland, nur teilweise Zuordnung in der Umsatzsteuer
 - Degressive Abschreibung und die Abschreibung von 75 % im ersten Jahr für Elektroautos (§ 7 Abs. 2 und 2a EStG)
 - Fahrten zu mehreren Betriebsstätten, doppelte Haushaltsführung, Wege von Menschen mit Behinderung, Fahrten für andere Einkünfte
-- Sonderzahlung beim Leasing zusammen mit Fahrtenbuch oder einem Anteil nach Kilometern
+- Sonderzahlung beim Leasing zusammen mit Fahrtenbuch oder einem Anteil nach Kilometern, mit Vorsteuerabzug auch dann, wenn die 1-%-Regel höher ist als die echten Kosten
+- Volle Monate, in denen private Fahrten ausgeschlossen sind: Die 1-%-Regel rechnet sie trotzdem mit, der Gewinn ist dann zu hoch (BMF-Schreiben vom 18.11.2009, Rn. 15)
 - Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
 - Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
 - Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)

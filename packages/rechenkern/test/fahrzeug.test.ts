@@ -167,6 +167,22 @@ test("Privates Auto: nur die Entfernungspauschale, höchstens 50 % betrieblich",
   bricht(() => rechne([auto], LAUFEND), /Zu einem privaten Auto passen keine Kosten/);
 });
 
+test("Privates Auto: nicht mehr Kilometer gebucht als für den Betrieb gefahren", () => {
+  const auto = { id: "auto", text: "Kleinwagen", zuordnung: "privat", kilometer: { gesamt: 10000, privat: 5000 }, wege: { entfernung: 12, tage: 100 } };
+  const km = (...kilometer: number[]) => kilometer.map((k, i) => ({ id: `km${i}`, text: "Zum Kunden", art: "kilometer", kilometer: k }));
+  // 5.000 km für den Betrieb − 2 × 12 × 100 = 2.400 km Wege = 2.600 km, × 0,30 € = 780 €
+  assert.equal(kzEuer(rechne([auto], km(1600, 1000)))["147"], "780,00");
+  bricht(() => rechne([auto], km(1600, 1001)), /Gebucht sind 2601 „kilometer“, möglich sind höchstens 2600: 5000 km .* minus 2400 km Wege/);
+  // 12.000 − 9.000 = 3.000 km, ohne Wege
+  const ohneWege = { ...auto, kilometer: { gesamt: 12000, privat: 9000 }, wege: null };
+  assert.equal(kzEuer(rechne([ohneWege], km(3000)))["147"], "900,00");
+  bricht(() => rechne([ohneWege], km(20000)), /Gebucht sind 20000 „kilometer“, möglich sind höchstens 3000/);
+  // Zwei private Autos zählen zusammen: 2.600 + 3.000 = 5.600 km
+  const zwei = [auto, { ...ohneWege, id: "zwei" }];
+  assert.equal(kzEuer(rechne(zwei, km(5600)))["147"], "1680,00");
+  bricht(() => rechne(zwei, km(5601)), /höchstens 5600/);
+});
+
 test("Monate: Kauf und Verkauf im Jahr, Wechsel des Autos", () => {
   // Kauf am 31.10.: Oktober zählt ganz, 3 × 423 €.
   const spaet = rechne([AUTO], [{ ...KAUF, ...am("2026-10-31") }, ...LAUFEND]);
@@ -202,6 +218,14 @@ test("Leasing: Sonderzahlung wird nur für die Deckelung verteilt", () => {
   bricht(() => rechne([auto], [rate("raten", "2400,00", "456,00"), ...LAUFEND]), /Sonderzahlung von 9\.000,00 € .* fehlt/);
   bricht(() => rechne([{ ...auto, privatnutzung: "fahrtenbuch", umsatzsteuerWert: "kilometer", kilometer: { gesamt: 100, privat: 10, wege: 0 } }], []), /Sonderzahlung beim Leasing wird nur mit der 1-%-Regel/);
   bricht(() => rechne([auto], [KAUF]), /zugleich geleast und gekauft/);
+
+  // Nur 9.000 × 6/36 = 1.500 € Kosten, privat 2.538 €: Deckelung. „kilometer“ geht mit Sonderzahlung nicht, also rät die Meldung auch nicht dazu.
+  const nurSonder = [rate("sonder", "9000,00", "1710,00")];
+  const ohneSackgasse = (muster: RegExp) => (f: unknown) => f instanceof Error && muster.test(f.message) && !f.message.includes("„kilometer“");
+  assert.throws(() => rechne([auto], nurSonder), ohneSackgasse(/echten Kosten von 1\.500,00.*Fehlen welche, trag sie nach.*nicht unterstützt/));
+  assert.throws(() => berechneJahreserklaerung(lies([auto], nurSonder).buchhaltung), ohneSackgasse(/nicht unterstützt/));
+  const ohneSteuer = kosten("sonder", "kfzLeasing", "2026-07-01", { netto: "9000,00", steuerfall: "ohne-umsatzsteuer" });
+  assert.throws(() => rechne([auto], [ohneSteuer, ...LAUFEND]), ohneSackgasse(/Beim Leasing gab es keine Vorsteuer.*nicht unterstützt/));
 
   // Elektroauto: 60.000 € / 4 = 15.000 €, 150 € × 12 = 1.800 €. Raten 2.400 € ganz: keine Deckelung. Mit einem Viertel wären es 600 €.
   const elektro = { ...AUTO, antrieb: "elektro", listenpreis: "60000,00", leasing: { beginn: "2026-01-01", ende: "2028-12-31", sonderzahlung: null } };

@@ -37,7 +37,10 @@ export interface FahrzeugEintrag {
 
 const euro = (c: Cent): string => alsText(c);
 
-/** Entfernungspauschale, bei jedem Auto gleich (§ 4 Abs. 5 Satz 1 Nr. 6, § 9 Abs. 1 Satz 3 Nr. 4 EStG). Einmal je Tag. */
+/**
+ * Entfernungspauschale, bei jedem Auto gleich (§ 4 Abs. 5 Satz 1 Nr. 6, § 9 Abs. 1 Satz 3 Nr. 4 EStG). Einmal je Tag.
+ * Sie zählt auch dann ganz, wenn der 0,03-%-Wert kleiner ist (R 4.12 Abs. 1 Satz 2 EStR), z. B. bei Elektroautos.
+ */
 function entfernungspauschale(wege: Betriebswege | null, jahr: number, rechenweg: string[]): Cent {
   if (!wege) return 0;
   const w = ladeWissen("anlage-n", jahr);
@@ -170,6 +173,9 @@ export function deckelungGegenUmsatzsteuer(b: Buchhaltung, eintraege: readonly F
   return eintraege.flatMap((e) => {
     const f = (b.fahrzeuge ?? []).find((x) => x.id === e.id);
     if (!e.gedeckelt || f?.zuordnung !== "betrieb" || f.umsatzsteuerWert !== "pauschal") return [];
-    return [`Fahrzeug „${e.id}“: Die 1-%-Regel ist höher als die echten Kosten von ${euro(e.kostenCent)}. Stehen alle Kosten des Jahres in der Datei? Dann zählen nur die Kosten, und die Umsatzsteuer darf nicht mehr nach der 1-%-Regel gerechnet werden. Trag „umsatzsteuerWert“: „kilometer“ ein und prüf die Voranmeldungen. Ohne Fahrtenbuch brauchst du Aufzeichnungen zu den Kilometern, sonst schätzt das Finanzamt mindestens 50 % privat (UStAE Abschnitt 15.23 Abs. 5).`];
+    const anfang = `Fahrzeug „${e.id}“: Die 1-%-Regel ist höher als die echten Kosten von ${euro(e.kostenCent)}. Stehen alle Kosten des Jahres in der Datei?`;
+    // „kilometer“ geht mit Sonderzahlung nicht, siehe pruefung.ts
+    if (f.leasing?.sonderzahlung) return [`${anfang} Fehlen welche, trag sie nach und rechne neu. Sind es alle, wird dieser Fall nicht unterstützt: Die Umsatzsteuer darf dann nicht mehr nach der 1-%-Regel gerechnet werden, und nach Kilometern geht es hier mit einer Sonderzahlung beim Leasing nicht. Bitte an eine Steuerberatung wenden (UStAE Abschnitt 15.23 Abs. 5).`];
+    return [`${anfang} Dann zählen nur die Kosten, und die Umsatzsteuer darf nicht mehr nach der 1-%-Regel gerechnet werden. Trag „umsatzsteuerWert“: „kilometer“ ein und prüf die Voranmeldungen. Ohne Fahrtenbuch brauchst du Aufzeichnungen zu den Kilometern, sonst schätzt das Finanzamt mindestens 50 % privat (UStAE Abschnitt 15.23 Abs. 5).`];
   });
 }

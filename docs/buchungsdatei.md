@@ -436,11 +436,11 @@ Was das Programm daraus macht:
 
 - **1-%-Regel:** 1 % vom Listenpreis je angefangenen Monat ist Einnahme. Für Wege zum Betrieb sinken die Ausgaben um 0,03 % je Kilometer und Monat.
 - **Fahrtenbuch oder Anteil:** Die echten Kosten werden nach Kilometern geteilt.
-- **Entfernungspauschale:** Für die Wege zum Betrieb zählt sie in jedem Fall als Ausgabe.
+- **Entfernungspauschale:** Für die Wege zum Betrieb zählt sie in jedem Fall als Ausgabe, auch wenn der 0,03-%-Wert kleiner ist ([R 4.12 Abs. 1 Satz 2 EStR](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/inhalt.html)).
 - **Elektroauto:** Listenpreis, Abschreibung und beim Fahrtenbuch auch Leasingraten zählen nur zu einem Viertel, über der Preisgrenze zur Hälfte. Die Grenze hängt vom Tag der Lieferung ab: 60.000 € bis Ende 2023, 70.000 € bis 30.06.2025, danach 100.000 €.
 - **Hybrid:** die Hälfte, wenn er höchstens 50 g CO2 ausstößt oder weit genug elektrisch fährt: 40 km bei Kauf bis 2021, 60 km bis 2024, 80 km ab 2025. Sonst zählt bei Kauf ab 2023 alles.
 - **Deckelung:** Sind 1-%-Regel und Wege zusammen höher als die echten Kosten, zählen nur die Kosten. Fehlen Kosten in der Datei, ist das Ergebnis falsch.
-- **Umsatzsteuer:** Private Fahrten stehen mit 19 % in Kennzahl 81. Die Kürzung für Elektroautos gilt hier nicht. Greift die Deckelung, brechen `euer` und `ust-jahr` bei `pauschal` ab: Dann brauchst du `kilometer` und prüfst deine Voranmeldungen ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 15.23 Abs. 5).
+- **Umsatzsteuer:** Private Fahrten stehen mit 19 % in Kennzahl 81. Die Kürzung für Elektroautos gilt hier nicht. Greift die Deckelung, brechen `euer` und `ust-jahr` bei `pauschal` ab: Dann brauchst du `kilometer` und prüfst deine Voranmeldungen. Mit einer Sonderzahlung beim Leasing geht das nicht, dieser Fall ist nicht unterstützt ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 15.23 Abs. 5).
 - **Autowechsel im Monat:** Der Monat zählt nur für das Auto, das an mehr Tagen da war. Zwei Autos zur selben Zeit zählen beide.
 
 ### Privates Auto
@@ -449,9 +449,9 @@ Was das Programm daraus macht:
 {"id": "auto", "text": "Kleinwagen", "zuordnung": "privat", "kilometer": {"gesamt": 12000, "privat": 9000}, "wege": {"entfernung": 12, "tage": 100}}
 ```
 
-Betriebliche Fahrten stehen als Buchung `kilometer` in der Datei, 0,30 € je Kilometer. Die Wege zum Betrieb gehören nicht dazu, für sie rechnet das Programm die Entfernungspauschale. Andere Kosten des Autos zählen dann nicht.
+Betriebliche Fahrten stehen als Buchung `kilometer` in der Datei, 0,30 € je Kilometer. Die Wege zum Betrieb gehören nicht dazu, für sie rechnet das Programm die Entfernungspauschale. Sind mehr Kilometer gebucht, als nach `fahrzeuge` für den Betrieb übrig bleiben, bricht das Programm ab. Andere Kosten des Autos zählen dann nicht.
 
-**Nicht unterstützt:** Autos in GbR, UG oder GmbH und für Angestellte, ein privates Auto in den Betrieb einlegen, Kauf im Ausland, Elektroautos von vor 2019, degressive Abschreibung und die 75 % im ersten Jahr, Lastwagen, Motorräder und Fahrräder. Die ganze Liste zeigt `pnpm steuern umfang`.
+**Nicht unterstützt:** Autos in GbR, UG oder GmbH und für Angestellte, ein privates Auto in den Betrieb einlegen, Kauf im Ausland, Elektroautos von vor 2019, degressive Abschreibung und die 75 % im ersten Jahr, Lastwagen, Motorräder und Fahrräder. Volle Monate ohne private Fahrten zieht das Programm bei der 1-%-Regel nicht ab. Die ganze Liste zeigt `pnpm steuern umfang`.
 
 ## Weitere Arten
 

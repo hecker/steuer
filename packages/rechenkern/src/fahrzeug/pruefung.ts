@@ -38,6 +38,7 @@ export function pruefeFahrzeuge(b: Buchhaltung, fehler: string[], hinweise: stri
     }
   }
   if (fehler.length > 0) return;
+  pruefeGebuchteKilometer(b, fehler);
 
   const wahl = zaehleMonate(b);
   fehler.push(...wahl.fehler);
@@ -70,6 +71,17 @@ function pruefeKilometer(f: Fahrzeug, melde: (text: string) => void): void {
   const mindestens = 2 * wege.entfernung * wege.tage;
   const da = k.wege ?? betrieblich(k);
   if (da < mindestens) melde(`${wege.tage} Tage mit ${wege.entfernung} km hin und zurück sind ${mindestens} km. In „kilometer“ stehen dafür nur ${da} km. Bitte prüfen. Tage mit nur einer Strecke werden nicht unterstützt.`);
+}
+
+/** Die Buchungen „kilometer“ nennen kein Auto. Zusammen dürfen sie nicht mehr sein, als alle privaten Autos der Datei hergeben. */
+function pruefeGebuchteKilometer(b: Buchhaltung, fehler: string[]): void {
+  const eigene = (b.fahrzeuge ?? []).filter((f) => f.zuordnung === "privat");
+  if (eigene.length === 0) return;
+  const gebucht = b.buchungen.reduce((summe, x) => summe + (x.art === "kilometer" ? x.kilometer : 0), 0);
+  const fahrten = eigene.reduce((summe, f) => summe + betrieblich(f.kilometer), 0);
+  const wege = eigene.reduce((summe, f) => summe + (f.wege ? 2 * f.wege.entfernung * f.wege.tage : 0), 0);
+  if (gebucht <= fahrten - wege) return;
+  fehler.push(`Gebucht sind ${gebucht} „kilometer“, möglich sind höchstens ${fahrten - wege}: ${fahrten} km für den Betrieb laut „fahrzeuge“${wege > 0 ? `, minus ${wege} km Wege zwischen Wohnung und Betrieb. Für die Wege zählt schon die Entfernungspauschale` : ""}. Bitte beide Angaben prüfen. Fährst du noch mit einem anderen privaten Auto, trag es auch unter „fahrzeuge“ ein.`);
 }
 
 function pruefeBetriebsfahrzeug(b: Buchhaltung, f: Betriebsfahrzeug, eigene: readonly (Ausgabe | Anlage)[], melde: (text: string) => void, hinweise: string[]): void {
@@ -114,7 +126,7 @@ function pruefeBetriebsfahrzeug(b: Buchhaltung, f: Betriebsfahrzeug, eigene: rea
   hinweis(f.privatnutzung === "fahrtenbuch"
     ? "Das Fahrtenbuch muss lückenlos und zeitnah geführt sein. Erkennt das Finanzamt es nicht an, gilt die 1-%-Regel."
     : `Der Anteil der Fahrten für den Betrieb muss glaubhaft sein. Oft reichen Aufzeichnungen über etwa drei Monate mit Ziel, Anlass und Kilometern (BMF-Schreiben vom 18.11.2009, Rn. 4 bis 6).`);
-  if (f.leasing?.sonderzahlung && (f.privatnutzung !== "pauschal" || f.umsatzsteuerWert === "kilometer")) melde("Eine Sonderzahlung beim Leasing wird nur mit der 1-%-Regel unterstützt, und bei der Umsatzsteuer nur mit „pauschal“ oder „keine“.");
+  if (f.leasing?.sonderzahlung && (f.privatnutzung !== "pauschal" || f.umsatzsteuerWert === "kilometer")) melde("Eine Sonderzahlung beim Leasing wird nur mit der 1-%-Regel unterstützt, und bei der Umsatzsteuer nur mit „pauschal“ oder „keine“. Geht das bei dir nicht, bitte an eine Steuerberatung wenden.");
   if (k.privat === 0 && f.privatnutzung === "pauschal") hinweis("Auch ohne private Kilometer rechnet die 1-%-Regel eine private Nutzung. Wer nicht privat fährt, muss das belegen, am sichersten mit einem Fahrtenbuch.");
 }
 
@@ -132,7 +144,9 @@ function pruefeUmsatzsteuer({ firma }: Buchhaltung, f: Betriebsfahrzeug, eigene:
   if (f.umsatzsteuerWert !== "pauschal") return;
   if (f.privatnutzung !== "pauschal") melde("„umsatzsteuerWert“: „pauschal“ gibt es nur zusammen mit der 1-%-Regel. Bitte „kilometer“ eintragen (UStAE Abschnitt 15.23 Abs. 5).");
   const ohneVorsteuer = f.leasing ? eigene.filter((x) => x.art === "ausgabe" && x.kategorie === "kfzLeasing") : a ? [a] : [];
-  if (ohneVorsteuer.length > 0 && !ohneVorsteuer.some((x) => mit.includes(x))) melde("Beim Kauf oder Leasing gab es keine Vorsteuer. Dann zählen für die Umsatzsteuer nur laufende Kosten mit Vorsteuer. Bitte „umsatzsteuerWert“: „kilometer“ eintragen (UStAE Abschnitt 15.23 Abs. 5 Nr. 4).");
+  if (ohneVorsteuer.length === 0 || ohneVorsteuer.some((x) => mit.includes(x))) return;
+  if (f.leasing?.sonderzahlung) melde("Beim Leasing gab es keine Vorsteuer. Dann zählen für die Umsatzsteuer nur laufende Kosten mit Vorsteuer, nach Kilometern. Zusammen mit einer Sonderzahlung wird das nicht unterstützt. Bitte an eine Steuerberatung wenden.");
+  else melde("Beim Kauf oder Leasing gab es keine Vorsteuer. Dann zählen für die Umsatzsteuer nur laufende Kosten mit Vorsteuer. Bitte „umsatzsteuerWert“: „kilometer“ eintragen (UStAE Abschnitt 15.23 Abs. 5 Nr. 4).");
 }
 
 function pruefeWegeZugleich(b: Buchhaltung, monate: ReadonlyMap<string, number[]>, fehler: string[], hinweise: string[]): void {

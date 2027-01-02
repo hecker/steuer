@@ -2,7 +2,7 @@
 titel: Auto im Betrieb auch privat fahren: Was zählt {{jahr}} in der EÜR?
 beschreibung: 1-%-Regel, Fahrtenbuch, Wege zum Betrieb, Elektroauto und Umsatzsteuer auf private Fahrten bei Selbstständigen {{jahr}}.
 thema: fahrzeug
-quellen: estg4 (Abs. 5 Satz 1 Nr. 6), estg6 (Abs. 1 Nr. 4), kfz, ekfz, ustae (Abschnitt 15.23)
+quellen: estg4 (Abs. 5 Satz 1 Nr. 6), estr4 (R 4.12 Abs. 1 Satz 2), estg6 (Abs. 1 Nr. 4), kfz, ekfz, ustae (Abschnitt 15.23)
 ---
 Gehört das Auto zum Betrieb, ziehst du alle Kosten ab. Für private Fahrten kommt ein Teil als Einnahme wieder dazu, nach der 1-%-Regel oder nach dem Fahrtenbuch.
 
@@ -19,7 +19,7 @@ Wege zwischen Wohnung und Betrieb zählen hier als Fahrten für den Betrieb.
 ## Die 1-%-Regel
 
 - **Private Fahrten:** {{privatSatz}} % vom Listenpreis je Monat. Der Listenpreis wird auf volle {{listenpreisRundung}} abgerundet. Es zählt der Preis bei der ersten Zulassung mit Umsatzsteuer, auch bei einem gebrauchten Auto.
-- **Wege zum Betrieb:** Je Kilometer und Monat sinken die Ausgaben um 0,03 % vom Listenpreis. Dafür zählt die Entfernungspauschale als Ausgabe.
+- **Wege zum Betrieb:** Je Kilometer und Monat sinken die Ausgaben um 0,03 % vom Listenpreis. Dafür zählt die Entfernungspauschale als Ausgabe, auch wenn sie höher ist als dieser Wert.
 - **Deckelung:** Mehr als die echten Kosten des Autos musst du nicht ansetzen.
 
 **Erfundenes Beispiel:** Listenpreis 42.380 €, abgerundet 42.300 €. Private Fahrten im Jahr: 42.300 € × 1 % × 12 = 5.076 €.

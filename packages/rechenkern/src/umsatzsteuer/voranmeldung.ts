@@ -1,4 +1,4 @@
-import { FAHRZEUG_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
+import { FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
 import { fahrzeugwertabgaben } from "../fahrzeug/umsatzsteuer.ts";
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
 import { entnahmesteuer } from "../buchungen/abgang.ts";
@@ -68,7 +68,7 @@ export const USTVA_NICHT_UNTERSTUETZT: readonly string[] = [
   "Einfuhrumsatzsteuer für Waren von außerhalb der EU",
   "Verkauf an Privatkunden im EU-Ausland (OSS), Dreiecksgeschäfte, neue Fahrzeuge aus dem EU-Ausland",
   "Umsätze zu 0 % (z. B. Photovoltaik), Differenzbesteuerung, Reiseleistungen, Durchschnittssätze für Landwirte",
-  ...FAHRZEUG_NICHT_UNTERSTUETZT,
+  ...FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT,
   "Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)",
   "Verkauf unter Wert an Angehörige oder Gesellschafter (Mindestbemessungsgrundlage, § 10 Abs. 5 UStG)",
   "Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war",

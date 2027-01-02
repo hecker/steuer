@@ -71,5 +71,12 @@ export const FAHRZEUG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Ein privates Auto in den Betrieb einlegen, Kauf im Ausland, nur teilweise Zuordnung in der Umsatzsteuer",
   "Degressive Abschreibung und die Abschreibung von 75 % im ersten Jahr für Elektroautos (§ 7 Abs. 2 und 2a EStG)",
   "Fahrten zu mehreren Betriebsstätten, doppelte Haushaltsführung, Wege von Menschen mit Behinderung, Fahrten für andere Einkünfte",
-  "Sonderzahlung beim Leasing zusammen mit Fahrtenbuch oder einem Anteil nach Kilometern",
+  "Sonderzahlung beim Leasing zusammen mit Fahrtenbuch oder einem Anteil nach Kilometern, mit Vorsteuerabzug auch dann, wenn die 1-%-Regel höher ist als die echten Kosten",
+  "Volle Monate, in denen private Fahrten ausgeschlossen sind: Die 1-%-Regel rechnet sie trotzdem mit, der Gewinn ist dann zu hoch (BMF-Schreiben vom 18.11.2009, Rn. 15)",
+];
+
+/** Kurze Fassung für Voranmeldung und Jahreserklärung: nur, was die Umsatzsteuer betrifft */
+export const FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Autos in einer GbR, UG oder GmbH, Autos für Angestellte, Lastwagen, Motorräder und Fahrräder",
+  "Bei Autos: Einlage, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel",
 ];

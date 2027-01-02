@@ -25,7 +25,7 @@ Wege zwischen Wohnung und Betrieb zählen hier als Fahrten für den Betrieb.
 ## Die 1-%-Regel
 
 - **Private Fahrten:** 1 % vom Listenpreis je Monat. Der Listenpreis wird auf volle 100 € abgerundet. Es zählt der Preis bei der ersten Zulassung mit Umsatzsteuer, auch bei einem gebrauchten Auto.
-- **Wege zum Betrieb:** Je Kilometer und Monat sinken die Ausgaben um 0,03 % vom Listenpreis. Dafür zählt die Entfernungspauschale als Ausgabe.
+- **Wege zum Betrieb:** Je Kilometer und Monat sinken die Ausgaben um 0,03 % vom Listenpreis. Dafür zählt die Entfernungspauschale als Ausgabe, auch wenn sie höher ist als dieser Wert.
 - **Deckelung:** Mehr als die echten Kosten des Autos musst du nicht ansetzen.
 
 **Erfundenes Beispiel:** Listenpreis 42.380 €, abgerundet 42.300 €. Private Fahrten im Jahr: 42.300 € × 1 % × 12 = 5.076 €.
@@ -60,9 +60,10 @@ Steuerjahr 2026, geprüft am 02.01.2027.
 
 - [§ 6 EStG](https://www.gesetze-im-internet.de/estg/__6.html): Abs. 1 Nr. 4 Satz 2; R 4.2 Abs. 1 Satz 4 EStR; BMF-Schreiben vom 18.11.2009, Rn. 1 und 4; Abs. 1 Nr. 4 Satz 2; Abs. 1 Nr. 4 Satz 2 Halbsatz 2 Nr. 3; § 52 Abs. 12 EStG; Abs. 1 Nr. 4 Satz 2 Halbsatz 2 Nr. 2, 4 und 5; Abs. 1 Nr. 4 Satz 2 Halbsatz 2 Nr. 2; Abs. 1 Nr. 4 Satz 2 Halbsatz 2 Nr. 4; Abs. 1 Nr. 4 Satz 2 Halbsatz 2 Nr. 5; Abs. 1 Nr. 4. Geprüft am 02.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
 - [BMF-Schreiben vom 18.11.2009, geändert am 15.11.2012, Nutzung eines betrieblichen Kraftfahrzeugs für private Fahrten](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-16/III/inhalt.html): Rn. 4 und 31; R 4.2 Abs. 1 Sätze 5 und 6 EStR; § 15 Abs. 1 Satz 2 UStG; UStAE Abschnitt 15.23 Abs. 2. Geprüft am 02.01.2027.
-- [BMF-Schreiben vom 05.11.2021, Elektro- und Hybridfahrzeuge](https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-24/IV/6/inhalt.html): Rn. 12; BMF-Schreiben vom 18.11.2009, Rn. 10; Rn. 11. Geprüft am 02.01.2027. Die Preisgrenzen von 70.000 € und 100.000 € kamen später und stehen nur im Gesetz.
+- [BMF-Schreiben vom 05.11.2021, Elektro- und Hybridfahrzeuge](https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-24/IV/IV-6/inhalt.html): Rn. 12; BMF-Schreiben vom 18.11.2009, Rn. 10; Rn. 11. Geprüft am 02.01.2027. Die Preisgrenzen von 70.000 € und 100.000 € kamen später und stehen nur im Gesetz.
 - [Amtliches Einkommensteuer-Handbuch 2024, § 6 EStG](https://esth.bundesfinanzministerium.de/esth/2024/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-6/inhalt.html): Abs. 1 Nr. 4 Satz 2 Halbsatz 2 Nr. 3; § 52 Abs. 12 EStG. Geprüft am 02.01.2027. Zeigt die Grenze von 70.000 €, die vor der Erhöhung auf 100.000 € galt.
 - [Umsatzsteuer-Anwendungserlass, Stand 13.11.2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile): Abschnitt 15.23 Abs. 5 Satz 4 Nr. 1 Buchst. a; Abschnitt 15.23. Geprüft am 02.01.2027.
 - [§ 4 EStG](https://www.gesetze-im-internet.de/estg/__4.html): Abs. 5 Satz 1 Nr. 6. Geprüft am 02.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
+- [Amtliches Einkommensteuer-Handbuch 2025, § 4 EStG mit Richtlinien](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/inhalt.html): R 4.12 Abs. 1 Satz 2. Geprüft am 02.01.2027. R 4.12 Abs. 1 Satz 2 EStR: Die Entfernungspauschale zählt auch dann, wenn der Wert nach der 0,03-%-Regel kleiner ist.
 
 Diese Seite ist eine allgemeine Information, keine Steuerberatung. [Alle Themen](README.md) · [Mit KI-Agent selbst vorbereiten](../../README.md)

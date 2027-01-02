@@ -7,7 +7,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { berechneFahrzeuge, deckelungGegenUmsatzsteuer } from "../fahrzeug/fahrzeug.ts";
-import { FAHRZEUG_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
+import { FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
 import { pruefeMeldeangaben } from "./meldeangaben.ts";
 import { feiertagshinweise } from "./pflicht.ts";
 import { type Anteil, BERECHNETE_KENNZAHLEN, NACH_ENDE, type Voranmeldung, ausVorgaengen, pruefeAlteVorgaenge } from "./voranmeldung.ts";
@@ -130,7 +130,7 @@ export interface Umsatzsteuerjahreserklaerung {
 export const JAHR_NICHT_UNTERSTUETZT: readonly string[] = [
   "Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Käufe vor diesem Wechsel mit Rechnung oder Gutschrift danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung",
   "Berichtigung der Vorsteuer (§ 15a UStG) für Ware, Material oder Leistungen, die vor einem solchen Wechsel gekauft oder angezahlt und erst danach geliefert, verkauft oder verbraucht wurden",
-  ...FAHRZEUG_NICHT_UNTERSTUETZT,
+  ...FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT,
   "Organschaft, Anlage UN für Unternehmen mit Sitz im Ausland",
   "Ist-Versteuerung nur für einen Teil des Unternehmens",
   "Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt",
