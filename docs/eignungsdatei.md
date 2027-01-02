@@ -53,7 +53,7 @@ Bei `abgabe`, `belege`, `abruf` und `uebersicht` gibt es `rechnung` nicht. Ihre 
 ## Unterlagen für eine einmalige Prüfung
 
 ```sh
-pnpm steuern eignung ~/Steuern/2026/eignung-2026.json --paket > ~/Steuern/2026/pruefung-2026.md
+pnpm steuern eignung ~/Steuerunterlagen/2026/eignung-2026.json --paket > ~/Steuerunterlagen/2026/pruefung-2026.md
 ```
 
 Das Dokument enthält Zusammenfassung, offene Fragen, Rechenweg, Belege und Grenzen. Der Rechenweg ist die Ausgabe des jeweiligen Befehls. Sind Zahlen geschätzt, steht das darüber. Beim Kontoabgleich stehen dort nur Ergebnis und Anzahl, keine einzelnen Umsätze, weil auch private dabei sein können. Gib die genannten Dateien mit, z. B. die Buchungsdatei, sonst kann niemand die einzelnen Angaben nachprüfen. Bei „Lass es prüfen“ steht dort kein Ergebnis, denn es wäre falsch. Das Dokument enthält deine Daten: Lies es, fülle die eckigen Klammern aus und gib es selbst weiter.
