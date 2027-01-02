@@ -31,7 +31,8 @@ Stell die Fragen aus der Ausgabe, höchstens zehn, und frag nach dem Jahr. Was s
 - Sammle die Themen hinter jedem „Ja“. Passt ein Wunsch zu keinem Thema oder gibt es keinen Befehl dafür, kommt er als kurzer Text in `anderes`.
 - Eine Datei gilt für ein Jahr. Für ein zweites Jahr machst du eine zweite Datei.
 - Welches Jahr zählt, steht in Schritt 2 hinter dem Thema, wenn es nicht das Steuerjahr ist. Beim Bescheid ist es das Jahr aus seinem Datum.
-- Zinsen und Dividenden: Frag, ob die Bank Steuer und bei Mitgliedern einer Kirche auch Kirchensteuer abgezogen hat. Wenn ja und nichts zurückgeholt werden soll, lass `anlage-kap` weg.
+- Zinsen und Dividenden: Frag, ob die Bank Steuer und bei Mitgliedern einer Kirche auch Kirchensteuer abgezogen hat. Wenn ja und nichts zurückgeholt werden soll, lass `anlage-kap` weg. Sonst geht es hier, auch mit Kirchensteuer und mit Fonds oder ETFs im Depot im Ausland.
+- Riester oder Altersvorsorgedepot: Wer Beiträge absetzen will, braucht `anlage-av` und `est`.
 
 ## 2. Fragen stellen
 

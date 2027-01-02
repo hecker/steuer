@@ -85,7 +85,7 @@ Bitte nur um das, was zum Fall passt:
 - **Alle anderen:** Bescheinigung der Krankenversicherung. Privat: mit dem Anteil für den Basisschutz. Nachweise über Rentenversicherung, Versorgungswerk, Basisrente
 - Bescheinigungen über Elterngeld, Arbeitslosengeld, Krankengeld
 - Jahresbeiträge für Berufsunfähigkeit, Unfall, private Haftpflicht, Risikoleben
-- Spendenbestätigungen, gezahlte und erstattete Kirchensteuer, ohne die auf Kapitalerträge
+- Spendenbestätigungen, gezahlte und erstattete Kirchensteuer, ohne die auf Kapitalerträge. Eine Ausnahme steht bei `kirchensteuer` in `docs/einkommensteuerdatei.md`
 - **Kinder:** Geburtstage, Rechnungen für Kita oder Hort, Schulgeld, ab 18 Nachweis über Ausbildung und Wohnung
 - Krankheitskosten mit Erstattungen, Bescheid über den Grad der Behinderung, Pflegegrad
 - Rechnungen für Handwerker und Haushaltshilfe, Nebenkostenabrechnung mit den Anteilen nach § 35a

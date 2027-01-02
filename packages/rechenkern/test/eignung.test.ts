@@ -93,7 +93,10 @@ test("Wer in der Kirche ist, kann die Einkommensteuer selbst machen", () => {
   // Die Höhe der Kirchensteuer rechnet das Programm nicht aus. Die Einkommensteuer stimmt trotzdem.
   const est = umfang().find((u) => u.id === "est")!;
   assert.ok(est.nichtUnterstuetzt.some((t) => t.startsWith("Höhe der Kirchensteuer")));
-  assert.ok(!fragenZu(["est"]).some((f) => f.punkte.some((p) => /Kirche/.test(p.text))));
+  // Nur bei Paaren mit einem Kirchenmitglied und Anlage KAP kann die Günstigerprüfung offen bleiben.
+  const kirche = fragenZu(["est"]).flatMap((f) => f.punkte).filter((p) => /Kirche/.test(p.text)).map((p) => p.text);
+  assert.equal(kirche.length, 1);
+  assert.match(kirche[0]!, /^Nur einer von euch ist in einer Kirche, [^]*Anlage KAP, [^]*50\.000 €/);
   assert.deepEqual(stufen(2025, ["est", "anlage-n"]), ["vorsicht", "vorsicht"]);
   for (const [id, hinweise] of Object.entries(NUR_HINWEIS)) for (const h of hinweise) assert.ok(!fragenZu([id]).some((f) => f.punkte.some((p) => p.text.startsWith(h))), `${id}: ${h}`);
 });
@@ -120,7 +123,7 @@ test("Was nicht geht, zieht alles mit, was darauf aufbaut", () => {
   const e = pruefe(2025, ["est", "gewerbesteuer", "euer", "anlage-n"], { ja: [/^Privates Gut|^Private Sachen/] });
   assert.deepEqual(e.themen.map((t) => t.stufe), ["pruefen", "pruefen", "pruefen", "vorsicht"]);
   assert.match(e.themen[1]!.gruende[0]!, /braucht Zahlen aus „EÜR/);
-  assert.equal(pruefe(2026, ["est"]).themen[0]!.auchKlaeren.length, 8);
+  assert.equal(pruefe(2026, ["est"]).themen[0]!.auchKlaeren.length, 9);
   assert.deepEqual(pruefe(2025, ["ust-jahr", "ustva"]).themen[0]!.auchKlaeren, []);
 });
 
@@ -140,7 +143,7 @@ test("Abgabetage von Hand gerechnet, mit Wochenende", () => {
 
 test("Die längere Frist gilt nur für Jahreserklärungen und nicht in Sonderfällen", () => {
   const ids = themen().filter((u) => pruefe(u.jahre[0]!, [u.id]).themen[0]!.frist !== null).map((u) => u.id);
-  assert.deepEqual(ids, ["ust-jahr", "euer", "est", "gewerbesteuer", "feststellung", "holding", "gmbh", "anlage-v", "krypto", "immobilienverkauf", "anlage-n", "anlage-kap"]);
+  assert.deepEqual(ids, ["ust-jahr", "euer", "est", "gewerbesteuer", "feststellung", "holding", "gmbh", "anlage-v", "krypto", "immobilienverkauf", "anlage-n", "anlage-av", "anlage-kap"]);
 
   const TAG = /einen eigenen Tag genannt/, LAND = /^Land- und Forst/, ENDE = /^Betrieb im Lauf des Jahres beendet/;
   const hat = (a: Angaben) => pruefe(2026, ["ust-jahr", "est"], a).themen.map((t) => t.frist !== null);
@@ -254,6 +257,7 @@ test("Wer Zahlen aus einem anderen Thema rechnet, steht in BAUT_AUF", () => {
     abgabe: "prüft nur fertige Dateien, und jeder Befehl bricht dort selbst ab", akte: "liest Fristen aus fertigen Dateien für die Übersicht", ueberblick: "kein Thema, zeigt nur Buchungen",
     finanzierungsvergleich: "rechnet mit eigenen Angaben, und fragt nach Darlehen und Schenkung selbst", "buecher/umsatzsteuer.ts": "stellt die Umsatzsteuer nur neben das Konto",
     "gmbh → holding": "nutzt nur dieselben Formeln für Steuern und Rücklage, nie eine Holdingdatei",
+    "anlage-av → altersvorsorgedepot": "nutzt nur dieselbe Formel für die Zulage",
     "auszahlungsvergleich → ausschuettung": "nutzt nur den Vergleich der privaten Steuersätze",
   };
   const thema = (pfad: string) => NAME[pfad] ?? NAME[pfad.split("/")[0]!] ?? pfad.split("/")[0]!;
@@ -298,19 +302,36 @@ test("Welches Jahr zählt, steht bei der Frage und in der Meldung", () => {
   assert.equal(jahre["euer"], null);
 });
 
-test("Kirche und Zinsen: Nur wer sie erklären muss oder will, trifft den Ausschluss", () => {
+test("Kirche und Zinsen: Die Anlage KAP geht mit Kirchensteuer, nur Ein- und Austritt im Jahr nicht", () => {
   // Die Bank hat Steuer und Kirchensteuer abgezogen: abgegolten nach § 43 Abs. 5 und § 51a Abs. 3 EStG, keine Anlage KAP.
   const wahl = EINSTIEG.flatMap((e) => e.auswahl).find((a) => a.themen.includes("anlage-kap"))!;
   assert.match(wahl.text, /muss oder will[^]*Hat die Bank alles richtig abgezogen, zählt das nicht/);
-  assert.ok(!fragenZu(["anlage-n", "est"]).some((f) => f.punkte.some((p) => /Kirche/.test(p.text))));
   assert.deepEqual(stufen(2025, ["anlage-n", "est"]), ["vorsicht", "vorsicht"]);
-  // Depot im Ausland oder Sperrvermerk: Erklärung nötig, den anderen Steuersatz rechnet „anlage-kap“ nicht.
-  const KIRCHE = /^Deine Kapitalerträge müssen oder sollen in die Erklärung/;
-  const e = pruefe(2025, ["anlage-kap", "est"], { ja: [KIRCHE] });
-  assert.deepEqual(e.themen.map((t) => t.stufe), ["pruefen", "pruefen"]);
+  // Depot im Ausland oder Sperrvermerk: Den Satz mit Kirchensteuer rechnet „anlage-kap“ selbst.
+  const e = pruefe(2025, ["anlage-kap", "est"]);
+  assert.deepEqual(e.themen.map((t) => t.stufe), ["vorsicht", "vorsicht"]);
   assert.match(e.hinweise.join("\n"), /§ 43 Abs\. 5, § 51a Abs\. 3 EStG/);
   assert.deepEqual(e.quellen.map((q) => q.titel).filter((t) => t.endsWith("EStG")), ["§ 32d EStG", "§ 43 EStG", "§ 51a EStG"]);
   assert.ok(pruefe(2025, ["est"]).quellen.every((q) => !q.titel.endsWith("EStG")));
+  assert.deepEqual(stufen(2025, ["anlage-kap", "est"], { ja: [/^Im Jahr in eine Kirche ein- oder ausgetreten/] }), ["pruefen", "pruefen"]);
+});
+
+test("Fonds im Ausland, Riester, Denkmal und Zugewinn gehen, nur ihre Sonderfälle nicht", () => {
+  const texte = (...ids: string[]) => fragenZu(ids).flatMap((f) => f.punkte.map((p) => p.text));
+  assert.deepEqual(texte("anlage-kap").filter((t) => /^Fonds oder ETFs/.test(t)), ["Fonds oder ETFs, die geerbt, geschenkt oder aus einem anderen Depot übertragen sind, auch aus einem deutschen, oder vor 2018 gekauft"]);
+  assert.deepEqual(texte("est", "anlage-v").filter((t) => /Denkmal/.test(t) && !/^(Eigenes )?Denkmal oder Haus im Sanierungsgebiet: /.test(t)), []);
+  for (const [jahr, ids, ja] of [
+    [2025, ["anlage-av", "est"], /^Jemand von euch zahlt in Riester .*keine Anlage AV/],
+    [2025, ["est"], /^Eigenes Denkmal .*Die Bescheinigung der Behörde fehlt/],
+    [2025, ["anlage-v"], /^Denkmal .*ohne Bescheinigung der Behörde/],
+    [2027, ["zugewinn"], /^Zahlung mit einer Immobilie: Sie liegt im Ausland/],
+  ] as const) {
+    assert.ok(stufen(jahr, [...ids]).every((s) => s === "vorsicht"), ids.join());
+    assert.equal(stufen(jahr, [...ids], { ja: [ja] }).at(-1), "pruefen", `${ja}`);
+  }
+  // Wer Riester hat, landet nicht mehr bei der Frage nach dem Wohnsitz.
+  assert.ok(!BLOECKE.flatMap((b) => b.punkte).some((p) => /wohnte/.test(p.text) && p.deckt["est"]?.some((a) => "Jemand von euch zahlt in einen Riester-Vertrag".startsWith(a))));
+  for (const id of ["zugewinn", "anlage-av"]) assert.ok(EINSTIEG.some((e) => e.auswahl.some((a) => a.themen.includes(id))), id);
 });
 
 test("Ohne Jahr im Ergebnis steht das als Hinweis da", () => {
