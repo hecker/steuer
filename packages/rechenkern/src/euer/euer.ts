@@ -9,6 +9,8 @@ import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/gel
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { inKurzerZeit, jahrDerUmsatzsteuer, jahrDerZahlung } from "./abfluss.ts";
 import type { Anteil } from "../umsatzsteuer/voranmeldung.ts";
+import { type FahrzeugEintrag, berechneFahrzeuge, deckelungGegenUmsatzsteuer } from "../fahrzeug/fahrzeug.ts";
+import { FAHRZEUG_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
 import { type AfaJahr, afaregel, anlageAfa, erinnerungswertHinweis } from "./afa.ts";
 
 export interface EuerPosition {
@@ -85,16 +87,17 @@ export interface Euer {
   aveuer: EuerPosition[];
   gwgVerzeichnis: GwgEintrag[];
   gemischteGeraete: GemischtEintrag[];
+  fahrzeuge: FahrzeugEintrag[];
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
 }
 
 export const NICHT_UNTERSTUETZT: readonly string[] = [
-  "Betriebliche Fahrzeuge, auch Fahrräder: Kauf, Leasing, laufende Kosten, private Nutzung (1-%-Regelung, Fahrtenbuch)",
+  ...FAHRZEUG_NICHT_UNTERSTUETZT,
   "Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)",
   "Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird",
   "Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)",
-  "Verpflegungspauschalen, doppelte Haushaltsführung, Wege zur ersten Betriebsstätte",
+  "Verpflegungspauschalen, doppelte Haushaltsführung",
   "Verkauf von Anlagegütern gegen Raten oder im Tausch, nachträglicher Preisnachlass, Rücklage nach Schaden oder Diebstahl (R 6.6 EStR), Verkauf unter Wert an Angehörige",
   "Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war",
   "Berichtigung der Vorsteuer beim Verkauf oder nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung (§ 15a UStG)",
@@ -121,14 +124,15 @@ function pruefeGbr(buchungen: Buchhaltung["buchungen"]): void {
 }
 
 /** Kategorien, bei denen Zahlungen um den Jahreswechsel oft unter die 10-Tage-Regel fallen. */
-const OFT_WIEDERKEHREND = new Set(["miete", "telekommunikation", "beitraege", "mieteBeweglich", "schuldzinsenAnlage", "schuldzinsenUebrige", "personal"]);
+const OFT_WIEDERKEHREND = new Set(["miete", "telekommunikation", "beitraege", "mieteBeweglich", "kfzLeasing", "kfzSteuernVersicherung", "schuldzinsenAnlage", "schuldzinsenUebrige", "personal"]);
 
 /** Zeilen, die zur Summe der Einnahmen zählen */
-export const EUER_EINNAHMEN: ReadonlySet<string> = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "anlagenabgang", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "nutzungsentnahme"]);
+export const EUER_EINNAHMEN: ReadonlySet<string> = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "anlagenabgang", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "privatKfz", "nutzungsentnahme"]);
 /** Zeilen, die den Gewinn nicht ändern */
 export const EUER_NACHRICHTLICH: ReadonlySet<string> = new Set(["davonNichtSteuerbar", "bewirtungNichtAbziehbar", "nichtAbziehbar", "entnahmen", "einlagen"]);
 
-export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
+export function berechneEuer(buchhaltung: Buchhaltung): Euer {
+  const { jahr, firma, buchungen } = buchhaltung;
   if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") {
     throw new SteuernFehler("UG und GmbH müssen Bücher führen und eine Bilanz aufstellen. Eine EÜR ist für sie nicht möglich. Dafür gibt es den Befehl „gmbh“, für kleine Holdings den Befehl „holding“.");
   }
@@ -357,6 +361,26 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     }
   }
 
+  const fahrzeuge = berechneFahrzeuge(buchhaltung);
+  const gesperrt = deckelungGegenUmsatzsteuer(buchhaltung, fahrzeuge);
+  if (gesperrt.length > 0) throw new SteuernFehler(gesperrt);
+  for (const f of fahrzeuge) {
+    buche("privatKfz", f.privatCent, f.id);
+    // Die Zeile wird im Formular abgezogen, deshalb zählt sie in der Summe der Ausgaben negativ.
+    buche("kfzWege", -f.wegeCent, f.id);
+    buche("entfernungspauschale", f.pauschaleCent, f.id);
+    if (f.zuordnung === "privat") buche("einlagen", f.pauschaleCent, f.id);
+    buche("vereinnahmteUmsatzsteuer", f.umsatzsteuerCent, f.id);
+    buche("entnahmen", f.privatCent + f.umsatzsteuerCent, f.id);
+    hinweise.push(...f.hinweise);
+  }
+  if (fahrzeuge.some((f) => f.wegeCent !== 0)) hinweise.push(`Zeile ${wissen.zeile("kfzWege").zeile} (Wege zum Betrieb) zieht das Formular von den Ausgaben ab. Hier steht sie deshalb mit Minus, in „Mein ELSTER“ trägst du den Betrag ohne Minus ein.`);
+  const imVerzeichnis = anlageverzeichnis.filter((a) => a.gruppe === "kfz").map((a) => buchungen.find((b) => b.id === a.id));
+  if (imVerzeichnis.length > 0) {
+    const elektrisch = buchhaltung.fahrzeuge?.some((f) => f.zuordnung === "betrieb" && f.antrieb !== "verbrenner" && imVerzeichnis.some((b) => b?.art === "anlage" && b.fahrzeug === f.id));
+    hinweise.push(`Anlage AVEÜR, Zeile ${wissen.zeile("kfzElektro").zeile}: Trag „${elektrisch ? "1" : "2"}“ ein, ${elektrisch ? "ein" : "kein"} gekauftes Elektro- oder Hybridfahrzeug ist im Verzeichnis.`);
+  }
+
   if (erinnerungswerte.length > 0) hinweise.push(erinnerungswertHinweis(erinnerungswerte));
   const homeoffice = konten.get("homeoffice");
   if (homeoffice && homeoffice.betrag > wissen.wert("homeofficeMax")) {
@@ -371,7 +395,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
   const position = (schluessel: string, betragCent: Cent, ids: ReadonlyMap<string, Cent>): EuerPosition => {
     const z = wissen.zeile(schluessel);
     const anteile = [...ids].map(([id, cent]) => ({ id, betragCent: cent }));
-    return { schluessel, formular: z.formular ?? "", kennzahl: z.kennzahl, zeile: z.zeile, text: z.text, betragCent, eingabe: alsEingabe(betragCent), buchungen: [...ids.keys()], anteile, summeAnteileCent: summe([...ids.values()]) };
+    return { schluessel, formular: z.formular ?? "", kennzahl: z.kennzahl, zeile: z.zeile, text: z.text, betragCent, eingabe: alsEingabe(schluessel === "kfzWege" ? -betragCent : betragCent), buchungen: [...ids.keys()], anteile, summeAnteileCent: summe([...ids.values()]) };
   };
   const alle = [...konten].map(([s, k]) => position(s, k.betrag, k.ids)).sort((a, b) => a.zeile - b.zeile);
   const aveuer = alle.filter((p) => p.formular === "Anlage AVEÜR");
@@ -409,6 +433,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     aveuer,
     gwgVerzeichnis,
     gemischteGeraete,
+    fahrzeuge,
     hinweise: [...new Set(hinweise)],
     nichtUnterstuetzt: NICHT_UNTERSTUETZT,
   };

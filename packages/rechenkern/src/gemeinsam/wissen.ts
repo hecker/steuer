@@ -42,6 +42,7 @@ import immobilienvergleich2027 from "../../wissen/2027/immobilienvergleich.json"
 import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
 import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
+import fahrzeug2027 from "../../wissen/2027/fahrzeug.json" with { type: "json" };
 import darlehen2027 from "../../wissen/2027/darlehen.json" with { type: "json" };
 import buecher2027 from "../../wissen/2027/buecher.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
@@ -183,6 +184,8 @@ export interface Wissensdatei {
 
 export const wissensdateien: readonly Wissensdatei[] = [
   umsatzsteuer2025, umsatzsteuer2026, umsatzsteuer2027, sondervorauszahlung2027, euer2025, euer2026,
+  // Die Regeln richten sich nach dem Kauftag, nicht nach dem Steuerjahr. Die Kauftage und Preisgrenzen stehen alle darin.
+  { ...fahrzeug2027, jahr: 2025 }, { ...fahrzeug2027, jahr: 2026 }, fahrzeug2027,
   umsatzsteuerjahr2026, umsatzsteuerjahr2027,
   einkommensteuer2025, einkommensteuer2026,
   bescheid2025, bescheid2026, bescheid2027,
@@ -293,7 +296,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer", "schenkung-immobilie": "Immobilie in der Schenkung- und Erbschaftsteuer", vervielfaeltiger: "Nießbrauch und Wohnrecht",
-  darlehen: "Darlehen",
+  darlehen: "Darlehen", fahrzeug: "Auto im Betrieb",
   "schenkung-befreiung": "Befreiungen in der Schenkung- und Erbschaftsteuer",
   aufgabe: "Betrieb aufgeben",
   "schenkung-versorgung": "Renten für Hinterbliebene in der Erbschaftsteuer",

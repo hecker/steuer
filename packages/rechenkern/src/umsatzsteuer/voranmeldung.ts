@@ -1,3 +1,5 @@
+import { FAHRZEUG_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
+import { fahrzeugwertabgaben } from "../fahrzeug/umsatzsteuer.ts";
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
 import { entnahmesteuer } from "../buchungen/abgang.ts";
 import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
@@ -66,7 +68,7 @@ export const USTVA_NICHT_UNTERSTUETZT: readonly string[] = [
   "Einfuhrumsatzsteuer für Waren von außerhalb der EU",
   "Verkauf an Privatkunden im EU-Ausland (OSS), Dreiecksgeschäfte, neue Fahrzeuge aus dem EU-Ausland",
   "Umsätze zu 0 % (z. B. Photovoltaik), Differenzbesteuerung, Reiseleistungen, Durchschnittssätze für Landwirte",
-  "Private Nutzung betrieblicher Fahrzeuge (1-%-Regelung, Fahrtenbuch)",
+  ...FAHRZEUG_NICHT_UNTERSTUETZT,
   "Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)",
   "Verkauf unter Wert an Angehörige oder Gesellschafter (Mindestbemessungsgrundlage, § 10 Abs. 5 UStG)",
   "Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war",
@@ -107,6 +109,14 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
     if (privat !== 0) ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(privat)} für die private Nutzung von „${b.text}“ (${b.id}). ${b.art === "anlage" && b.abgang ? "Mit dem Abgang endet das." : "Behalte das Gerät jedes Jahr in der Datei, bis die Verteilung endet."}`);
     const entnahme = b.art === "anlage" && b.abgang && b.abgang.datum >= zeitraum.von && b.abgang.datum <= zeitraum.bis ? entnahmesteuer(buchhaltung.firma, b) : null;
     if (entnahme && entnahme.grundlage !== 0) ergebnis.hinweise.push(`Kennzahl ${entnahme.satz === ladeWissen("umsatzsteuer", buchhaltung.jahr).wert("steuersatzRegel") ? "81" : "86"} enthält ${alsText(entnahme.grundlage)} für die Entnahme von „${b.text}“ (${b.id}): der heutige Einkaufspreis, nicht der Kaufpreis von damals (§ 10 Abs. 4 UStG).`);
+  }
+  const autos = fahrzeugwertabgaben(buchhaltung).filter((w) => w.datum >= zeitraum.von && w.datum <= zeitraum.bis);
+  for (const f of buchhaltung.fahrzeuge ?? []) {
+    const privat = summeWertabgaben(autos.filter((w) => w.id === f.id));
+    if (f.zuordnung !== "betrieb" || privat === 0) continue;
+    ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(privat)} für private Fahrten mit „${f.text}“ (${f.id}). ${f.umsatzsteuerWert === "pauschal"
+      ? "Gerechnet ist mit der 1-%-Regel, ohne Kürzung für Elektroautos. Sind die echten Kosten des Jahres am Ende kleiner als die 1-%-Werte, gilt das nicht mehr. Das prüft die EÜR."
+      : "Gerechnet ist mit den Kilometern in der Datei. Sie gelten für das ganze Jahr. Bis dahin sind sie vorläufig, die Jahreserklärung gleicht das aus."}`);
   }
   if (buchhaltung.buchungen.some((b) => b.art === "einnahme" && b.steuerfall === "steuerfrei-ohne-vorsteuer")) {
     ergebnis.hinweise.push("Es gibt steuerfreie Umsätze ohne Vorsteuerabzug. Für Ausgaben, die dazu gehören, ist die Vorsteuer nicht abziehbar („vorsteuerabzug“: false). Bei gemischt genutzten Ausgaben nur den abziehbaren Teil getrennt buchen.");

@@ -1,5 +1,6 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Fahrzeug } from "../fahrzeug/format.ts";
 
 export const FORMAT = "steuern-buchungen/1";
 
@@ -64,11 +65,11 @@ export const KATEGORIEN = [
   "waren", "fremdleistungen", "personal", "miete", "grundstueck", "telekommunikation", "reise", "fortbildung",
   "beratung", "mieteBeweglich", "reparatur", "beitraege", "edv", "arbeitsmittel", "entsorgung",
   "verpackungTransport", "werbung", "schuldzinsenAnlage", "schuldzinsenUebrige", "geschenke", "bewirtung",
-  "fahrtkosten", "nichtAbziehbar", "uebrige",
+  "kfzLeasing", "kfzSteuernVersicherung", "fahrtkosten", "nichtAbziehbar", "uebrige",
 ] as const;
 export type Kategorie = (typeof KATEGORIEN)[number];
 
-export const ANLAGE_GRUPPEN = ["buero", "andere", "immateriell"] as const;
+export const ANLAGE_GRUPPEN = ["kfz", "buero", "andere", "immateriell"] as const;
 export type AnlageGruppe = (typeof ANLAGE_GRUPPEN)[number];
 
 export const ABSCHREIBUNGEN = ["gwg", "linear", "digital-1-jahr"] as const;
@@ -76,7 +77,7 @@ export type Abschreibung = (typeof ABSCHREIBUNGEN)[number];
 
 /** Was gemischt genutzt wird. Fahrzeuge und Räume haben eigene Regeln und werden mit einer Erklärung abgelehnt. */
 export const NICHT_TEILBAR = {
-  fahrzeug: "Fahrzeuge werden nicht unterstützt, auch kein Fahrrad oder E-Bike. Für die private Nutzung gelten eigene Regeln (z. B. 1-%-Regelung oder Fahrtenbuch).",
+  fahrzeug: "Fahrzeuge werden nicht unterstützt, auch kein Fahrrad oder E-Bike, wenn sie hier stehen. Für die private Nutzung gelten eigene Regeln (1-%-Regel oder Fahrtenbuch). Ein Auto gehört in den Abschnitt „fahrzeuge“ der Datei, für Fahrräder gibt es keinen.",
   arbeitszimmer: "Arbeitszimmer und andere Räume werden nicht unterstützt. Für die Arbeit zu Hause gibt es die Tagespauschale (Art „homeoffice“).",
 } as const;
 export const GEMISCHT_GEGENSTAENDE = ["geraet", "vertrag"] as const;
@@ -164,6 +165,8 @@ export interface Ausgabe extends Eingang {
   /** Pfand oder Rabatt mit eigenem Steuersatz in einer normalen Rechnung. Der Betrag ist negativ, es gelten dieselben Tage und Regeln wie für den Rest der Rechnung. */
   negativerTeil: boolean;
   gemischteNutzung: GemischteKosten | null;
+  /** id aus „fahrzeuge“, wenn es Kosten für ein Auto des Betriebs sind */
+  fahrzeug?: string | null;
 }
 
 export const ABGANG_ARTEN = ["verkauf", "entnahme", "verschrottung", "verlust"] as const;
@@ -216,6 +219,8 @@ export interface Anlage extends Eingang {
   nutzungsdauerJahre: number | null;
   buchwertVorjahr: Cent | null;
   gemischteNutzung: GemischtesGeraet | null;
+  /** id aus „fahrzeuge“, nur bei der Gruppe „kfz“ */
+  fahrzeug?: string | null;
   abgang: Abgang | null;
 }
 
@@ -313,7 +318,7 @@ export const BERICHTIGUNG_NACH_WECHSEL = "Hast du in diesem Jahr Ware, Material 
 export const JAHR_AUSSCHLUESSE = {
   einfuhr: "Hast du beim Zoll Umsatzsteuer für Waren aus Ländern außerhalb der EU bezahlt (Einfuhrumsatzsteuer) und willst du sie als Vorsteuer zurückholen?",
   vorsteuerberichtigung: `Trifft einer von zwei Fällen zu? Erstens: Nutzt du etwas, das du in den letzten fünf Jahren gekauft hast (Gebäude: zehn Jahre), jetzt für andere Umsätze als damals? Beispiel: Mit der Kamera hast du erst Fotos mit Umsatzsteuer verkauft, jetzt gibst du damit steuerfreien Unterricht (§ 15a UStG). Verkäufe und Entnahmen mit „abgang“ zählen hier nicht, die prüft das Programm selbst. Zweitens: ${BERICHTIGUNG_NACH_WECHSEL}`,
-  entnahmen: "Hast du Waren oder Leistungen deiner Firma privat verbraucht, verschenkt oder beim Aufhören behalten, oder ein Firmenfahrzeug privat gefahren? Antworte mit Nein, wenn es nur um diese Fälle geht: Geräte und Verträge, bei denen „gemischteNutzung“ eingetragen ist. Geräte und andere Anlagegüter, bei denen „abgang“ eingetragen ist. Kleine Geschenke für Kunden, Warenmuster und alles, wofür du beim Kauf keine Vorsteuer abziehen durftest",
+  entnahmen: "Hast du Waren oder Leistungen deiner Firma privat verbraucht, verschenkt oder beim Aufhören behalten, oder ein Firmenfahrzeug privat gefahren? Antworte mit Nein, wenn es nur um diese Fälle geht: Geräte und Verträge, bei denen „gemischteNutzung“ eingetragen ist. Geräte und andere Anlagegüter, bei denen „abgang“ eingetragen ist. Autos, die unter „fahrzeuge“ stehen. Kleine Geschenke für Kunden, Warenmuster und alles, wofür du beim Kauf keine Vorsteuer abziehen durftest",
   wechsel: "Hat sich in diesem Jahr geändert, wie du Umsatzsteuer zahlst? Das sind zwei Fälle: Du bist Kleinunternehmer geworden oder bist es nicht mehr. Oder du zahlst die Steuer jetzt erst, wenn der Kunde bezahlt hat (Ist), und vorher schon mit der Leistung (Soll), oder umgekehrt. War der Wechsel genau am 1. Januar, antworte nur mit Ja, wenn du freiwillig kein Kleinunternehmer mehr bist oder am 1. Januar noch Rechnungen oder Anzahlungen von vorher offen waren",
   geschaeftsveraeusserung: "Hast du einen ganzen Betrieb oder einen selbständigen Teil davon gekauft, verkauft, geschenkt bekommen oder abgegeben?",
   steuerausweis: "Stand auf einer deiner eigenen Rechnungen zu viel Umsatzsteuer, oder Umsatzsteuer, obwohl keine hingehört (§ 14c UStG)?",
@@ -355,4 +360,6 @@ export interface Buchhaltung {
   umsatzsteuerangaben?: Umsatzsteuerangaben | null;
   zusammenfassendeMeldung?: ZmAngaben | null;
   umsatzsteuerjahr?: Umsatzsteuerjahrangaben | null;
+  /** Autos im Betrieb und private Autos mit Wegen zum Betrieb */
+  fahrzeuge?: readonly Fahrzeug[];
 }

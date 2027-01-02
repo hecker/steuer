@@ -7,7 +7,7 @@ import type { Betrieb, Belegfund, Datei } from "./daten.ts";
 import { type Filter, NUR, betragVon, filtere, istGefiltert } from "./filter.ts";
 import { type Html, html } from "./html.ts";
 import { buchungssaetze } from "./seiten-buecher.ts";
-import { MONATE, type Rahmen, abschnitt, adresse, belegadresse, buchungsadresse, datum, geld, geraetGrund, geruest, titelblock, wannUndBeleg, zeitraumadresse } from "./seiten.ts";
+import { MONATE, type Rahmen, abschnitt, adresse, beitragstitel, belegadresse, buchungsadresse, datum, geld, geraetGrund, geruest, titelblock, wannUndBeleg, zeitraumadresse } from "./seiten.ts";
 import { ABGANG, ART, STEUERFALL } from "./worte.ts";
 
 
@@ -74,8 +74,7 @@ export function herkunftsseite(r: Rahmen, d: Betrieb, stelle: string, wunschblat
   const blatt = blaettere(anteile, wunschblatt);
   return geruest(r, titel, d, bereich === "ustva" ? "/umsatzsteuer" : "/gewinn", html`${titelblock(titel, html`${anteile.length} Buchungen. <a href="${zurueck}">Zurück</a>`)}
 <section class="breit"><h2 class="nur-vorlesen">Buchungen</h2><table><thead><tr><th scope="col">Buchung</th><th scope="col" class="zahl">Beitrag</th></tr></thead><tbody>${blatt.teil.map((x) => {
-    const b = d.nachId.get(x.id);
-    return html`<tr><th scope="row"><a href="${buchungsadresse(d, x.id)}" data-fremd>${b?.text ?? x.id}</a>${b && html`<span class="klein">${geraetGrund(b, bereich === "ustva" ? (kennzahl ?? "") : a) ?? wannUndBeleg(d, b)}</span>`}</th><td class="zahl">${geld(x.betragCent, `${stelle}.anteil.${x.id}`)}</td></tr>`;
+    return html`<tr><th scope="row">${beitragstitel(d, x.id, bereich === "ustva" ? (kennzahl ?? "") : a)}</th><td class="zahl">${geld(x.betragCent, `${stelle}.anteil.${x.id}`)}</td></tr>`;
   })}</tbody><tfoot><tr><th scope="row">Zusammen, alle Seiten${abweichung && html`<span class="klein">${abweichung}</span>`}</th><td class="zahl">${geld(summe, `${stelle}.summeAnteileCent`)}</td></tr></tfoot></table>
 ${blaetterleiste(blatt, (n) => adresse("/herkunft", { datei: d.pfad, stelle, blatt: n }))}</section>`);
 }

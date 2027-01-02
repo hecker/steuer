@@ -9,6 +9,8 @@ import {
 import { TEILBARE_KATEGORIEN } from "./gemischt.ts";
 import { ergaenzeStand } from "./kaufstatus.ts";
 import { leseJson } from "./json.ts";
+import type { Fahrzeug } from "../fahrzeug/format.ts";
+import { leseFahrzeug } from "../fahrzeug/lesen.ts";
 import { leseZeitraum, monateIm } from "../umsatzsteuer/zeitraum.ts";
 import { pruefeZusammenhang } from "./zusammenhang.ts";
 
@@ -545,7 +547,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
       const empfaenger = l.textOderNull("empfaenger");
       if (kategorie === "geschenke" && !empfaenger) l.melde("Bei Geschenken muss „empfaenger“ angegeben sein.");
       const negativerTeil = l.jaNein("negativerTeil", false);
-      return { ...basis, art, kategorie, empfaenger, negativerTeil, gemischteNutzung: leseGemischteKosten(l, kategorie), ...leseEingang(l, negativerTeil) };
+      return { ...basis, art, kategorie, empfaenger, negativerTeil, gemischteNutzung: leseGemischteKosten(l, kategorie), fahrzeug: l.textOderNull("fahrzeug"), ...leseEingang(l, negativerTeil) };
     }
     case "anlage": {
       const gruppe = l.auswahl("gruppe", ANLAGE_GRUPPEN);
@@ -564,7 +566,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
         l.melde("„buchwertVorjahr“ gibt es nur bei Gütern aus früheren Jahren und nicht bei „gwg“.");
       }
       const gemischteNutzung = leseGemischtesGeraet(l, jahrVon(eingang.leistungsdatum) >= jahr);
-      return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, gemischteNutzung, abgang: leseAbgang(l, gemischteNutzung), ...eingang };
+      return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, gemischteNutzung, fahrzeug: l.textOderNull("fahrzeug"), abgang: leseAbgang(l, gemischteNutzung), ...eingang };
     }
     case "umsatzsteuer": {
       const fuer = l.text("fuer");
@@ -609,6 +611,7 @@ export function leseBuchhaltung(json: string): Gelesen {
   const angabenRoh = kopf.roh("umsatzsteuerangaben");
   const zmRoh = kopf.roh("zusammenfassendeMeldung");
   const jahrRoh = kopf.roh("umsatzsteuerjahr");
+  const fahrzeugeRoh = kopf.roh("fahrzeuge");
   kopf.unbekannteFelder();
   if (!istObjekt(firmaRoh)) fehler.push("Datei: Der Abschnitt „firma“ fehlt.");
   if (!Array.isArray(listeRoh)) fehler.push("Datei: Die Liste „buchungen“ fehlt.");
@@ -639,10 +642,25 @@ export function leseBuchhaltung(json: string): Gelesen {
     buchungen.push(leseBuchung(l, id, jahr));
     l.unbekannteFelder();
   });
+  const fahrzeuge: Fahrzeug[] = [];
+  if (fahrzeugeRoh !== undefined && !Array.isArray(fahrzeugeRoh)) fehler.push("Datei: Der Abschnitt „fahrzeuge“ muss eine Liste sein.");
+  (Array.isArray(fahrzeugeRoh) ? fahrzeugeRoh : []).forEach((roh: unknown, i) => {
+    if (!istObjekt(roh)) {
+      fehler.push(`Fahrzeug Nr. ${i + 1}: Eintrag ist kein Objekt.`);
+      return;
+    }
+    const id = typeof roh["id"] === "string" ? roh["id"].trim() : "";
+    const l = new Leser(roh, id ? `Fahrzeug „${id}“` : `Fahrzeug Nr. ${i + 1}`, fehler);
+    l.text("id");
+    if (id && ids.has(id)) l.melde("Diese „id“ gibt es mehrfach. Fahrzeuge und Buchungen brauchen verschiedene.");
+    ids.add(id);
+    fahrzeuge.push(leseFahrzeug(l, id));
+    l.unbekannteFelder();
+  });
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   const mitStand = ergaenzeStand(firma, buchungen, jahr, fehler);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 
-  const buchhaltung: Buchhaltung = { jahr, firma, buchungen: mitStand, umsatzsteuerangaben, zusammenfassendeMeldung, umsatzsteuerjahr };
+  const buchhaltung: Buchhaltung = { jahr, firma, buchungen: mitStand, umsatzsteuerangaben, zusammenfassendeMeldung, umsatzsteuerjahr, fahrzeuge };
   return { buchhaltung, ...pruefeZusammenhang(buchhaltung) };
 }

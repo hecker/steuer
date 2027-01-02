@@ -10,7 +10,7 @@ export const GEWST_AUSSCHLUESSE = {
   beteiligungen: "Zum Betrieb gehören Anteile an anderen Firmen, z. B. an einer GmbH, GbR oder KG (§ 8 Nr. 5 und 8, § 9 Nr. 2 und 2a GewStG).",
   stilleBeteiligungOderRente: "Am Betrieb ist jemand still beteiligt, oder der Betrieb zahlt eine Rente oder dauernde Last, z. B. für den Kauf des Betriebs (§ 8 Nr. 1 Buchst. b und c GewStG).",
   grundbesitz: "Ein eigenes Grundstück, ein Gebäude oder ein Teil davon gehört zum Betrieb (§ 9 Nr. 1 GewStG). Auch die EÜR dafür rechnet das Programm nicht.",
-  fahrzeuge: "Der Betrieb hat ein Fahrzeug oder Fahrrad geleast oder auf Dauer gemietet. Das rechnet schon die EÜR nicht. Ein kurz gemieteter Wagen, z. B. auf einer Dienstreise, zählt hier nicht: Er gehört in „mietfahrzeuge“.",
+  fahrzeuge: "Der Betrieb hat ein Fahrrad, einen Lastwagen oder ein anderes Fahrzeug geleast oder auf Dauer gemietet, das nicht unter „fahrzeuge“ in der Buchungsdatei steht. Ein geleastes Auto mit der Kategorie „kfzLeasing“ zählt hier nicht. Ein kurz gemieteter Wagen, z. B. auf einer Dienstreise, zählt hier nicht: Er gehört in „mietfahrzeuge“.",
   hausgewerbe: "Du arbeitest als Hausgewerbetreibender zu Hause für andere Firmen (§ 11 Abs. 3 GewStG).",
   reisegewerbe: "Du hast nur ein Reisegewerbe, z. B. mit Reisegewerbekarte (§ 35a GewStG).",
   befreiung: "Der Betrieb oder ein Teil davon kann von der Gewerbesteuer befreit sein, z. B. kleine Solaranlagen, Pflege oder Unterricht (§ 3 GewStG).",

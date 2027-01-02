@@ -1,11 +1,13 @@
 import { BERICHTIGUNG_NACH_WECHSEL, type Buchhaltung, type Einnahme, type Firma, type GemeldeteVoranmeldung, JAHR_AUSSCHLUESSE, type Jahresausschluss, VORSCHRIFTEN, VORSCHRIFT_BEISPIELE } from "../buchungen/format.ts";
 import { entnahmesteuer } from "../buchungen/abgang.ts";
-import { wertabgaben } from "../buchungen/gemischt.ts";
+import { abziehbareVorsteuer, wertabgaben } from "../buchungen/gemischt.ts";
 import { berichtigungNachWechsel, frage, ohneAngabe } from "../buchungen/kaufstatus.ts";
 import { type Tag, jahrVon, keinWerktag, monatVon, monatsende, naechsterWerktag, plusTage, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
-import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
+import { berechneFahrzeuge, deckelungGegenUmsatzsteuer } from "../fahrzeug/fahrzeug.ts";
+import { FAHRZEUG_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
 import { pruefeMeldeangaben } from "./meldeangaben.ts";
 import { feiertagshinweise } from "./pflicht.ts";
 import { type Anteil, BERECHNETE_KENNZAHLEN, NACH_ENDE, type Voranmeldung, ausVorgaengen, pruefeAlteVorgaenge } from "./voranmeldung.ts";
@@ -128,6 +130,7 @@ export interface Umsatzsteuerjahreserklaerung {
 export const JAHR_NICHT_UNTERSTUETZT: readonly string[] = [
   "Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Käufe vor diesem Wechsel mit Rechnung oder Gutschrift danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung",
   "Berichtigung der Vorsteuer (§ 15a UStG) für Ware, Material oder Leistungen, die vor einem solchen Wechsel gekauft oder angezahlt und erst danach geliefert, verkauft oder verbraucht wurden",
+  ...FAHRZEUG_NICHT_UNTERSTUETZT,
   "Organschaft, Anlage UN für Unternehmen mit Sitz im Ausland",
   "Ist-Versteuerung nur für einen Teil des Unternehmens",
   "Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt",
@@ -220,10 +223,13 @@ function nachZeilen({ buchungen }: Buchhaltung, vorgaenge: readonly Vorgang[]): 
 }
 
 /** Kleinunternehmer tragen auch steuerfreie Entnahmen und private Nutzung in ihre Zeile ein. In der Voranmeldung stehen sie nicht. */
-function wertabgabenKleinunternehmer({ jahr, firma, buchungen }: Buchhaltung): { vorgaenge: Vorgang[]; fehlt: string[] } {
+function wertabgabenKleinunternehmer({ jahr, firma, buchungen, fahrzeuge }: Buchhaltung): { vorgaenge: Vorgang[]; fehlt: string[] } {
   const fehlt: string[] = [];
   if (firma.umsatzsteuer !== "kleinunternehmer") return { vorgaenge: [], fehlt };
   const wieRegel: Firma = { ...firma, umsatzsteuer: "ist" };
+  for (const b of buchungen) {
+    if (b.art === "anlage" && b.gruppe === "kfz" && fahrzeuge?.some((f) => f.id === b.fahrzeug) && abziehbareVorsteuer(wieRegel, b) !== 0 && b.kaufAlsKleinunternehmer !== true && jahrVon(b.leistungsdatum) < jahr) fehlt.push(`Buchung „${b.id}“: Das Auto ist vor diesem Jahr gekauft. Warst du da noch kein Kleinunternehmer, gehören private Fahrten in die Jahreserklärung. Das wird nicht unterstützt. Warst du es schon, trag „kaufAlsKleinunternehmer“: true ein.`);
+  }
   const vorgaenge = buchungen.flatMap((b) => {
     if (b.art !== "anlage") return [];
     if (b.abgang?.art === "entnahme" && jahrVon(b.abgang.datum) === jahr && ohneAngabe(b, jahr)) fehlt.push(`Buchung „${b.id}“: „kaufAlsKleinunternehmer“ fehlt: ${frage(firma, b)} Davon hängt ab, ob die Entnahme in die Jahreserklärung gehört.`);
@@ -454,6 +460,8 @@ export function berechneJahreserklaerung(buchhaltung: Buchhaltung): Umsatzsteuer
   const nurJahr = wertabgabenKleinunternehmer(buchhaltung);
   const zuordnung = nachZeilen(buchhaltung, [...vorgaenge, ...nurJahr.vorgaenge]);
   fehlt.push(...nurJahr.fehlt, ...zuordnung.fehlt);
+  if (unterstuetzteJahre("euer").includes(jahr)) fehlt.push(...deckelungGegenUmsatzsteuer(buchhaltung, berechneFahrzeuge(buchhaltung)));
+  else if (buchhaltung.fahrzeuge?.some((f) => f.zuordnung === "betrieb" && f.umsatzsteuerWert === "pauschal")) hinweise.push(`Private Fahrten mit dem Auto sind mit der 1-%-Regel versteuert. Sind die echten Kosten ${jahr} kleiner als die 1-%-Werte, gilt das nicht. Prüfen kann das Programm es erst mit der EÜR, die es für ${jahr} noch nicht gibt.`);
   if (mitSondervorauszahlung && firma.sondervorauszahlung === null) fehlt.push("firma: „sondervorauszahlung“ fehlt. Das ist der Betrag, den du für die Dauerfristverlängerung im Voraus angemeldet hast oder den das Finanzamt festgesetzt hat. Er gehört zum Vorauszahlungssoll. Gab es keinen, trag \"0,00\" ein.");
   if (festgesetzt === null) fehlt.push(...fehlendeVoranmeldungen());
   // Alles auf einmal fragen, nicht eins nach dem anderen.

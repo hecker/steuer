@@ -41,11 +41,15 @@ export function wertabgaben(firma: Firma, b: Anlage, jahr: number): Wertabgabe[]
   // Wer jetzt Kleinunternehmer ist, versteuert auch die private Nutzung nicht (§ 19 Abs. 1 UStG).
   if (g?.umsatzsteuer !== "ganz" || firma.umsatzsteuer === "kleinunternehmer" || abziehbareVorsteuer(firma, b) === 0) return [];
   const grundlage = b.netto - prozent(b.netto, g.betrieblichProzent);
+  return verteile(b, grundlage, (g.verteilungJahre ?? 0) * 12, jahr);
+}
+
+/** Verteilt den privaten Teil des Kaufpreises auf Monate. Unter 500 € zählt er ganz im Monat des Kaufs. */
+export function verteile(b: Anlage, grundlage: Cent, monate: number, jahr: number): Wertabgabe[] {
   const kauf = b.leistungsdatum;
   if (b.netto < ladeWissen("umsatzsteuer", jahr).wert("wertabgabeVerteilungAb")) {
     return jahrVon(kauf) === jahr ? [{ datum: monatsende(kauf), betrag: grundlage }] : [];
   }
-  const monate = (g.verteilungJahre ?? 0) * 12;
   // § 45 UStDV: Endet der Zeitraum vor dem 16. eines Monats, zählt dieser Monat nicht mit. Dann beginnt er mit dem Kaufmonat.
   const start = Number(kauf.slice(8)) <= 16 ? 0 : 1;
   return Array.from({ length: monate }, (_, i) => ({

@@ -60,7 +60,8 @@ function rechneNeu(anlage: Vorjahresanlage, inhalt: string): Neu {
       const { buchhaltung, klaeren } = leseBuchhaltung(inhalt);
       const e = berechneEuer(buchhaltung);
       const alle = [...e.einnahmen, ...e.ausgaben, ...e.nachrichtlich, e.summeEinnahmen, e.summeAusgaben, ...e.ergebnis, ...e.aveuer];
-      return { name: e.firma, jahr: e.jahr, werte: karte(alle.map((p) => ({ ...p, wert: p.betragCent }))), hinweise: klaeren.length > 0 ? ["In der Buchungsdatei ist noch etwas zu klären, siehe „pruefen“. Der Vergleich ist vorläufig."] : [] };
+      return { name: e.firma, jahr: e.jahr, werte: // Die Wege zum Betrieb stehen im Formular ohne Minus, obwohl sie abgezogen werden.
+      karte(alle.map((p) => ({ ...p, wert: p.schluessel === "kfzWege" ? -p.betragCent : p.betragCent }))), hinweise: klaeren.length > 0 ? ["In der Buchungsdatei ist noch etwas zu klären, siehe „pruefen“. Der Vergleich ist vorläufig."] : [] };
     }
     case "anlage-v": {
       const v = berechneAnlageV(leseVermietung(inhalt));
@@ -91,7 +92,7 @@ export function auffaelligWeil(alt: number, neu: number, einheit: "Cent" | "Anza
   return `${anteil(abstand * 100, 1, Math.abs(alt))} % ${alt < 0 ? (neu > alt ? "weniger Verlust" : "mehr Verlust") : neu > alt ? "mehr" : "weniger"}`;
 }
 
-const AV_GRUPPEN = { immateriell: "Immaterielle Wirtschaftsgüter", buero: "Büroausstattung", andere: "Andere bewegliche Wirtschaftsgüter" } as const;
+const AV_GRUPPEN = { immateriell: "Immaterielle Wirtschaftsgüter", kfz: "Kraftfahrzeuge", buero: "Büroausstattung", andere: "Andere bewegliche Wirtschaftsgüter" } as const;
 const V_EINNAHMEN = /^(miete|mieteAngehoerige|nebenkosten|abrechnung|nebenkostenAngehoerige|abrechnungAngehoerige|nachzahlung|garage)$/;
 const SUMMEN = /^summe|^ueberschuss$|ewinn/;
 
@@ -115,7 +116,7 @@ function pruefeSummen(v: Vorjahreserklaerung, alt: ReadonlyMap<string, Erklaerun
     const inEuer = (s: string): boolean => alt.get(s)?.formular === ANLAGEN.euer.name;
     if (pflicht("summeEinnahmen", "summeAusgaben", "gewinn")) {
       pruefe("Einzelne Einnahmen und Summe der Betriebseinnahmen", von((s) => EUER_EINNAHMEN.has(s)), wert("summeEinnahmen"));
-      pruefe("Einzelne Ausgaben und Summe der Betriebsausgaben", von((s) => inEuer(s) && !EUER_EINNAHMEN.has(s) && !EUER_NACHRICHTLICH.has(s)), wert("summeAusgaben"));
+      pruefe("Einzelne Ausgaben und Summe der Betriebsausgaben", von((s) => inEuer(s) && !EUER_EINNAHMEN.has(s) && !EUER_NACHRICHTLICH.has(s)) - 2 * wert("kfzWege"), wert("summeAusgaben"));
       for (const s of ["korrigierterGewinn", "gewinnVorZinsen", "gewinn"]) {
         const z = alt.get(s);
         if (z) pruefe(`Einnahmen minus Ausgaben und „${z.text}“`, wert("summeEinnahmen") - wert("summeAusgaben"), z.wert, "Gibt es dazwischen Hinzurechnungen oder Abzüge, z. B. einen Investitionsabzugsbetrag, wird der Fall nicht unterstützt.");
@@ -125,7 +126,7 @@ function pruefeSummen(v: Vorjahreserklaerung, alt: ReadonlyMap<string, Erklaerun
       if (!["BuchwertAnfang", "Zugaenge", "Afa", "Abgaenge", "BuchwertEnde"].some((f) => alt.has(g + f))) continue;
       pruefe(`AVEÜR, ${name}: Anfang plus Zugänge minus AfA und Abgänge, und Ende`, wert(`${g}BuchwertAnfang`) + wert(`${g}Zugaenge`) - wert(`${g}Afa`) - wert(`${g}Abgaenge`), wert(`${g}BuchwertEnde`));
     }
-    if (alt.has("summeAfaBeweglich")) pruefe("AVEÜR: AfA der beweglichen Güter und ihre Summe", wert("bueroAfa") + wert("andereAfa"), wert("summeAfaBeweglich"));
+    if (alt.has("summeAfaBeweglich")) pruefe("AVEÜR: AfA der beweglichen Güter und ihre Summe", wert("kfzAfa") + wert("bueroAfa") + wert("andereAfa"), wert("summeAfaBeweglich"));
   }
   if (v.anlage === "anlage-v") {
     if (alt.has("kuerzung")) fehler.push("Anlage V: Die Kürzung wegen verbilligter Vermietung wird beim Vergleich nicht unterstützt.");
