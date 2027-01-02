@@ -80,8 +80,8 @@ function eineUmsatzsteuer(plan: Lageplan): Beruehrung[] {
   const namen = plan.bild.betriebe.map((b) => b.akte);
   const mitVermietung = betriebMitVermietung(plan);
   if (mitVermietung !== null) return [{
-    thema: "eine-umsatzsteuer", betrifft: [mitVermietung], skill: "ferienwohnung", grundlage: "§ 2 Abs. 1 Satz 2, § 19 Abs. 1 UStG",
-    text: `${mitVermietung} und das, was du allein vermietest, sind für die Umsatzsteuer ein Unternehmen mit einer Umsatzsteuer für alles. Auch die Grenzen für Kleinunternehmer gelten zusammen. Kommen Gäste für Tage oder Wochen in eine Ferienwohnung oder ein Zimmer, stehen ihre Buchungen mit „bereich“: "vermietung" in der Buchungsdatei von ${mitVermietung}. „ustva“ rechnet dann beides zusammen. In der EÜR zählt nur der Betrieb, die Vermietung hat ihre eigene Datei.`,
+    thema: "eine-umsatzsteuer", betrifft: [mitVermietung], skill: "umsatzsteuer-voranmeldung", grundlage: "§ 2 Abs. 1 Satz 2, § 4 Nr. 12, § 9, § 19 Abs. 1 UStG",
+    text: `${mitVermietung} und das, was du allein vermietest, sind für die Umsatzsteuer ein Unternehmen. Alle Mieten gehören in dieselbe Meldung, auch steuerfreie von festen Mietern. Ihre Buchungen stehen mit „bereich“: "vermietung" in der Buchungsdatei von ${mitVermietung}. Bei Gewerberäumen: Prüf, ob du auf die Steuerbefreiung verzichtet hast. Bei Gästen hilft der Skill „ferienwohnung“. In der EÜR zählt nur der Betrieb, die Vermietung hat ihre eigene Datei.`,
   }];
   if (namen.length < 2) return [];
   const klein = !namen.some((n) => mitUmsatzsteuer(plan, n));

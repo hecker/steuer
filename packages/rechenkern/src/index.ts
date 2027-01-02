@@ -210,6 +210,8 @@ export { type Ordnerdatei } from "./akte/beilagen.ts";
 export { type Jahresstand, type Uebersicht, berechneUebersicht } from "./akte/uebersicht.ts";
 export { type Gesamtbild, type Steuerpflichtiger, berechneGesamtbild } from "./akte/gesamtbild.ts";
 export type { Beruehrung } from "./akte/beruehrung.ts";
+export type { Geldfluss } from "./akte/geldfluss.ts";
+export type { OffeneSteuer, Steuersumme, Steuerzeile, Teilsumme } from "./akte/steuersumme.ts";
 export type { Pflicht } from "./akte/pflichten.ts";
 export { ICS_HINWEIS, hatTermine, kalenderdatei } from "./akte/kalender.ts";
 export { type Zahlungsabgleich, type Zahlungsabweichung, type Zahlungsseite, abweichungText, jahreswechselText } from "./akte/zahlungen.ts";

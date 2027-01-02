@@ -82,7 +82,7 @@ function jahrFehlt(befehl: string, jahr: number): string | null {
 const ABSCHLUSS = { holding: { skill: "jahresabschluss-holding", befehl: "holding", dateien: ["holding"] }, laufend: { skill: "jahresabschluss-gmbh", befehl: "gmbh", dateien: ["buchungen", "abschluss"] } } as const;
 
 /** Gründe, aus denen `holding` oder `gmbh` bei dieser Gesellschaft sicher abbricht. Sie stehen dort unter den Ausschlussfragen. */
-function abschlussGehtNicht({ sammlung, jahr, bild, tauschImJahr }: Lageplan, akte: Akte, art: Firmenart): string | null {
+export function abschlussGehtNicht({ sammlung, jahr, bild, tauschImJahr }: Lageplan, akte: Akte, art: Firmenart): string | null {
   const gesellschaft = (name: string): boolean => sammlung.akten.some((a) => a.name === name && a.art === "gesellschaft");
   const gruende = art === "laufend" ? [
     ...(bild.beteiligungen.some((b) => b.von === akte.name) ? ["sie hält Anteile an einer anderen Firma"] : []),

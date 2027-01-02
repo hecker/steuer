@@ -155,6 +155,7 @@ pnpm steuern anlage-v beispiel/vermietungen-2025.json
 pnpm steuern bescheid beispiel/bescheid-2025.json
 pnpm steuern uebersicht beispiel/fristen  # alle Fristen für eine Person, ihren Betrieb und zwei GmbHs
 pnpm steuern gesamtbild beispiel/gesamtbild --jahr 2026  # Job, Selbstständigkeit, Holding und GmbH in einem Jahr
+pnpm steuern gesamtbild beispiel/gesamtbild-steuern --jahr 2026  # mit allen Dateien: Summe der Steuern
 pnpm steuern eignung                      # Kann ich das selbst machen? Wenige einfache Fragen
 pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```

@@ -1,0 +1,66 @@
+{
+  "format": "steuern-akte/1",
+  "art": "gesellschaft",
+  "name": "Moorlicht Werkstatt GmbH (erfunden)",
+  "seit": null,
+  "jahre": [
+    {
+      "jahr": 2025,
+      "steuerberatung": false,
+      "meldungen": { "voranmeldung": "quartal", "dauerfristverlaengerung": false, "zusammenfassendeMeldung": "keine", "lohnsteuer": "keine" },
+      "vorauszahlungen": { "koerperschaftsteuer": [], "gewerbesteuer": [] },
+      "stand": {
+        "abschluss": { "stand": "erledigt", "am": "2026-06-10" },
+        "koerperschaftsteuer": { "stand": "abgegeben", "am": "2026-06-10" },
+        "gewerbesteuer": { "stand": "abgegeben", "am": "2026-06-10" },
+        "umsatzsteuer": { "stand": "abgegeben", "am": "2026-06-10" },
+        "ebilanz": { "stand": "abgegeben", "am": "2026-06-10" },
+        "feststellung": { "stand": "erledigt", "am": "2026-06-10" },
+        "offenlegung": { "stand": "offengelegt", "am": "2026-06-10" }
+      }
+    },
+    {
+      "jahr": 2026,
+      "steuerberatung": false,
+      "meldungen": { "voranmeldung": "quartal", "dauerfristverlaengerung": false, "zusammenfassendeMeldung": "keine", "lohnsteuer": "keine" },
+      "vorauszahlungen": { "koerperschaftsteuer": [], "gewerbesteuer": [] },
+      "stand": {
+        "abschluss": { "stand": "fehlt" },
+        "koerperschaftsteuer": { "stand": "fehlt" },
+        "gewerbesteuer": { "stand": "fehlt" },
+        "umsatzsteuer": { "stand": "fehlt" },
+        "ebilanz": { "stand": "fehlt" },
+        "feststellung": { "stand": "fehlt" },
+        "offenlegung": { "stand": "fehlt" }
+      }
+    }
+  ],
+  "allesErledigtBis": "2026-12-31",
+  "abgaben": [],
+  "erledigt": [{ "frist": "kapitalertragsteuer-2026-06-15", "am": "2026-06-15" }],
+  "weitere": [],
+  "zahlungen": [
+    {
+      "am": "2026-05-20",
+      "richtung": "an",
+      "partner": "Kranichfeld Möbelbau (erfunden)",
+      "art": "rechnung",
+      "betrag": "2380,00"
+    },
+    {
+      "am": "2026-06-15",
+      "richtung": "an",
+      "partner": "Kranichfeld Holding GmbH (erfunden)",
+      "art": "ausschuettung",
+      "betrag": "14725,00"
+    }
+  ],
+  "ausschluss": {
+    "anderesWirtschaftsjahr": false,
+    "beendet": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false,
+    "nichtKlein": false,
+    "wechselImJahr": false
+  }
+}

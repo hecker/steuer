@@ -127,7 +127,7 @@ const BEFEHLE: readonly Werkzeug[] = [
     felder: { ordner: { type: "string", description: "Ordner mit den Akten, Pfad ab dem freigegebenen Ordner. Fehlt er, der ganze" } },
   },
   {
-    name: "gesamtbild", titel: "Gesamtbild eines Jahres", beschreibung: "Für Menschen mit mehreren Dingen zugleich, z. B. Job, eigener Betrieb, Holding und Firmen: was für wen abzugeben ist, bis wann, mit welchem Skill, was fehlt, was nicht geht, und wo sich zwei Dinge berühren. Braucht „gesamtbild“ in der Akte der Person. Rechnet keine Steuer.",
+    name: "gesamtbild", titel: "Gesamtbild eines Jahres", beschreibung: "Für Menschen mit mehreren Dingen zugleich, z. B. Job, eigener Betrieb, Holding und Firmen: was für wen abzugeben ist, bis wann, mit welchem Skill, was fehlt, was nicht geht, und wo sich zwei Dinge berühren. Dazu das Geld zwischen ihnen und die Steuern des Jahres, zusammengezählt aus est, gewerbesteuer, ausschuettung, holding und gmbh. Was fehlt, steht als offen da, dann gibt es keine Summe. Braucht „gesamtbild“ in der Akte der Person.",
     felder: { ordner: { type: "string", description: "Ordner mit den Akten, Pfad ab dem freigegebenen Ordner. Fehlt er, der ganze" }, jahr: { type: "string", pflicht: true, description: "Steuerjahr, z. B. 2026", muster: "^\\d{4}$" } },
   },
   { name: "pruefung", titel: "Nachfrage, Prüfung, Aufbewahrung", beschreibung: "Fristen und Vorlagen für Nachfragen des Finanzamts, Außenprüfung, Fehler in alten Erklärungen, Aufbewahrung und Verfahrensdokumentation. Sendet nichts.", felder: { datei: datei("Prüfungsdatei (JSON)") } },

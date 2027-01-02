@@ -1,8 +1,10 @@
-/** Ein Jahr auf einen Blick: Person, Betriebe und Firmen mit allen Pflichten je Steuerpflichtigem und Hinweisen, wo sich zwei Dinge berühren. Die Fristen kommen aus der Übersicht. */
+/** Ein Jahr auf einen Blick: Person, Betriebe und Firmen mit allen Pflichten je Steuerpflichtigem und Hinweisen, wo sich zwei Dinge berühren, dazu die Steuern des Jahres aus den einzelnen Befehlen. Die Fristen kommen aus der Übersicht. */
 import type { Dateischaetzung, Ordnerdatei } from "./beilagen.ts";
 import { type Beruehrung, anteilstausche, beruehrungen } from "./beruehrung.ts";
 import { type Akte, type Akteart, EINKUNFTSARTEN, GESAMTBILD_KENNUNG, GESAMTBILD_NICHT_UNTERSTUETZT, type Gesamtbildangaben, type Uebersichtsfrist, ZAHLUNGSARTEN } from "./format.ts";
 import { type Lageplan, type Pflicht, type Rolle, type Ungeprueft, pflichtenVon, steuerjahr, ungeprueft, zahlungenIn } from "./pflichten.ts";
+import { type Geldfluss, geldfluesse } from "./geldfluss.ts";
+import { type Steuersumme, berechneSteuersumme } from "./steuersumme.ts";
 import { type Uebersicht, sammleUebersicht } from "./uebersicht.ts";
 import { abweichungText } from "./zahlungen.ts";
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
@@ -37,6 +39,10 @@ export interface Gesamtbild {
   beteiligungen: { von: string; an: string; anteil: Prozent }[];
   darlehen: Gesamtbildangaben["darlehen"];
   beruehrungen: Beruehrung[];
+  /** Geld zwischen der Person, ihren Betrieben und Firmen in diesem Jahr */
+  geldfluesse: Geldfluss[];
+  /** Die Steuern des Jahres aus den einzelnen Befehlen, Person und Firmen getrennt */
+  steuern: Steuersumme;
   quellen: Quelle[];
   nichtUnterstuetzt: readonly string[];
 }
@@ -226,6 +232,7 @@ export function berechneGesamtbild(dateien: readonly Ordnerdatei[], heute: Tag, 
     schaetzungen: uebersicht.schaetzungen,
     steuerpflichtige, ungeprueft: ungeprueft(plan),
     beteiligungen: plan.bild.beteiligungen, darlehen: plan.bild.darlehen, beruehrungen: beruehrungen(plan, wissen),
+    geldfluesse: geldfluesse(plan), steuern: berechneSteuersumme(plan),
     quellen: [...quellen.values()], nichtUnterstuetzt: GESAMTBILD_NICHT_UNTERSTUETZT,
   };
 }

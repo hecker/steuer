@@ -223,7 +223,7 @@ vorjahr: Werte aus dem Abschluss des Vorjahres prüfen und übernehmen, oder die
   --anlage: nur beim Vergleich, die Datei des neuen Jahres, z. B. die Buchungsdatei.
 uebersicht: alle Fristen aus allen Akten eines Ordners, für Person, Betrieb und Gesellschaften.
   --ics: Kalenderdatei ohne Beträge und Steuernummern. Speichern mit > steuerfristen.ics.
-gesamtbild: ein Jahr auf einen Blick, wenn Job, Betriebe, Holding und Firmen zusammenkommen: was für wen abzugeben ist, bis wann und mit welcher Anleitung.
+gesamtbild: ein Jahr auf einen Blick, wenn Job, Betriebe, Holding und Firmen zusammenkommen: was für wen abzugeben ist, bis wann und mit welcher Anleitung, dazu Geld zwischen ihnen und die Summe der Steuern, sobald alle Dateien da sind.
 abgabe: prüft vor der Abgabe alles auf einmal: Schätzungen, offene Fragen, unerklärte Umsätze. Rückgabewert 0 heißt Ja, 3 heißt Nein.
   --auszug und --kontoangaben: Kontoauszug und Kontoangaben wie bei „konto“.
   --ohne-auszug: Grund, warum es keinen Auszug gibt. Er steht im Ergebnis.

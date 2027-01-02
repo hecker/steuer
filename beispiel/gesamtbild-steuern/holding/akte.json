@@ -1,0 +1,66 @@
+{
+  "format": "steuern-akte/1",
+  "art": "gesellschaft",
+  "name": "Kranichfeld Holding GmbH (erfunden)",
+  "seit": null,
+  "jahre": [
+    {
+      "jahr": 2025,
+      "steuerberatung": false,
+      "meldungen": { "voranmeldung": "keine", "dauerfristverlaengerung": false, "zusammenfassendeMeldung": "keine", "lohnsteuer": "keine" },
+      "vorauszahlungen": { "koerperschaftsteuer": [], "gewerbesteuer": [] },
+      "stand": {
+        "abschluss": { "stand": "erledigt", "am": "2026-06-10" },
+        "koerperschaftsteuer": { "stand": "abgegeben", "am": "2026-06-10" },
+        "gewerbesteuer": { "stand": "abgegeben", "am": "2026-06-10" },
+        "umsatzsteuer": { "stand": "nicht-noetig", "grund": "Hält nur Anteile, keine eigenen Umsätze" },
+        "ebilanz": { "stand": "abgegeben", "am": "2026-06-10" },
+        "feststellung": { "stand": "erledigt", "am": "2026-06-10" },
+        "offenlegung": { "stand": "offengelegt", "am": "2026-06-10" }
+      }
+    },
+    {
+      "jahr": 2026,
+      "steuerberatung": false,
+      "meldungen": { "voranmeldung": "keine", "dauerfristverlaengerung": false, "zusammenfassendeMeldung": "keine", "lohnsteuer": "keine" },
+      "vorauszahlungen": { "koerperschaftsteuer": [], "gewerbesteuer": [] },
+      "stand": {
+        "abschluss": { "stand": "fehlt" },
+        "koerperschaftsteuer": { "stand": "fehlt" },
+        "gewerbesteuer": { "stand": "fehlt" },
+        "umsatzsteuer": { "stand": "nicht-noetig", "grund": "Hält nur Anteile, keine eigenen Umsätze" },
+        "ebilanz": { "stand": "fehlt" },
+        "feststellung": { "stand": "fehlt" },
+        "offenlegung": { "stand": "fehlt" }
+      }
+    }
+  ],
+  "allesErledigtBis": "2026-12-31",
+  "abgaben": [],
+  "erledigt": [{ "frist": "kapitalertragsteuer-2026-07-01", "am": "2026-07-01" }],
+  "weitere": [],
+  "zahlungen": [
+    {
+      "am": "2026-06-15",
+      "richtung": "von",
+      "partner": "Moorlicht Werkstatt GmbH (erfunden)",
+      "art": "ausschuettung",
+      "betrag": "14725,00"
+    },
+    {
+      "am": "2026-07-01",
+      "richtung": "an",
+      "partner": "Tilda Kranichfeld (erfunden)",
+      "art": "ausschuettung",
+      "betrag": "5890,00"
+    }
+  ],
+  "ausschluss": {
+    "anderesWirtschaftsjahr": false,
+    "beendet": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false,
+    "nichtKlein": false,
+    "wechselImJahr": false
+  }
+}

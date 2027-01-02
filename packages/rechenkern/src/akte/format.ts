@@ -187,7 +187,7 @@ export interface Gesamtbildangaben {
 }
 
 export const GESAMTBILD_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Die Summe aller Steuern und was am Ende übrig bleibt. Jede Steuer rechnet der genannte Befehl einzeln",
+  "Was am Ende übrig bleibt. Die Summe der Steuern gibt es nur, wenn jeder Befehl sein Ergebnis liefert. Kirchensteuer und Zinsen von der eigenen Firma rechnet keiner, Umsatzsteuer und Lohnsteuer für Angestellte zählen nicht dazu",
   "Zwei Personen auf einmal. Bei einem Paar steht im Gesamtbild nur, was einer Person gehört. Die gemeinsame Einkommensteuer rechnet der Befehl „est“",
   "Entscheiden, ob eine Tätigkeit freier Beruf oder Gewerbe ist. Das entscheidet das Finanzamt",
   "Prüfen, ob Preis, Gehalt, Miete oder Zins zwischen dir und deiner Firma angemessen ist",

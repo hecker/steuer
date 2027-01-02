@@ -1,0 +1,64 @@
+{
+  "format": "steuern-einkommensteuer/1",
+  "jahr": 2026,
+  "ausschluss": {
+    "partnerGestorben": false,
+    "ehepaarGetrenntVeranlagt": false,
+    "ausland": false,
+    "rente": false,
+    "kapitalOhneDatei": false,
+    "weitereEinkuenfte": false,
+    "weitererBetrieb": false,
+    "betriebsende": false,
+    "verluste": false,
+    "alter": false,
+    "ohneRentenversicherung": false,
+    "parteispenden": false,
+    "riester": false,
+    "kuenstlersozialkasse": false,
+    "vorausgezahlt": false,
+    "weitereSonderausgaben": false,
+    "unterhalt": false,
+    "besondereKinder": false,
+    "energetisch": false,
+    "steuerabzug": false,
+    "sonderregeln": false
+  },
+  "veranlagung": "einzeln",
+  "personen": [
+    {
+      "name": "Tilda Kranichfeld (erfunden)",
+      "kirchensteuerpflichtig": false,
+      "anlagen": { "betrieb": "Kranichfeld Möbelbau (erfunden)", "lohn": true, "kapital": false, "krypto": false, "vermietung": [] },
+      "lohnersatz": "0,00",
+      "altersvorsorge": {
+        "arbeitnehmeranteil": "2790,00",
+        "arbeitgeberanteil": "2790,00",
+        "gesetzlicheRente": "0,00",
+        "versorgungswerk": "0,00",
+        "basisrente": "0,00"
+      },
+      "krankenversicherung": {
+        "art": "gesetzlich",
+        "beitraege": "2500,00",
+        "erstattet": "0,00",
+        "zuschuss": "0,00",
+        "krankengeld": true,
+        "wahlleistungen": "0,00"
+      },
+      "pflegeversicherung": { "beitraege": "700,00", "erstattet": "0,00", "zuschuss": "0,00" },
+      "krankheitskostenAnspruch": false,
+      "weitereVorsorge": { "arbeitslosigkeit": "390,00", "erwerbsunfaehigkeit": "0,00", "unfallHaftpflichtRisikoleben": "0,00" },
+      "behinderung": null,
+      "hinterbliebenenPauschbetrag": false,
+      "gewerbesteuer": { "ausDatei": true }
+    }
+  ],
+  "kinder": [],
+  "spenden": "0,00",
+  "kirchensteuer": { "gezahlt": "0,00", "erstattet": "0,00" },
+  "belastungen": [],
+  "pflege": [],
+  "haushalt": { "minijob": "0,00", "dienste": "0,00", "handwerker": "0,00" },
+  "vorauszahlungen": { "einkommensteuer": "0,00", "solidaritaetszuschlag": "0,00" }
+}
