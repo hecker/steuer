@@ -83,6 +83,8 @@ for (const [name, befehl, weitere] of [
   ['immobilie-privat-oder-gmbh', 'immobilienvergleich beispiel/immobilienvergleich-2027.json', ['380.472,54', '57.573,30', '56.697,52', '191.502,13', '121.000,00']],
   ['geld-aus-gmbh-entnehmen', 'auszahlungsvergleich beispiel/auszahlungsvergleich-2027.json', ['60.000,00', '140.000,00', '10.000,00']],
   ['geld-von-eltern-fuer-holding', 'finanzierungsvergleich beispiel/finanzierungsvergleich-2027.json', ['18.000,00', '01.07.2027']],
+  ['ferienwohnung-privat-oder-gmbh', 'ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-2027.json', ['380.472,54', '65.006,60', '74.900', '77.100', '160.000', 'bei 9 bis 10 Jahren']],
+  ['neues-projekt-selbststaendig-gmbh-oder-holding', 'projektvergleich beispiel/projektvergleich-2027.json', ['89.640,47', '55.000,00', '27.000,00', '155.100,00', '500.000,00', '10.500,00', '71 %']],
   ['aktien-etf-bitcoin-in-gmbh', 'holding beispiel/holding-depot-2026.json', ['4.753,03', '1.990,00', '99,50', '44,99']],
 ] as const)
   test(`${name}: Die Zahlen der Tabellen stehen so in der Ausgabe`, () => {
@@ -93,6 +95,17 @@ for (const [name, befehl, weitere] of [
     assert.ok(werte.length >= 5)
     for (const wert of [...werte, ...weitere]) assert.match(ausgabe, new RegExp(`(?<![\\d.])${wert.replaceAll('.', '\\.')}`), wert)
   })
+
+test('Ferienwohnung und neues Projekt: Die Zahlen im Text stehen so in der Ausgabe', () => {
+  const bestand = steuern('ferienwohnungsvergleich', 'beispiel/ferienwohnungsvergleich-bestand-2027.json').text
+  for (const wert of ['45.000,00', '27.800,00', '122.888,17', '3.370,12']) {
+    assert.ok(artikel('ferienwohnung-privat-oder-gmbh').includes(`${wert} Euro`), wert)
+    assert.ok(bestand.includes(`${wert} €`), wert)
+  }
+  assert.ok(artikel('neues-projekt-selbststaendig-gmbh-oder-holding').includes('6.329,00 Euro'))
+  const { wege } = JSON.parse(steuern('projektvergleich', 'beispiel/projektvergleich-2027.json', '--json').text)
+  assert.equal(wege[0].jahre[0].privateSteuerCent, -632900)
+})
 
 test('Kaufnebenkosten: Satz und Steuer je Bundesland wie im Programm, mit der Quelle aus dem Wissen', () => {
   const { quellen, werte } = JSON.parse(readFileSync(join(HAUPTORDNER, 'packages/rechenkern/wissen/2027/immobilienkauf.json'), 'utf8'))
