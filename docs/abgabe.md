@@ -106,6 +106,18 @@ pnpm steuern ustva packages/cli/beispiel/abgabe/buchungen-2026.json --zeitraum 2
 
 Die App zeigt Schätzungen und offene Punkte ebenfalls. Den Kontoauszug sieht sie nicht.
 
+## 5. Voranmeldung vom KI-Programm eintragen lassen
+
+Kann dein KI-Programm einen Browser bedienen, kann es die Werte in das Formular der Umsatzsteuer-Voranmeldung eintragen. Danach liest es jede Kennzahl zurück und vergleicht sie mit dem Ergebnis. **Anmelden, prüfen und absenden tust du.** Andere Formulare füllst du von Hand aus. Den Ablauf gibt der [Skill zur Voranmeldung](../.agents/skills/umsatzsteuer-voranmeldung/SKILL.md) vor.
+
+- **Noch nicht ausprobiert:** Mit dem echten Formular hat das noch niemand getestet.
+- **Dein KI-Anbieter sieht die Seite**, auch Namen und Steuernummer. Das KI-Programm muss dich vorher fragen.
+- **Technisch gesperrt ist das Absenden nicht.** Es ist eine Anweisung an das KI-Programm. Bleib dabei und sieh zu.
+
+**Erlaubt ELSTER das?** Das ist offen. Auf den öffentlichen Seiten haben wir am 02.01.2027 weder ein Verbot noch eine Erlaubnis für Programme gefunden, die das Formular im Browser bedienen. Gelesen haben wir [Rechtliches](https://www.elster.de/eportal/infoseite/rechtliches), [Sicherheit](https://www.elster.de/eportal/infoseite/sicherheit_%28allgemein%29) und [Impressum](https://www.elster.de/eportal/helpGlobal?themaGlobal=impressum_public), nach Stichworten durchsucht [Datenschutz](https://www.elster.de/eportal/helpGlobal?themaGlobal=datenschutz_public) und die [Hilfe](https://www.elster.de/eportal/helpGlobal?themaGlobal=help). Nicht gesehen haben wir, was bei der Registrierung und nach dem Anmelden steht. Findest du dort Bedingungen, gelten sie.
+
+Klar ist: ELSTER sagt, Passwort, PIN und dein persönliches Zertifikat gehören nicht in die Hand von Dritten ([Sicherheit](https://www.elster.de/eportal/infoseite/sicherheit_%28allgemein%29), „Geräte- und Passwortsicherheit“ und „Weitergabe von Zertifikaten“). Gib sie auch keinem KI-Programm, auch kein Organisationszertifikat.
+
 ## Die Frist läuft ab und etwas fehlt noch
 
 Das Programm entscheidet nicht, ob du trotzdem abgeben darfst. Was belegt ist:
