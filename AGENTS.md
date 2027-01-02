@@ -24,7 +24,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Abschluss beim Unternehmensregister hinterlegen oder veröffentlichen, Beschluss der Gesellschafter | `.agents/skills/offenlegung/SKILL.md` |
 | Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung | `.agents/skills/gewinnausschuettung/SKILL.md` |
 | Steuerbescheid mit der Erklärung vergleichen, Einspruchsfrist | `.agents/skills/steuerbescheid/SKILL.md` |
-| Jemanden anstellen, Minijob, Gehalt als Geschäftsführer der eigenen GmbH, Lohnsteuer-Anmeldung | `.agents/skills/lohn/SKILL.md` |
+| Jemanden anstellen, Minijob, Gehalt als Geschäftsführer der eigenen GmbH, Lohnsteuer-Anmeldung, Firmenwagen der GmbH oder UG | `.agents/skills/lohn/SKILL.md` |
 | Geld aus der eigenen GmbH oder UG privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding vergleichen | `.agents/skills/auszahlungsvergleich/SKILL.md` |
 | Anlage N: Lohn und Werbungskosten von Angestellten, Pension und Betriebsrente vom früheren Arbeitgeber | `.agents/skills/anlage-n/SKILL.md` |
 | Anlage R: gesetzliche Rente, Versorgungswerk, Basisrente | `.agents/skills/anlage-r/SKILL.md` |

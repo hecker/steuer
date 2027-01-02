@@ -272,8 +272,8 @@ export const BLOECKE: readonly Block[] = [
     p("Betriebsausgabenpauschale, oder steuerfreies Geld als Übungsleiter oder im Ehrenamt", { euer: ["Betriebsausgabenpauschalen"], "anlage-n": ["Steuerfreie Aufwands"] }),
   ] },
   { id: "unterwegs", titel: "Fahrzeug, Reisen und Arbeitszimmer", punkte: [
-    p("Auto in einer GbR, oder du bist allein selbstständig oder Kleinunternehmer, und Angestellte fahren es privat. Fährst du es selbst, geht das hier", { ustva: ["Autos in einer GbR", "Firmenwagen bei"], "ust-jahr": ["Autos in einer GbR", "Firmenwagen bei"], euer: ["Autos in einer GbR"], firmenwagen: ["Firmenwagen bei"] }),
-    p("Auto der UG oder GmbH, mit einem davon: private Fahrten nicht vereinbart oder ganz ausgeschlossen, Fahrtenbuch, Zuzahlung, Gehaltsverzicht, Fahrer, zweite Wohnung, mehrere Personen, Angehörige, Minijob, Ausland, oder ein Elektroauto lange nach dem Kauf überlassen", { ustva: ["Firmenwagen mit", "Firmenwagen ohne", "Elektroautos und Hybride als"], "ust-jahr": ["Firmenwagen mit", "Firmenwagen ohne", "Elektroautos und Hybride als"] }),
+    p("Auto in einer GbR, oder du bist allein selbstständig oder Kleinunternehmer, und Angestellte fahren es privat", { ustva: ["Autos in einer GbR", "Firmenwagen bei"], "ust-jahr": ["Autos in einer GbR", "Firmenwagen bei"], euer: ["Autos in einer GbR"], firmenwagen: ["Firmenwagen bei"] }),
+    p("Auto der UG oder GmbH, mit einem davon: private Fahrten nicht vereinbart oder ganz ausgeschlossen, Fahrtenbuch, Zuzahlung, Gehaltsverzicht, Fahrer, zweite Wohnung, mehrere Personen, Angehörige, Minijob, Ausland, oder ein Elektroauto oder Hybrid, das schon vor 2023 kam oder nach dem Leasing gekauft wurde", { ustva: ["Firmenwagen mit", "Firmenwagen ohne", "Elektroautos und Hybride als"], "ust-jahr": ["Firmenwagen mit", "Firmenwagen ohne", "Elektroautos und Hybride als"] }),
     p("Lastwagen, Werkstattwagen, Motorrad, Fahrrad, E-Bike oder Anhänger im Betrieb, gekauft, geleast oder auf Dauer gemietet", { ustva: ["Autos in einer GbR"], "ust-jahr": ["Autos in einer GbR"], euer: ["Lastwagen"], gewerbesteuer: ["Der Betrieb hat ein Fahrrad"] }),
     p("Elektroauto oder Hybrid im Betrieb, gekauft vor 2019, oder Hybrid mit zu wenig Reichweite, gekauft bis Ende 2022", { euer: ["Elektroautos und Hybride"] }),
     p("Privates Auto in den Betrieb übernommen, oder du fährst damit mehr als die Hälfte für den Betrieb. Auch: Auto im Ausland gekauft oder in der Umsatzsteuer nur zum Teil dem Betrieb zugeordnet", { ustva: ["Bei Autos"], "ust-jahr": ["Bei Autos"], euer: ["Ein privates Auto"] }),
@@ -291,11 +291,11 @@ export const BLOECKE: readonly Block[] = [
   { id: "firmenwagen", titel: "Firmenwagen der UG oder GmbH, auch privat gefahren", punkte: [
     p("Auto der UG oder GmbH ohne Vereinbarung über private Fahrten, ohne Zustimmung der Gesellschafter oder ohne private Fahrten überhaupt", { firmenwagen: ["Die Person ist in der Geschäfts", "Firmenwagen ohne", "Firmenwagen bei"] }),
     p("Ein Firmenwagen für Angehörige von Gesellschaftern, im Minijob oder für jemanden, der im Ausland wohnt oder arbeitet", { firmenwagen: ["Die Person ist selbst nicht", "Die Person ist in einem Minijob", "Die Person wohnt", "Firmenwagen ohne"] }),
-    p("Mehrere Personen fahren den Firmenwagen privat, auch früher, oder eine Person hat zwei zur selben Zeit", { firmenwagen: ["Auch eine andere", "Die Person darf zur", "Firmenwagen ohne"] }),
+    p("Mehrere Personen fahren den Firmenwagen im selben Jahr privat, oder eine Person hat zwei zur selben Zeit", { firmenwagen: ["Im Jahr der Datei", "Die Person darf zur", "Firmenwagen ohne"] }),
     p("Die Person zahlt etwas für den Firmenwagen oder verzichtet dafür auf Gehalt, oder im Vertrag steht ein fester Geldwert", { firmenwagen: ["Die Person zahlt", "Im Vertrag steht", "Firmenwagen mit"] }),
     p("Firmenwagen mit Fahrtenbuch, einzeln gerechneten Fahrten zur Arbeit, Fahrer oder Fahrten zu einer zweiten Wohnung", { firmenwagen: ["Die private Nutzung soll", "Die Wege zur", "Die Firma stellt", "Die Person hat wegen", "Firmenwagen mit"] }),
     p("Firmenwagen nur an einzelnen Tagen, oder zwischendurch einen ganzen Monat nicht", { firmenwagen: ["Das Auto wird nur", "Zwischen Beginn"] }),
-    p("Elektro oder Hybrid als Firmenwagen, erst lange nach dem Kauf überlassen", { firmenwagen: ["Elektroautos und Hybride als"] }),
+    p("Elektro oder Hybrid als Firmenwagen, schon vor 2023 da oder nach dem Leasing gekauft", { firmenwagen: ["Elektroautos und Hybride als"] }),
   ] },
   { id: "privat", titel: "Betrieb und privat gemischt", punkte: [
     p("Waren, Material oder Leistungen der Firma privat verbraucht, verschenkt oder behalten. Geräte, Warenmuster und kleine Geschenke an Kunden zählen nicht", { ustva: ["Entnahme von Waren"], "ust-jahr": ["Hast du Waren"], euer: ["Entnahme von Waren"] }),

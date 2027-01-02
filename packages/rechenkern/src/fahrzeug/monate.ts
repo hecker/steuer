@@ -1,5 +1,5 @@
 import type { Anlage, Buchhaltung } from "../buchungen/format.ts";
-import { type Tag, frueherer, monatVon, monatsende, spaeterer, tag, tageZwischen } from "../gemeinsam/datum.ts";
+import { type Tag, frueherer, jahrVon, monatVon, monatsende, spaeterer, tag, tageZwischen } from "../gemeinsam/datum.ts";
 import { type Cent, alsText } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Betriebsfahrzeug, Firmenwagen } from "./format.ts";
@@ -34,12 +34,14 @@ export function einsatzIm(e: Einsatz | null, jahr: number): { von: Tag; bis: Tag
   return von <= bis ? { von, bis } : null;
 }
 
+export const stichtag = (w: Wissen, name: string): Tag => String(w.wert(name)).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+export const BATTERIE = "Dafür gilt ein Abzug für die Batterie vom Listenpreis (§ 6 Abs. 1 Nr. 4 Satz 2 EStG). Er wird nicht unterstützt.";
+
 /** Auf wie viel des Listenpreises wird gerechnet? 1: ganz, 2: Hälfte, 4: Viertel. Ein Text ist der Grund für einen Abbruch. */
 export function teiler(f: Pick<Auto, "antrieb" | "hybrid" | "listenpreis">, kauf: Tag, w: Wissen): number | string {
   if (f.antrieb === "verbrenner") return 1;
-  const tagWert = (name: string): Tag => String(w.wert(name)).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
-  const batterie = "Dafür gilt ein Abzug für die Batterie vom Listenpreis (§ 6 Abs. 1 Nr. 4 Satz 2 EStG). Er wird nicht unterstützt.";
-  if (kauf < tagWert("elektroAb")) return `Das Auto ist vor ${tagWert("elektroAb").slice(0, 4)} gekauft oder geleast. ${batterie}`;
+  const tagWert = (name: string): Tag => stichtag(w, name);
+  if (kauf < tagWert("elektroAb")) return `Das Auto ist vor ${tagWert("elektroAb").slice(0, 4)} gekauft oder geleast. ${BATTERIE}`;
   if (kauf > tagWert("elektroBis")) return "Für diesen Kauftag ist keine Kürzung für Elektroautos belegt.";
   if (f.antrieb === "elektro") {
     const grenze = w.wert(kauf >= tagWert("grenze2025Ab") ? "grenzeAbJuli2025" : kauf >= tagWert("grenze2024Ab") ? "grenzeAb2024" : "grenzeBis2023");
@@ -47,7 +49,7 @@ export function teiler(f: Pick<Auto, "antrieb" | "hybrid" | "listenpreis">, kauf
   }
   const reichweite = w.wert(kauf >= tagWert("hybrid2025Ab") ? "hybridReichweite2025" : kauf >= tagWert("hybrid2022Ab") ? "hybridReichweite2022" : "hybridReichweite2019");
   if (f.hybrid && (f.hybrid.co2 <= w.wert("hybridCo2") || f.hybrid.reichweite >= reichweite)) return w.wert("halbTeiler");
-  return kauf <= tagWert("batterieabzugBis") ? `Der Hybrid erreicht weder den CO2-Wert noch die Reichweite von ${reichweite} km. ${batterie}` : 1;
+  return kauf <= tagWert("batterieabzugBis") ? `Der Hybrid erreicht weder den CO2-Wert noch die Reichweite von ${reichweite} km. ${BATTERIE}` : 1;
 }
 
 /** Listenpreis nach der Kürzung, auf volle 100 € abgerundet */
@@ -58,24 +60,26 @@ export function grundwert(listenpreis: Cent, nenner: number, w: Wissen): Cent {
 
 const schluessel = (t: Tag): string => t.slice(0, 7);
 
-/** Ein Auto, das nacheinander mit anderen zählt, mit den Tagen in diesem Jahr */
-export interface Wagenzeit { id: string; von: Tag; bis: Tag }
+/** Ein Auto, das nacheinander mit anderen zählt, mit seiner ganzen Zeit und nicht nur den Tagen in diesem Jahr. `bis` null: läuft weiter */
+export interface Wagenzeit { id: string; von: Tag; bis: Tag | null }
 export interface Autowechsel { monat: number; alt: Wagenzeit; neu: Wagenzeit; tageAlt: number; tageNeu: number }
 
-/** Monate, in denen ein Auto das andere ablöst. Ein Text ist der Grund für einen Abbruch. */
-export function autowechsel(wagen: readonly Wagenzeit[]): (Autowechsel | string)[] {
+/** Monate des Jahres, in denen ein Auto das andere ablöst. Ein Text ist der Grund für einen Abbruch. */
+export function autowechsel(wagen: readonly Wagenzeit[], jahr: number): (Autowechsel | string)[] {
   return wagen.flatMap((alt): (Autowechsel | string)[] => {
-    const neue = wagen.filter((n) => n !== alt && n.von >= alt.bis && schluessel(n.von) === schluessel(alt.bis));
+    const ende = alt.bis;
+    if (ende === null || jahrVon(ende) !== jahr) return [];
+    const neue = wagen.filter((n) => n !== alt && n.von >= ende && schluessel(n.von) === schluessel(ende));
     const [neu] = neue;
     if (!neu) return [];
-    const monat = monatVon(alt.bis);
-    if (neue.length > 1 || schluessel(neu.bis) === schluessel(neu.von) || wagen.some((x) => x !== alt && x !== neu && x.bis <= neu.von && schluessel(x.bis) === schluessel(neu.von))) {
+    const monat = monatVon(ende);
+    if (neue.length > 1 || wagen.some((x) => x !== alt && x !== neu && x.bis !== null && x.bis <= neu.von && schluessel(x.bis) === schluessel(neu.von))) {
       return [`fahrzeuge: Im Monat ${monat} wechseln mehr als zwei Autos. Das wird nicht unterstützt.`];
     }
     return [{
       monat, alt, neu,
-      tageAlt: tageZwischen(spaeterer(alt.von, `${schluessel(alt.bis)}-01`), alt.bis) + 1,
-      tageNeu: tageZwischen(neu.von, frueherer(neu.bis, monatsende(neu.von))) + 1,
+      tageAlt: tageZwischen(spaeterer(alt.von, `${schluessel(ende)}-01`), ende) + 1,
+      tageNeu: tageZwischen(neu.von, frueherer(neu.bis ?? monatsende(neu.von), monatsende(neu.von))) + 1,
     }];
   });
 }
@@ -105,12 +109,12 @@ export function zaehleMonate(b: Pick<Buchhaltung, "buchungen" | "fahrzeuge" | "j
   const monate = new Map<string, number[]>();
   const pauschal: (Wagenzeit & { f: Betriebsfahrzeug })[] = [];
   for (const f of betriebsfahrzeuge(b)) {
-    const e = einsatzIm(einsatz(b, f), b.jahr);
-    monate.set(f.id, angefangeneMonate(e));
+    const e = einsatz(b, f);
+    monate.set(f.id, angefangeneMonate(einsatzIm(e, b.jahr)));
     if (e && f.privatnutzung === "pauschal") pauschal.push({ id: f.id, f, ...e });
   }
   const auto = (id: string): Betriebsfahrzeug => pauschal.find((p) => p.id === id)?.f as Betriebsfahrzeug;
-  for (const x of autowechsel(pauschal)) {
+  for (const x of autowechsel(pauschal, b.jahr)) {
     if (typeof x === "string") {
       fehler.push(x);
       continue;

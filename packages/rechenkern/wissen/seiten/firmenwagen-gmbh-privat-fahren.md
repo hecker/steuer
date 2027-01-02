@@ -2,7 +2,7 @@
 titel: Firmenwagen der GmbH oder UG privat fahren: Was zählt {{jahr}}?
 beschreibung: 1-%-Regel beim Lohn, Wege zur Arbeit, Elektroauto, Umsatzsteuer und verdeckte Gewinnausschüttung beim Firmenwagen {{jahr}}.
 thema: fahrzeug
-quellen: estg8 (Abs. 2 Satz 2 bis 5, R 8.1 Abs. 9), kfzLohn, ekfz (Rn. 11, 12 und 22), ustae (Abschnitt 15.23 Abs. 8 bis 12), vga, kstg8 (Abs. 3 Satz 2), ustg3 (Abs. 12 Satz 2)
+quellen: estg8 (Abs. 2 Satz 2 bis 5, R 8.1 Abs. 9), kfzLohn, ekfz (Rn. 11, 12, 21 und 22), ekfz2025 (Fußnoten zu Rn. 11 und 22), ustae (Abschnitt 15.23 Abs. 8 bis 12), vga, kstg8 (Abs. 3 Satz 2), ustg3 (Abs. 12 Satz 2)
 ---
 Darf eine angestellte Person ein Auto der Gesellschaft laut Vertrag privat fahren, ist das Lohn. Die Gesellschaft zahlt darauf außerdem Umsatzsteuer. Das gilt auch für Gesellschafter, die selbst in der Geschäftsführung angestellt sind.
 
@@ -11,7 +11,7 @@ Darf eine angestellte Person ein Auto der Gesellschaft laut Vertrag privat fahre
 - **Private Fahrten:** {{lohnPrivatSatz}} % vom Listenpreis je Monat. Der Listenpreis wird auf volle {{listenpreisRundung}} abgerundet.
 - **Wege zur Arbeit:** dazu 0,03 % je Kilometer der einfachen Strecke, auch in Monaten mit Urlaub oder Homeoffice.
 - **Angefangene Monate** zählen ganz, auch wenn das Auto erst am 16. kommt.
-- **Elektroauto:** Beim Lohn zählt ein Viertel oder die Hälfte des Listenpreises, je nach Preis und Kauf. Die Grenzen stehen unter [Auto im Betrieb](auto-im-betrieb-privat-fahren-{{jahr}}.md).
+- **Elektroauto:** Beim Lohn zählt ein Viertel oder die Hälfte des Listenpreises. Die Grenzen stehen unter [Auto im Betrieb](auto-im-betrieb-privat-fahren-{{jahr}}.md). Es zählt der Tag, an dem die Gesellschaft das Auto zum ersten Mal jemandem privat überlassen hat, auch wenn es damals geleast war. Für die Grenzen von 70.000 € und 100.000 € muss auch der Kauf oder der Beginn des Leasings in ihre Zeit fallen.
 
 ## Umsatzsteuer
 
@@ -28,7 +28,7 @@ Fahren Gesellschafter das Auto ohne klare Vereinbarung privat, ist das in der Re
 
 ## Offen
 
-- **Kauf und Überlassung in verschiedenen Zeiträumen:** Ob bei einem Elektroauto der Tag des Kaufs oder der ersten Überlassung zählt, ist nicht eindeutig. Ergibt das verschiedene Werte, bricht dieses Werkzeug ab.
+- **Elektroauto erst geleast, dann gekauft:** Fällt bei teuren Autos nur der Kauf und nicht das Leasing in die Zeit der höheren Grenze, die erste Überlassung aber schon, ist nicht geregelt, was zählt. Dieses Werkzeug bricht dann ab.
 - **Autowechsel mitten im Monat:** Es zählt das Auto mit mehr Tagen. Was bei gleich vielen gilt, ist nicht geregelt. Dieses Werkzeug bricht ab.
 
 ## Siehe auch

@@ -13,6 +13,8 @@ const GMBH: Felder = { name: "Test GmbH", rechtsform: "gmbh", umsatzsteuer: "sol
 const NEIN = Object.fromEntries(Object.keys(UEBERLASSUNG_AUSSCHLUESSE).map((k) => [k, false]));
 const VERTRAG: Felder = { person: "A", gesellschafter: true, vereinbartAm: "2025-12-15", von: "2026-01-01", bis: null, imLohn: true, wege: { entfernung: 10 }, ausschluss: NEIN };
 const wagen = (rest: Felder = {}, vertrag: Felder = {}): Felder => ({ id: "w", text: "Kombi", zuordnung: "ueberlassen", antrieb: "verbrenner", listenpreis: "30000,00", ...rest, ueberlassung: { ...VERTRAG, ...vertrag } });
+const elektro = (listenpreis: string, erste: string, rest: Felder = {}, vertrag: Felder = {}): Felder =>
+  wagen({ antrieb: "elektro", listenpreis, ...rest }, { von: erste, vereinbartAm: erste, ersteUeberlassung: erste, wege: null, ...vertrag });
 const kauf = (tag: string, rest: Felder = {}): Felder => ({ id: `kauf-${String(rest["fahrzeug"] ?? "w")}`, text: "Kombi", art: "anlage", gruppe: "kfz", abschreibung: "linear", nutzungsdauerJahre: 6, fahrzeug: "w", steuerfall: "inland-19", netto: "24000,00", steuer: "4560,00", ...am(tag), ...rest });
 const ALT = kauf("2025-12-01", { buchwertVorjahr: "23666,67" });
 const lies = (autos: Felder[], buchungen: Felder[], firma: Felder = {}, jahr = 2026) =>
@@ -71,16 +73,53 @@ test("Ohne Wege, ohne Vorsteuer aus dem Kauf und geleast", () => {
   assert.deepEqual(kz(berechneVoranmeldung(b, "2026-01")), { "81": "327", "66": "57,00", "83": "5,13" });
 });
 
-test("Elektroauto: Preisgrenze, Hälfte und verschiedene Stichtage", () => {
-  const e = (listenpreis: string, kauftag: string, von: string) => rechne([wagen({ antrieb: "elektro", listenpreis }, { von, vereinbartAm: von, wege: null })], [kauf(kauftag, { buchwertVorjahr: kauftag < "2026" ? "20000,00" : undefined })]);
+test("Elektroauto: Preisgrenze, Hälfte und Tag der ersten Überlassung", () => {
+  const e = (listenpreis: string, kauftag: string, von: string) => rechne([elektro(listenpreis, von)], [kauf(kauftag, { buchwertVorjahr: kauftag < "2026" ? "20000,00" : undefined })]);
   // Genau 100.000 €: ein Viertel, 25.000 × 1 %. Ein Cent mehr: die Hälfte, 50.000,005 → 50.000 × 1 %
   assert.equal(e("100000,00", "2026-02-02", "2026-02-02")[0]!.monate[0]!.lohnCent, 250_00);
   assert.equal(e("100000,01", "2026-02-02", "2026-02-02")[0]!.monate[0]!.lohnCent, 500_00);
-  // Kauf am 30.06.2025 (Grenze 70.000 €), Überlassung ab 01.07.2025 (Grenze 100.000 €)
-  bricht(() => e("80000,00", "2025-06-30", "2025-07-01"), /Welcher Tag zählt, ist hier nicht eindeutig/);
+  // Die Grenze von 100.000 € verlangt Kauf und Überlassung nach dem 30.06.2025 (Fußnote 124 zum BMF-Schreiben vom 05.11.2021)
+  assert.equal(e("80000,00", "2025-06-30", "2025-07-01")[0]!.teiler, 2);
+  assert.equal(e("80000,00", "2025-07-01", "2025-07-01")[0]!.teiler, 4);
+  // Dasselbe für 70.000 € nach dem 31.12.2023
+  assert.equal(e("65000,00", "2023-12-31", "2024-01-01")[0]!.teiler, 2);
+  assert.equal(e("65000,00", "2024-01-01", "2024-01-01")[0]!.teiler, 4);
   assert.equal(e("70000,00", "2025-06-30", "2025-07-01")[0]!.teiler, 4);
   assert.equal(e("100000,01", "2025-06-30", "2025-07-01")[0]!.teiler, 2);
-  bricht(() => rechne([wagen({ antrieb: "elektro" })], [kauf("2018-12-31", { buchwertVorjahr: "0,00" })]), /Batterie/);
+  // Kauf 2018, aber erst danach überlassen: Der Kauf ist egal (Rn. 22). Schon 2018 überlassen: Batterieabzug.
+  assert.equal(e("60000,00", "2018-12-31", "2019-01-01")[0]!.teiler, 4);
+  bricht(() => e("60000,00", "2018-12-31", "2018-12-31"), /Batterie/);
+  // Dieselbe Person hat es erst seit 2026, eine andere schon seit 2024: Es bleibt bei der Hälfte.
+  assert.equal(rechne([elektro("90000,00", "2024-03-01", {}, { von: "2026-01-01", vereinbartAm: "2026-01-01" })], [kauf("2024-03-01", { buchwertVorjahr: "20000,00" })])[0]!.teiler, 2);
+  bricht(() => rechne([elektro("90000,00", "2024-03-01", {}, { ersteUeberlassung: undefined })], [ALT]), /„ersteUeberlassung“ fehlt/);
+  bricht(() => rechne([elektro("90000,00", "2026-01-01", {}, { ersteUeberlassung: "2026-01-02" })], [ALT]), /liegt nach „von“/);
+  bricht(() => rechne([elektro("90000,00", "2024-03-01", {}, { von: "2026-01-01" })], [ALT]), /erst seit dem 01\.12\.2025\. Hat sie es vorher geleast/);
+});
+
+test("Elektroauto erst geleast, dann gekauft: Die erste Überlassung zählt weiter", () => {
+  const leasing = { beginn: "2024-01-01", ende: "2026-07-31", sonderzahlung: null };
+  const auto = elektro("90000,00", "2024-01-01", { leasing }, { wege: { entfernung: 12 } });
+  const [f] = rechne([auto], [kauf("2026-08-01")]);
+  // 90.000 / 2 = 45.000. 450,00 + 45.000 × 0,03 % × 12 = 162,00. Alle zwölf Monate gleich: 612 × 12 = 7.344 €
+  assert.deepEqual([f!.teiler, f!.monate.length, f!.lohnCent], [2, 12, 7_344_00]);
+  assert.deepEqual(f!.monate.map((m) => m.lohnCent), Array<number>(12).fill(612_00));
+  // Umsatzsteuer vom vollen Preis: 900 + 324 = 1.224 / 1,19 = 1.028,571
+  assert.equal(f!.monate[11]!.umsatzNettoCent, 1_028_57);
+  // Im Jahr danach bleibt es dabei.
+  assert.equal(rechne([auto], [kauf("2026-08-01", { buchwertVorjahr: "22000,00" })], 2027)[0]!.teiler, 2);
+  bricht(() => rechne([auto], [kauf("2026-08-02")]), /aneinander anschließen/);
+  bricht(() => rechne([auto], [kauf("2026-07-30")]), /aneinander anschließen/);
+  // Leasing vor, Überlassung und Kauf nach dem 01.07.2025: nicht geregelt. Bis 70.000 € ist es egal.
+  const spaet = (preis: string) => rechne([elektro(preis, "2025-07-01", { leasing: { ...leasing, beginn: "2025-06-15" } })], [kauf("2026-08-01")]);
+  bricht(() => spaet("90000,00"), /nicht geregelt/);
+  assert.equal(spaet("70000,00")[0]!.teiler, 4);
+});
+
+test("Hybrid: Nur die erste Überlassung zählt", () => {
+  const h = (reichweite: number, kauftag: string, erste: string) => rechne([elektro("50000,00", erste, { antrieb: "hybrid", hybrid: { co2: 60, reichweite } })], [kauf(kauftag, { buchwertVorjahr: "20000,00" })])[0]!.teiler;
+  // Überlassen ab 2025 sind 80 km nötig, auch bei Kauf 2024 (dann wären es 60 km)
+  assert.deepEqual([h(70, "2024-12-15", "2024-12-31"), h(70, "2024-12-15", "2025-01-01"), h(80, "2024-12-15", "2025-01-01")], [2, 1, 2]);
+  bricht(() => h(50, "2021-12-15", "2023-01-01"), /Batterie/);
 });
 
 test("Autowechsel: Der Monat zählt für das Auto mit mehr Tagen", () => {
@@ -99,6 +138,31 @@ test("Autowechsel: Der Monat zählt für das Auto mit mehr Tagen", () => {
   // Zwei Personen: beide Autos zählen
   assert.deepEqual(monate(zwei("2026-04-15", "2026-04-16", { person: "B" })), [[1, 2, 3, 4], [4, 5, 6, 7, 8, 9, 10, 11, 12]]);
   assert.deepEqual(ueberlassungsumsaetze(lies(zwei("2026-04-16", "2026-04-17"), kaeufe).buchhaltung).filter((u) => u.datum === "2026-04-30").map((u) => u.id), ["w"]);
+});
+
+test("Autowechsel im Dezember und zweiter Wechsel im selben Monat", () => {
+  const zwei = (ende: string, von: string, bis: string | null = null) =>
+    rechne([wagen({}, { bis: ende }), wagen({ id: "neu" }, { von, bis })], [ALT, kauf("2026-01-02", { fahrzeug: "neu" })]).map((f) => f.monate.length);
+  // Dezember: 9 Tage alt, 22 Tage neu. 20 zu 11: das alte zählt.
+  assert.deepEqual(zwei("2026-12-09", "2026-12-10"), [11, 1]);
+  assert.deepEqual(zwei("2026-12-20", "2026-12-21"), [12, 0]);
+  // April: 10 Tage alt, 15 Tage neu, danach keins
+  assert.deepEqual(zwei("2026-04-10", "2026-04-11", "2026-04-25"), [3, 1]);
+  const drei = [wagen({}, { bis: "2026-12-05" }), wagen({ id: "b" }, { von: "2026-12-06", bis: "2026-12-10" }), wagen({ id: "c" }, { von: "2026-12-11" })];
+  bricht(() => rechne(drei, [ALT, kauf("2026-01-02", { fahrzeug: "b" }), kauf("2026-01-02", { fahrzeug: "c" })]), /mehr als zwei Autos/);
+});
+
+test("Hinweise: nur Autos mit Überlassung im Jahr, und Zeit ohne Überlassung", () => {
+  const { buchhaltung } = leseBuchhaltung(beispiel("firmenwagen-2026.json"));
+  const satz = (b: typeof buchhaltung) => berechneJahreserklaerung(b).hinweise.some((h) => h.includes("ist als Umsatz zu 19 % enthalten"));
+  assert.equal(satz(buchhaltung), true);
+  const [f] = buchhaltung.fahrzeuge!;
+  assert.ok(f?.zuordnung === "ueberlassen");
+  const vorbei = { ...buchhaltung, fahrzeuge: [{ ...f, ueberlassung: { ...f.ueberlassung, von: "2025-01-01", bis: "2025-12-31" } }] };
+  assert.equal(satz(vorbei), false);
+  const frei = (vertrag: Felder) => lies([wagen({}, vertrag)], [ALT]).hinweise.find((h) => h.includes("niemandem überlassen"));
+  assert.equal(frei({}), undefined);
+  assert.match(frei({ von: "2026-02-01", bis: "2026-06-30" })!, /vom 01\.01\.2026 bis zum 31\.01\.2026 und vom 01\.07\.2026 bis zum 31\.12\.2026/);
 });
 
 test("Ohne gelebte Vereinbarung: Abbruch mit verdeckter Gewinnausschüttung", () => {
