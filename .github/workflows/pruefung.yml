@@ -13,7 +13,8 @@ concurrency:
   cancel-in-progress: true
 # Die Regel für main verlangt die Namen „rechenkern“ und „keine-echten-daten“. Beide Jobs müssen immer laufen:
 # Ein übersprungener Job gilt bei GitHub als bestanden. „alles-bestanden“ fasst alle Jobs zusammen und kann als einzige Pflicht reichen.
-# „rechenkern“ und „rechenkern-2“ teilen sich dieselben Tests wie „pnpm test“, Node verteilt die Dateien. Ein Test prüft, dass keine Hälfte fehlt.
+# „rechenkern“ und „rechenkern-2“ bis „rechenkern-5“ teilen sich dieselben Tests wie „pnpm test“, Node verteilt die Dateien reihum.
+# Ändert sich die Zahl, dann in beiden Testaufrufen und in der Liste der Teile. Ein Test prüft, dass kein Teil fehlt.
 jobs:
   rechenkern:
     runs-on: ubuntu-latest
@@ -29,8 +30,13 @@ jobs:
           install: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
-      - run: pnpm exec node --test --test-shard=1/2 "packages/*/test/**/*.test.ts" "scripts/*.test.ts"
-  rechenkern-2:
+      - run: pnpm exec node --test --test-shard=1/5 "packages/*/test/**/*.test.ts" "scripts/*.test.ts"
+  rechenkern-teile:
+    name: rechenkern-${{ matrix.teil }}
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [2, 3, 4, 5]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -43,7 +49,7 @@ jobs:
           cache: true
           install: false
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec node --test --test-shard=2/2 "packages/*/test/**/*.test.ts" "scripts/*.test.ts"
+      - run: pnpm exec node --test --test-shard=${{ matrix.teil }}/5 "packages/*/test/**/*.test.ts" "scripts/*.test.ts"
   keine-echten-daten:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -126,7 +132,7 @@ jobs:
   # Läuft immer, auch nach Fehlern und Abbrüchen. Neue Jobs hier in „needs“ eintragen, ein Test prüft das.
   alles-bestanden:
     if: ${{ always() }}
-    needs: [rechenkern, rechenkern-2, keine-echten-daten, website, kopfbereich, paket]
+    needs: [rechenkern, rechenkern-teile, keine-echten-daten, website, kopfbereich, paket]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions: {}
