@@ -27,9 +27,9 @@ Diese Übersicht nennt Regeln, sie empfiehlt keine. Viele verschieben die Steuer
 
 Eine **verbindliche Auskunft** des Finanzamts gibt es nur für einen Plan, der noch nicht umgesetzt ist. Sie kostet ab einem Gegenstandswert von {{auskunft@2027.gebuehrAbWert}} eine Gebühr, und das Finanzamt soll in {{auskunft@2027.entscheidungMonate}} Monaten entscheiden. Den Antrag bereitet `pnpm steuern auskunft beispiel/auskunft-2027.json` vor, mehr steht [im Ratgeber](/ratgeber/verbindliche-auskunft-kosten).
 
-**Fachliche Beratung** ist vor allem sinnvoll, bevor du zum Notar gehst, eine Firma oder Immobilie überträgst, eine Frist über mehrere Jahre auslöst oder das Ausland beteiligt ist. Und immer, wenn eine alte Erklärung falsch sein könnte.
+**Fachliche Beratung** ist vor allem sinnvoll, bevor du zum Notar gehst, eine Firma oder Immobilie überträgst, eine Frist über mehrere Jahre auslöst oder das Ausland beteiligt ist. Und immer, wenn eine alte Erklärung falsch sein könnte: Eine Selbstanzeige schützt nur vor Strafe, wenn sie vollständig ist und rechtzeitig kommt.
 
-{{beleg:ao89 (Abs. 2 bis 7)}}
+{{beleg:ao89 (Abs. 2 bis 7), ao371 (Abs. 1 und 2)}}
 
 ## Was gerade geändert werden soll
 
@@ -50,14 +50,14 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 
 - **Regel:** Bis {{iabAnteil}} der Kosten einer geplanten Anschaffung lassen sich bis zu {{iabJahre}} Jahre vorher abziehen. Nach dem Kauf sind zusätzlich bis {{sonderAnteil}} möglich, verteilt auf {{sonderJahre}} Jahre.
 - **Für wen:** Betriebe bis {{iabGewinn}} Gewinn, für bewegliche Dinge, die fast nur betrieblich genutzt oder vermietet werden. Offen sein dürfen je Betrieb höchstens {{iabHoechstens}}.
-- **Kosten und Fallen:** Der Abzug ist nur vorgezogen, später fehlt er. Ohne Kauf ändert das Finanzamt den alten Bescheid. Dann kommen Steuer und oft Zinsen nach.
+- **Kosten und Fallen:** Der Abzug ist nur vorgezogen, später fehlt er. Bis zum Ende des Jahres nach dem Kauf muss das Gerät fast nur betrieblich genutzt oder vermietet sein, sonst wird alles rückgängig gemacht. Auch ohne Kauf ändert das Finanzamt den alten Bescheid. Dann kommen Steuer und oft Zinsen nach.
 - **Rechtslage:** Steht so im Gesetz.
 - **Rechnen:** Nicht im Programm. Beispiel [im Ratgeber](/ratgeber/investitionsabzugsbetrag-7g).
 - **Quelle:** {{beleg:estg7g (Abs. 1 bis 6)}}
 
 ### Schneller abschreiben
 
-- **Regel:** Kleine Geräte bis {{umsatzsteuer@2027.gwgGrenzeNetto}} netto zählen im Jahr des Kaufs ganz. Für andere bewegliche Dinge gehen fallende Beträge bis {{fallendHoechstens}} im Jahr, für Elektrofahrzeuge {{elektroErstesJahr}} im ersten Jahr.
+- **Regel:** Kleine Geräte bis {{umsatzsteuer@2027.gwgGrenzeNetto}} netto, die allein nutzbar sind, zählen im Jahr des Kaufs ganz. Für andere bewegliche Dinge gehen fallende Beträge bis {{fallendHoechstens}} im Jahr, für Elektrofahrzeuge {{elektroErstesJahr}} im ersten Jahr.
 - **Für wen:** Betriebe. Fallende Beträge und die Regel für Elektrofahrzeuge gelten nur für Käufe vom 1. Juli 2025 bis 31. Dezember 2027.
 - **Kosten und Fallen:** Insgesamt wird nicht mehr abgezogen, nur früher. In Jahren mit wenig Gewinn verpufft der Abzug. Private Nutzung zählt extra.
 - **Rechtslage:** Steht so im Gesetz und läuft Ende 2027 aus.
@@ -66,7 +66,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 
 ### Forschungszulage
 
-- **Regel:** {{zulageAnteil}} der förderfähigen Kosten, für kleine und mittlere Unternehmen auf Antrag {{zulageKlein}} Punkte mehr. Ist die Zulage höher als die Steuer, wird der Rest ausgezahlt.
+- **Regel:** {{zulageAnteil}} der förderfähigen Kosten, für kleine und mittlere Unternehmen auf Antrag {{zulageKlein}} Prozentpunkte mehr. Ist die Zulage höher als die Steuer, wird der Rest ausgezahlt.
 - **Für wen:** Betriebe, die etwas technisch Neues mit unsicherem Ausgang entwickeln. Eine Stelle bescheinigt das vorher oder nachher, danach folgt der Antrag beim Finanzamt.
 - **Kosten und Fallen:** Stunden und Kosten brauchen laufende Nachweise. Kosten, die schon anders gefördert werden, zählen nicht doppelt. Der Anspruch verjährt.
 - **Rechtslage:** Steht so im Gesetz.
@@ -96,9 +96,9 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 - **Regel:** Ein Verlust mindert zuerst das Einkommen der zwei Jahre davor, bis {{ruecktragHoechstens}}, bei gemeinsamer Erklärung bis {{ruecktragZusammen}}. Der Rest geht in spätere Jahre. Einkünfte bis {{vortragSockel}} senkt er dort ganz, den Teil darüber um höchstens {{vortragAnteil}}. Bei Paaren verdoppelt sich die Grenze.
 - **Für wen:** Alle mit einem Jahr, das insgesamt mit Verlust endet. Für manche Verluste gelten engere Regeln, z. B. aus Aktien oder Krypto.
 - **Kosten und Fallen:** Der Rücktrag lässt sich nur ganz abwählen, nicht zum Teil. Er kann Freibeträge verbrauchen, die sonst ohnehin gegriffen hätten.
-- **Rechtslage:** Steht so im Gesetz.
+- **Rechtslage:** Steht so im Gesetz. Die engere Grenze für Aktienverluste ist verfassungswidrig, gilt aber noch, längstens bis 31. Dezember 2027.
 - **Rechnen:** Nicht im Programm.
-- **Quelle:** {{beleg:estg10d (Abs. 1 und 2)}}
+- **Quelle:** {{beleg:estg10d (Abs. 1 und 2), anlage-kap@2026.bverfg}}
 
 ### Angehörige im Betrieb anstellen
 
@@ -123,8 +123,8 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Anteile in eine Holding einbringen
 
 - **Regel:** Du tauschst deine GmbH-Anteile gegen neue Anteile an deiner Holding, auf Antrag ohne Steuer auf den Wertzuwachs. Verkauft die Holding später, bleiben im Ergebnis 95 % des Gewinns frei.
-- **Für wen:** Die Holding hat danach mehr als {{anteilstausch@2027.mehrheit}} der Stimmen. Der Antrag muss rechtzeitig beim Finanzamt sein.
-- **Kosten und Fallen:** Verkauft die Holding in den ersten {{anteilstausch@2027.sperrfrist}} Jahren, versteuerst du den alten Wertzuwachs zum Teil nach. Jedes Jahr ist bis 31. Mai ein Nachweis fällig. Das Geld liegt danach in der Holding, nicht bei dir.
+- **Für wen:** Die Holding hat danach mehr als {{anteilstausch@2027.mehrheit}} der Stimmen. Der Antrag muss rechtzeitig beim Finanzamt sein. Geld neben den neuen Anteilen ist nur begrenzt möglich.
+- **Kosten und Fallen:** Verkauft die Holding in den ersten {{anteilstausch@2027.sperrfrist}} Jahren, versteuerst du den alten Wertzuwachs nach: im ersten Jahr ganz, danach je volles Jahr ein Siebtel weniger. Jedes Jahr ist bis 31. Mai ein Nachweis fällig, sonst gelten die Anteile als verkauft. Das Geld liegt danach in der Holding, nicht bei dir.
 - **Rechtslage:** Steht so im Gesetz.
 - **Rechnen:** `pnpm steuern anteilstausch beispiel/anteilstausch-2026.json`, mehr [im Ratgeber](/ratgeber/gmbh-anteile-in-holding-einbringen).
 - **Quelle:** {{beleg:umwstg21 (Abs. 1 und 2), umwstg22 (Abs. 2 und 3), kstg8b (Abs. 2 und 3)}}
@@ -168,20 +168,20 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Einzelunternehmen in eine GmbH einbringen
 
 - **Regel:** Geht der ganze Betrieb gegen neue Anteile in eine GmbH, kann sie auf Antrag die alten Buchwerte fortführen. Dann fällt zunächst keine Steuer auf den Wertzuwachs an.
-- **Für wen:** Alles Wichtige im Betrieb muss mitgehen. Der Antrag muss da sein, bevor die GmbH ihre erste steuerliche Schlussbilanz dafür abgibt.
-- **Kosten und Fallen:** Verkaufst du die Anteile in den ersten {{aufgabe@2026.einbringungSperrfristJahre}} Jahren, kommt die Steuer zum Teil nach. Auch hier ist jedes Jahr ein Nachweis fällig. Wird ein wichtiger Teil zurückbehalten, gilt die Regel gar nicht.
+- **Für wen:** Alles Wichtige im Betrieb muss mitgehen. Sind die Schulden höher als das Vermögen, geht es nicht ganz ohne Steuer. Der Antrag muss da sein, bevor die GmbH ihre erste steuerliche Schlussbilanz dafür abgibt.
+- **Kosten und Fallen:** Verkaufst du die Anteile in den ersten {{aufgabe@2026.einbringungSperrfristJahre}} Jahren, kommt die Steuer nach: im ersten Jahr ganz, danach je volles Jahr ein Siebtel weniger. Auch hier gelten die Anteile ohne den jährlichen Nachweis als verkauft. Wird ein wichtiger Teil zurückbehalten, gilt die Regel gar nicht.
 - **Rechtslage:** Steht so im Gesetz.
-- **Rechnen:** Nicht im Programm.
+- **Rechnen:** Nicht im Programm. Mehr [auf der Seite dazu](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md).
 - **Quelle:** {{beleg:umwstg20 (Abs. 1 bis 3), umwstg22 (Abs. 1 und 3), aufgabe@2026.umwste (Rn. 20.06)}}
 
 ### Alte Verluste nach einem Einstieg behalten
 
 - **Regel:** Gehen in {{beteiligungswechsel@2027.zeitraum}} Jahren mehr als {{beteiligungswechsel@2027.grenze}} der Anteile an einen Erwerber, sind alte Verluste der GmbH meist weg. Auf Antrag bleiben sie, solange die Firma denselben Geschäftsbetrieb weiterführt.
 - **Für wen:** Firmen, die seit ihrer Gründung oder seit mindestens drei Jahren nur diesen Geschäftsbetrieb haben.
-- **Kosten und Fallen:** Wird der Betrieb eingestellt, ruht er oder ändert er seinen Zweck, ist der Rest verloren. Der Antrag gehört in die Steuererklärung des Jahres.
-- **Rechtslage:** Steht so im Gesetz. Was noch derselbe Geschäftsbetrieb ist, hängt vom Einzelfall ab.
+- **Kosten und Fallen:** Wird der Betrieb eingestellt, ruht er oder ändert er seinen Zweck, ist der Rest meist verloren. Dasselbe gilt, wenn ein weiterer Geschäftsbetrieb dazukommt oder die Firma Mitunternehmerin wird, z. B. in einer KG. Der Antrag gehört in die Steuererklärung des Jahres.
+- **Rechtslage:** Unsicher. Das Bundesverfassungsgericht prüft, ob alle Verluste wegfallen dürfen (2 BvL 19/17, Fassung von 2008). Was noch derselbe Geschäftsbetrieb ist, hängt vom Einzelfall ab.
 - **Rechnen:** `pnpm steuern beteiligungswechsel beispiel/beteiligungswechsel-2027.json`, mehr [im Ratgeber](/ratgeber/verlustvortrag-gmbh-gesellschafterwechsel).
-- **Quelle:** {{beleg:kstg8c (Abs. 1), kstg8d (Abs. 1 und 2)}}
+- **Quelle:** {{beleg:kstg8c (Abs. 1), kstg8d (Abs. 1 und 2), bverfgVerluste}}
 
 ## Familie, Schenken und Erben
 
@@ -207,7 +207,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 
 - **Regel:** {{einkommensteuer@2026.haushaltAnteil}} der Arbeitskosten gehen direkt von der Steuer ab: bis {{einkommensteuer@2026.minijobHoechstens}} für einen Minijob, bis {{einkommensteuer@2026.diensteHoechstens}} für Dienste und Pflege, bis {{einkommensteuer@2026.handwerkerHoechstens}} für Handwerker.
 - **Für wen:** Alle mit Haushalt in der EU oder im EWR, auch zur Miete.
-- **Kosten und Fallen:** Nötig sind Rechnung und Überweisung. Material zählt nicht. Ohne Steuer im selben Jahr verfällt der Abzug. Gefördertes wie eine bezuschusste Sanierung zählt nicht.
+- **Kosten und Fallen:** Dienste und Handwerker zählen nur mit Rechnung und Überweisung. Material zählt nicht. Ohne Steuer im selben Jahr verfällt der Abzug. Gefördertes wie eine bezuschusste Sanierung zählt nicht.
 - **Rechtslage:** Geplant, nicht beschlossen: für Handwerker {{geplantHandwerker}}, höchstens {{geplantHandwerkerHoechstens}}, schon für 2027.
 - **Rechnen:** `pnpm steuern est …`, Felder in der Einkommensteuerdatei.
 - **Quelle:** {{beleg:estg35a (Abs. 1 bis 5), estreform (Art. 1 Nr. 5)}}
@@ -233,7 +233,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Familienheim
 
 - **Regel:** Ein Ehepartner kann dem anderen das selbst bewohnte Haus ohne Schenkungsteuer übertragen. Nach einem Todesfall bleibt es für Ehepartner frei, für Kinder bis 200 Quadratmeter.
-- **Für wen:** Nur für das Haus oder die Wohnung, in der die Familie lebt. Erben müssen dort selbst wohnen oder unverzüglich einziehen.
+- **Für wen:** Nur für das Haus oder die Wohnung, in der die Familie lebt. Im Todesfall muss der Verstorbene bis zuletzt dort gewohnt haben, außer zwingende Gründe hinderten ihn. Erben müssen dort selbst wohnen oder unverzüglich einziehen.
 - **Kosten und Fallen:** Ziehen Erben in den ersten {{schenkung-immobilie@2027.familienheimJahre}} Jahren ohne zwingenden Grund aus oder verkaufen, fällt die Befreiung rückwirkend ganz weg.
 - **Rechtslage:** Steht so im Gesetz.
 - **Rechnen:** `pnpm steuern schenkung …`, Bedingungen [im Ratgeber](/ratgeber/elternhaus-erben-steuerfrei).
@@ -242,7 +242,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Firma verschenken oder vererben
 
 - **Regel:** {{schenkung@2027.abschlagRegel}} des begünstigten Werts bleiben frei, auf Antrag und unter strengeren Bedingungen {{schenkung@2027.abschlagOption}}.
-- **Für wen:** Betriebe und GmbH-Anteile über {{schenkung@2027.mindestbeteiligung}}, bis {{schenkung@2027.beguenstigtHoechstens}} begünstigtes Vermögen. Geld und Wertpapiere, die der Betrieb nicht braucht, zählen nur eingeschränkt.
+- **Für wen:** Betriebe und GmbH-Anteile über {{schenkung@2027.mindestbeteiligung}}, bis {{schenkung@2027.beguenstigtHoechstens}} begünstigtes Vermögen. Geld und Wertpapiere, die der Betrieb nicht braucht, zählen nur eingeschränkt. Macht solches Vermögen {{schenkung@2027.verwaltungsvermoegenZuViel}} oder mehr aus, entfällt die Befreiung ganz.
 - **Kosten und Fallen:** Der neue Inhaber muss die Firma {{schenkung@2027.behaltensfristRegel}} oder {{schenkung@2027.behaltensfristOption}} Jahre behalten und bei mehr als fünf Beschäftigten die Löhne halten. Sonst kommt Steuer nach.
 - **Rechtslage:** Unsicher. Das Bundesverfassungsgericht prüft die Regeln.
 - **Rechnen:** `pnpm steuern schenkung beispiel/schenkung-firmenanteil-2026.json`, mehr [im Ratgeber](/ratgeber/gmbh-anteile-verschenken-vererben).
@@ -271,17 +271,17 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Vermietete Wohnung schneller abschreiben
 
 - **Regel:** Neue Wohnungen dürfen statt mit {{vermietung@2026.afaAb2023}} vom Preis mit {{vermietung@2026.afaDegressiv}} vom Restwert abgeschrieben werden. Dazu gibt es für bestimmte Neubauten bis {{mietwohnungSatz}} im Jahr extra, {{mietwohnungJahre}} Jahre lang.
-- **Für wen:** Baubeginn oder Kauf vom 1. Oktober 2023 bis 30. September 2029. Für die Sonderabschreibung zählt der Bauantrag ab 2023, dazu ein hoher Energiestandard mit Siegel und Baukosten bis {{mietwohnungKosten}} je Quadratmeter.
+- **Für wen:** Baubeginn oder Kauf vom 1. Oktober 2023 bis 30. September 2029. Wer kauft, muss die Wohnung bis zum Ende des Jahres übernehmen, in dem sie fertig wird. Die Sonderabschreibung verlangt einen Bauantrag von 2023 bis 30. September 2029, einen hohen Energiestandard mit Siegel und Baukosten bis {{mietwohnungKosten}} je Quadratmeter, von denen höchstens {{mietwohnungHoechstens}} zählen.
 - **Kosten und Fallen:** Die Abschreibung fehlt später. Die Sonderabschreibung fällt rückwirkend weg, wenn die Wohnung nicht {{mietwohnungVermietung}} Jahre vermietet ist oder in dieser Zeit steuerfrei verkauft wird.
 - **Rechtslage:** Steht so im Gesetz, befristet bis Ende September 2029.
 - **Rechnen:** `pnpm steuern anlage-v beispiel/vermietung-2025.json`, ohne Sonderabschreibung.
-- **Quelle:** {{beleg:estg7 (Abs. 4 und 5a), estg7b}}
+- **Quelle:** {{beleg:estg7 (Abs. 4 und 5a), estg7b (Abs. 1 bis 4), estdv9a}}
 
 ### Vermieten über eine GmbH
 
 - **Regel:** Verwaltet eine GmbH nur eigene Immobilien und eigenes Kapital, fällt auf die Mieten auf Antrag keine Gewerbesteuer an. Es bleibt die Körperschaftsteuer mit Soli.
 - **Für wen:** Firmen ohne anderes Geschäft, das ganze Jahr über.
-- **Kosten und Fallen:** Schon kleine andere Tätigkeiten können alles kosten. Der Verkauf ist immer steuerpflichtig, die Auszahlung an dich auch. Der Wechsel von privat in die Firma kann Grunderwerbsteuer und Einkommensteuer auslösen.
+- **Kosten und Fallen:** Schon kleine andere Tätigkeiten können alles kosten. Nutzt ein Gesellschafter die Immobilie auch nur zum Teil für seinen Gewerbebetrieb, gilt die Regel nicht. Der Verkauf ist immer steuerpflichtig, die Auszahlung an dich auch. Der Wechsel von privat in die Firma kann Grunderwerbsteuer und Einkommensteuer auslösen.
 - **Rechtslage:** Steht im Gesetz, im Einzelfall oft strittig. Geplant, nicht beschlossen: neue Regeln zur Grunderwerbsteuer.
 - **Rechnen:** `pnpm steuern immobilienvergleich beispiel/immobilienvergleich-2027.json`
 - **Quelle:** {{beleg:gewstg9 (Nr. 1 Satz 2 bis 5), immobilienvergleich@2027.gewsth9 (R 9.2), grestentwurf}}
@@ -326,4 +326,4 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 
 ## Was hier fehlt
 
-Die Liste ist nicht vollständig. Es fehlen z. B. der Zugewinnausgleich zu Lebzeiten, Stiftungen, Spenden, Denkmäler, energetische Sanierung, der INVEST-Zuschuss und Regeln für Land- und Forstwirte. Modelle, für die wir keine amtliche Quelle gelesen haben, stehen nicht hier.
+Die Liste ist nicht vollständig. Es fehlen z. B. der Zugewinnausgleich zu Lebzeiten, Stiftungen, Spenden, Denkmäler, energetische Sanierung, der [INVEST-Zuschuss](/ratgeber/invest-zuschuss-wagniskapital) und Regeln für Land- und Forstwirte. Modelle, für die wir keine amtliche Quelle gelesen haben, stehen nicht hier.

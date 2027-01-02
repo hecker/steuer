@@ -48,9 +48,9 @@ Diese Übersicht nennt Regeln, sie empfiehlt keine. Viele verschieben die Steuer
 
 Eine **verbindliche Auskunft** des Finanzamts gibt es nur für einen Plan, der noch nicht umgesetzt ist. Sie kostet ab einem Gegenstandswert von 10.000 € eine Gebühr, und das Finanzamt soll in 6 Monaten entscheiden. Den Antrag bereitet `pnpm steuern auskunft beispiel/auskunft-2027.json` vor, mehr steht [im Ratgeber](/ratgeber/verbindliche-auskunft-kosten).
 
-**Fachliche Beratung** ist vor allem sinnvoll, bevor du zum Notar gehst, eine Firma oder Immobilie überträgst, eine Frist über mehrere Jahre auslöst oder das Ausland beteiligt ist. Und immer, wenn eine alte Erklärung falsch sein könnte.
+**Fachliche Beratung** ist vor allem sinnvoll, bevor du zum Notar gehst, eine Firma oder Immobilie überträgst, eine Frist über mehrere Jahre auslöst oder das Ausland beteiligt ist. Und immer, wenn eine alte Erklärung falsch sein könnte: Eine Selbstanzeige schützt nur vor Strafe, wenn sie vollständig ist und rechtzeitig kommt.
 
-[§ 89 AO](https://www.gesetze-im-internet.de/ao_1977/__89.html), Abs. 2 bis 7. Geprüft am 02.01.2027.
+[§ 89 AO](https://www.gesetze-im-internet.de/ao_1977/__89.html), Abs. 2 bis 7; [§ 371 AO](https://www.gesetze-im-internet.de/ao_1977/__371.html), Abs. 1 und 2. Geprüft am 02.01.2027.
 
 ## Was gerade geändert werden soll
 
@@ -71,14 +71,14 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 
 - **Regel:** Bis 50 % der Kosten einer geplanten Anschaffung lassen sich bis zu 3 Jahre vorher abziehen. Nach dem Kauf sind zusätzlich bis 40 % möglich, verteilt auf 5 Jahre.
 - **Für wen:** Betriebe bis 200.000 € Gewinn, für bewegliche Dinge, die fast nur betrieblich genutzt oder vermietet werden. Offen sein dürfen je Betrieb höchstens 200.000 €.
-- **Kosten und Fallen:** Der Abzug ist nur vorgezogen, später fehlt er. Ohne Kauf ändert das Finanzamt den alten Bescheid. Dann kommen Steuer und oft Zinsen nach.
+- **Kosten und Fallen:** Der Abzug ist nur vorgezogen, später fehlt er. Bis zum Ende des Jahres nach dem Kauf muss das Gerät fast nur betrieblich genutzt oder vermietet sein, sonst wird alles rückgängig gemacht. Auch ohne Kauf ändert das Finanzamt den alten Bescheid. Dann kommen Steuer und oft Zinsen nach.
 - **Rechtslage:** Steht so im Gesetz.
 - **Rechnen:** Nicht im Programm. Beispiel [im Ratgeber](/ratgeber/investitionsabzugsbetrag-7g).
 - **Quelle:** [§ 7g EStG](https://www.gesetze-im-internet.de/estg/__7g.html), Abs. 1 bis 6. Geprüft am 02.01.2027.
 
 ### Schneller abschreiben
 
-- **Regel:** Kleine Geräte bis 800 € netto zählen im Jahr des Kaufs ganz. Für andere bewegliche Dinge gehen fallende Beträge bis 30 % im Jahr, für Elektrofahrzeuge 75 % im ersten Jahr.
+- **Regel:** Kleine Geräte bis 800 € netto, die allein nutzbar sind, zählen im Jahr des Kaufs ganz. Für andere bewegliche Dinge gehen fallende Beträge bis 30 % im Jahr, für Elektrofahrzeuge 75 % im ersten Jahr.
 - **Für wen:** Betriebe. Fallende Beträge und die Regel für Elektrofahrzeuge gelten nur für Käufe vom 1. Juli 2025 bis 31. Dezember 2027.
 - **Kosten und Fallen:** Insgesamt wird nicht mehr abgezogen, nur früher. In Jahren mit wenig Gewinn verpufft der Abzug. Private Nutzung zählt extra.
 - **Rechtslage:** Steht so im Gesetz und läuft Ende 2027 aus.
@@ -87,7 +87,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 
 ### Forschungszulage
 
-- **Regel:** 25 % der förderfähigen Kosten, für kleine und mittlere Unternehmen auf Antrag 10 % Punkte mehr. Ist die Zulage höher als die Steuer, wird der Rest ausgezahlt.
+- **Regel:** 25 % der förderfähigen Kosten, für kleine und mittlere Unternehmen auf Antrag 10 Prozentpunkte mehr. Ist die Zulage höher als die Steuer, wird der Rest ausgezahlt.
 - **Für wen:** Betriebe, die etwas technisch Neues mit unsicherem Ausgang entwickeln. Eine Stelle bescheinigt das vorher oder nachher, danach folgt der Antrag beim Finanzamt.
 - **Kosten und Fallen:** Stunden und Kosten brauchen laufende Nachweise. Kosten, die schon anders gefördert werden, zählen nicht doppelt. Der Anspruch verjährt.
 - **Rechtslage:** Steht so im Gesetz.
@@ -117,9 +117,9 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 - **Regel:** Ein Verlust mindert zuerst das Einkommen der zwei Jahre davor, bis 1.000.000 €, bei gemeinsamer Erklärung bis 2.000.000 €. Der Rest geht in spätere Jahre. Einkünfte bis 1.000.000 € senkt er dort ganz, den Teil darüber um höchstens 70 %. Bei Paaren verdoppelt sich die Grenze.
 - **Für wen:** Alle mit einem Jahr, das insgesamt mit Verlust endet. Für manche Verluste gelten engere Regeln, z. B. aus Aktien oder Krypto.
 - **Kosten und Fallen:** Der Rücktrag lässt sich nur ganz abwählen, nicht zum Teil. Er kann Freibeträge verbrauchen, die sonst ohnehin gegriffen hätten.
-- **Rechtslage:** Steht so im Gesetz.
+- **Rechtslage:** Steht so im Gesetz. Die engere Grenze für Aktienverluste ist verfassungswidrig, gilt aber noch, längstens bis 31. Dezember 2027.
 - **Rechnen:** Nicht im Programm.
-- **Quelle:** [§ 10d EStG](https://www.gesetze-im-internet.de/estg/__10d.html), Abs. 1 und 2. Geprüft am 02.01.2027.
+- **Quelle:** [§ 10d EStG](https://www.gesetze-im-internet.de/estg/__10d.html), Abs. 1 und 2; [Bundesverfassungsgericht, Beschluss vom 17.11.2026, 2 BvL 3/21, Pressemitteilung](https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/DE/2026/bvg26-080.html). Geprüft am 01.01.2027.
 
 ### Angehörige im Betrieb anstellen
 
@@ -144,8 +144,8 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Anteile in eine Holding einbringen
 
 - **Regel:** Du tauschst deine GmbH-Anteile gegen neue Anteile an deiner Holding, auf Antrag ohne Steuer auf den Wertzuwachs. Verkauft die Holding später, bleiben im Ergebnis 95 % des Gewinns frei.
-- **Für wen:** Die Holding hat danach mehr als 50 % der Stimmen. Der Antrag muss rechtzeitig beim Finanzamt sein.
-- **Kosten und Fallen:** Verkauft die Holding in den ersten 7 Jahren, versteuerst du den alten Wertzuwachs zum Teil nach. Jedes Jahr ist bis 31. Mai ein Nachweis fällig. Das Geld liegt danach in der Holding, nicht bei dir.
+- **Für wen:** Die Holding hat danach mehr als 50 % der Stimmen. Der Antrag muss rechtzeitig beim Finanzamt sein. Geld neben den neuen Anteilen ist nur begrenzt möglich.
+- **Kosten und Fallen:** Verkauft die Holding in den ersten 7 Jahren, versteuerst du den alten Wertzuwachs nach: im ersten Jahr ganz, danach je volles Jahr ein Siebtel weniger. Jedes Jahr ist bis 31. Mai ein Nachweis fällig, sonst gelten die Anteile als verkauft. Das Geld liegt danach in der Holding, nicht bei dir.
 - **Rechtslage:** Steht so im Gesetz.
 - **Rechnen:** `pnpm steuern anteilstausch beispiel/anteilstausch-2026.json`, mehr [im Ratgeber](/ratgeber/gmbh-anteile-in-holding-einbringen).
 - **Quelle:** [§ 21 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__21.html), Abs. 1 und 2; [§ 22 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__22.html), Abs. 2 und 3; [§ 8b KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html), Abs. 2 und 3. Geprüft am 02.01.2027.
@@ -189,20 +189,20 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Einzelunternehmen in eine GmbH einbringen
 
 - **Regel:** Geht der ganze Betrieb gegen neue Anteile in eine GmbH, kann sie auf Antrag die alten Buchwerte fortführen. Dann fällt zunächst keine Steuer auf den Wertzuwachs an.
-- **Für wen:** Alles Wichtige im Betrieb muss mitgehen. Der Antrag muss da sein, bevor die GmbH ihre erste steuerliche Schlussbilanz dafür abgibt.
-- **Kosten und Fallen:** Verkaufst du die Anteile in den ersten 7 Jahren, kommt die Steuer zum Teil nach. Auch hier ist jedes Jahr ein Nachweis fällig. Wird ein wichtiger Teil zurückbehalten, gilt die Regel gar nicht.
+- **Für wen:** Alles Wichtige im Betrieb muss mitgehen. Sind die Schulden höher als das Vermögen, geht es nicht ganz ohne Steuer. Der Antrag muss da sein, bevor die GmbH ihre erste steuerliche Schlussbilanz dafür abgibt.
+- **Kosten und Fallen:** Verkaufst du die Anteile in den ersten 7 Jahren, kommt die Steuer nach: im ersten Jahr ganz, danach je volles Jahr ein Siebtel weniger. Auch hier gelten die Anteile ohne den jährlichen Nachweis als verkauft. Wird ein wichtiger Teil zurückbehalten, gilt die Regel gar nicht.
 - **Rechtslage:** Steht so im Gesetz.
-- **Rechnen:** Nicht im Programm.
+- **Rechnen:** Nicht im Programm. Mehr [auf der Seite dazu](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md).
 - **Quelle:** [§ 20 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__20.html), Abs. 1 bis 3; [§ 22 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__22.html), Abs. 1 und 3; [Umwandlungssteuer-Erlass vom 02.01.2025 (EStH 2025, Anhang 28)](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-28/anhang-28.html), Rn. 20.06. Geprüft am 01.01.2027.
 
 ### Alte Verluste nach einem Einstieg behalten
 
 - **Regel:** Gehen in 5 Jahren mehr als 50 % der Anteile an einen Erwerber, sind alte Verluste der GmbH meist weg. Auf Antrag bleiben sie, solange die Firma denselben Geschäftsbetrieb weiterführt.
 - **Für wen:** Firmen, die seit ihrer Gründung oder seit mindestens drei Jahren nur diesen Geschäftsbetrieb haben.
-- **Kosten und Fallen:** Wird der Betrieb eingestellt, ruht er oder ändert er seinen Zweck, ist der Rest verloren. Der Antrag gehört in die Steuererklärung des Jahres.
-- **Rechtslage:** Steht so im Gesetz. Was noch derselbe Geschäftsbetrieb ist, hängt vom Einzelfall ab.
+- **Kosten und Fallen:** Wird der Betrieb eingestellt, ruht er oder ändert er seinen Zweck, ist der Rest meist verloren. Dasselbe gilt, wenn ein weiterer Geschäftsbetrieb dazukommt oder die Firma Mitunternehmerin wird, z. B. in einer KG. Der Antrag gehört in die Steuererklärung des Jahres.
+- **Rechtslage:** Unsicher. Das Bundesverfassungsgericht prüft, ob alle Verluste wegfallen dürfen (2 BvL 19/17, Fassung von 2008). Was noch derselbe Geschäftsbetrieb ist, hängt vom Einzelfall ab.
 - **Rechnen:** `pnpm steuern beteiligungswechsel beispiel/beteiligungswechsel-2027.json`, mehr [im Ratgeber](/ratgeber/verlustvortrag-gmbh-gesellschafterwechsel).
-- **Quelle:** [§ 8c KStG](https://www.gesetze-im-internet.de/kstg_1977/__8c.html), Abs. 1; [§ 8d KStG](https://www.gesetze-im-internet.de/kstg_1977/__8d.html), Abs. 1 und 2. Geprüft am 02.01.2027.
+- **Quelle:** [§ 8c KStG](https://www.gesetze-im-internet.de/kstg_1977/__8c.html), Abs. 1; [§ 8d KStG](https://www.gesetze-im-internet.de/kstg_1977/__8d.html), Abs. 1 und 2; [Bundesverfassungsgericht, geplante Entscheidungen des Zweiten Senats, 2 BvL 19/17](https://www.bundesverfassungsgericht.de/DE/Aktuelles/GeplanteEntscheidungen/_documents/zweiter_senat.html). Geprüft am 02.01.2027.
 
 <!-- wege:ende -->
 

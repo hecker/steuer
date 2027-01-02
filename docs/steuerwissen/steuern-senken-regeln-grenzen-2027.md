@@ -34,9 +34,9 @@ Diese Übersicht nennt Regeln, sie empfiehlt keine. Viele verschieben die Steuer
 
 Eine **verbindliche Auskunft** des Finanzamts gibt es nur für einen Plan, der noch nicht umgesetzt ist. Sie kostet ab einem Gegenstandswert von 10.000 € eine Gebühr, und das Finanzamt soll in 6 Monaten entscheiden. Den Antrag bereitet `pnpm steuern auskunft beispiel/auskunft-2027.json` vor, mehr steht [im Ratgeber](https://steuer.so/ratgeber/verbindliche-auskunft-kosten).
 
-**Fachliche Beratung** ist vor allem sinnvoll, bevor du zum Notar gehst, eine Firma oder Immobilie überträgst, eine Frist über mehrere Jahre auslöst oder das Ausland beteiligt ist. Und immer, wenn eine alte Erklärung falsch sein könnte.
+**Fachliche Beratung** ist vor allem sinnvoll, bevor du zum Notar gehst, eine Firma oder Immobilie überträgst, eine Frist über mehrere Jahre auslöst oder das Ausland beteiligt ist. Und immer, wenn eine alte Erklärung falsch sein könnte: Eine Selbstanzeige schützt nur vor Strafe, wenn sie vollständig ist und rechtzeitig kommt.
 
-[§ 89 AO](https://www.gesetze-im-internet.de/ao_1977/__89.html), Abs. 2 bis 7. Geprüft am 02.01.2027.
+[§ 89 AO](https://www.gesetze-im-internet.de/ao_1977/__89.html), Abs. 2 bis 7; [§ 371 AO](https://www.gesetze-im-internet.de/ao_1977/__371.html), Abs. 1 und 2. Geprüft am 02.01.2027.
 
 ## Was gerade geändert werden soll
 
@@ -57,14 +57,14 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 
 - **Regel:** Bis 50 % der Kosten einer geplanten Anschaffung lassen sich bis zu 3 Jahre vorher abziehen. Nach dem Kauf sind zusätzlich bis 40 % möglich, verteilt auf 5 Jahre.
 - **Für wen:** Betriebe bis 200.000 € Gewinn, für bewegliche Dinge, die fast nur betrieblich genutzt oder vermietet werden. Offen sein dürfen je Betrieb höchstens 200.000 €.
-- **Kosten und Fallen:** Der Abzug ist nur vorgezogen, später fehlt er. Ohne Kauf ändert das Finanzamt den alten Bescheid. Dann kommen Steuer und oft Zinsen nach.
+- **Kosten und Fallen:** Der Abzug ist nur vorgezogen, später fehlt er. Bis zum Ende des Jahres nach dem Kauf muss das Gerät fast nur betrieblich genutzt oder vermietet sein, sonst wird alles rückgängig gemacht. Auch ohne Kauf ändert das Finanzamt den alten Bescheid. Dann kommen Steuer und oft Zinsen nach.
 - **Rechtslage:** Steht so im Gesetz.
 - **Rechnen:** Nicht im Programm. Beispiel [im Ratgeber](https://steuer.so/ratgeber/investitionsabzugsbetrag-7g).
 - **Quelle:** [§ 7g EStG](https://www.gesetze-im-internet.de/estg/__7g.html), Abs. 1 bis 6. Geprüft am 02.01.2027.
 
 ### Schneller abschreiben
 
-- **Regel:** Kleine Geräte bis 800 € netto zählen im Jahr des Kaufs ganz. Für andere bewegliche Dinge gehen fallende Beträge bis 30 % im Jahr, für Elektrofahrzeuge 75 % im ersten Jahr.
+- **Regel:** Kleine Geräte bis 800 € netto, die allein nutzbar sind, zählen im Jahr des Kaufs ganz. Für andere bewegliche Dinge gehen fallende Beträge bis 30 % im Jahr, für Elektrofahrzeuge 75 % im ersten Jahr.
 - **Für wen:** Betriebe. Fallende Beträge und die Regel für Elektrofahrzeuge gelten nur für Käufe vom 1. Juli 2025 bis 31. Dezember 2027.
 - **Kosten und Fallen:** Insgesamt wird nicht mehr abgezogen, nur früher. In Jahren mit wenig Gewinn verpufft der Abzug. Private Nutzung zählt extra.
 - **Rechtslage:** Steht so im Gesetz und läuft Ende 2027 aus.
@@ -73,7 +73,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 
 ### Forschungszulage
 
-- **Regel:** 25 % der förderfähigen Kosten, für kleine und mittlere Unternehmen auf Antrag 10 % Punkte mehr. Ist die Zulage höher als die Steuer, wird der Rest ausgezahlt.
+- **Regel:** 25 % der förderfähigen Kosten, für kleine und mittlere Unternehmen auf Antrag 10 Prozentpunkte mehr. Ist die Zulage höher als die Steuer, wird der Rest ausgezahlt.
 - **Für wen:** Betriebe, die etwas technisch Neues mit unsicherem Ausgang entwickeln. Eine Stelle bescheinigt das vorher oder nachher, danach folgt der Antrag beim Finanzamt.
 - **Kosten und Fallen:** Stunden und Kosten brauchen laufende Nachweise. Kosten, die schon anders gefördert werden, zählen nicht doppelt. Der Anspruch verjährt.
 - **Rechtslage:** Steht so im Gesetz.
@@ -103,9 +103,9 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 - **Regel:** Ein Verlust mindert zuerst das Einkommen der zwei Jahre davor, bis 1.000.000 €, bei gemeinsamer Erklärung bis 2.000.000 €. Der Rest geht in spätere Jahre. Einkünfte bis 1.000.000 € senkt er dort ganz, den Teil darüber um höchstens 70 %. Bei Paaren verdoppelt sich die Grenze.
 - **Für wen:** Alle mit einem Jahr, das insgesamt mit Verlust endet. Für manche Verluste gelten engere Regeln, z. B. aus Aktien oder Krypto.
 - **Kosten und Fallen:** Der Rücktrag lässt sich nur ganz abwählen, nicht zum Teil. Er kann Freibeträge verbrauchen, die sonst ohnehin gegriffen hätten.
-- **Rechtslage:** Steht so im Gesetz.
+- **Rechtslage:** Steht so im Gesetz. Die engere Grenze für Aktienverluste ist verfassungswidrig, gilt aber noch, längstens bis 31. Dezember 2027.
 - **Rechnen:** Nicht im Programm.
-- **Quelle:** [§ 10d EStG](https://www.gesetze-im-internet.de/estg/__10d.html), Abs. 1 und 2. Geprüft am 02.01.2027.
+- **Quelle:** [§ 10d EStG](https://www.gesetze-im-internet.de/estg/__10d.html), Abs. 1 und 2; [Bundesverfassungsgericht, Beschluss vom 17.11.2026, 2 BvL 3/21, Pressemitteilung](https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/DE/2026/bvg26-080.html). Geprüft am 01.01.2027.
 
 ### Angehörige im Betrieb anstellen
 
@@ -130,8 +130,8 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Anteile in eine Holding einbringen
 
 - **Regel:** Du tauschst deine GmbH-Anteile gegen neue Anteile an deiner Holding, auf Antrag ohne Steuer auf den Wertzuwachs. Verkauft die Holding später, bleiben im Ergebnis 95 % des Gewinns frei.
-- **Für wen:** Die Holding hat danach mehr als 50 % der Stimmen. Der Antrag muss rechtzeitig beim Finanzamt sein.
-- **Kosten und Fallen:** Verkauft die Holding in den ersten 7 Jahren, versteuerst du den alten Wertzuwachs zum Teil nach. Jedes Jahr ist bis 31. Mai ein Nachweis fällig. Das Geld liegt danach in der Holding, nicht bei dir.
+- **Für wen:** Die Holding hat danach mehr als 50 % der Stimmen. Der Antrag muss rechtzeitig beim Finanzamt sein. Geld neben den neuen Anteilen ist nur begrenzt möglich.
+- **Kosten und Fallen:** Verkauft die Holding in den ersten 7 Jahren, versteuerst du den alten Wertzuwachs nach: im ersten Jahr ganz, danach je volles Jahr ein Siebtel weniger. Jedes Jahr ist bis 31. Mai ein Nachweis fällig, sonst gelten die Anteile als verkauft. Das Geld liegt danach in der Holding, nicht bei dir.
 - **Rechtslage:** Steht so im Gesetz.
 - **Rechnen:** `pnpm steuern anteilstausch beispiel/anteilstausch-2026.json`, mehr [im Ratgeber](https://steuer.so/ratgeber/gmbh-anteile-in-holding-einbringen).
 - **Quelle:** [§ 21 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__21.html), Abs. 1 und 2; [§ 22 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__22.html), Abs. 2 und 3; [§ 8b KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html), Abs. 2 und 3. Geprüft am 02.01.2027.
@@ -175,20 +175,20 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Einzelunternehmen in eine GmbH einbringen
 
 - **Regel:** Geht der ganze Betrieb gegen neue Anteile in eine GmbH, kann sie auf Antrag die alten Buchwerte fortführen. Dann fällt zunächst keine Steuer auf den Wertzuwachs an.
-- **Für wen:** Alles Wichtige im Betrieb muss mitgehen. Der Antrag muss da sein, bevor die GmbH ihre erste steuerliche Schlussbilanz dafür abgibt.
-- **Kosten und Fallen:** Verkaufst du die Anteile in den ersten 7 Jahren, kommt die Steuer zum Teil nach. Auch hier ist jedes Jahr ein Nachweis fällig. Wird ein wichtiger Teil zurückbehalten, gilt die Regel gar nicht.
+- **Für wen:** Alles Wichtige im Betrieb muss mitgehen. Sind die Schulden höher als das Vermögen, geht es nicht ganz ohne Steuer. Der Antrag muss da sein, bevor die GmbH ihre erste steuerliche Schlussbilanz dafür abgibt.
+- **Kosten und Fallen:** Verkaufst du die Anteile in den ersten 7 Jahren, kommt die Steuer nach: im ersten Jahr ganz, danach je volles Jahr ein Siebtel weniger. Auch hier gelten die Anteile ohne den jährlichen Nachweis als verkauft. Wird ein wichtiger Teil zurückbehalten, gilt die Regel gar nicht.
 - **Rechtslage:** Steht so im Gesetz.
-- **Rechnen:** Nicht im Programm.
+- **Rechnen:** Nicht im Programm. Mehr [auf der Seite dazu](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md).
 - **Quelle:** [§ 20 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__20.html), Abs. 1 bis 3; [§ 22 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__22.html), Abs. 1 und 3; [Umwandlungssteuer-Erlass vom 02.01.2025 (EStH 2025, Anhang 28)](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-28/anhang-28.html), Rn. 20.06. Geprüft am 01.01.2027.
 
 ### Alte Verluste nach einem Einstieg behalten
 
 - **Regel:** Gehen in 5 Jahren mehr als 50 % der Anteile an einen Erwerber, sind alte Verluste der GmbH meist weg. Auf Antrag bleiben sie, solange die Firma denselben Geschäftsbetrieb weiterführt.
 - **Für wen:** Firmen, die seit ihrer Gründung oder seit mindestens drei Jahren nur diesen Geschäftsbetrieb haben.
-- **Kosten und Fallen:** Wird der Betrieb eingestellt, ruht er oder ändert er seinen Zweck, ist der Rest verloren. Der Antrag gehört in die Steuererklärung des Jahres.
-- **Rechtslage:** Steht so im Gesetz. Was noch derselbe Geschäftsbetrieb ist, hängt vom Einzelfall ab.
+- **Kosten und Fallen:** Wird der Betrieb eingestellt, ruht er oder ändert er seinen Zweck, ist der Rest meist verloren. Dasselbe gilt, wenn ein weiterer Geschäftsbetrieb dazukommt oder die Firma Mitunternehmerin wird, z. B. in einer KG. Der Antrag gehört in die Steuererklärung des Jahres.
+- **Rechtslage:** Unsicher. Das Bundesverfassungsgericht prüft, ob alle Verluste wegfallen dürfen (2 BvL 19/17, Fassung von 2008). Was noch derselbe Geschäftsbetrieb ist, hängt vom Einzelfall ab.
 - **Rechnen:** `pnpm steuern beteiligungswechsel beispiel/beteiligungswechsel-2027.json`, mehr [im Ratgeber](https://steuer.so/ratgeber/verlustvortrag-gmbh-gesellschafterwechsel).
-- **Quelle:** [§ 8c KStG](https://www.gesetze-im-internet.de/kstg_1977/__8c.html), Abs. 1; [§ 8d KStG](https://www.gesetze-im-internet.de/kstg_1977/__8d.html), Abs. 1 und 2. Geprüft am 02.01.2027.
+- **Quelle:** [§ 8c KStG](https://www.gesetze-im-internet.de/kstg_1977/__8c.html), Abs. 1; [§ 8d KStG](https://www.gesetze-im-internet.de/kstg_1977/__8d.html), Abs. 1 und 2; [Bundesverfassungsgericht, geplante Entscheidungen des Zweiten Senats, 2 BvL 19/17](https://www.bundesverfassungsgericht.de/DE/Aktuelles/GeplanteEntscheidungen/_documents/zweiter_senat.html). Geprüft am 02.01.2027.
 
 ## Familie, Schenken und Erben
 
@@ -214,7 +214,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 
 - **Regel:** 20 % der Arbeitskosten gehen direkt von der Steuer ab: bis 510 € für einen Minijob, bis 4.000 € für Dienste und Pflege, bis 1.200 € für Handwerker.
 - **Für wen:** Alle mit Haushalt in der EU oder im EWR, auch zur Miete.
-- **Kosten und Fallen:** Nötig sind Rechnung und Überweisung. Material zählt nicht. Ohne Steuer im selben Jahr verfällt der Abzug. Gefördertes wie eine bezuschusste Sanierung zählt nicht.
+- **Kosten und Fallen:** Dienste und Handwerker zählen nur mit Rechnung und Überweisung. Material zählt nicht. Ohne Steuer im selben Jahr verfällt der Abzug. Gefördertes wie eine bezuschusste Sanierung zählt nicht.
 - **Rechtslage:** Geplant, nicht beschlossen: für Handwerker 15 %, höchstens 900 €, schon für 2027.
 - **Rechnen:** `pnpm steuern est …`, Felder in der Einkommensteuerdatei.
 - **Quelle:** [§ 35a EStG](https://www.gesetze-im-internet.de/estg/__35a.html), Abs. 1 bis 5; [Entwurf eines Einkommensteuerreformgesetzes 2027, Bundestags-Drucksache 21/8235](https://dserver.bundestag.de/btd/21/082/2108235.pdf), Art. 1 Nr. 5. Geprüft am 02.01.2027.
@@ -240,7 +240,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Familienheim
 
 - **Regel:** Ein Ehepartner kann dem anderen das selbst bewohnte Haus ohne Schenkungsteuer übertragen. Nach einem Todesfall bleibt es für Ehepartner frei, für Kinder bis 200 Quadratmeter.
-- **Für wen:** Nur für das Haus oder die Wohnung, in der die Familie lebt. Erben müssen dort selbst wohnen oder unverzüglich einziehen.
+- **Für wen:** Nur für das Haus oder die Wohnung, in der die Familie lebt. Im Todesfall muss der Verstorbene bis zuletzt dort gewohnt haben, außer zwingende Gründe hinderten ihn. Erben müssen dort selbst wohnen oder unverzüglich einziehen.
 - **Kosten und Fallen:** Ziehen Erben in den ersten 10 Jahren ohne zwingenden Grund aus oder verkaufen, fällt die Befreiung rückwirkend ganz weg.
 - **Rechtslage:** Steht so im Gesetz.
 - **Rechnen:** `pnpm steuern schenkung …`, Bedingungen [im Ratgeber](https://steuer.so/ratgeber/elternhaus-erben-steuerfrei).
@@ -249,7 +249,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Firma verschenken oder vererben
 
 - **Regel:** 85 % des begünstigten Werts bleiben frei, auf Antrag und unter strengeren Bedingungen 100 %.
-- **Für wen:** Betriebe und GmbH-Anteile über 25 %, bis 26.000.000 € begünstigtes Vermögen. Geld und Wertpapiere, die der Betrieb nicht braucht, zählen nur eingeschränkt.
+- **Für wen:** Betriebe und GmbH-Anteile über 25 %, bis 26.000.000 € begünstigtes Vermögen. Geld und Wertpapiere, die der Betrieb nicht braucht, zählen nur eingeschränkt. Macht solches Vermögen 90 % oder mehr aus, entfällt die Befreiung ganz.
 - **Kosten und Fallen:** Der neue Inhaber muss die Firma 5 oder 7 Jahre behalten und bei mehr als fünf Beschäftigten die Löhne halten. Sonst kommt Steuer nach.
 - **Rechtslage:** Unsicher. Das Bundesverfassungsgericht prüft die Regeln.
 - **Rechnen:** `pnpm steuern schenkung beispiel/schenkung-firmenanteil-2026.json`, mehr [im Ratgeber](https://steuer.so/ratgeber/gmbh-anteile-verschenken-vererben).
@@ -278,17 +278,17 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 ### Vermietete Wohnung schneller abschreiben
 
 - **Regel:** Neue Wohnungen dürfen statt mit 3 % vom Preis mit 5 % vom Restwert abgeschrieben werden. Dazu gibt es für bestimmte Neubauten bis 5 % im Jahr extra, 4 Jahre lang.
-- **Für wen:** Baubeginn oder Kauf vom 1. Oktober 2023 bis 30. September 2029. Für die Sonderabschreibung zählt der Bauantrag ab 2023, dazu ein hoher Energiestandard mit Siegel und Baukosten bis 5.200 € je Quadratmeter.
+- **Für wen:** Baubeginn oder Kauf vom 1. Oktober 2023 bis 30. September 2029. Wer kauft, muss die Wohnung bis zum Ende des Jahres übernehmen, in dem sie fertig wird. Die Sonderabschreibung verlangt einen Bauantrag von 2023 bis 30. September 2029, einen hohen Energiestandard mit Siegel und Baukosten bis 5.200 € je Quadratmeter, von denen höchstens 4.000 € zählen.
 - **Kosten und Fallen:** Die Abschreibung fehlt später. Die Sonderabschreibung fällt rückwirkend weg, wenn die Wohnung nicht 10 Jahre vermietet ist oder in dieser Zeit steuerfrei verkauft wird.
 - **Rechtslage:** Steht so im Gesetz, befristet bis Ende September 2029.
 - **Rechnen:** `pnpm steuern anlage-v beispiel/vermietung-2025.json`, ohne Sonderabschreibung.
-- **Quelle:** [§ 7 EStG](https://www.gesetze-im-internet.de/estg/__7.html), Abs. 4 und 5a; [§ 7b EStG](https://www.gesetze-im-internet.de/estg/__7b.html). Geprüft am 02.01.2027.
+- **Quelle:** [§ 7 EStG](https://www.gesetze-im-internet.de/estg/__7.html), Abs. 4 und 5a; [§ 7b EStG](https://www.gesetze-im-internet.de/estg/__7b.html), Abs. 1 bis 4; [§ 9a EStDV](https://www.gesetze-im-internet.de/estdv_1955/__9a.html). Geprüft am 02.01.2027.
 
 ### Vermieten über eine GmbH
 
 - **Regel:** Verwaltet eine GmbH nur eigene Immobilien und eigenes Kapital, fällt auf die Mieten auf Antrag keine Gewerbesteuer an. Es bleibt die Körperschaftsteuer mit Soli.
 - **Für wen:** Firmen ohne anderes Geschäft, das ganze Jahr über.
-- **Kosten und Fallen:** Schon kleine andere Tätigkeiten können alles kosten. Der Verkauf ist immer steuerpflichtig, die Auszahlung an dich auch. Der Wechsel von privat in die Firma kann Grunderwerbsteuer und Einkommensteuer auslösen.
+- **Kosten und Fallen:** Schon kleine andere Tätigkeiten können alles kosten. Nutzt ein Gesellschafter die Immobilie auch nur zum Teil für seinen Gewerbebetrieb, gilt die Regel nicht. Der Verkauf ist immer steuerpflichtig, die Auszahlung an dich auch. Der Wechsel von privat in die Firma kann Grunderwerbsteuer und Einkommensteuer auslösen.
 - **Rechtslage:** Steht im Gesetz, im Einzelfall oft strittig. Geplant, nicht beschlossen: neue Regeln zur Grunderwerbsteuer.
 - **Rechnen:** `pnpm steuern immobilienvergleich beispiel/immobilienvergleich-2027.json`
 - **Quelle:** [§ 9 GewStG](https://www.gesetze-im-internet.de/gewstg/__9.html), Nr. 1 Satz 2 bis 5; [Amtliches Gewerbesteuer-Handbuch 2024, R 9.2 und H 9.2](https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/II-Bemessung-der-Gewerbesteuer/Paragraf-9/inhalt.html), R 9.2; [BMF, Entwurf vom 23.11.2026 zur Weiterentwicklung der Grunderwerbsteuer](https://www.bundesfinanzministerium.de/Content/DE/Gesetzestexte/Gesetze_Gesetzesvorhaben/Abteilungen/Abteilung_IV/21_Legislaturperiode/2026-11-23-G-Weiterentwicklung-GrESt/0-Gesetz.html). Geprüft am 01.01.2027.
@@ -333,7 +333,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 
 ## Was hier fehlt
 
-Die Liste ist nicht vollständig. Es fehlen z. B. der Zugewinnausgleich zu Lebzeiten, Stiftungen, Spenden, Denkmäler, energetische Sanierung, der INVEST-Zuschuss und Regeln für Land- und Forstwirte. Modelle, für die wir keine amtliche Quelle gelesen haben, stehen nicht hier.
+Die Liste ist nicht vollständig. Es fehlen z. B. der Zugewinnausgleich zu Lebzeiten, Stiftungen, Spenden, Denkmäler, energetische Sanierung, der [INVEST-Zuschuss](https://steuer.so/ratgeber/invest-zuschuss-wagniskapital) und Regeln für Land- und Forstwirte. Modelle, für die wir keine amtliche Quelle gelesen haben, stehen nicht hier.
 
 ## Quellen
 
@@ -350,6 +350,7 @@ Steuerjahr 2027, geprüft am 31.12.2026.
 - [§ 138 AO](https://www.gesetze-im-internet.de/ao_1977/__138.html): Abs. 2 Satz 1 Nr. 3; Abs. 2. Geprüft am 02.01.2027.
 - [§ 138d AO](https://www.gesetze-im-internet.de/ao_1977/__138d.html). Geprüft am 02.01.2027.
 - [§ 89 AO](https://www.gesetze-im-internet.de/ao_1977/__89.html): Abs. 5 Satz 3; Abs. 2 Satz 4; Abs. 2 bis 7. Geprüft am 01.01.2027.
+- [§ 371 AO](https://www.gesetze-im-internet.de/ao_1977/__371.html): Abs. 1 und 2. Geprüft am 02.01.2027.
 - [Entwurf eines Einkommensteuerreformgesetzes 2027, Bundestags-Drucksache 21/8235](https://dserver.bundestag.de/btd/21/082/2108235.pdf): Art. 1 Nr. 4; Art. 1 Nr. 7; Art. 1 Nr. 5; Art. 1, 2 und 7. Geprüft am 02.01.2027. Ein Entwurf, kein geltendes Recht.
 - [§ 40a EStG](https://www.gesetze-im-internet.de/estg/__40a.html): Abs. 2. Geprüft am 01.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
 - [§ 35a EStG](https://www.gesetze-im-internet.de/estg/__35a.html): Abs. 1 bis 3; Abs. 1; Abs. 2 Satz 1; Abs. 3 Satz 1; Abs. 1 bis 5. Geprüft am 01.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
@@ -366,6 +367,7 @@ Steuerjahr 2027, geprüft am 31.12.2026.
 - [§ 20 UStG](https://www.gesetze-im-internet.de/ustg_1980/__20.html): Satz 1 Nr. 1 und 3. Geprüft am 31.12.2026. Geprüft wurde die am Prüfdatum geltende Fassung. Änderungen zum 01.01.2027 (BGBl. 2026 I Nr. 408, 412 und 432) sind geprüft, die verwendeten Werte bleiben gleich.
 - [§ 37 EStG](https://www.gesetze-im-internet.de/estg/__37.html): Abs. 3 Satz 3; § 31 Abs. 1 KStG; § 19 Abs. 3 Satz 2 und 3 GewStG; Abs. 3. Geprüft am 01.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
 - [§ 10d EStG](https://www.gesetze-im-internet.de/estg/__10d.html): Abs. 1 Satz 1; Abs. 2 Satz 1; Abs. 1 und 2. Geprüft am 02.01.2027.
+- [Bundesverfassungsgericht, Beschluss vom 17.11.2026, 2 BvL 3/21, Pressemitteilung](https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/DE/2026/bvg26-080.html). Geprüft am 01.01.2027. Die Grenze für Aktienverluste in § 20 Abs. 6 Satz 4 EStG ist verfassungswidrig, gilt aber bis zu einer Neuregelung weiter, längstens bis zum 31.12.2027.
 - [§ 16 EStG](https://www.gesetze-im-internet.de/estg/__16.html): Abs. 4 Satz 1; Abs. 4 Satz 3; Abs. 3 und 4. Geprüft am 01.01.2027.
 - [§ 34 EStG](https://www.gesetze-im-internet.de/estg/__34.html): Abs. 3 Satz 2; Abs. 3. Geprüft am 02.01.2027.
 - [§ 21 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__21.html): Abs. 1 Satz 2 Nr. 1; Abs. 1 und 2. Geprüft am 31.12.2026. Geprüft wurde die Fassung vom 31.12.2026. Die Gesetze vom 21.12.2026 (BGBl. 2026 I Nr. 408 und 412) ändern die genannten Stellen nicht.
@@ -383,6 +385,7 @@ Steuerjahr 2027, geprüft am 31.12.2026.
 - [Umwandlungssteuer-Erlass vom 02.01.2025 (EStH 2025, Anhang 28)](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-28/anhang-28.html): Rn. 20.06. Geprüft am 01.01.2027. Rn. 20.06: Alle wesentlichen Betriebsgrundlagen müssen übergehen. Überlassen zur Nutzung reicht nicht.
 - [§ 8c KStG](https://www.gesetze-im-internet.de/kstg_1977/__8c.html): Abs. 1 Satz 1; BMF-Schreiben vom 28.11.2017, Rn. 16 und 17; Abs. 1 Satz 1; Abs. 1. Geprüft am 01.01.2027. Die frühere Kürzung schon ab 25 % steht nicht mehr im Gesetz. Das BMF-Schreiben von 2017 beschreibt sie noch, es gilt das Gesetz.
 - [§ 8d KStG](https://www.gesetze-im-internet.de/kstg_1977/__8d.html): Abs. 1 und 2. Geprüft am 02.01.2027.
+- [Bundesverfassungsgericht, geplante Entscheidungen des Zweiten Senats, 2 BvL 19/17](https://www.bundesverfassungsgericht.de/DE/Aktuelles/GeplanteEntscheidungen/_documents/zweiter_senat.html). Geprüft am 02.01.2027. Vorgelegt ist § 8c KStG in der Fassung von 2008. Am 02.01.2027 noch ohne Entscheidung.
 - [§ 2 EStG](https://www.gesetze-im-internet.de/estg/__2.html): Abs. 8. Geprüft am 02.01.2027.
 - [§ 26 EStG](https://www.gesetze-im-internet.de/estg/__26.html): Abs. 1 und 2. Geprüft am 02.01.2027.
 - [§ 32a EStG](https://www.gesetze-im-internet.de/estg/__32a.html): Abs. 5. Geprüft am 02.01.2027.
@@ -397,12 +400,13 @@ Steuerjahr 2027, geprüft am 31.12.2026.
 - [§ 3 GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__3.html): Nr. 6. Geprüft am 02.01.2027.
 - [§ 13 ErbStG (Familienheim)](https://www.gesetze-im-internet.de/erbstg_1974/__13.html): Abs. 1 Nr. 4b Satz 5 und Nr. 4c Satz 5; Abs. 1 Nr. 4a bis 4c. Geprüft am 01.01.2027.
 - [§ 13a ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__13a.html): Abs. 1 Satz 1; Abs. 10 Satz 1 Nr. 1; Abs. 3 Satz 1 und Abs. 6 Satz 1; Abs. 10 Satz 1 Nr. 2 und 6; Abs. 1, 3, 6 und 10. Geprüft am 01.01.2027.
-- [§ 13b ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__13b.html): Abs. 1 Nr. 3; Abs. 1 und 2. Geprüft am 01.01.2027.
+- [§ 13b ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__13b.html): Abs. 1 Nr. 3; Abs. 2 Satz 2; Abs. 1 und 2. Geprüft am 01.01.2027.
 - [BMF-Schreiben „Darlehensverträge zwischen Angehörigen“ vom 23.12.2010, geändert am 29.04.2014 (Amtliches Einkommensteuer-Handbuch 2025, Anhang 2 I)](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-02/I/inhalt.html). Geprüft am 01.01.2027.
 - [§ 7 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__7.html). Geprüft am 01.01.2027.
 - [§ 15 BewG](https://www.gesetze-im-internet.de/bewg/__15.html). Geprüft am 01.01.2027.
 - [§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html): Abs. 1 Satz 1 Nr. 1; H 23 „Veräußerungsfrist“; Abs. 1 Satz 1 Nr. 1; Abs. 1 Satz 1 Nr. 2 Satz 1; BMF-Schreiben Rn. 53 und 63; Abs. 3 Satz 5; Abs. 1 Satz 1 Nr. 2, Abs. 3. Geprüft am 01.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
-- [§ 7b EStG](https://www.gesetze-im-internet.de/estg/__7b.html): Abs. 1 Satz 1; Abs. 2 Satz 2 Nr. 2; Abs. 4 Satz 1. Geprüft am 02.01.2027.
+- [§ 7b EStG](https://www.gesetze-im-internet.de/estg/__7b.html): Abs. 1 Satz 1; Abs. 2 Satz 2 Nr. 2; Abs. 3 Nr. 2; Abs. 4 Satz 1; Abs. 1 bis 4. Geprüft am 02.01.2027.
+- [§ 9a EStDV](https://www.gesetze-im-internet.de/estdv_1955/__9a.html). Geprüft am 02.01.2027. Beim Kauf zählt das Jahr der Lieferung, nicht das des Vertrags.
 - [§ 9 GewStG](https://www.gesetze-im-internet.de/gewstg/__9.html): Nr. 1 Satz 2 bis 5. Geprüft am 02.01.2027.
 - [Amtliches Gewerbesteuer-Handbuch 2024, R 9.2 und H 9.2](https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/II-Bemessung-der-Gewerbesteuer/Paragraf-9/inhalt.html): R 9.2. Geprüft am 01.01.2027. Abs. 1: ganzer Erhebungszeitraum und Verkauf der letzten Immobilie. Abs. 2: schädliche Tätigkeiten. Abs. 3: Verkaufsgewinne gehören zur Kürzung.
 - [BMF-Schreiben vom 06.03.2025 zu Kryptowerten (BStBl I S. 658)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.html). Geprüft am 01.01.2027.

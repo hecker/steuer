@@ -52,7 +52,7 @@ Was erlaubt ist, was du melden musst, wann eine Anfrage beim Finanzamt hilft und
 
 - **Regel:** 20 % der Arbeitskosten gehen direkt von der Steuer ab: bis 510 € für einen Minijob, bis 4.000 € für Dienste und Pflege, bis 1.200 € für Handwerker.
 - **Für wen:** Alle mit Haushalt in der EU oder im EWR, auch zur Miete.
-- **Kosten und Fallen:** Nötig sind Rechnung und Überweisung. Material zählt nicht. Ohne Steuer im selben Jahr verfällt der Abzug. Gefördertes wie eine bezuschusste Sanierung zählt nicht.
+- **Kosten und Fallen:** Dienste und Handwerker zählen nur mit Rechnung und Überweisung. Material zählt nicht. Ohne Steuer im selben Jahr verfällt der Abzug. Gefördertes wie eine bezuschusste Sanierung zählt nicht.
 - **Rechtslage:** Geplant, nicht beschlossen: für Handwerker 15 %, höchstens 900 €, schon für 2027.
 - **Rechnen:** `pnpm steuern est …`, Felder in der Einkommensteuerdatei.
 - **Quelle:** [§ 35a EStG](https://www.gesetze-im-internet.de/estg/__35a.html), Abs. 1 bis 5; [Entwurf eines Einkommensteuerreformgesetzes 2027, Bundestags-Drucksache 21/8235](https://dserver.bundestag.de/btd/21/082/2108235.pdf), Art. 1 Nr. 5. Geprüft am 02.01.2027.
@@ -78,7 +78,7 @@ Was erlaubt ist, was du melden musst, wann eine Anfrage beim Finanzamt hilft und
 ### Familienheim
 
 - **Regel:** Ein Ehepartner kann dem anderen das selbst bewohnte Haus ohne Schenkungsteuer übertragen. Nach einem Todesfall bleibt es für Ehepartner frei, für Kinder bis 200 Quadratmeter.
-- **Für wen:** Nur für das Haus oder die Wohnung, in der die Familie lebt. Erben müssen dort selbst wohnen oder unverzüglich einziehen.
+- **Für wen:** Nur für das Haus oder die Wohnung, in der die Familie lebt. Im Todesfall muss der Verstorbene bis zuletzt dort gewohnt haben, außer zwingende Gründe hinderten ihn. Erben müssen dort selbst wohnen oder unverzüglich einziehen.
 - **Kosten und Fallen:** Ziehen Erben in den ersten 10 Jahren ohne zwingenden Grund aus oder verkaufen, fällt die Befreiung rückwirkend ganz weg.
 - **Rechtslage:** Steht so im Gesetz.
 - **Rechnen:** `pnpm steuern schenkung …`, Bedingungen [im Ratgeber](/ratgeber/elternhaus-erben-steuerfrei).
@@ -87,7 +87,7 @@ Was erlaubt ist, was du melden musst, wann eine Anfrage beim Finanzamt hilft und
 ### Firma verschenken oder vererben
 
 - **Regel:** 85 % des begünstigten Werts bleiben frei, auf Antrag und unter strengeren Bedingungen 100 %.
-- **Für wen:** Betriebe und GmbH-Anteile über 25 %, bis 26.000.000 € begünstigtes Vermögen. Geld und Wertpapiere, die der Betrieb nicht braucht, zählen nur eingeschränkt.
+- **Für wen:** Betriebe und GmbH-Anteile über 25 %, bis 26.000.000 € begünstigtes Vermögen. Geld und Wertpapiere, die der Betrieb nicht braucht, zählen nur eingeschränkt. Macht solches Vermögen 90 % oder mehr aus, entfällt die Befreiung ganz.
 - **Kosten und Fallen:** Der neue Inhaber muss die Firma 5 oder 7 Jahre behalten und bei mehr als fünf Beschäftigten die Löhne halten. Sonst kommt Steuer nach.
 - **Rechtslage:** Unsicher. Das Bundesverfassungsgericht prüft die Regeln.
 - **Rechnen:** `pnpm steuern schenkung beispiel/schenkung-firmenanteil-2026.json`, mehr [im Ratgeber](/ratgeber/gmbh-anteile-verschenken-vererben).
@@ -116,17 +116,17 @@ Was erlaubt ist, was du melden musst, wann eine Anfrage beim Finanzamt hilft und
 ### Vermietete Wohnung schneller abschreiben
 
 - **Regel:** Neue Wohnungen dürfen statt mit 3 % vom Preis mit 5 % vom Restwert abgeschrieben werden. Dazu gibt es für bestimmte Neubauten bis 5 % im Jahr extra, 4 Jahre lang.
-- **Für wen:** Baubeginn oder Kauf vom 1. Oktober 2023 bis 30. September 2029. Für die Sonderabschreibung zählt der Bauantrag ab 2023, dazu ein hoher Energiestandard mit Siegel und Baukosten bis 5.200 € je Quadratmeter.
+- **Für wen:** Baubeginn oder Kauf vom 1. Oktober 2023 bis 30. September 2029. Wer kauft, muss die Wohnung bis zum Ende des Jahres übernehmen, in dem sie fertig wird. Die Sonderabschreibung verlangt einen Bauantrag von 2023 bis 30. September 2029, einen hohen Energiestandard mit Siegel und Baukosten bis 5.200 € je Quadratmeter, von denen höchstens 4.000 € zählen.
 - **Kosten und Fallen:** Die Abschreibung fehlt später. Die Sonderabschreibung fällt rückwirkend weg, wenn die Wohnung nicht 10 Jahre vermietet ist oder in dieser Zeit steuerfrei verkauft wird.
 - **Rechtslage:** Steht so im Gesetz, befristet bis Ende September 2029.
 - **Rechnen:** `pnpm steuern anlage-v beispiel/vermietung-2025.json`, ohne Sonderabschreibung.
-- **Quelle:** [§ 7 EStG](https://www.gesetze-im-internet.de/estg/__7.html), Abs. 4 und 5a; [§ 7b EStG](https://www.gesetze-im-internet.de/estg/__7b.html). Geprüft am 02.01.2027.
+- **Quelle:** [§ 7 EStG](https://www.gesetze-im-internet.de/estg/__7.html), Abs. 4 und 5a; [§ 7b EStG](https://www.gesetze-im-internet.de/estg/__7b.html), Abs. 1 bis 4; [§ 9a EStDV](https://www.gesetze-im-internet.de/estdv_1955/__9a.html). Geprüft am 02.01.2027.
 
 ### Vermieten über eine GmbH
 
 - **Regel:** Verwaltet eine GmbH nur eigene Immobilien und eigenes Kapital, fällt auf die Mieten auf Antrag keine Gewerbesteuer an. Es bleibt die Körperschaftsteuer mit Soli.
 - **Für wen:** Firmen ohne anderes Geschäft, das ganze Jahr über.
-- **Kosten und Fallen:** Schon kleine andere Tätigkeiten können alles kosten. Der Verkauf ist immer steuerpflichtig, die Auszahlung an dich auch. Der Wechsel von privat in die Firma kann Grunderwerbsteuer und Einkommensteuer auslösen.
+- **Kosten und Fallen:** Schon kleine andere Tätigkeiten können alles kosten. Nutzt ein Gesellschafter die Immobilie auch nur zum Teil für seinen Gewerbebetrieb, gilt die Regel nicht. Der Verkauf ist immer steuerpflichtig, die Auszahlung an dich auch. Der Wechsel von privat in die Firma kann Grunderwerbsteuer und Einkommensteuer auslösen.
 - **Rechtslage:** Steht im Gesetz, im Einzelfall oft strittig. Geplant, nicht beschlossen: neue Regeln zur Grunderwerbsteuer.
 - **Rechnen:** `pnpm steuern immobilienvergleich beispiel/immobilienvergleich-2027.json`
 - **Quelle:** [§ 9 GewStG](https://www.gesetze-im-internet.de/gewstg/__9.html), Nr. 1 Satz 2 bis 5; [Amtliches Gewerbesteuer-Handbuch 2024, R 9.2 und H 9.2](https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/II-Bemessung-der-Gewerbesteuer/Paragraf-9/inhalt.html), R 9.2; [BMF, Entwurf vom 23.11.2026 zur Weiterentwicklung der Grunderwerbsteuer](https://www.bundesfinanzministerium.de/Content/DE/Gesetzestexte/Gesetze_Gesetzesvorhaben/Abteilungen/Abteilung_IV/21_Legislaturperiode/2026-11-23-G-Weiterentwicklung-GrESt/0-Gesetz.html). Geprüft am 01.01.2027.
@@ -171,6 +171,6 @@ Was erlaubt ist, was du melden musst, wann eine Anfrage beim Finanzamt hilft und
 
 ## Was hier fehlt
 
-Die Liste ist nicht vollständig. Es fehlen z. B. der Zugewinnausgleich zu Lebzeiten, Stiftungen, Spenden, Denkmäler, energetische Sanierung, der INVEST-Zuschuss und Regeln für Land- und Forstwirte. Modelle, für die wir keine amtliche Quelle gelesen haben, stehen nicht hier.
+Die Liste ist nicht vollständig. Es fehlen z. B. der Zugewinnausgleich zu Lebzeiten, Stiftungen, Spenden, Denkmäler, energetische Sanierung, der [INVEST-Zuschuss](/ratgeber/invest-zuschuss-wagniskapital) und Regeln für Land- und Forstwirte. Modelle, für die wir keine amtliche Quelle gelesen haben, stehen nicht hier.
 
 <!-- wege:ende -->
