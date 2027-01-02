@@ -3,6 +3,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import type { HoldingLeser } from "../holding/lesen.ts";
+import { verzichtAntrag } from "../verluste/bescheid.ts";
 import { hoechsterAbzug, verlustabzug } from "../verluste/verlustabzug.ts";
 import type { EstEintragung } from "./eintragungen.ts";
 import type { Einkommensteuerangaben } from "./format.ts";
@@ -98,7 +99,7 @@ export function verlustRechenweg(v: EstVerluste | null, jahr: number, zusammen: 
   const wer = (name: string): string => (zusammen ? `${name}: ` : "");
   const w = ladeWissen("verluste", jahr);
   return [
-    ...(v.neuerVerlustCent > 0 ? [`Die Einkünfte ergeben zusammen einen Verlust von ${alsText(v.neuerVerlustCent)}. Altersentlastungsbetrag, Entlastungsbetrag für Alleinerziehende und Sonderausgaben erhöhen ihn nicht (R 10d Abs. 1 EStR).`] : []),
+    ...(v.neuerVerlustCent > 0 ? ["Altersentlastungsbetrag, Entlastungsbetrag für Alleinerziehende und Sonderausgaben erhöhen den Verlust nicht (R 10d Abs. 1 EStR)."] : []),
     ...(v.ruecktragAbzugCent > 0 ? [`Verlust aus ${v.ruecktragAusJahr}, zurückgetragen: ${alsText(v.ruecktragAbzugCent)} (§ 10d Abs. 1 EStG).`] : []),
     ...(v.vortragAbzugCent > 0 ? [`Verlust aus früheren Jahren: abgezogen ${alsText(v.vortragAbzugCent)}. Bis ${alsText(w.wert("vortragSockel") * (zusammen ? 2 : 1))} Gesamtbetrag der Einkünfte zählt er voll, darüber nur zu ${w.wert("vortragDarueber")} % (§ 10d Abs. 2 EStG).`] : []),
     ...v.personen.filter((p) => p.vortragJahresbeginnCent + p.vortragJahresendeCent > 0).map((p) => `${wer(p.name)}Verlustvortrag am 31.12.${jahr - 1} ${alsText(p.vortragJahresbeginnCent)}, abgezogen ${alsText(p.abgezogenCent)}, neu ${alsText(p.neuerVerlustCent)}, am 31.12.${jahr} ${alsText(p.vortragJahresendeCent)}${p.neuerVerlustCent > 0 ? " vor einem Rücktrag" : ""}.`),
@@ -109,11 +110,11 @@ export const verlustOffen = (v: EstVerluste | null, jahr: number): string[] => (
   .filter((p) => p.vortragJahresbeginnCent > 0 && p.bescheidVom === null)
   .map((p) => `${p.name}: Der Bescheid über den Verlustvortrag zum 31.12.${jahr - 1} fehlt noch. Abgezogen wird nur, was dort steht (R 10d Abs. 7 EStR).`);
 
-export function verlustHinweise(v: EstVerluste | null, jahr: number): string[] {
+export function verlustHinweise(v: EstVerluste | null, jahr: number, pflichtGenannt: boolean): string[] {
   if (v === null) return [];
   return [
-    ...(v.personen.some((p) => p.vortragJahresbeginnCent > 0) ? [`Am 31.12.${jahr - 1} war ein Verlustvortrag festgestellt. Dann ist eine Steuererklärung für ${jahr} Pflicht (§ 56 Satz 2 EStDV).`] : []),
-    ...(v.neuerVerlustCent > 0 ? [`Der Verlust geht ohne Antrag zuerst in die Jahre ${jahr - 1} und ${jahr - 2} zurück. Du kannst darauf nur ganz verzichten, nicht auf einen Teil (§ 10d Abs. 1 Satz 6 EStG). Was jeder Weg bringt, rechnet der Befehl „verluste“.`] : []),
+    ...(!pflichtGenannt && v.personen.some((p) => p.vortragJahresbeginnCent > 0) ? [`Am 31.12.${jahr - 1} war ein Verlustvortrag festgestellt. Dann ist eine Steuererklärung für ${jahr} Pflicht (§ 56 Satz 2 EStDV).`] : []),
+    ...(v.neuerVerlustCent > 0 ? [`Der Verlust geht ohne Antrag zuerst in die Jahre ${jahr - 1} und ${jahr - 2} zurück. Du kannst darauf nur ganz verzichten, nicht auf einen Teil (§ 10d Abs. 1 Satz 6 EStG). ${verzichtAntrag(jahr)}`] : []),
     ...(v.personen.some((p) => p.vortragJahresendeCent > 0) ? [`Das Finanzamt stellt den übrigen Verlust zum 31.12.${jahr} mit einem eigenen Bescheid fest. Nimm für ${jahr + 1} den Betrag von dort und vergleiche ihn mit dieser Rechnung.`] : []),
   ];
 }

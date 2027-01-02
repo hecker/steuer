@@ -713,8 +713,7 @@
 
 **Verluste: Rücktrag in die beiden Vorjahre, Vortrag in spätere Jahre, Vergleich mit dem Verzicht und mit dem Bescheid**
 
-- Ob du auf den Rücktrag verzichten sollst. Das Programm stellt beide Wege mit deinen Angaben nebeneinander
-- Vorjahre, deren Steuer sich nicht aus dem Tarif nachrechnen lässt, z. B. mit Elterngeld, Abfindung, ausländischer Steuer oder angerechneter Gewerbesteuer. Das merkt die Rechnung und bricht ab
+- Vorjahre, deren Steuer sich nicht aus dem Tarif nachrechnen lässt, z. B. mit Elterngeld, Abfindung oder ausländischer Steuer, und Annahmen für spätere Jahre bei angerechneter Gewerbesteuer. Dann bricht das Programm ab
 - Kirchensteuer: Auch sie sinkt durch den Rücktrag, der Betrag fehlt
 - Verluste, die nur mit Gewinnen derselben Art verrechnet werden, z. B. aus Aktien oder Krypto
 - Vorjahre mit schon abgezogenem Verlust, wenn der neue Verlust dort nicht ganz Platz hat

@@ -22,8 +22,7 @@ export const VERLUSTE_AUSSCHLUESSE_GESELLSCHAFT = {
 } as const;
 
 export const VERLUSTE_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Ob du auf den Rücktrag verzichten sollst. Das Programm stellt beide Wege mit deinen Angaben nebeneinander",
-  "Vorjahre, deren Steuer sich nicht aus dem Tarif nachrechnen lässt, z. B. mit Elterngeld, Abfindung, ausländischer Steuer oder angerechneter Gewerbesteuer. Das merkt die Rechnung und bricht ab",
+  "Vorjahre, deren Steuer sich nicht aus dem Tarif nachrechnen lässt, z. B. mit Elterngeld, Abfindung oder ausländischer Steuer, und Annahmen für spätere Jahre bei angerechneter Gewerbesteuer. Dann bricht das Programm ab",
   "Kirchensteuer: Auch sie sinkt durch den Rücktrag, der Betrag fehlt",
   "Verluste, die nur mit Gewinnen derselben Art verrechnet werden, z. B. aus Aktien oder Krypto",
   "Vorjahre mit schon abgezogenem Verlust, wenn der neue Verlust dort nicht ganz Platz hat",
@@ -45,6 +44,16 @@ export interface Feststellungsbescheid {
   bescheidVom: Tag;
 }
 
+/** Für die Anrechnung der Gewerbesteuer im Vorjahr (§ 35 EStG) */
+export interface Gewerbeperson {
+  name: string;
+  /** Gewerbliche Einkünfte zusammen, auch negativ */
+  gewerblich: Cent;
+  /** Jede andere Einkunftsart einzeln, auch negativ */
+  andere: Cent[];
+  betriebe: { messbetragCent: Cent; zuZahlenCent: Cent }[];
+}
+
 export interface Vorjahresbescheid {
   jahr: number;
   /** null: Der Bescheid fehlt noch, die Werte sind selbst gerechnet */
@@ -57,6 +66,8 @@ export interface Vorjahresbescheid {
   solidaritaetszuschlag: Cent;
   /** § 35a EStG, nur bei Personen */
   ermaessigungHaushalt: Cent;
+  /** Leer: keine Gewerbesteuer angerechnet. Sonst alle Personen der Erklärung */
+  gewerbesteuer: Gewerbeperson[];
 }
 
 export interface Verlustjahr {

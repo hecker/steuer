@@ -1,5 +1,6 @@
 import { type Tag, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText } from "../gemeinsam/geld.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
 import type { HoldingLeser } from "../holding/lesen.ts";
 
 /** Bescheide über den Verlust zum 31.12. des Vorjahres. null: liegt nicht vor */
@@ -11,6 +12,15 @@ interface VorjahrMitVerlust {
   verlustvortragGewerbesteuer: Cent;
   /** null: nicht angegeben */
   verlustbescheid: Verlustbescheid | null;
+}
+
+/** Der festgestellte Verlust folgt dem Steuerbescheid desselben Jahres, der Fehler steckt meist dort (§ 351 Abs. 2 AO, H 10d EStH „Bindungswirkung“). */
+export const FALSCHER_BESCHEID = "Ist der Betrag falsch, steckt der Fehler meist im Steuerbescheid desselben Jahres, bei der Gewerbesteuer im Messbescheid. Dann gehört der Einspruch gegen diesen, auch bei 0 € Steuer (§ 10d Abs. 4 EStG, § 35b Abs. 2 GewStG). Unter „Vorbehalt der Nachprüfung“, oft nach einer Schätzung, geht auch später ein Antrag auf Änderung (§ 164 Abs. 2 AO).";
+
+/** Wo der Verzicht auf den Rücktrag bei der Einkommensteuer beantragt wird */
+export function verzichtAntrag(jahr: number): string {
+  const z = ladeWissen("verluste", jahr).datei.zeilen["verzicht"];
+  return z ? `Der Antrag steht in der ${z.formular} ${jahr}, Zeile ${z.zeile}, Kennzahl ${z.kennzahl}.` : `Der Antrag gehört in die Anlage Sonstiges. Die Zeile für ${jahr} ist hier nicht geprüft.`;
 }
 
 const STEUERN = [["koerperschaftsteuer", "verlustvortragKoerperschaftsteuer", "Körperschaftsteuer"], ["gewerbesteuer", "verlustvortragGewerbesteuer", "Gewerbesteuer"]] as const;
@@ -29,7 +39,7 @@ export function leseVerlustbescheid(l: HoldingLeser, jahr: number, vortrag: Pick
     ergebnis[steuer] = x;
     if (x.vom < tag(jahr, 1, 1)) s.melde(`Der Bescheid vom ${tagAlsText(x.vom)} kann nicht den Verlust zum 31.12.${jahr - 1} feststellen. Nimm den neuesten Bescheid.`);
     if (x.betrag !== vortrag[feld]) {
-      l.melde(`${name}: Der Bescheid vom ${tagAlsText(x.vom)} stellt zum 31.12.${jahr - 1} einen Verlust von ${alsText(x.betrag)} fest, unter „${feld}“ stehen ${alsText(vortrag[feld])}. ${vortrag[feld] === 0 ? "Der Verlust aus dem Bescheid fehlt. " : ""}Es zählt der Bescheid. Ist er falsch, hilft nur ein Einspruch in der Frist.`);
+      l.melde(`${name}: Der Bescheid vom ${tagAlsText(x.vom)} stellt zum 31.12.${jahr - 1} einen Verlust von ${alsText(x.betrag)} fest, unter „${feld}“ stehen ${alsText(vortrag[feld])}. ${vortrag[feld] === 0 ? "Der Verlust aus dem Bescheid fehlt. " : ""}Es zählt der Bescheid. ${FALSCHER_BESCHEID}`);
     }
   }
   b.unbekannteFelder();

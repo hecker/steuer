@@ -11,6 +11,7 @@ test("Verluste: Text, JSON, Vergleich und falsche Aufrufe", () => {
   const { status, stdout, stderr } = cli("verluste", beispiel("verluste-2026.json"));
   assert.equal(status, 0, stderr);
   assert.match(stdout, /kommen 6\.071,00 € zurück/);
+  assert.match(stdout, /Kommt zurück[\s\S]*So kommt das Geld: Gib die Steuererklärung für 2026[\s\S]*Rücktrag oder Verzicht:/);
   assert.match(stdout, /bringt der VERZICHT mehr/);
   assert.match(stdout, /sendet nichts/);
   assert.equal(JSON.parse(cli("verluste", beispiel("verluste-gmbh-2026.json"), "--json").stdout).ruecktrag.mitRuecktrag.erstattungCent, 1107750);

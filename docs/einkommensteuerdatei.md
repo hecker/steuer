@@ -202,7 +202,7 @@ Für Verluste aus anderen Jahren ([§ 10d EStG](https://www.gesetze-im-internet.
 | `vortrag` | je Person `name`, `festgestellt` (verbleibender Verlustvortrag zum 31.12. des Vorjahres, laut Bescheid) und `bescheidVom`. Fehlt der Bescheid noch, `null`: Dann bleibt der Punkt offen, und `abgabe` sagt Nein. Ohne Vortrag `[]` |
 | `ruecktrag` | `betrag` und `ausJahr`, wenn ein Verlust aus einem der beiden nächsten Jahre hierher zurückgeht. Der Betrag ist nur der Teil für dieses Jahr, der Befehl [`verluste`](verlustedatei.md) teilt ihn auf. Sonst `null` |
 
-Endet das Jahr selbst mit Verlust, braucht es diesen Abschnitt nicht. Dann ist die Steuer 0 €, und die Ausgabe nennt den neuen Verlust. Zusammen mit Kapitalerträgen bricht das Programm ab.
+Endet das Jahr selbst mit Verlust, braucht es diesen Abschnitt nicht. Dann ist die Steuer 0 €, und die Ausgabe nennt den neuen Verlust. Spenden, für die nach einem Verlust kein Platz ist, zählen erst in späteren Jahren, die Ausgabe nennt den Betrag. Zusammen mit Kapitalerträgen bricht das Programm ab.
 
 ## Was das Programm selbst entscheidet
 

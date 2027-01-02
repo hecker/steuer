@@ -2,6 +2,7 @@
   "jahr": 2024,
   "thema": "vorjahressteuer",
   "quellen": {
+    "estg35": {"titel": "§ 35 EStG für 2024, Amtliches Einkommensteuer-Handbuch 2024", "url": "https://esth.bundesfinanzministerium.de/esth/2024/A-Einkommensteuergesetz/V-Steuerermaessigungen-34c-35c/3-Steuererm.-bei-Eink-aus-Gewerbebetrieb_35/Paragraf-35/inhalt.html", "geprueft": "2027-01-02"},
     "tarif": {"titel": "§ 32a EStG für 2024, Amtliches Einkommensteuer-Handbuch 2024", "url": "https://esth.bundesfinanzministerium.de/esth/2024/A-Einkommensteuergesetz/IV-Tarif-31-34b/Paragraf-32a/inhalt.html", "geprueft": "2027-01-02"},
     "soliGrenze": {"titel": "Inflationsausgleichsgesetz, Beschlussempfehlung des Finanzausschusses (Bundestagsdrucksache 20/4378)", "url": "https://dserver.bundestag.de/btd/20/043/2004378.pdf", "geprueft": "2027-01-02", "hinweis": "Art. 5: Die Freigrenze in § 3 Abs. 3 SolzG 1995 steigt auf 36.260 € und 18.130 €. Gelesen ist die Fassung des Ausschusses, die Verkündung steht in BGBl. 2022 I S. 2230."},
     "solzg6": {"titel": "§ 6 SolzG 1995", "url": "https://www.gesetze-im-internet.de/solzg_1995/__6.html", "geprueft": "2027-01-02", "hinweis": "Abs. 24: Die Freigrenze nach Art. 5 des Gesetzes vom 08.12.2022 gilt erstmals 2024."},
@@ -10,6 +11,7 @@
     "kstg31": {"titel": "§ 31 KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__31.html", "geprueft": "2027-01-02"}
   },
   "werte": {
+    "gewerbesteuerFaktor": {"wert": 4, "einheit": "Faktor", "text": "Anrechnung der Gewerbesteuer: Vielfaches des Messbetrags", "quelle": "estg35", "stelle": "Abs. 1 Satz 1 Nr. 1", "geprueft": "2027-01-02", "status": "belegt"},
     "grundfreibetrag": {"wert": 1178400, "einheit": "Cent", "text": "Grundfreibetrag: Bis zu diesem Einkommen fällt keine Einkommensteuer an", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 1", "geprueft": "2027-01-02", "status": "belegt"},
     "zone2Bis": {"wert": 1700500, "einheit": "Cent", "text": "Ende der zweiten Tarifzone", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 2", "geprueft": "2027-01-02", "status": "belegt"},
     "zone3Bis": {"wert": 6676000, "einheit": "Cent", "text": "Ende der dritten Tarifzone", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 3", "geprueft": "2027-01-02", "status": "belegt"},

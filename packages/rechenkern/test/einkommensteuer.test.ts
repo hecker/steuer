@@ -1270,7 +1270,33 @@ test("Paar: amtliches Beispiel in H 10d EStH", () => {
 test("Verlustjahr: Steuer 0, der Verlust geht ohne Abzug von Sonderausgaben weiter", () => {
   const e = est(2025, "-8000,00", {}, { spenden: "0,00", ...verlustabzug([vortrag("Ada", "500,00")]) });
   assert.deepEqual([e.verluste?.neuerVerlustCent, e.zuVersteuernCent, e.einkommensteuerCent, e.verluste?.personen[0]?.vortragJahresendeCent], [800000, 0, 0, 850000]);
-  assert.ok(e.hinweise.some((h) => h.includes("„verluste“")));
+  assert.ok(e.hinweise.some((h) => h.includes("Anlage Sonstiges 2025, Zeile 18, Kennzahl 802")));
+});
+
+test("Verlustvortrag macht die Erklärung auch nur mit Lohn zur Pflicht", () => {
+  const ohne = angestellt(2025, "40000,00");
+  assert.equal(ohne.freiwilligBis, "2029-12-31");
+  assert.ok(ohne.hinweise.some((h) => h.includes("Bescheid zum 31.12.2024 einen Verlustvortrag fest, trag ihn")));
+  const mit = angestellt(2025, "40000,00", {}, verlustabzug([vortrag("Ada", "8000,00")]));
+  assert.equal(mit.freiwilligBis, null);
+  assert.deepEqual(mit.pflichtgruende, ["ein festgestellter Verlustvortrag zum 31.12.2024 (§ 56 Satz 2 EStDV)"]);
+  assert.equal(mit.hinweise.filter((h) => h.includes("§ 56 Satz 2 EStDV")).length, 1);
+  assert.ok(!mit.hinweise.some((h) => h.includes("zeigt nichts eine Pflicht") || h.includes("trag ihn unter")));
+});
+
+test("Spenden, für die nach dem Verlust kein Platz ist, gehen in spätere Jahre", () => {
+  const spenden = (gewinn: string, v: string, betrag = "300,00") => {
+    const e = est(2025, gewinn, {}, { spenden: betrag, ...verlustabzug([vortrag("Ada", v)]) });
+    return [e.uebrigeSonderausgaben.spendenCent, e.uebrigeSonderausgaben.spendenVortragCent, e.hinweise.filter((h) => h.includes("§ 10b Abs. 1 Satz 9")).length, e.einkommensteuerCent];
+  };
+  assert.deepEqual(spenden("50000,00", "500000,00"), [0, 30000, 1, 0]);
+  // 50.000 - 49.800 - 36 Pauschbetrag lassen Platz für 164
+  assert.deepEqual(spenden("50000,00", "49800,00"), [16400, 13600, 1, 0]);
+  assert.deepEqual(spenden("50000,00", "49664,00"), [30000, 0, 0, 0]);
+  // Im Verlustjahr zählt nichts davon
+  assert.deepEqual(spenden("-8000,00", "500,00"), [0, 30000, 1, 0]);
+  // Ohne Verlust gilt die Grenze von 20 % weiter
+  bricht(() => est(2025, "50000,00", {}, { spenden: "10000,01" }), /über 20 %/);
 });
 
 test("Verlustrücktrag aus einem späteren Jahr", () => {

@@ -18,10 +18,10 @@ Fertige Beispiele: [`verluste-2026.json`](../beispiel/verluste-2026.json) (Perso
 | **Nach vorn** (Vortrag) | bis 1 Mio. € Einkünfte im Jahr voll, darüber zu 70 %, bei gemeinsamer Erklärung ab 2 Mio. € | bis 1 Mio. € voll, darüber zu 70 % | bis 1 Mio. € voll, darüber zu 60 % |
 | Gesetz | [§ 10d EStG](https://www.gesetze-im-internet.de/estg/__10d.html) | [§ 8 Abs. 1 KStG](https://www.gesetze-im-internet.de/kstg_1977/__8.html) | [§ 10a GewStG](https://www.gesetze-im-internet.de/gewstg/__10a.html) |
 
-- **Ohne Antrag** geht der Verlust zurück. Verzichten geht nur ganz.
+- **Ohne Antrag** geht der Verlust zurück, sobald die Erklärung für das Verlustjahr beim Finanzamt ist. Verzichten geht nur ganz.
 - **Alte Bescheide** ändert das Finanzamt dafür auch dann, wenn kein Einspruch mehr geht.
-- **Der Verlust geht vor den Sonderausgaben ab.** Drückt er das Einkommen unter den Grundfreibetrag, ist ein Teil ohne Wirkung verbraucht.
-- **Abgezogen wird später nur, was festgestellt ist.** Der Betrag steht im Bescheid über den verbleibenden Verlust.
+- **Der Verlust geht vor Sonderausgaben und Grundfreibetrag ab.** Wo danach keine Steuer mehr anfällt, ist ein Teil ohne Wirkung verbraucht.
+- **Abgezogen wird später nur, was festgestellt ist.** Der Betrag steht im Bescheid über den verbleibenden Verlust. Ist er falsch, steckt der Fehler meist im Steuerbescheid oder Messbescheid desselben Jahres. Dann gehört der Einspruch dorthin.
 
 ## Felder
 
@@ -37,7 +37,7 @@ Beträge stehen in Anführungszeichen, mit zwei Nachkommastellen und ohne Tausen
 
 ### `festgestellt`
 
-Je Bescheid ein Eintrag. Mit `--anlage` vergleicht das Programm ihn mit der Erklärung des nächsten Jahres: mit Einkommensteuerdatei, Gewerbesteuerdatei, Abschlussdatei oder Holdingdatei.
+Je Bescheid ein Eintrag. Wer zwei Gewerbebetriebe hat, legt für jeden eine eigene Datei an. Mit `--anlage` vergleicht das Programm ihn mit der Erklärung des nächsten Jahres: mit Einkommensteuerdatei, Gewerbesteuerdatei, Abschlussdatei oder Holdingdatei.
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -52,7 +52,7 @@ Je Bescheid ein Eintrag. Mit `--anlage` vergleicht das Programm ihn mit der Erkl
 | --- | --- |
 | `verlustjahr` | 2025 bis 2027 |
 | `veranlagung` | nur bei Personen: `einzeln` oder `zusammen`, in allen Jahren gleich |
-| `verlust` | Person: so weit liegt der Gesamtbetrag der Einkünfte unter null, in der Ausgabe von `est` „neuerVerlustCent“. Gesellschaft: „Einkommen vor Verlustabzug“ aus dem Abschluss, ohne Minus. Steuern der Gesellschaft sind dort schon wieder hinzugerechnet, auch die für frühere Jahre |
+| `verlust` | Person: so weit liegt der Gesamtbetrag der Einkünfte unter null, in der Ausgabe von `est` oben „Neuer Verlust“. Gesellschaft: „Einkommen vor Verlustabzug“ aus dem Abschluss, ohne Minus. Steuern der Gesellschaft sind dort schon wieder hinzugerechnet, auch die für frühere Jahre |
 | `vortragJahresbeginn` | schon festgestellter Verlust am Anfang des Verlustjahres, sonst `"0,00"` |
 | `gewerbe` | `verlust` und `vortragJahresbeginn` bei der Gewerbesteuer, oder `null` |
 | `vorjahre` | die beiden Jahre vor dem Verlust, aus den Steuerbescheiden |
@@ -69,8 +69,24 @@ Je Bescheid ein Eintrag. Mit `--anlage` vergleicht das Programm ihn mit der Erkl
 | `zuVersteuern` | zu versteuerndes Einkommen |
 | `steuer`, `solidaritaetszuschlag` | festgesetzt, nicht was noch zu zahlen war |
 | `ermaessigungHaushalt` | nur bei Personen: Abzug für Hilfe im Haushalt und Handwerker |
+| `gewerbesteuer` | nur, wenn im Bescheid Gewerbesteuer angerechnet ist (§ 35 EStG), siehe unten. Sonst weglassen |
 
-Das Programm rechnet die Steuer jedes Vorjahres nach. Kommt etwas anderes heraus als im Bescheid, bricht es ab: Dann steckt dort etwas, das der Rücktrag mit verändert, z. B. Elterngeld oder angerechnete Gewerbesteuer.
+**Angerechnete Gewerbesteuer:** eine Person, bei gemeinsamer Erklärung beide, auch die ohne Betrieb. `erwartet` muss dann `[]` sein.
+
+```json
+"gewerbesteuer": [{
+  "name": "Mila Sommer", "gewerblich": "60000,00", "andere": [{ "einkuenfte": "20000,00" }],
+  "betriebe": [{ "messbetrag": "1242,00", "zuZahlen": "5092,20" }]
+}]
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `gewerblich` | Einkünfte aus Gewerbebetrieb laut Steuerbescheid, ohne Gewinn aus dem Verkauf oder der Aufgabe eines Betriebs |
+| `andere` | jede andere Art von Einkünften einzeln, z. B. Lohn oder Vermietung. Ein Verlust mit Minus |
+| `betriebe` | je Betrieb der Messbetrag und die zu zahlende Gewerbesteuer aus den Bescheiden, bei einer Gesellschaft dein Anteil laut Feststellungsbescheid |
+
+Das Programm rechnet die Steuer jedes Vorjahres nach. Kommt etwas anderes heraus als im Bescheid, bricht es ab: Dann steckt dort etwas, das der Rücktrag mit verändert, z. B. Elterngeld oder eine Abfindung.
 
 ## Was das Programm annimmt
 

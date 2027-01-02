@@ -166,7 +166,7 @@ export const NUR_HINWEIS: Deckt = {
   konto: ["Vorgemerkte", "Einzelbeträge", "Mehrere CSV", "Ob eine Buchung", "PDF direkt"],
   anteilstausch: ["Bewertung der GmbH", "Deine persönliche Steuer", "Verträge, Beschlüsse"],
   firmenverkauf: ["Steuerermäßigungen", "Steuer des Gründers", "Kirchensteuer, Zinsen", "Grunderwerbsteuer", "Prüfen, ob"],
-  verluste: ["Ob du", "Kirchensteuer:", "Die Erstattung aus", "Was aus Verlusten", "Zinsen auf"],
+  verluste: ["Kirchensteuer:", "Die Erstattung aus", "Was aus Verlusten", "Zinsen auf"],
   beteiligungswechsel: ["Entscheiden, ob", "Wert der GmbH", "Wandeldarlehen und", "Nutzen alter", "Beschlüsse, Verträge"],
   "anlage-v": ["Umbauten"],
   krypto: ["Verkäufe ab 2027", "Die Einkommensteuer selbst", "Zeilen der Anlage SO", "Verrechnung mit Verlusten"],

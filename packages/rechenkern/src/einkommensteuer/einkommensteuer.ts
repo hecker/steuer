@@ -4,7 +4,7 @@ import { type Anrechnung, type Auslandsstaat, auslandEintragungen, rechneAn } fr
 import { type Eigenheimabzug, eigenheimEintragungen, eigenheimHinweise, eigenheimRechenweg, eigenheimabzuege } from "../denkmal/rechnen.ts";
 import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet, gewerbesteuer as gewerbesteuerVon } from "../holding/steuern.ts";
 import { fristSteuererklaerungen } from "../ueberblick/ueberblick.ts";
@@ -21,6 +21,7 @@ import { krankengeldHinweise, pflichtMitRente, rentenvorsorge } from "./ruhestan
 import type { Feststellung } from "../feststellung/feststellung.ts";
 import type { FeststellungArt } from "../feststellung/format.ts";
 import type { Einkommensteuerangaben, EstPerson } from "./format.ts";
+import { anrechenbareGewerbesteuer, ermaessigungGewerbesteuer } from "./gewerbeanrechnung.ts";
 import { type EstVerluste, rechneVerluste, verlustEintragungen, verlustHinweise, verlustOffen, verlustRechenweg } from "./verluste.ts";
 import { type Bereich, kirchensteuerAnstieg, kirchgeldMoeglichAb } from "./kirchensteuer.ts";
 import { type EstParteispenden, ermaessigungParteispenden, parteispenden, parteispendenHinweise, parteispendenRechenweg } from "./parteispenden.ts";
@@ -83,7 +84,7 @@ interface Lauf {
   /** Verluste aus anderen Jahren und neuer Verlust (§ 10d EStG). null: weder noch */
   verluste: EstVerluste | null;
   /** Mindestens der Pauschbetrag */
-  uebrigeSonderausgaben: { spendenCent: Cent; /** § 10b Abs. 2 EStG */ parteispendenCent: Cent; kirchensteuerCent: Cent; betreuungCent: Cent; schulgeldCent: Cent; pauschbetrag: boolean; abziehbarCent: Cent };
+  uebrigeSonderausgaben: { spendenCent: Cent; /** Zählt erst in späteren Jahren (§ 10b Abs. 1 Satz 9 EStG) */ spendenVortragCent: Cent; /** § 10b Abs. 2 EStG */ parteispendenCent: Cent; kirchensteuerCent: Cent; betreuungCent: Cent; schulgeldCent: Cent; pauschbetrag: boolean; abziehbarCent: Cent };
   belastungen: EstBelastungen;
   einkommenCent: Cent;
   haerteausgleichCent: Cent;
@@ -199,7 +200,7 @@ function lohnersatz({ person, lohn }: Personenanlagen, jahr: number): Cent {
 /** Steuerfrei nach einem Abkommen, zählt aber für den Steuersatz (§ 32b Abs. 1 Satz 1 Nr. 3 EStG) */
 const freigestellt = (staaten: readonly Auslandsstaat[]): Cent => summe(staaten.filter((s) => s.folge === "progression").map((s) => s.einkuenfteCent));
 
-/** Gründe für eine Pflicht trotz Lohnsteuerabzug, soweit die Eingaben sie zeigen (§ 46 Abs. 2, § 32d Abs. 3 EStG) */
+/** Gründe für eine Pflicht trotz Lohnsteuerabzug, soweit die Eingaben sie zeigen (§ 46 Abs. 2, § 32d Abs. 3 EStG, § 56 EStDV) */
 function pflichtgruende(a: Einkommensteuerangaben, anlagen: readonly Personenanlagen[], w: Wissen): string[] {
   const grenze = w.wert("pflichtGrenze");
   const loehne = anlagen.flatMap((p) => p.lohn ?? []);
@@ -215,6 +216,7 @@ function pflichtgruende(a: Einkommensteuerangaben, anlagen: readonly Personenanl
     ...(erstattet > grenze && summe(loehne.map((l) => l.bruttoarbeitslohnCent)) > lohnGrenze ? [`erstattete Beiträge zur Kranken- und Pflegeversicherung über ${alsText(grenze)} (§ 46 Abs. 2 Nr. 3 EStG)`] : []),
     ...(loehne.length > 1 && klasse(5) ? ["beide mit Lohn, einer davon mit Steuerklasse 5 (§ 46 Abs. 2 Nr. 3a EStG)"] : []),
     ...(anlagen.some(({ kapital: k }) => k && (k.auslandsertraegeCent > 0 || k.verkaeufe.some((v) => v.gewinnCent > 0) || k.fonds?.mitErtrag)) ? ["Kapitalerträge ohne deutschen Steuerabzug, z. B. aus einem ausländischen Depot (§ 32d Abs. 3 EStG)"] : []),
+    ...((a.verlustabzug?.vortrag.length ?? 0) > 0 ? [`ein festgestellter Verlustvortrag zum 31.12.${a.jahr - 1} (§ 56 Satz 2 EStDV)`] : []),
     ...(anlagen.some(({ kapital: k }) => k?.kirchensteuer?.fehltBeiBank) ? ["Kapitalerträge, von denen die Bank keine Kirchensteuer einbehalten hat (§ 51a Abs. 2d und 2e EStG)"] : []),
   ];
 }
@@ -315,9 +317,12 @@ function rechneMit({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang
   // Der Abzug mindert nicht den Gesamtbetrag der Einkünfte: Grenzen für Spenden und Belastungen bleiben gleich (§ 2 Abs. 3 und 4 EStG).
   const verluste = rechneVerluste(a, gesamtbetragCent, personen.map((p) => summe(einzelne(p))));
 
-  const spendenCent = auf(a.spenden);
+  const gespendet = auf(a.spenden);
   const spendenHoechstens = abgerundet(Math.max(gesamtbetragCent, 0), w.wert("spendenGrenze"), 1);
-  if (spendenCent > spendenHoechstens) throw new SteuernFehler(`Die Spenden liegen über ${w.wert("spendenGrenze")} % der Einkünfte (${alsText(spendenHoechstens)}). Der Rest geht in spätere Jahre über (§ 10b Abs. 1 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+  if (!verlustjahr && gespendet > spendenHoechstens) throw new SteuernFehler(`Die Spenden liegen über ${w.wert("spendenGrenze")} % der Einkünfte (${alsText(spendenHoechstens)}). Der Rest geht in spätere Jahre über (§ 10b Abs. 1 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+  const pausch = w.wert("sonderausgabenPauschbetrag") * a.personen.length;
+  // Was nach Verlust, Vorsorge und Pauschbetrag keinen Platz hat, geht in spätere Jahre (§ 10b Abs. 1 Satz 9 EStG).
+  const spendenCent = Math.min(gespendet, Math.max(0, gesamtbetragCent - (verluste?.vortragAbzugCent ?? 0) - (verluste?.ruecktragAbzugCent ?? 0) - v.altersvorsorge.abziehbarCent - v.sonstigeVorsorge.abziehbarCent - pausch));
   // Im normalen Tarif ist auch die Kirchensteuer auf Kapitalerträge abziehbar (§ 10 Abs. 1 Nr. 4 EStG, BMF zur Abgeltungsteuer, Rn. 150).
   const kirchensteuerCent = auf(a.kirchensteuer.gezahlt + (kapital?.kirchensteuerCent ?? 0)) - ab(a.kirchensteuer.erstattet);
   const betreuungCent = summe(a.kinder.map((k) => betreuung(k, w)));
@@ -325,7 +330,6 @@ function rechneMit({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang
   // Parteispenden haben eine eigene Grenze und zählen nicht zu den 20 % (§ 10b Abs. 2 EStG).
   const parteispendenCent = partei?.sonderausgabenCent ?? 0;
   const gezahlt = spendenCent + parteispendenCent + kirchensteuerCent + betreuungCent + schulgeldCent;
-  const pausch = w.wert("sonderausgabenPauschbetrag") * a.personen.length;
   const uebrige = Math.max(gezahlt, pausch);
 
   const b = belastungen(a, gesamtbetragCent, w);
@@ -347,7 +351,7 @@ function rechneMit({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang
   const alle = positive(personen.flatMap(einzelne)) + (kapital?.einkuenfteCent ?? 0);
   const gewerblich = positive(personen.map(gewerblicheEinkuenfte));
   // Ohne positive gewerbliche Einkünfte zählt der Messbetrag dieser Person nicht, auch nicht beim Partner (BMF zu § 35 EStG, Rn. 10).
-  const anrechenbar = summe(steuern.filter((s) => personen.some((p) => p.name === s.name && gewerblicheEinkuenfte(p) > 0)).map((s) => Math.min(Math.floor(s.messbetragCent * w.wert("gewerbesteuerFaktor")), auf(s.zuZahlenCent))));
+  const anrechenbar = anrechenbareGewerbesteuer(steuern.filter((s) => personen.some((p) => p.name === s.name && gewerblicheEinkuenfte(p) > 0)), w);
   const haushalt = haushaltsnah(a.haushalt, w);
   const ermaessigungPartei = ermaessigungParteispenden(partei);
   const staaten = personen.flatMap((p) => p.ausland);
@@ -358,8 +362,7 @@ function rechneMit({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang
     const je = ohneKapitalSteuer ?? rechneAn(staaten, tariflich, ab(Math.max(cent, 0)));
     const ausland = aufKapital + summe(je.map((s) => s.angerechnetCent));
     const gemindert = tariflich - ausland;
-    // Höchstbetrag: der Teil der Steuer, der auf die gewerblichen Einkünfte fällt (§ 35 Abs. 1 Satz 2 EStG).
-    const gewerbe = gewerblich === 0 ? 0 : Math.min(auf(anrechenbar), auf(anteil(gemindert, gewerblich, alle)), gemindert);
+    const gewerbe = ermaessigungGewerbesteuer(gemindert, gewerblich, alle, anrechenbar);
     // Reihenfolge: ausländische Steuer, § 35, § 34g, § 35a EStG (R 2 Abs. 2 EStR).
     const fuerPartei = Math.min(ermaessigungPartei, gemindert - gewerbe);
     const fuerHaushalt = Math.min(haushalt, gemindert - gewerbe - fuerPartei);
@@ -374,7 +377,7 @@ function rechneMit({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang
   const soli = ermaessigt(mitAllenFreibetraegen, kapital?.ohne.anrechnungenSoli, kapital?.ohne.tariflichMitFreibetraegenCent ?? 0);
   return {
     summeEinkuenfteCent, altersentlastung: entlastung, altersentlastungCent, nebeneinkuenfteCent: Math.max(0, neben - nebenEntlastung), alleinerziehendCent, gesamtbetragCent, verluste, kirchensteuerBasisCent: soli.fuerKirche + (av?.zulageCent ?? 0), kirchgeldEinkommenCent: ab(Math.max(mitAllenFreibetraegen, 0)), tariflichMitFreibetraegenCent: soli.tariflich,
-    uebrigeSonderausgaben: { spendenCent, parteispendenCent, kirchensteuerCent, betreuungCent, schulgeldCent, pauschbetrag: gezahlt <= pausch, abziehbarCent: uebrige },
+    uebrigeSonderausgaben: { spendenCent, spendenVortragCent: gespendet - spendenCent, parteispendenCent, kirchensteuerCent, betreuungCent, schulgeldCent, pauschbetrag: gezahlt <= pausch, abziehbarCent: uebrige },
     belastungen: b, einkommenCent, haerteausgleichCent, kinder, zuVersteuernCent,
     progression: e.satz === null ? null : { lohnersatzCent: ersatz, auslandCent: frei, satz: e.satz },
     tariflicheSteuerCent: e.tariflich, auslaendischeSteuerCent: e.ausland, anrechnungen: e.je, anrechnungenSoli: soli.je, ermaessigungGewerbesteuerCent: e.gewerbe, ermaessigungParteispendenCent: e.partei, parteispendenGekappt: e.partei < ermaessigungPartei, ermaessigungHaushaltCent: e.haushalt,
@@ -729,7 +732,8 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
     ...(anlagen.some((p) => p.krypto) ? [anlageSoHinweis(e.jahr)] : []),
     ...(anlagen.some((p) => p.lohn || p.rente || p.kapital || p.krypto || p.immobilienverkauf || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, R, KAP, KAP-INV, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-r“, „anlage-kap“, „anlage-v“, „krypto“ und „immobilienverkauf“."] : []),
     ...(anlagen.some((p) => p.beteiligungen.length > 0) ? ["Bei gemeinsamen Einkünften zählt am Ende der Feststellungsbescheid, auch wenn er von dieser Rechnung abweicht. Kommt er erst nach deinem Steuerbescheid, ändert das Finanzamt deinen Bescheid (§ 175 Abs. 1 Satz 1 Nr. 1 AO). Weitere Hinweise zeigt der Befehl „feststellung“."] : []),
-    ...verlustHinweise(e.verluste, e.jahr),
+    ...verlustHinweise(e.verluste, e.jahr, e.pflichtgruende.length > 0),
+    ...(e.uebrigeSonderausgaben.spendenVortragCent > 0 ? [`Von den Spenden zählen ${alsText(e.uebrigeSonderausgaben.spendenVortragCent)} ${e.jahr} nicht, weil danach nichts mehr zu versteuern ist. Sie gehen in spätere Jahre. Das Finanzamt stellt den Betrag mit einem eigenen Bescheid fest (§ 10b Abs. 1 Satz 9 und 10 EStG).`] : []),
     ...auslandHinweise(e, ausland),
     ...eigenheimHinweise(e.denkmal, e.jahr, e.einkommenCent),
     ...parteispendenHinweise(e.parteispenden, e.ermaessigungParteispendenCent, anlagen.some((p) => p.betrieb || p.beteiligungen.length > 0)),
@@ -746,7 +750,7 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
     ...(halb ? ["Bei „halb“ zählen die Höchst- und Pauschbeträge für das Kind je Elternteil zur Hälfte. Habt ihr etwas anderes vereinbart, gehört das in die Anlage K oder zur Steuerberatung."] : []),
     ...(a.haushalt.dienste > 0 && a.kinder.some((k) => k.betreuungskosten > 0) ? ["Kinderbetreuung zählt nur als Sonderausgabe, nicht noch einmal als Hilfe im Haushalt (§ 35a Abs. 5 EStG)."] : []),
     ...(a.veranlagung === "einzeln" && a.haushalt.minijob + a.haushalt.dienste + a.haushalt.handwerker > 0 ? ["Wohnst du mit einer anderen alleinstehenden Person in einem Haushalt, gelten die Höchstbeträge für Hilfe im Haushalt und Handwerker für euch beide zusammen nur einmal (§ 35a Abs. 5 Satz 4 EStG). Das Programm rechnet mit den vollen Höchstbeträgen. Zieht die andere Person auch etwas ab, kann das zu viel sein."] : []),
-    "Nichts doppelt angeben: Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch einmal in die Einkommensteuerdatei.",
-    "Kleine Rundungen sind möglich: Das Finanzamt kann bei einzelnen Beträgen um einen Euro anders runden.",
+    `${a.verlustabzug === null ? `Stellt ein Bescheid zum 31.12.${e.jahr - 1} einen Verlustvortrag fest, trag ihn unter „verlustabzug“ ein. ` : ""}Was in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch einmal in die Einkommensteuerdatei.`,
+    "Das Finanzamt kann einzelne Beträge um einen Euro anders runden.",
   ];
 }

@@ -17,6 +17,7 @@ function ruecktrag(r: Ruecktragsrechnung): string[] {
   return [
     "", `Aus dem Verlust ${r.verlustjahr} von ${alsText(r.verlustCent)} kommen ${alsText(a.erstattungCent)} zurück (${VERLUSTSTEUERN[r.steuer]} und Soli):`,
     ...einzug(tabelle(["Jahr", "Verlust abgezogen", "Steuer bisher", "Steuer danach", "Kommt zurück"], r.jahre.map((j) => [String(j.jahr), ...[j.abzugCent, j.steuerVorherCent, j.steuerNachherCent, j.erstattungCent].map(alsText)]), [1, 2, 3, 4])),
+    ...(r.soKommtDasGeld === null ? [] : [r.soKommtDasGeld]),
     "", "Rücktrag oder Verzicht:",
     ...einzug(tabelle(["", "Rücktrag", "Verzicht"], [
       zeile("Kommt aus den Vorjahren zurück", a.erstattungCent, b.erstattungCent),

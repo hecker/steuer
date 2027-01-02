@@ -23,6 +23,7 @@ export function einkommensteuerText(e: Einkommensteuer): string {
     `Einkommensteuer ${e.jahr}: ${e.name}`,
     "",
     `${was}: ${alsText(betrag)}`,
+    ...(e.verluste && e.verluste.neuerVerlustCent > 0 ? [`Neuer Verlust ${e.jahr}: ${alsText(e.verluste.neuerVerlustCent)}. Was er zurückbringt, rechnet der Befehl „verluste“.`] : []),
     ...(k && k.restCent !== null ? ["Darin steckt die Kirchensteuer auf Kapitalerträge. Die übrige Kirchensteuer fehlt."] : []),
     `Abgabe bis ${tagAlsText(e.abgabefrist)}, ohne Steuerberatung. Was zu zahlen ist und bis wann, steht im Bescheid.`,
     ...(e.freiwilligBis ? [`Ist die Erklärung freiwillig, hast du bis ${tagAlsText(e.freiwilligBis)} Zeit.`] : []),

@@ -2,6 +2,7 @@ import { type Bescheidfrist, werktag } from "../bescheid/bescheid.ts";
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { EST_FORMAT } from "../einkommensteuer/format.ts";
+import { anrechenbareGewerbesteuer, ermaessigungGewerbesteuer } from "../einkommensteuer/gewerbeanrechnung.ts";
 import { leseEinkommensteuer } from "../einkommensteuer/lesen.ts";
 import { solidaritaetszuschlag, tarifjahr, tariflicheEinkommensteuer, weitergeltenderTarif } from "../einkommensteuer/tarif.ts";
 import { type Tag, plusMonate, tag, tagAlsText } from "../gemeinsam/datum.ts";
@@ -15,7 +16,8 @@ import { leseAbschlussangaben } from "../gmbh/lesen.ts";
 import { HOLDING_FORMAT } from "../holding/format.ts";
 import { leseHolding } from "../holding/lesen.ts";
 import { koerperschaftsteuer } from "../holding/steuern.ts";
-import { type Feststellungsbescheid, VERLUSTE_NICHT_UNTERSTUETZT, VERLUSTSTEUERN, type Verlustdatei, type Verlustjahr } from "./format.ts";
+import { FALSCHER_BESCHEID, verzichtAntrag } from "./bescheid.ts";
+import { type Feststellungsbescheid, VERLUSTE_NICHT_UNTERSTUETZT, VERLUSTSTEUERN, type Verlustdatei, type Verlustjahr, type Vorjahresbescheid } from "./format.ts";
 import { leseVerlustdatei } from "./lesen.ts";
 import { type Verluststeuer, verlustabzug, verlustruecktrag } from "./verlustabzug.ts";
 
@@ -48,6 +50,8 @@ export interface Ruecktragsrechnung {
   verlustCent: Cent;
   vortragJahresbeginnCent: Cent;
   jahre: Ruecktragsjahr[];
+  /** Wie die Erstattung zustande kommt. null: Es gibt keine */
+  soKommtDasGeld: string | null;
   mitRuecktrag: Verlustweg;
   mitVerzicht: Verlustweg;
   /** offen: Beim Verzicht bleibt mehr Verlust für Jahre ohne Annahme */
@@ -86,7 +90,16 @@ export const fruehestesFristende = (verlustjahr: number, jahre: number): Beschei
 
 const ausVorjahren = (jahr: number): boolean => unterstuetzteJahre("vorjahressteuer").includes(jahr);
 
-function steuerAuf(zuVersteuern: Cent, ermaessigung: Cent, jahr: number, person: boolean, zusammen: boolean): { steuer: Cent; soli: Cent } {
+type Ermaessigungen = Pick<Vorjahresbescheid, "ermaessigungHaushalt" | "gewerbesteuer">;
+
+/** Anrechnung der Gewerbesteuer. Der Verlust aus einem anderen Jahr ändert die Einkünfte und den Messbetrag nicht, nur die Steuer darauf (§ 35 Abs. 1 EStG). */
+function gewerbeanrechnung(personen: Vorjahresbescheid["gewerbesteuer"], tariflich: Cent, w: Wissen): Cent {
+  const positiv = (werte: readonly Cent[]): Cent => summe(werte.map((x) => Math.max(x, 0)));
+  const mit = personen.filter((p) => p.gewerblich > 0);
+  return mit.length === 0 ? 0 : ermaessigungGewerbesteuer(tariflich, positiv(mit.map((p) => p.gewerblich)), positiv(personen.flatMap((p) => [p.gewerblich, ...p.andere])), anrechenbareGewerbesteuer(mit.flatMap((p) => p.betriebe), w));
+}
+
+function steuerAuf(zuVersteuern: Cent, e: Ermaessigungen | null, jahr: number, person: boolean, zusammen: boolean): { steuer: Cent; soli: Cent } {
   const zvE = Math.max(zuVersteuern, 0);
   const alt = ausVorjahren(jahr);
   if (!person) {
@@ -94,7 +107,9 @@ function steuerAuf(zuVersteuern: Cent, ermaessigung: Cent, jahr: number, person:
     return { steuer: k.koerperschaftsteuer, soli: k.solidaritaetszuschlag };
   }
   const w: Wissen = alt ? ladeWissen("vorjahressteuer", jahr) : ladeWissen("einkommensteuer", tarifjahr(jahr));
-  const steuer = Math.max(tariflicheEinkommensteuer(zvE, jahr, zusammen, w) - ermaessigung, 0);
+  const tariflich = tariflicheEinkommensteuer(zvE, jahr, zusammen, w);
+  // Zuerst § 35, dann § 35a EStG (R 2 Abs. 2 EStR).
+  const steuer = Math.max(tariflich - gewerbeanrechnung(e?.gewerbesteuer ?? [], tariflich, w) - (e?.ermaessigungHaushalt ?? 0), 0);
   return { steuer, soli: solidaritaetszuschlag(steuer, jahr, zusammen, w) };
 }
 
@@ -103,9 +118,9 @@ function rechneRuecktrag(r: Verlustjahr, person: boolean): Ruecktragsrechnung {
   const steuer = person ? "einkommensteuer" as const : "koerperschaftsteuer" as const;
   const w = ladeWissen("verluste", verlustjahr);
   for (const v of r.vorjahre) {
-    const s = steuerAuf(v.zuVersteuern, v.ermaessigungHaushalt, v.jahr, person, zusammen);
+    const s = steuerAuf(v.zuVersteuern, v, v.jahr, person, zusammen);
     if (s.steuer !== v.steuer || s.soli !== v.solidaritaetszuschlag) {
-      throw new SteuernFehler(`${v.jahr}: Aus ${alsText(v.zuVersteuern)} zu versteuerndem Einkommen ergeben sich ${alsText(s.steuer)} ${VERLUSTSTEUERN[steuer]} und ${alsText(s.soli)} Soli, angegeben sind ${alsText(v.steuer)} und ${alsText(v.solidaritaetszuschlag)}. Prüf die Zahlen am Bescheid. Stimmen sie, steckt etwas darin, das hier nicht gerechnet wird, ${person ? "z. B. Elterngeld, eine Abfindung, ausländische oder angerechnete Gewerbesteuer. Für 2025 und 2026 kann der Befehl „est“ den Verlust mit „verlustabzug“ abziehen" : "z. B. angerechnete ausländische Steuer"}. Sonst bitte an eine Steuerberatung wenden.`);
+      throw new SteuernFehler(`${v.jahr}: Aus ${alsText(v.zuVersteuern)} zu versteuerndem Einkommen ergeben sich ${alsText(s.steuer)} ${VERLUSTSTEUERN[steuer]} und ${alsText(s.soli)} Soli, angegeben sind ${alsText(v.steuer)} und ${alsText(v.solidaritaetszuschlag)}. Prüf die Zahlen am Bescheid. Stimmen sie, steckt etwas darin, das hier nicht gerechnet wird, ${person ? `${v.gewerbesteuer.length > 0 ? "" : "z. B. angerechnete Gewerbesteuer, dann fehlt „gewerbesteuer“, oder "}Elterngeld, eine Abfindung oder ausländische Steuer. Für 2025 und 2026 kann der Befehl „est“ den Verlust mit „verlustabzug“ abziehen` : "z. B. angerechnete ausländische Steuer"}. Sonst bitte an eine Steuerberatung wenden.`);
     }
   }
   const frei = r.vorjahre.map((v) => Math.max(v.gesamtbetrag, 0) - v.abgezogeneVerluste);
@@ -118,7 +133,7 @@ function rechneRuecktrag(r: Verlustjahr, person: boolean): Ruecktragsrechnung {
   });
   const jahre = r.vorjahre.map((v, i): Ruecktragsjahr => {
     const nachher = v.zuVersteuern - (abzuege[i] ?? 0);
-    const s = steuerAuf(nachher, v.ermaessigungHaushalt, v.jahr, person, zusammen);
+    const s = steuerAuf(nachher, v, v.jahr, person, zusammen);
     return {
       jahr: v.jahr, bescheidVom: v.bescheidVom, abzugCent: abzuege[i] ?? 0, zuVersteuernVorherCent: v.zuVersteuern, zuVersteuernNachherCent: nachher,
       steuerVorherCent: v.steuer + v.solidaritaetszuschlag, steuerNachherCent: s.steuer + s.soli, erstattungCent: v.steuer + v.solidaritaetszuschlag - s.steuer - s.soli,
@@ -129,16 +144,19 @@ function rechneRuecktrag(r: Verlustjahr, person: boolean): Ruecktragsrechnung {
     const spaeter = r.erwartet.map((e) => {
       const { abzug, rest: uebrig } = verlustabzug(steuer, e.gesamtbetrag, vortrag, e.jahr, zusammen);
       vortrag = uebrig;
-      const [ohne, mit] = [0, abzug].map((a) => steuerAuf(e.zuVersteuern - a, 0, e.jahr, person, zusammen)) as [{ steuer: Cent; soli: Cent }, { steuer: Cent; soli: Cent }];
+      const [ohne, mit] = [0, abzug].map((a) => steuerAuf(e.zuVersteuern - a, null, e.jahr, person, zusammen)) as [{ steuer: Cent; soli: Cent }, { steuer: Cent; soli: Cent }];
       return { jahr: e.jahr, abzugCent: abzug, ersparnisCent: ohne.steuer + ohne.soli - mit.steuer - mit.soli };
     });
     return { erstattungCent, vortragJahresendeCent, spaeter, summeCent: erstattungCent + summe(spaeter.map((s) => s.ersparnisCent)), uebrigCent: vortrag };
   };
   const mitRuecktrag = weg(summe(jahre.map((j) => j.erstattungCent)), r.vortragJahresbeginn + rest);
   const mitVerzicht = weg(0, r.vortragJahresbeginn + r.verlust);
+  const geaendert = jahre.filter((j) => j.abzugCent > 0).map((j) => j.jahr);
   const unterschied = mitRuecktrag.summeCent - mitVerzicht.summeCent;
   return {
-    verlustjahr, steuer, verlustCent: r.verlust, vortragJahresbeginnCent: r.vortragJahresbeginn, jahre, mitRuecktrag, mitVerzicht,
+    verlustjahr, steuer, verlustCent: r.verlust, vortragJahresbeginnCent: r.vortragJahresbeginn, jahre,
+    soKommtDasGeld: mitRuecktrag.erstattungCent > 0 ? `So kommt das Geld: ${person ? "Gib die Steuererklärung" : "Gebt die Körperschaftsteuererklärung"} für ${verlustjahr} mit dem Verlust ab. Ein Antrag auf den Rücktrag ist nicht nötig. Danach ändert das Finanzamt ${geaendert.length > 1 ? "die Bescheide" : "den Bescheid"} für ${geaendert.join(" und ")}.` : null,
+    mitRuecktrag, mitVerzicht,
     mehrBringt: unterschied < 0 ? "verzicht" : mitVerzicht.uebrigCent > mitRuecktrag.uebrigCent ? "offen" : unterschied > 0 ? "ruecktrag" : "gleich",
     gewerbesteuer: r.gewerbe && { verlustCent: r.gewerbe.verlust, vortragJahresbeginnCent: r.gewerbe.vortragJahresbeginn, vortragJahresendeCent: r.gewerbe.vortragJahresbeginn + r.gewerbe.verlust },
     aenderungBis: fruehestesFristende(verlustjahr, w.wert("festsetzungsfrist")),
@@ -219,7 +237,7 @@ function gegenBescheid(r: Ruecktragsrechnung, festgestellt: readonly Feststellun
 function rechenweg(r: Ruecktragsrechnung, d: Verlustjahr): string[] {
   const name = VERLUSTSTEUERN[r.steuer];
   return [
-    ...r.jahre.map((j, i) => `${j.jahr}: ${alsText(d.vorjahre[i]?.gesamtbetrag ?? 0)} Gesamtbetrag der Einkünfte, davon schon abgezogene Verluste ${alsText(d.vorjahre[i]?.abgezogeneVerluste ?? 0)}. Vom neuen Verlust gehen ${alsText(j.abzugCent)} ab. Zu versteuern sind dann ${alsText(Math.max(j.zuVersteuernNachherCent, 0))} statt ${alsText(Math.max(j.zuVersteuernVorherCent, 0))}, ${name} und Soli ${alsText(j.steuerNachherCent)} statt ${alsText(j.steuerVorherCent)}.`),
+    ...r.jahre.flatMap((j, i) => j.abzugCent === 0 ? [] : `${j.jahr}: ${alsText(d.vorjahre[i]?.gesamtbetrag ?? 0)} Gesamtbetrag der Einkünfte, davon schon abgezogene Verluste ${alsText(d.vorjahre[i]?.abgezogeneVerluste ?? 0)}. Vom neuen Verlust gehen ${alsText(j.abzugCent)} ab. Zu versteuern sind dann ${alsText(Math.max(j.zuVersteuernNachherCent, 0))} statt ${alsText(Math.max(j.zuVersteuernVorherCent, 0))}, ${name} und Soli ${alsText(j.steuerNachherCent)} statt ${alsText(j.steuerVorherCent)}.`),
     `Übrig mit Rücktrag: ${alsText(r.vortragJahresbeginnCent)} Vortrag vom Jahresbeginn und ${alsText(r.mitRuecktrag.vortragJahresendeCent - r.vortragJahresbeginnCent)} vom neuen Verlust.`,
   ];
 }
@@ -229,19 +247,18 @@ function hinweise(r: Ruecktragsrechnung, d: Verlustjahr, person: boolean): strin
   const mehrVortrag = r.mitVerzicht.uebrigCent - r.mitRuecktrag.uebrigCent;
   const mehrGeld = r.mitRuecktrag.summeCent - r.mitVerzicht.summeCent;
   const hoechst = (person ? w.wert("ruecktragHoechst") : ladeWissen("koerperschaftsteuer", r.verlustjahr).wert("verlustruecktragHoechst")) * (d.zusammen ? 2 : 1);
-  const verzicht = w.datei.zeilen["verzicht"];
-  const verschwendet = person && r.jahre.some((j, i) => j.abzugCent > 0 && steuerAuf(j.zuVersteuernNachherCent, d.vorjahre[i]?.ermaessigungHaushalt ?? 0, j.jahr, person, d.zusammen).steuer === 0);
+  const verschwendet = person && r.jahre.some((j, i) => j.abzugCent > 0 && steuerAuf(j.zuVersteuernNachherCent, d.vorjahre[i] ?? null, j.jahr, person, d.zusammen).steuer === 0);
   return [
     ...(r.mehrBringt === "offen" && mehrGeld > 0 ? [`Der Verzicht bringt erst mehr, wenn die ${alsText(mehrVortrag)} Verlust, die dann zusätzlich übrig bleiben, später mehr als ${alsText(mehrGeld)} Steuer sparen.`] : []),
-    ...(verschwendet ? ["Der Rücktrag geht vom Gesamtbetrag der Einkünfte ab, vor Sonderausgaben und Grundfreibetrag. Wo danach keine Steuer mehr anfällt, ist ein Teil des Verlusts ohne Wirkung verbraucht. Dann kann der Verzicht mehr bringen."] : []),
-    `Verzichten kannst du nur ganz, für beide Jahre und den ganzen Verlust (§ 10d Abs. 1 Satz 6 EStG). ${person ? verzicht ? `Der Antrag steht in der ${verzicht.formular} ${r.verlustjahr}, Zeile ${verzicht.zeile}, Kennzahl ${verzicht.kennzahl}.` : `Der Antrag gehört in die Anlage Sonstiges. Die Zeile für ${r.verlustjahr} ist hier nicht geprüft.` : "Der Antrag gehört in die Körperschaftsteuererklärung. Die Zeile ist hier nicht geprüft."}${person ? " Er ist möglich, bis der geänderte Bescheid für das frühere Jahr nicht mehr angefochten werden kann (R 10d Abs. 3 EStR)." : ""}`,
-    `Auch ein alter Bescheid, gegen den kein Einspruch mehr geht, wird für den Rücktrag geändert (§ 10d Abs. 1 Satz 4 und 5 EStG). Die Frist dafür endet nicht vor der des Verlustjahres. Sicher reicht sie bis ${tagAlsText(r.aenderungBis.ende)}. Musst du für ${r.verlustjahr} eine Erklärung abgeben und tust das später als ${r.verlustjahr}, endet sie entsprechend später (§§ 169, 170 AO).`,
+    ...(verschwendet ? ["Der Verlust geht vor Sonderausgaben und Grundfreibetrag ab. Wo danach keine Steuer mehr anfällt, ist ein Teil ohne Wirkung verbraucht, und der Verzicht kann mehr bringen."] : []),
+    `Verzichten kannst du nur ganz, für beide Jahre und den ganzen Verlust (§ 10d Abs. 1 Satz 6 EStG). ${person ? verzichtAntrag(r.verlustjahr) : "Der Antrag gehört in die Körperschaftsteuererklärung. Die Zeile ist hier nicht geprüft."}${person ? " Er ist möglich, bis der geänderte Bescheid für das frühere Jahr nicht mehr angefochten werden kann (R 10d Abs. 3 EStR)." : ""}`,
+    `Geändert wird auch ein alter Bescheid, gegen den kein Einspruch mehr geht (§ 10d Abs. 1 Satz 4 und 5 EStG), sicher bis ${tagAlsText(r.aenderungBis.ende)}. Musst du für ${r.verlustjahr} eine Erklärung abgeben und tust das später als ${r.verlustjahr}, endet die Frist entsprechend später (§§ 169, 170 AO).`,
     `Zinsen auf die Erstattung gibt es erst ab dem ${tagAlsText(r.zinsenAb)} (§ 233a Abs. 2a AO). Das Programm rechnet sie nicht.`,
     ...(r.verlustCent > hoechst ? [`Zurück gehen höchstens ${alsText(hoechst)}. Das Programm nimmt den Betrag einmal für beide Vorjahre zusammen. Ausdrücklich steht das nicht im Gesetz, frag beim Finanzamt nach.`] : []),
     ...(r.gewerbesteuer ? [`Gewerbesteuer: Hier gibt es keinen Rücktrag. Der Verlust mindert nur spätere Gewinne (§ 10a GewStG).`] : []),
-    ...r.jahre.filter((j) => j.bescheidVom === null && j.abzugCent > 0).map((j) => `Der Bescheid für ${j.jahr} fehlt noch. Die Erstattung ist vorläufig, bis er da ist.`),
+    ...r.jahre.filter((j) => j.bescheidVom === null && j.abzugCent > 0).map((j) => `Der Bescheid für ${j.jahr} fehlt noch. Die Erstattung ist vorläufig, bis er da ist.${person ? " Auch wer nur Lohn hat, muss dafür eine Erklärung abgeben (R 10d Abs. 4 EStR)." : ""}`),
     ...(person ? [] : [
-      "Steuern der Gesellschaft erhöhen den Verlust nicht, auch nicht für frühere Jahre und auch nicht, wenn sie erst jetzt gebucht werden. Dasselbe gilt für Zinsen und Zuschläge darauf (§ 10 Nr. 2 KStG, § 4 Abs. 5b EStG). „verlust“ muss der Wert nach dieser Hinzurechnung sein, im Jahresabschluss „Einkommen vor Verlustabzug“.",
+      "Steuern der Gesellschaft samt Zinsen und Zuschlägen erhöhen den Verlust nicht, auch nicht für frühere Jahre (§ 10 Nr. 2 KStG, § 4 Abs. 5b EStG). „verlust“ muss der Wert nach dieser Hinzurechnung sein, im Jahresabschluss „Einkommen vor Verlustabzug“.",
       "Ab 2028 sinkt die Körperschaftsteuer jedes Jahr um einen Prozentpunkt auf 10 % ab 2032 (§ 23 Abs. 1 KStG). Ein vorgetragener Verlust spart dann weniger.",
       "Verkauft ihr Anteile, kommen neue Gesellschafter dazu oder löst ihr die Gesellschaft auf, kann der Verlust wegfallen. Rechne das vorher mit „beteiligungswechsel“, „firmenverkauf“ oder „liquidation“.",
     ]),
@@ -266,7 +283,7 @@ export function berechneVerluste(text: string, anlagen: readonly string[]): Verl
     hinweise: [
       ...(ruecktrag && d.ruecktrag ? hinweise(ruecktrag, d.ruecktrag, person) : []),
       ...ungeprueft.map((v) => `${wofuer(v)}: Ob der Verlust zum 31.12.${v.zumEnde} in der Erklärung für ${v.zumEnde + 1} steht, ist nicht geprüft. Häng die Datei mit --anlage an.`),
-      ...(d.festgestellt.length > 0 ? ["Abgezogen wird nur, was festgestellt ist. Ist der Betrag im Bescheid falsch, hilft ein Einspruch gegen diesen Bescheid, nicht ein anderer Betrag in der nächsten Erklärung (R 10d Abs. 7 EStR)."] : []),
+      ...(d.festgestellt.length > 0 ? [`Abgezogen wird nur, was festgestellt ist. ${FALSCHER_BESCHEID}`] : []),
     ],
     quellen: namen.map((n) => wissen.datei.quellen[n]).filter((q): q is Quelle => q !== undefined).map(({ titel, url }) => ({ titel, url })),
     nichtUnterstuetzt: VERLUSTE_NICHT_UNTERSTUETZT,
