@@ -1,5 +1,6 @@
 import { FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
 import { fahrzeugwertabgaben } from "../fahrzeug/umsatzsteuer.ts";
+import { ueberlassungsumsaetze } from "../fahrzeug/ueberlassung.ts";
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
 import { entnahmesteuer } from "../buchungen/abgang.ts";
 import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
@@ -111,7 +112,10 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
     if (entnahme && entnahme.grundlage !== 0) ergebnis.hinweise.push(`Kennzahl ${entnahme.satz === ladeWissen("umsatzsteuer", buchhaltung.jahr).wert("steuersatzRegel") ? "81" : "86"} enthält ${alsText(entnahme.grundlage)} für die Entnahme von „${b.text}“ (${b.id}): der heutige Einkaufspreis, nicht der Kaufpreis von damals (§ 10 Abs. 4 UStG).`);
   }
   const autos = fahrzeugwertabgaben(buchhaltung).filter((w) => w.datum >= zeitraum.von && w.datum <= zeitraum.bis);
+  const ueberlassen = ueberlassungsumsaetze(buchhaltung).filter((w) => w.datum >= zeitraum.von && w.datum <= zeitraum.bis);
   for (const f of buchhaltung.fahrzeuge ?? []) {
+    const firmenwagen = summeWertabgaben(ueberlassen.filter((w) => w.id === f.id));
+    if (firmenwagen !== 0) ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(firmenwagen)} netto für den Firmenwagen „${f.text}“ (${f.id}), den eine angestellte Person privat fahren darf. Gerechnet ist mit 1 % und 0,03 % vom vollen Listenpreis, ohne Kürzung für Elektroautos. Die Werte für den Lohn zeigt „firmenwagen“, sie können kleiner sein.`);
     const privat = summeWertabgaben(autos.filter((w) => w.id === f.id));
     if (f.zuordnung !== "betrieb" || privat === 0) continue;
     ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(privat)} für private Fahrten mit „${f.text}“ (${f.id}). ${f.umsatzsteuerWert === "pauschal"

@@ -32,6 +32,7 @@ Will jemand nur ausprobieren, nimm `beispiel/lohn-minijob-2027.json`, `beispiel/
 - **Lohnsteuer anmelden:** weiter mit Schritt 4.
 - **Einzelunternehmen oder freier Beruf und Lohn für sich selbst:** Das gibt es nicht. Geld für sich ist eine Privatentnahme.
 - **Gehalt oder lieber ein anderer Weg aus der eigenen GmbH oder UG?** Den Vergleich zeigt `.agents/skills/auszahlungsvergleich/SKILL.md`.
+- **Firmenwagen der UG oder GmbH, auch privat genutzt:** Lies „Firmenwagen in UG und GmbH“ in `docs/buchungsdatei.md`, trag das Auto in die Buchungsdatei ein und rechne mit `pnpm steuern firmenwagen ~/Steuerunterlagen/2027/buchungen-2027.json`. Die Werte je Monat gibt der Mensch selbst in das Lohnprogramm ein. Ein Gehalt mit Firmenwagen bereitet `lohn` nicht vor.
 - **Löhne buchen:** `docs/buchungsdatei.md`, Abschnitt „Löhne buchen“.
 
 Sag gleich: Den Lohn abrechnen und an die Sozialversicherung melden kann dieses Programm nicht. Dafür braucht es ein zugelassenes Lohnprogramm oder Lohnbüro.

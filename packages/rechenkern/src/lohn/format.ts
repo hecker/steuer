@@ -18,7 +18,7 @@ export const LOHN_AUSSCHLUESSE = {
   privathaushalt: "Die Person arbeitet in deinem Privathaushalt, nicht im Betrieb.",
   leiharbeit: "Du verleihst die Person an andere Firmen, oder sie kommt von einer Zeitarbeitsfirma.",
   weitereMinijobs: "Die Person hat noch einen anderen Minijob oder mehrere Arbeitsverhältnisse bei dir. Minijobs werden zusammengezählt (§ 8 Abs. 2 SGB IV). Ein normaler Hauptjob woanders ist nicht gemeint.",
-  mehrAlsFestesGehalt: "Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden.",
+  mehrAlsFestesGehalt: "Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden. Nur den Wert eines Firmenwagens rechnet der Befehl „firmenwagen“.",
 } as const;
 export type LohnAusschluss = keyof typeof LOHN_AUSSCHLUESSE;
 

@@ -30,7 +30,7 @@ Es passt für kleine GmbH und UG im Inland, Geschäftsjahr bis zum 31.12., auch 
 
 Wurde in diesem Jahr Gewinn ausgeschüttet? Dann gehört das unter `ausschuettungen`, mit den Werten aus `.agents/skills/gewinnausschuettung/SKILL.md`.
 
-Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/abschlussdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang --thema gmbh` unter „Nicht unterstützt“ nennt.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/abschlussdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang --thema gmbh` unter „Nicht unterstützt“ nennt. Hat die Gesellschaft ein Auto, geht der Abschluss hier nicht, auch wenn die Umsatzsteuer dafür gerechnet wird.
 
 **Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug, der Auszug ist ihr `beleg`. Dann:
 

@@ -94,7 +94,7 @@ Eigene Kosten für Kranken- und Altersvorsorge ohne Versicherungspflicht, der We
 | `stammkapitalFehlt` | Das Vermögen der Firma deckt nach Abzug der Schulden das Stammkapital nicht, oder es ist nicht voll eingezahlt. Dann ist fast jede Zahlung an Gesellschafter verboten (§ 30 Abs. 1 GmbHG). |
 | `nichtNachAnteilen` | Die Gesellschafter bekommen nicht genau so viel, wie ihrem Anteil am Stammkapital entspricht, oder die Gesellschaft hält eigene Anteile. |
 | `besondereStimmrechte` | Die Stimmen richten sich nicht nach den Anteilen, oder es gibt Treuhand, Vollmachten, Absprachen über Stimmen oder ein Vetorecht außerhalb des Gesellschaftsvertrags. |
-| `mehrAlsFestesGehalt` | Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden. |
+| `mehrAlsFestesGehalt` | Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden. Nur den Wert eines Firmenwagens rechnet der Befehl „firmenwagen“. |
 | `studiumOderRente` | Die Person studiert oder bekommt eine Rente oder Pension. Dann gelten über der Minijob-Grenze andere Beiträge. |
 | `betrieb` | Die Anteile gehören zu einem eigenen Betrieb, oder die Firma nutzt etwas Wichtiges, das dir gehört, z. B. Räume (Betriebsaufspaltung). |
 | `andererGewinn` | Das Geschäftsjahr ist nicht das Kalenderjahr, es gibt einen Gewinnabführungsvertrag, oder Körperschaftsteuer und Gewerbesteuer gehen von verschiedenen Gewinnen aus, z. B. wegen hoher Zinsen, Mieten oder eigener Beteiligungen der Firma. |

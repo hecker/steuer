@@ -178,6 +178,7 @@ pnpm steuern aufgabe beispiel/fotostudio-2026.json --angaben beispiel/aufgabe-20
 pnpm steuern liquidation beispiel/liquidation-2027.json           # auch --json
 pnpm steuern erbfall beispiel/erbfall-2026.json                   # auch --json
 pnpm steuern lohn beispiel/lohn-minijob-2027.json                 # auch --json
+pnpm steuern firmenwagen beispiel/firmenwagen-2026.json           # Firmenwagen der UG oder GmbH: Werte für Lohn und Umsatzsteuer, auch --json
 pnpm steuern lohnsteuer beispiel/lohnsteuer-2027.json --zeitraum 2027-Q1  # auch --json
 pnpm steuern vorjahr beispiel/vorjahr-gmbh-2025.json              # Abschluss übernehmen, auch --json
 pnpm steuern vorjahr beispiel/vorjahr-euer-2025.json --anlage beispiel/abgang-2026.json  # Erklärung vergleichen, auch --json

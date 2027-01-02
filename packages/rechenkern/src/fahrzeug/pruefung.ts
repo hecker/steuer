@@ -2,9 +2,10 @@ import type { Anlage, Ausgabe, Buchhaltung } from "../buchungen/format.ts";
 import { abziehbareVorsteuer } from "../buchungen/gemischt.ts";
 import { jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
-import type { Betriebsfahrzeug, Fahrzeug } from "./format.ts";
+import type { Betriebsfahrzeug, Fahrzeug, Firmenwagen } from "./format.ts";
 import { betrieblich, hinweisTanken, pruefePrivatkosten } from "./privatauto.ts";
 import { betriebsfahrzeuge, einsatz, einsatzIm, teiler, zaehleMonate } from "./monate.ts";
+import { pruefeFirmenwagen } from "./ueberlassung.ts";
 
 /** Nur für Autos. Diese Kosten brauchen immer ein Fahrzeug. */
 const NUR_KFZ: ReadonlySet<string> = new Set(["kfzLeasing", "kfzSteuernVersicherung"]);
@@ -18,14 +19,23 @@ export function pruefeFahrzeuge(b: Buchhaltung, fehler: string[], hinweise: stri
   hinweise.push(...hinweisTanken(b));
   if (fahrzeuge.length === 0 && kosten.length === 0) return;
 
-  if (firma.rechtsform === "gbr" || firma.rechtsform === "ug" || firma.rechtsform === "gmbh") {
-    fehler.push(`Autos werden bei ${firma.rechtsform === "gbr" ? "einer GbR" : "UG und GmbH"} nicht unterstützt. ${firma.rechtsform === "gbr" ? "Die private Nutzung betrifft einzelne Beteiligte." : "Die private Nutzung ist dort Lohn oder verdeckte Gewinnausschüttung."} Bitte an eine Steuerberatung wenden.`);
+  if (firma.rechtsform === "gbr") {
+    fehler.push("Autos werden bei einer GbR nicht unterstützt. Die private Nutzung betrifft einzelne Beteiligte. Bitte an eine Steuerberatung wenden.");
+    return;
+  }
+  if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") {
+    if (fahrzeuge.length > 0) pruefeKosten(b, kosten, fehler);
+    pruefeFirmenwagen(b, kosten, fehler, hinweise);
     return;
   }
   pruefeKosten(b, kosten, fehler);
   const w = ladeWissen("fahrzeug", jahr);
   for (const f of fahrzeuge) {
     const melde = (text: string): void => void fehler.push(`Fahrzeug „${f.id}“: ${text}`);
+    if (f.zuordnung === "ueberlassen") {
+      melde("Ein Auto für eine angestellte Person („zuordnung“: „ueberlassen“) wird nur bei UG und GmbH unterstützt. Fährst du es selbst, ist es „betrieb“ oder „privat“.");
+      continue;
+    }
     pruefeKilometer(f, melde);
     const eigene = kosten.filter((x) => x.fahrzeug === f.id);
     if (f.zuordnung === "betrieb") pruefeBetriebsfahrzeug(b, f, eigene, melde, hinweise);
@@ -66,7 +76,7 @@ function pruefeKosten(b: Buchhaltung, kosten: readonly (Ausgabe | Anlage)[], feh
   }
 }
 
-function pruefeKilometer(f: Fahrzeug, melde: (text: string) => void): void {
+function pruefeKilometer(f: Exclude<Fahrzeug, Firmenwagen>, melde: (text: string) => void): void {
   const { kilometer: k, wege } = f;
   if (!k || !wege) return;
   const mindestens = 2 * wege.entfernung * wege.tage;

@@ -388,7 +388,7 @@ Was das Programm daraus macht:
 
 ## Auto im Betrieb: `fahrzeuge`
 
-Für ein Auto, das du beruflich und privat fährst. Der Abschnitt steht neben `firma`. Beispiel: [`auto-2026.json`](../beispiel/auto-2026.json). Geht für Einzelunternehmen und freie Berufe, in der EÜR für 2025 und 2026, in der Voranmeldung auch für 2027.
+Für ein Auto, das du beruflich und privat fährst. Der Abschnitt steht neben `firma`. Beispiel: [`auto-2026.json`](../beispiel/auto-2026.json). Geht für Einzelunternehmen und freie Berufe, für UG und GmbH siehe [Firmenwagen](#firmenwagen-in-ug-und-gmbh), in der EÜR für 2025 und 2026, in der Voranmeldung auch für 2027.
 
 **Wem gehört das Auto?** Es zählen alle Fahrten für den Betrieb, auch die Wege zwischen Wohnung und Betrieb ([BMF-Schreiben vom 18.11.2009](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-16/III/inhalt.html), Rn. 1).
 
@@ -477,7 +477,43 @@ Betriebliche Fahrten stehen als Buchung `kilometer` in der Datei, 0,30 € je Ki
 
 Quellen: [Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 15.2c Abs. 3 und Abschnitt 15.23 Abs. 2, 4, 5 und 7, [§ 15 UStG](https://www.gesetze-im-internet.de/ustg_1980/__15.html).
 
-**Nicht unterstützt:** Autos in GbR, UG oder GmbH und für Angestellte, ein privates Auto in den Betrieb einlegen, Kauf im Ausland, Elektroautos von vor 2019, degressive Abschreibung und die 75 % im ersten Jahr, Lastwagen, Motorräder und Fahrräder. Volle Monate ohne private Fahrten zieht das Programm bei der 1-%-Regel nicht ab. Die ganze Liste zeigt `pnpm steuern umfang`.
+**Nicht unterstützt:** Autos in einer GbR, ein privates Auto in den Betrieb einlegen, Kauf im Ausland, Elektroautos von vor 2019, degressive Abschreibung und die 75 % im ersten Jahr, Lastwagen, Motorräder und Fahrräder. Volle Monate ohne private Fahrten zieht das Programm bei der 1-%-Regel nicht ab. Die ganze Liste zeigt `pnpm steuern umfang`.
+
+## Firmenwagen in UG und GmbH
+
+Für ein Auto der Gesellschaft, das eine angestellte Person laut Vertrag auch privat fahren darf. Das gilt auch für dich selbst in der Geschäftsführung deiner eigenen UG oder GmbH. Beispiel: [`firmenwagen-2026.json`](../beispiel/firmenwagen-2026.json). Geht für 2025 bis 2027.
+
+Du trägst das Auto einmal ein. `ustva` und `ust-jahr` rechnen daraus die Umsatzsteuer, `pnpm steuern firmenwagen` zeigt je Monat die Werte für das Lohnprogramm. Den Jahresabschluss mit Auto gibt es noch nicht: `gmbh`, `buecher` und `offenlegung` brechen damit ab.
+
+```json
+"fahrzeuge": [
+  {"id": "wagen", "text": "Elektro-Kombi", "zuordnung": "ueberlassen", "antrieb": "elektro", "listenpreis": "45990,00",
+    "ueberlassung": {"person": "R. Milan", "gesellschafter": true, "vereinbartAm": "2026-02-20", "von": "2026-03-16", "bis": null, "imLohn": true, "wege": {"entfernung": 12}, "ausschluss": {"fahrtenbuch": false}}}
+]
+```
+
+`antrieb`, `hybrid`, `listenpreis` und `leasing` sind dieselben Felder wie beim [Auto des Betriebs](#auto-des-betriebs), auch die Kosten buchst du wie dort. Dazu kommt `ueberlassung`:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `person` | Name oder Kürzel, bei allen Autos derselben Person gleich geschrieben |
+| `gesellschafter` | `true`, wenn die Person an der Gesellschaft beteiligt ist, auch über eine Holding |
+| `vereinbartAm` | Tag, an dem die private Nutzung im Vertrag vereinbart wurde, spätestens an `von`. Ohne Vereinbarung `null` |
+| `von`, `bis` | erster und letzter Tag, an dem die Person das Auto privat fahren darf. Läuft es weiter, ist `bis` `null` |
+| `imLohn` | `true`, wenn die private Nutzung jeden Monat in der Lohnabrechnung steht und der Vertrag auch sonst eingehalten wird |
+| `wege` | `entfernung` zwischen Wohnung und erster Tätigkeitsstätte: volle Kilometer, kürzeste Strecke. Gibt es keine solchen Wege oder sind sie kürzer als 1 km: `null`. Auch wer selten fährt, trägt sie ein |
+| `ausschluss` | Fragen, jede mit `true` oder `false`. Bei `true` bricht das Programm ab. Alle stehen unten bei den [Ausschlussfragen](#ausschlussfragen), das Beispiel zeigt nur eine |
+
+**Keine Vereinbarung?** Dann bricht das Programm ab. Fahren Gesellschafter das Auto ohne klare Vereinbarung privat, oder steht es nicht in der Lohnabrechnung, ist das in der Regel eine verdeckte Gewinnausschüttung ([BMF-Schreiben vom 03.04.2012](https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-24/IV/IV-3/inhalt.html)). Datier nie einen Vertrag zurück.
+
+Was das Programm daraus macht:
+
+- **Lohn:** 1 % vom Listenpreis je Monat, dazu 0,03 % je Kilometer zur Arbeit. Jeder angefangene Monat zählt ganz, auch bei Beginn am 16. Bei Elektroautos zählt ein Viertel oder die Hälfte des Listenpreises ([R 8.1 Abs. 9 LStR](https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/II-Einkommen-2-24b/4-Ueberschuss-d-Einnahmen-ueber-die-Werbungsk-8-9a/Paragraf-8/inhalt.html), [BMF-Schreiben vom 03.03.2022](https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-24/IV/IV-1/inhalt.html)).
+- **Umsatzsteuer:** Die Überlassung ist ein Umsatz gegen Arbeit. Es zählen dieselben Prozentsätze, aber immer vom vollen Listenpreis. Die 19 % sind in diesem Wert schon enthalten. Der Umsatz steht am Monatsende in Kennzahl 81, auch wenn es beim Kauf keine Vorsteuer gab. Die Vorsteuer aus Kauf und Kosten zählt ganz ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 15.23 Abs. 8 bis 11).
+- **Autowechsel im Monat:** Der Monat zählt nur für das Auto, das die Person an mehr Tagen hatte. Bei gleich vielen Tagen bricht das Programm ab.
+- **Kauf und Überlassung:** Fallen sie bei einem Elektroauto in Zeiten mit verschiedenen Preisgrenzen und ändert das die Kürzung, bricht das Programm ab. Welcher Tag zählt, ist dort nicht eindeutig.
+
+**Nicht gerechnet:** Kostendeckelung, Pauschalsteuer von 15 %, Lohnsteuer und Beiträge. Alles andere, was nicht geht, zeigt `pnpm steuern umfang --thema firmenwagen`.
 
 ## Weitere Arten
 
@@ -509,5 +545,24 @@ Unter `trifftZu`, für die Umsatzsteuer-Jahreserklärung:
 | `geschaeftsveraeusserung` | Hast du einen ganzen Betrieb oder einen selbständigen Teil davon gekauft, verkauft, geschenkt bekommen oder abgegeben? |
 | `steuerausweis` | Stand auf einer deiner eigenen Rechnungen zu viel Umsatzsteuer, oder Umsatzsteuer, obwohl keine hingehört (§ 14c UStG)? |
 | `sonderregelungen` | Trifft mindestens eins davon zu? Du hast an Privatleute in anderen EU-Ländern verkauft und die Umsatzsteuer dort bezahlt, z. B. über das OSS-Verfahren. Du hast Solaranlagen mit 0 % Umsatzsteuer verkauft. Du handelst mit Gebrauchtem und versteuerst nur den Gewinn (Differenzbesteuerung). Du verkaufst eigene Reisen. Du hast einen Hof mit Pauschalsteuer (§ 24 UStG). Du hast ein neues Fahrzeug aus einem anderen EU-Land gekauft oder dorthin verkauft. Ware ging über drei Firmen in drei EU-Ländern direkt an die letzte (Dreiecksgeschäft). Du hast Waren in einem Umsatzsteuerlager. Du berechnest freiwillig Umsatzsteuer auf etwas, das sonst steuerfrei ist, z. B. Vermietung (§ 9 UStG). Deine Firma sitzt im Ausland. Du hast ein Grundstück gekauft und musst die Umsatzsteuer dafür selbst an das Finanzamt zahlen |
+
+Je Firmenwagen unter `ueberlassung`, im Abschnitt `ausschluss`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `ohneBeschluss` | Die Person ist in der Geschäftsführung, und die Gesellschafter haben der privaten Nutzung nicht zugestimmt, oder erst nachdem sie begonnen hat. |
+| `nahestehend` | Die Person ist selbst nicht beteiligt, aber mit einem Gesellschafter verheiratet, verwandt, verschwägert oder steht ihm sonst nahe, oder sie lebt mit ihm zusammen. |
+| `fahrtenbuch` | Die private Nutzung soll mit einem Fahrtenbuch und den echten Kosten gerechnet werden. |
+| `zuzahlung` | Die Person zahlt etwas für das Auto: ein Entgelt an die Firma, einen Teil des Kaufpreises oder der Raten, oder Tanken, Strom und andere Kosten ohne Erstattung. |
+| `festerWert` | Im Vertrag steht ein fester Geldwert für die private Nutzung, oder die Person verzichtet dafür auf einen Teil ihres Gehalts. |
+| `mehrerePersonen` | Auch eine andere Person nutzt das Auto privat oder hat es früher als Firmenwagen genutzt, oder es gehört zu einem Pool. |
+| `weitererFirmenwagen` | Die Person darf zur selben Zeit noch ein anderes Auto der Firma privat fahren. |
+| `nurGelegentlich` | Das Auto wird nur für einzelne Anlässe überlassen, an höchstens fünf Tagen im Monat. |
+| `monateOhneAuto` | Zwischen Beginn und Ende der Überlassung gibt es einen vollen Kalendermonat, in dem die Person das Auto nicht privat fahren durfte. |
+| `einzelneFahrten` | Die Wege zur Arbeit sollen nach einzelnen Tagen gerechnet werden (0,002 % je Fahrt) statt mit 0,03 % je Monat, oder die Entfernung hat sich in diesem Jahr geändert. |
+| `doppelterHaushalt` | Die Person hat wegen der Arbeit eine zweite Wohnung und fährt mit dem Auto nach Hause (doppelte Haushaltsführung). |
+| `fahrer` | Die Firma stellt auch einen Fahrer. |
+| `ausland` | Die Person wohnt oder arbeitet im Ausland. |
+| `minijob` | Die Person ist in einem Minijob angestellt. |
 
 <!-- fragen:ende -->
