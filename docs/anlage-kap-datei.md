@@ -1,8 +1,8 @@
 # Die Datei für die Anlage KAP
 
-Zinsen, Dividenden, Aktien und Fonds von Privatpersonen, 2025 und 2026. Das Programm rechnet deutsche Steuerbescheinigungen und ausländische Depots zusammen: 25 % Steuer und Solidaritätszuschlag, minus was schon bezahlt ist.
+Zinsen, Dividenden, Aktien und Fonds von Privatpersonen, 2025 und 2026. Das Programm rechnet deutsche Steuerbescheinigungen und ausländische Depots zusammen: 25 % Steuer, Solidaritätszuschlag und, wenn du in der Kirche bist, Kirchensteuer, minus was schon bezahlt ist.
 
-Fertiges Beispiel: [`anlage-kap-2026.json`](../beispiel/anlage-kap-2026.json). Mit Fonds im ausländischen Depot: [`anlage-kap-inv-2025.json`](../beispiel/anlage-kap-inv-2025.json). Der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md).
+Fertige Beispiele: [`anlage-kap-2026.json`](../beispiel/anlage-kap-2026.json), mit Kirchensteuer [`anlage-kap-kirche-2026.json`](../beispiel/anlage-kap-kirche-2026.json) und mit Fonds im ausländischen Depot [`anlage-kap-inv-2025.json`](../beispiel/anlage-kap-inv-2025.json). Der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md).
 
 ```sh
 pnpm steuern anlage-kap <datei>          # zum Lesen
@@ -11,7 +11,7 @@ pnpm steuern anlage-kap <datei> --json   # zur Weiterverarbeitung
 
 Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`. Jedes Feld ist Pflicht, wenn nicht anders gesagt. Alles Unbekannte bricht ab. Gibt es in einer Liste nichts, schreib `[]`, bei Beträgen `"0,00"`.
 
-**Geht nicht:** Kirchensteuer, Anleihen und Optionen in ausländischen Depots, Aktien von vor 2009 und Fonds von vor 2018 dort. In einem **deutschen** Depot sind Fonds kein Problem, die Bank hat sie schon abgerechnet.
+**Geht nicht:** Kirchensteuer nur für einen Teil des Jahres, Anleihen und Optionen in ausländischen Depots, Aktien von vor 2009 und Fonds von vor 2018 dort. In einem **deutschen** Depot sind Fonds kein Problem, die Bank hat sie schon abgerechnet.
 
 ## Kopf
 
@@ -20,11 +20,24 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `format`, `jahr` | `"steuern-anlage-kap/1"`, 2025 oder 2026 |
 | `name` | Name für die Überschrift |
 | `veranlagung` | `einzeln` oder `zusammen`. Bei `zusammen` gilt der Pauschbetrag von 2.000 € statt 1.000 €. Das geht nur, wenn eine Person allein alle Kapitalerträge hat |
+| `kirchensteuer` | `null`, wenn die Person in keiner Kirche ist, die Kirchensteuer erhebt. Sonst `{ "land": "NW", "ganzesJahr": true }`, siehe unten |
 | `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Ausnahme: `fondsImAuslandsdepot` sagt nur, dass es `fonds` gibt. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/anlage-kap/format.ts) |
 | `fondsAusschluss` | nur wenn `fondsImAuslandsdepot` unter `ausschluss` `true` ist: weitere Fragen zu Fonds, die Bedeutung steht in [`fonds-format.ts`](../packages/rechenkern/src/anlage-kap/fonds-format.ts). Auch hier bricht ein `true` ab |
 | `sparerPauschbetragAnderswo` | Teil des Pauschbetrags, den Banken verbraucht haben, deren Bescheinigung **nicht** in dieser Datei steht |
 | `verlustvortrag` | `aktien` und `sonstige`: Verluste aus Vorjahren laut Bescheid des Finanzamts, ohne Minus. Den Verlusttopf deiner Bank nicht eintragen |
 | `kursquelle` | woher die Wechselkurse stammen. Nur bei fremder Währung Pflicht |
+
+### `kirchensteuer`
+
+Es zählt die Person, der die Kapitalerträge gehören, nicht der Ehepartner.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `land` | Bundesland des Wohnsitzes als Kürzel: `BW`, `BY`, `BE`, `BB`, `HB`, `HH`, `HE`, `MV`, `NI`, `NW`, `RP`, `SL`, `SN`, `ST`, `SH`, `TH`. In Baden-Württemberg und Bayern sind es 8 %, sonst 9 % |
+| `ganzesJahr` | `true`, wenn du das ganze Jahr in der Kirche warst und der Satz gleich blieb. Bei Eintritt, Austritt oder Umzug in ein Land mit anderem Satz bricht das Programm ab |
+| `badWimpfenKatholisch` | nur wenn es zutrifft: `true` für römisch-katholische Kirchenmitglieder in Bad Wimpfen. Dort sind es 9 % |
+
+Ältere Dateien ohne dieses Feld gelten weiter, wenn unter `ausschluss` steht: `"kirchensteuer": false`.
 
 ## `steuerbescheinigungen`
 
@@ -40,6 +53,7 @@ Je deutscher Bank ein Eintrag mit den Beträgen der **Jahressteuerbescheinigung*
 | `verlusteAktien` | 13 | nicht ausgeglichene Verluste aus Aktien, ohne Minus |
 | `sparerPauschbetrag` | 16 | in Anspruch genommener Sparer-Pauschbetrag |
 | `kapitalertragsteuer`, `solidaritaetszuschlag` | 37, 38 | einbehaltene Steuern |
+| `kirchensteuer` | 39 | einbehaltene Kirchensteuer. Pflicht, wenn du in der Kirche bist. Hat die Bank keine einbehalten, z. B. wegen eines Sperrvermerks, `"0,00"` |
 | `auslaendischeSteuerAngerechnet` | 40 | ausländische Steuer, schon von der Bank angerechnet |
 | `auslaendischeSteuerNichtAngerechnet` | 41 | ausländische Steuer, noch nicht angerechnet |
 
@@ -118,9 +132,12 @@ Fehlt beim Verkauf ein Jahr, in dem du die Anteile am 31.12. hattest, bricht das
 3. Dann Aktienverluste aus Vorjahren gegen den Rest der Aktiengewinne, danach andere Verluste aus Vorjahren.
 4. Erst zuletzt der Sparer-Pauschbetrag. Ausgaben wie Depotgebühren zählen nicht zusätzlich.
 5. Ausländische Steuer zählt je Ertrag bis 25 % und zusammen höchstens so viel, wie Steuer anfällt. Der Rest verfällt.
+6. Mit Kirchensteuer ist die Steuer niedriger: (zu versteuern − 4 × angerechnete ausländische Steuer) / 4,08 oder 4,09 (§ 32d Abs. 1 EStG). Darauf kommen 8 oder 9 % Kirchensteuer.
+
+Hat die Bank Kapitalertragsteuer, aber keine Kirchensteuer einbehalten, musst du das erklären. Die Ausgabe nennt dann die Felder zum Auswählen.
 
 **Fonds:** Gewinn ist Erlös minus Gebühren, Kaufpreis und angesetzte Vorabpauschalen. Die ältesten Anteile gelten zuerst als verkauft. Von Ausschüttungen, Vorabpauschalen und Gewinnen bleibt dann der Teil frei, der zur Fondsart gehört, von Verlusten zählt entsprechend weniger. Verluste aus Fonds zählen gegen alles, nicht nur gegen Aktien. Ausländische Steuer zählt bis 25 % des steuerpflichtigen Teils.
 
 ## Ergebnis
 
-`nachzahlungCent` ist positiv bei einer Nachzahlung und negativ bei einer Erstattung. `rechnung` enthält jeden Zwischenschritt und die Verluste für kommende Jahre, `verkaeufe` jeden Aktienverkauf mit den zugehörigen Käufen. `fonds` ist `null` oder enthält die Ausfüllhilfe für die Anlage KAP-INV und je Fonds die Nebenrechnungen. Unter `vorabpauschale.jeAnteil` und `teile` stehen die Beträge je Anteil in Euro, so wie sie in den Vordruck gehören. In die Anlage KAP-INV gehören Beträge **vor** der Teilfreistellung. Die Zeilen für 2025 stammen aus einem Nachdruck des amtlichen Vordrucks. Für 2026 haben wir ihn noch nicht gefunden, dort steht „offen“.
+`nachzahlungCent` ist positiv bei einer Nachzahlung und negativ bei einer Erstattung. `rechnung` enthält jeden Zwischenschritt und die Verluste für kommende Jahre, `kirchensteuer` Satz, Betrag und was schon einbehalten ist, `auswahl` die Felder zum Ankreuzen, `verkaeufe` jeden Aktienverkauf mit den zugehörigen Käufen. `fonds` ist `null` oder enthält die Ausfüllhilfe für die Anlage KAP-INV und je Fonds die Nebenrechnungen. Unter `vorabpauschale.jeAnteil` und `teile` stehen die Beträge je Anteil in Euro, so wie sie in den Vordruck gehören. In die Anlage KAP-INV gehören Beträge **vor** der Teilfreistellung. Die Zeilen für 2025 stammen aus einem Nachdruck des amtlichen Vordrucks. Für 2026 haben wir ihn noch nicht gefunden, dort steht „offen“.

@@ -20,10 +20,11 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 
 ## 1. Passt das Werkzeug?
 
-Frag zuerst nach den häufigsten Gründen, warum es nicht passt: Kirchenmitglied? Optionen oder CFDs in einem ausländischen Depot? Fonds oder ETFs dort, die vor 2018 gekauft, geerbt oder aus einem anderen Depot übertragen sind? Geh dann alle weiteren Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/anlage-kap/format.ts` unter `ANLAGE_KAP_AUSSCHLUESSE`. Gibt es Fonds oder ETFs in einem ausländischen Depot, kommen die Fragen aus `fonds-format.ts` im selben Ordner unter `ANLAGE_KAP_INV_AUSSCHLUESSE` dazu. Setz nie selbst `false`, ohne gefragt zu haben. Nenn auch, was `pnpm steuern umfang` zur Anlage KAP unter „Nicht unterstützt“ zeigt.
+Frag zuerst nach den häufigsten Gründen, warum es nicht passt: Optionen oder CFDs in einem ausländischen Depot? Fonds oder ETFs dort, die vor 2018 gekauft, geerbt oder aus einem anderen Depot übertragen sind? Geh dann alle weiteren Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/anlage-kap/format.ts` unter `ANLAGE_KAP_AUSSCHLUESSE`. Gibt es Fonds oder ETFs in einem ausländischen Depot, kommen die Fragen aus `fonds-format.ts` im selben Ordner unter `ANLAGE_KAP_INV_AUSSCHLUESSE` dazu. Setz nie selbst `false`, ohne gefragt zu haben. Nenn auch, was `pnpm steuern umfang` zur Anlage KAP unter „Nicht unterstützt“ zeigt.
 
 ## 2. Unterlagen und Fragen
 
+- **Kirche:** Ist die Person mit den Kapitalerträgen in einer Kirche, die Kirchensteuer erhebt? Wenn ja: In welchem Bundesland wohnt sie, und galt das das ganze Jahr? Mehr musst du über den Glauben nicht wissen. Nur in Bad Wimpfen zählt, ob jemand römisch-katholisch ist.
 - **Jahressteuerbescheinigung** jeder deutschen Bank, nicht die Erträgnisaufstellung. Übernimm die Beträge nach der Zeile, die daneben steht. Ob der Gewinn aus Aktien „vor Verrechnung“ nachrichtlich genannt ist, steht meist weiter unten.
 - Fehlt eine Bescheinigung: Wie viel Freistellung hat diese Bank verbraucht? Das gehört in `sparerPauschbetragAnderswo`.
 - **Bescheid über den Verlustvortrag** aus dem Vorjahr, falls es einen gibt.
@@ -45,6 +46,7 @@ pnpm steuern anlage-kap ~/Steuerunterlagen/2026/anlage-kap-2026.json
 
 - Zuerst: Nachzahlung oder Erstattung, und warum.
 - Dann Erträge, Verluste, Pauschbetrag und Steuer in dieser Reihenfolge. Bei Verkäufen den Rechenweg zeigen. Bei Fonds erklären, was die Vorabpauschale ist und welcher Teil frei bleibt.
+- Mit Kirchensteuer: Die Steuer ist etwas niedriger als 25 %, dafür kommen 8 oder 9 % Kirchensteuer dazu. Hat eine Bank keine einbehalten, erklär, dass sie nachträglich festgesetzt wird.
 - Bleiben Verluste übrig, sag, dass das Finanzamt sie nur festhält, wenn sie erklärt sind.
 - Alle Hinweise weitergeben, dazu deine offenen Punkte. Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
@@ -60,6 +62,6 @@ pnpm steuern abgabe ~/Steuerunterlagen/2026/anlage-kap-2026.json
 
 Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
-Der Mensch trägt selbst in „Mein ELSTER“ ein. Fonds aus dem ausländischen Depot gehören in die Anlage KAP-INV, mit den Beträgen vor der Teilfreistellung. Nur die ausländische Steuer darauf steht in der Anlage KAP. Steht bei der Zeile „offen“, such mit dem Menschen das Feld nach seiner Bezeichnung und nenne keine Zeilennummer. Ob die Überprüfung des Steuereinbehalts oder die Günstigerprüfung beantragt wird, entscheidet der Mensch. Bescheinigungen und Abrechnungen aufheben.
+Der Mensch trägt selbst in „Mein ELSTER“ ein. Fonds aus dem ausländischen Depot gehören in die Anlage KAP-INV, mit den Beträgen vor der Teilfreistellung. Nur die ausländische Steuer darauf steht in der Anlage KAP. Steht bei der Zeile „offen“, such mit dem Menschen das Feld nach seiner Bezeichnung und nenne keine Zeilennummer. Zeigt die Ausgabe „Dazu auswählen“, geh beide Felder mit dem Menschen durch. Ob die Überprüfung des Steuereinbehalts oder die Günstigerprüfung beantragt wird, entscheidet der Mensch. Bescheinigungen und Abrechnungen aufheben.
 
 Sieht eine Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde keine Knöpfe.

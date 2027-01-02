@@ -94,7 +94,7 @@ export { ANLAGE_KAP_INV_AUSSCHLUESSE, type Fonds, type Fondspreise } from "./anl
 export type { Fondsergebnis, Fondsrechnung, Fondsverkauf, Fondsvorab, Fondszeile } from "./anlage-kap/fonds.ts";
 export { stueckText } from "./anlage-kap/handel.ts";
 export { leseAnlageKap } from "./anlage-kap/lesen.ts";
-export { type AnlageKap, type AnlageKapEintrag, type Aktienverkauf, type Kapitalrechnung, berechneAnlageKap, herkunftText } from "./anlage-kap/anlage-kap.ts";
+export { type AnlageKap, type AnlageKapAuswahl, type AnlageKapEintrag, type Aktienverkauf, type Kapitalkirchensteuer, type Kapitalrechnung, berechneAnlageKap, herkunftText } from "./anlage-kap/anlage-kap.ts";
 export { type Anlagenspiegel } from "./gmbh/anlagen.ts";
 export { E_BILANZ_HINWEIS_GMBH, erstelleGmbhEBilanz } from "./gmbh/ebilanz.ts";
 export * from "./verspaetung/format.ts";

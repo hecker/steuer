@@ -36,7 +36,7 @@
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
-| **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
+| **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer, 25 % Steuer und Kirchensteuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot** | Privatpersonen mit und ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
 | **Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich** | Eltern und ein erwachsenes Kind, dem die Holding (GmbH oder UG) allein gehört. Das Jahr meint die Auszahlung | 2027 |
@@ -158,7 +158,8 @@
 - Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
 - Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
 - Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)
-- Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest
+- Höhe der Kirchensteuer auf dein übriges Einkommen, auch Kappung, Mindestbetrag und besonderes Kirchgeld. Gezahlte Kirchensteuer wird abgezogen, die neue wird nach Landesrecht festgesetzt. Gerechnet wird nur die Kirchensteuer auf Kapitalerträge
+- Günstigerprüfung bei Paaren mit nur einem Kirchenmitglied, wenn das Ergebnis vom Kirchgeld abhängt (ab 50.000 € gemeinsamem Einkommen) oder davon, wie das Land die Kirchensteuer aufteilt. Die Aufteilung ist für Bayern, Hessen, Nordrhein-Westfalen und Sachsen bekannt
 - Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005
 - Beiträge an Versicherer im Ausland
 - Gewerbesteuer bei mehreren Gemeinden und in den anderen Fällen, in denen der Befehl „gewerbesteuer“ abbricht, außer mit Werten aus den Bescheiden
@@ -889,9 +890,11 @@
 
 </details>
 
-**Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot**
+**Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer, 25 % Steuer und Kirchensteuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot**
 
 - Günstigerprüfung: ob die Steuer mit deinem persönlichen Steuersatz niedriger wäre als 25 %. Das prüft der Befehl „est“ mit dieser Datei
+- Kirchensteuer, wenn du im Jahr ein- oder ausgetreten oder in ein Land mit anderem Satz gezogen bist
+- Kirchensteuer, die eine Bank einbehalten hat, obwohl du in keiner Kirche bist
 - Anlage KAP-BET, z. B. für Erträge aus Personengesellschaften
 - Fonds im ausländischen Depot: ob die angegebene Fondsart und die früheren Vorabpauschalen stimmen, und Anteile, die vor 2018 gekauft sind
 - Ob die ausländische Steuer nach dem Abkommen wirklich in dieser Höhe anrechenbar ist
@@ -901,7 +904,6 @@
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
-- Du bist Mitglied einer Kirche, die Kirchensteuer erhebt, oder deine Bank hat Kirchensteuer einbehalten. Dann gilt ein anderer Steuersatz.
 - Anleihen, Zertifikate, Optionen, CFDs, Futures oder anderes außer Aktien und Fonds in einem ausländischen Depot, auch Hinterlegungsscheine wie ADRs.
 - Geld auf einem verzinsten Fremdwährungskonto, das du umgetauscht oder ausgegeben hast. Der Kursgewinn kann steuerpflichtig sein.
 - Bei Aktien im ausländischen Depot gab es Aktiensplit, Abspaltung, Fusion, Umtausch, Bezugsrechte oder Dividende in Aktien.

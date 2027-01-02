@@ -139,6 +139,7 @@ pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json  # auch 
 pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-inv-2025.json         # ETFs und Fonds im ausländischen Depot
+pnpm steuern anlage-kap beispiel/anlage-kap-kirche-2026.json      # mit Kirchensteuer
 pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern schenkung beispiel/schenkung-firmenanteil-2026.json  # Anteil an einer GmbH oder UG
 pnpm steuern schenkung beispiel/schenkung-nachsteuer-2025.json    # GmbH-Anteil in der Behaltensfrist verkauft

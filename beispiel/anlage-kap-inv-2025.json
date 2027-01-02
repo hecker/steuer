@@ -3,8 +3,8 @@
   "jahr": 2025,
   "name": "Robin Beispiel (erfunden)",
   "veranlagung": "einzeln",
+  "kirchensteuer": null,
   "ausschluss": {
-    "kirchensteuer": false,
     "fondsImAuslandsdepot": true,
     "andereWertpapiereImAuslandsdepot": false,
     "fremdwaehrungskonto": false,

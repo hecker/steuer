@@ -81,6 +81,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
 | `anlage-kap-inv-2025.json` | Privatperson mit ETF und Mischfonds im ausländischen Depot, Anlage KAP-INV |
+| `anlage-kap-kirche-2026.json` | Kirchenmitglied mit zwei deutschen Banken, eine mit Sperrvermerk, und ausländischem Depot |
 | `anlage-n-2026.json` | Angestellte mit Arbeitsweg, Homeoffice, Arbeitsmitteln und einer Dienstreise |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
@@ -346,6 +347,20 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 | Ausländische Steuer | −30,00 | 33 $ / 1,10, erlaubt wären bis zu 25 % von 170 = 42,50 |
 | Solidaritätszuschlag | 39,13 | 5,5 % von 711,58, Bruchteile fallen weg |
 | **Nachzahlung** | **750,71** | |
+
+**Kapitalerträge mit Kirchensteuer, Anlage KAP 2026 (`anlage-kap-kirche-2026.json`):**
+
+| Schritt | € | Rechenweg |
+| --- | ---: | --- |
+| Beide Banken | 3.863,00 | 3.045 + 818 |
+| Ausländische Dividende | 1.627,00 | |
+| Sparer-Pauschbetrag | −1.000,00 | |
+| **Zu versteuern** | **4.490,00** | |
+| Steuer | 1.000,00 | (4.490 − 4 × 100 ausländische Steuer) / 4,09 |
+| Soli | 55,00 | 5,5 % |
+| Kirchensteuer | 90,00 | 9 % |
+| Schon einbehalten | −788,24 | Steuer 500 + 204,50, Soli 27,50 + 11,24, Kirchensteuer 45 |
+| **Nachzahlung** | **356,76** | |
 
 **Immobilienverkauf 2025:** Gekauft am 15.06.2018, verkauft am 20.05.2025, also in den zehn Jahren. Das Erdgeschoss (100 m²) war immer selbst bewohnt und ist frei. Steuerpflichtig ist das Obergeschoss: 60 von 160 m², also 3/8.
 

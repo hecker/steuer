@@ -4,8 +4,9 @@ import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
+import { BUNDESLAENDER, type Bundesland } from "../immobilienkauf/format.ts";
 import {
-  ANLAGE_KAP_AUSSCHLUESSE, ANLAGE_KAP_FORMAT, type AnlageKapAngaben, type Auslandsertrag, ERTRAGSARTEN, type Steuerbescheinigung, type Wertpapier,
+  ANLAGE_KAP_AUSSCHLUESSE, ANLAGE_KAP_FORMAT, type AnlageKapAngaben, type Auslandsertrag, ERTRAGSARTEN, type KapKirchensteuerangaben, type Steuerbescheinigung, type Wertpapier,
 } from "./format.ts";
 import { fondsMitFremderWaehrung, leseFonds, leseFondsausschluesse } from "./fonds-lesen.ts";
 import { handel, leseWaehrung, pruefeBestand } from "./handel.ts";
@@ -36,16 +37,41 @@ function leseErtrag(l: HoldingLeser, jahr: number): Auslandsertrag {
   return { datum, art, name, betrag: w.inEuro(betrag), quellensteuer: w.inEuro(quellensteuer), erstattungsanspruch: w.inEuro(erstattung), umrechnung: w.anzeige(betrag) };
 }
 
-function leseBescheinigung(l: HoldingLeser): Steuerbescheinigung {
+/** Dateien von früher haben statt „kirchensteuer“ die Antwort false unter „ausschluss“. */
+function leseKirchensteuer(kopf: HoldingLeser, ausschluss: HoldingLeser): KapKirchensteuerangaben | null {
+  const frueher = ausschluss.hat("kirchensteuer") ? ausschluss.antwort("kirchensteuer") : null;
+  const wie = 'Trag oben in der Datei "kirchensteuer": { "land": "NW", "ganzesJahr": true } mit deinem Bundesland ein, oder null, wenn du in keiner Kirche bist, die Kirchensteuer erhebt.';
+  if (!kopf.hat("kirchensteuer")) {
+    if (frueher !== false) kopf.melde(`„kirchensteuer“ fehlt. ${wie}`);
+    return null;
+  }
+  if (kopf.roh("kirchensteuer") === null) {
+    if (frueher) ausschluss.melde(`„kirchensteuer“ ist true, oben in der Datei steht aber null. ${wie}`);
+    return null;
+  }
+  if (frueher === false) ausschluss.melde("„kirchensteuer“ ist false, oben in der Datei steht aber ein Bundesland. Nimm das Feld unter „ausschluss“ heraus, wenn du Kirchensteuer zahlst.");
+  const l = kopf.abschnitt("kirchensteuer");
+  const land = l.auswahl("land", Object.keys(BUNDESLAENDER) as Bundesland[]);
+  l.nur("ganzesJahr", true, "„ganzesJahr“ ist false. Bist du im Jahr ein- oder ausgetreten oder in ein Land mit anderem Kirchensteuersatz gezogen, zählt der Satz nur nach Monaten. Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.");
+  const badWimpfenKatholisch = l.jaNein("badWimpfenKatholisch", false);
+  if (badWimpfenKatholisch && land !== "BW") l.melde("„badWimpfenKatholisch“ gibt es nur mit „land“ BW.");
+  l.unbekannteFelder();
+  return { land, badWimpfenKatholisch };
+}
+
+function leseBescheinigung(l: HoldingLeser, mitglied: boolean): Steuerbescheinigung {
   const b: Steuerbescheinigung = {
     bank: l.text("bank"), kapitalertraege: l.positiv("kapitalertraege"), aktiengewinne: l.positiv("aktiengewinne"), aktiengewinneVorVerrechnung: l.positiv("aktiengewinneVorVerrechnung"),
     verlusteOhneAktien: l.positiv("verlusteOhneAktien"), verlusteAktien: l.positiv("verlusteAktien"), sparerPauschbetrag: l.positiv("sparerPauschbetrag"),
     kapitalertragsteuer: l.positiv("kapitalertragsteuer"), solidaritaetszuschlag: l.positiv("solidaritaetszuschlag"),
+    kirchensteuer: mitglied || l.hat("kirchensteuer") ? l.positiv("kirchensteuer") : 0,
     auslaendischeSteuerAngerechnet: l.positiv("auslaendischeSteuerAngerechnet"), auslaendischeSteuerNichtAngerechnet: l.positiv("auslaendischeSteuerNichtAngerechnet"),
   };
   if (b.aktiengewinne > b.kapitalertraege) l.melde("„aktiengewinne“ (Zeile 8) ist höher als „kapitalertraege“ (Zeile 7). Zeile 8 ist ein Teil von Zeile 7.");
   if (b.aktiengewinneVorVerrechnung < b.aktiengewinne) l.melde("„aktiengewinneVorVerrechnung“ ist niedriger als „aktiengewinne“. Nennt die Bescheinigung keinen eigenen Betrag vor Verrechnung, den aus Zeile 8 eintragen.");
   if (b.sparerPauschbetrag > b.kapitalertraege) l.melde("„sparerPauschbetrag“ (Zeile 16) ist höher als „kapitalertraege“ (Zeile 7).");
+  if (b.kirchensteuer > 0 && !mitglied) l.melde("Die Bank hat Kirchensteuer einbehalten, oben in der Datei steht aber, dass du keine zahlst. Bist du ausgetreten, kann die Bank noch den alten Stand haben. Wie du das Geld zurückbekommst, rechnet das Programm nicht. Frag das Finanzamt oder das Kirchensteueramt.");
+  if (b.kirchensteuer > b.kapitalertragsteuer) l.melde("„kirchensteuer“ (Zeile 39) ist höher als „kapitalertragsteuer“ (Zeile 37). Prüf, ob die Beträge vertauscht sind.");
   return b;
 }
 
@@ -65,6 +91,7 @@ export function leseAnlageKap(json: string): AnlageKapAngaben {
     if (ausschluss.antwort(feld)) ausschluss.melde(`„${feld}“: ${text} Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
   }
   const mitFonds = ausschluss.antwort("fondsImAuslandsdepot");
+  const kirchensteuer = leseKirchensteuer(kopf, ausschluss);
   ausschluss.unbekannteFelder();
   if (mitFonds) leseFondsausschluesse(kopf.abschnitt("fondsAusschluss"));
   else if (kopf.hat("fondsAusschluss")) kopf.melde("„fondsAusschluss“ gibt es nur, wenn „fondsImAuslandsdepot“ true ist.");
@@ -73,9 +100,9 @@ export function leseAnlageKap(json: string): AnlageKapAngaben {
   vortrag.unbekannteFelder();
 
   const a: AnlageKapAngaben = {
-    jahr, name: kopf.text("name"), veranlagung: kopf.auswahl("veranlagung", ["einzeln", "zusammen"]), sparerPauschbetragAnderswo: kopf.positiv("sparerPauschbetragAnderswo"), verlustvortrag,
+    jahr, name: kopf.text("name"), veranlagung: kopf.auswahl("veranlagung", ["einzeln", "zusammen"]), kirchensteuer, sparerPauschbetragAnderswo: kopf.positiv("sparerPauschbetragAnderswo"), verlustvortrag,
     kursquelle: kopf.textOderNull("kursquelle"),
-    steuerbescheinigungen: kopf.liste("steuerbescheinigungen", leseBescheinigung),
+    steuerbescheinigungen: kopf.liste("steuerbescheinigungen", (l) => leseBescheinigung(l, kirchensteuer !== null)),
     auslandsdepots: kopf.liste("auslandsdepots", (l) => ({ name: l.text("name"), wertpapiere: l.liste("wertpapiere", (w) => leseWertpapier(w, jahr)), ertraege: l.liste("ertraege", (e) => leseErtrag(e, jahr)), fonds: l.hat("fonds") ? l.liste("fonds", (f) => leseFonds(f, jahr)) : [] })),
   };
   kopf.unbekannteFelder();
