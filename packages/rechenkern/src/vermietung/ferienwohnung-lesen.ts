@@ -64,7 +64,7 @@ function leseAuslastung(l: HoldingLeser, jahr: number, vermietet: number, wissen
   return liste;
 }
 
-function leseNutzung(l: HoldingLeser, jahr: number, uebergang: Tag, zeit: Zeitraum | null, wissen: Wissen): Pick<Ferienwohnung, "selbstnutzung" | "tage" | "vorbehalten" | "zeitanteil"> {
+export function leseNutzung(l: HoldingLeser, jahr: number, uebergang: Tag, zeit: Zeitraum | null, wissen: Wissen): Pick<Ferienwohnung, "selbstnutzung" | "tage" | "vorbehalten" | "zeitanteil"> {
   const vorher = l.fehler.length;
   const selbstnutzung = l.auswahl("selbstnutzung", SELBSTNUTZUNG_ARTEN);
   const [vermietet, selbst, leer] = [l.ganzeZahl("vermietet", 0, 366), l.ganzeZahl("selbst", 0, 366), l.ganzeZahl("leer", 0, 366)];

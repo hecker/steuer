@@ -33,6 +33,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
 | Belege ablegen, nummerieren, mit Buchungen und Konto verbinden, fehlende Belege finden | `.agents/skills/belegablage/SKILL.md` |
 | Vermietete Immobilie vor dem Kauf: privat, in der Holding oder in einer eigenen GmbH | `.agents/skills/immobilienvergleich/SKILL.md` |
+| Ferienwohnung privat, in einer GbR, einer UG oder GmbH, vor dem Kauf oder wenn sie schon dir gehört: Vergleich bis zum Verkauf | `.agents/skills/ferienwohnungsvergleich/SKILL.md` |
 | Private Geldanlage: Krypto, Aktien, ETFs oder Bitcoin privat oder in der Holding, Altersvorsorgedepot | `.agents/skills/geldanlage/SKILL.md` |
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
 | GmbH-Anteile verkaufen (Exit), privat oder über die Holding | `.agents/skills/firmenverkauf/SKILL.md` |
@@ -156,6 +157,8 @@ pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026         # auch --json
 pnpm steuern aktienvergleich beispiel/aktienvergleich-2027.json   # auch --json
 pnpm steuern auszahlungsvergleich beispiel/auszahlungsvergleich-2027.json  # auch --json
 pnpm steuern immobilienvergleich beispiel/immobilienvergleich-2027.json  # auch --json
+pnpm steuern ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-2027.json  # Kauf einer Ferienwohnung, mit Kippgrenze, auch --json
+pnpm steuern ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-bestand-2027.json  # die Wohnung gehört schon dir
 pnpm steuern aktienvergleich beispiel/aktienvergleich-etf-2027.json  # auch ausländische Aktien, Bitcoin und Geld, das schon in der Holding liegt
 pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json  # auch --json
 pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json

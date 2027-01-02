@@ -62,6 +62,8 @@ const AUFRUFE: readonly string[][] = [
   ["finanzierungsvergleich", "beispiel/finanzierungsvergleich-2027.json", "--json"],
   ["aktienvergleich", "beispiel/aktienvergleich-2027.json", "--json"],
   ["auszahlungsvergleich", "beispiel/auszahlungsvergleich-2027.json", "--json"],
+  ["ferienwohnungsvergleich", "beispiel/ferienwohnungsvergleich-2027.json", "--json"],
+  ["ferienwohnungsvergleich", "beispiel/ferienwohnungsvergleich-bestand-2027.json", "--json"],
   ["immobilienvergleich", "beispiel/immobilienvergleich-2027.json", "--json"],
   ["aktienvergleich", "beispiel/aktienvergleich-etf-2027.json", "--json"],
   ["aktienvergleich", "beispiel/aktienvergleich-ausland-2027.json"],

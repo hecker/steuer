@@ -4,6 +4,7 @@ import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT } from "./akte/format.ts";
 import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
 import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
 import { AUSZAHLUNG_AUSSCHLUESSE, AUSZAHLUNG_NICHT_UNTERSTUETZT } from "./auszahlungsvergleich/format.ts";
+import { FEWO_VERGLEICH_AUSSCHLUESSE, FEWO_VERGLEICH_NICHT_UNTERSTUETZT } from "./ferienwohnungsvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, IMMOBILIEN_NICHT_UNTERSTUETZT } from "./immobilienvergleich/format.ts";
 import { AKTIEN_DEUTSCH_AUSSCHLUESSE, AKTIEN_IMMER_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_AUSSCHLUESSE, ANLAGE_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
@@ -368,6 +369,14 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("immobilienvergleich"),
     nichtUnterstuetzt: IMMOBILIEN_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(IMMOBILIEN_AUSSCHLUESSE),
+  },
+  {
+    id: "ferienwohnungsvergleich",
+    titel: "Ferienwohnung privat, in einer GbR, einer UG oder GmbH: Vergleich bis zum Verkauf mit Kippgrenze, mit Annahmen",
+    fuerWen: "Privatpersonen mit einer ganzen Ferienwohnung in Deutschland, vor dem Kauf oder wenn sie ihnen schon gehört",
+    jahre: unterstuetzteJahre("ferienwohnungsvergleich"),
+    nichtUnterstuetzt: FEWO_VERGLEICH_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(FEWO_VERGLEICH_AUSSCHLUESSE),
   },
   {
     id: "altersvorsorgedepot",
