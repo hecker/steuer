@@ -51,6 +51,8 @@ Format: `docs/aktienvergleichsdatei.md`. Zum Ausprobieren: `beispiel/aktienvergl
 6. **Erklären:** **Zuerst zwei Sätze:** Was ist mit diesen Zahlen der Unterschied, mit den Beträgen aus der Ausgabe? Und woher kommt er vor allem? Steht ein Abstand nicht in der Ausgabe, nenn beide Beträge und rechne ihn nicht aus. Vergleich „Am Ende privat auf dem Konto“ auf beiden Seiten. „Bleibt in der Holding“ ist nur wichtig, wenn das Geld dort bleiben und neu angelegt werden soll. Lies Annahmen und Hinweise vor. Bei Bitcoin sag dazu: Das Ergebnis gilt nach heutigem Recht, die Zeile zum Entwurf ist nur geplant.
 7. Sag nie „mach das“ oder „das lohnt sich“. Sag, was mit welchen Annahmen herauskommt und wovon es abhängt.
 
+**Ab wann kippt es?** Nenn auch die Grenzen aus der Ausgabe: ab wie vielen Jahren und ab welchem Betrag ein anderer Weg mehr übrig lässt, oder dass es im ganzen Bereich nicht kippt. Sie gelten nur mit den übrigen Annahmen.
+
 ## Altersvorsorgedepot
 
 Format: `docs/altersvorsorgedatei.md`. Zum Ausprobieren: `beispiel/altersvorsorgedepot-2027.json`.

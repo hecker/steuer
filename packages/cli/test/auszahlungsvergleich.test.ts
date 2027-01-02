@@ -19,6 +19,8 @@ test("Auszahlungsvergleich: Text und JSON nennen dieselben Werte, neutral und mi
   const a = JSON.parse(cli("beispiel/auszahlungsvergleich-2027.json", "--json").stdout);
   assert.deepEqual([a.gruppen.length, a.gruppen[0].wege[0].zahlen.privatCent, a.gruppen[1].wege[2].zahlen.privatCent], [7, 4_225_100, 3_635_700]);
   assert.ok(a.programm.version);
+  assert.match(stdout, /Ab wann kippt es\? Gemessen nur am Geld auf dem Konto.*\nBetrag vom Gewinn der Firma, vor Steuern\. Bei dir: 60\.000,00 €\n {2}unter 30\.200,00 €: Gehalt\n/);
+  assert.equal(a.kippgrenze.abschnitte[1].ab, 3_020_000);
 });
 
 test("Auszahlungsvergleich: Aufruffehler", () => {

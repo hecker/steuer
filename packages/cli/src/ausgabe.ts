@@ -1,10 +1,36 @@
 import {
-  type AbgangArt, type Euer, type EuerPosition, type Frist, NIE_ENTHALTEN, type Sondervorauszahlung, type Umsatzsteuerjahreserklaerung, type Voranmeldung, type Voranmeldungspflicht, type ZusammenfassendeMeldung,
+  type AbgangArt, type Euer, type EuerPosition, type Frist, type Kippsuche, NIE_ENTHALTEN, type Sondervorauszahlung, type Umsatzsteuerjahreserklaerung, type Voranmeldung, type Voranmeldungspflicht, type ZusammenfassendeMeldung,
   alsText, tagAlsText, umfang, waehleThemen,
 } from "@steuern/rechenkern";
 import { KEIN_EIGENER_BETRAG } from "@steuern/umgebung";
 
 type Spalten = readonly string[];
+
+interface Kippzeile { titel: string; jetzt: number; von: number; bis: number; abschnitte: readonly { ab: number; vorn: string | null }[] }
+
+/** Eine Zeile je Abschnitt, in dem derselbe Weg am meisten übrig lässt */
+export function kippzeilen(k: Kippzeile, wert: (x: number) => string): string[] {
+  const erster = k.abschnitte[0]!;
+  return [
+    `${k.titel}. Bei dir: ${wert(k.jetzt)}`,
+    ...(k.abschnitte.length === 1
+      ? [erster.vorn === null ? "  Nicht verglichen." : `  Von ${wert(k.von)} bis ${wert(k.bis)} bleibt immer hier am meisten: ${erster.vorn}. Es kippt nicht.`]
+      : k.abschnitte.map((a, i) => {
+        const bis = k.abschnitte[i + 1]?.ab;
+        return `  ${i === 0 ? `unter ${wert(bis!)}` : bis === undefined ? `ab ${wert(a.ab)}` : `${wert(a.ab)} bis unter ${wert(bis)}`}: ${a.vorn ?? "nicht verglichen"}`;
+      })),
+  ];
+}
+
+/** Der ganze Abschnitt „Ab wann kippt es?“. `mass`: woran gemessen wird */
+export function kippgrenzenText(mass: string, suchen: readonly Kippsuche[]): string[] {
+  const gruende = [...new Set(suchen.flatMap((s) => s.nichtVerglichen))];
+  return [
+    "", `Ab wann kippt es? ${mass} Alle anderen Angaben bleiben gleich, die Grenzen sind rund.`,
+    ...suchen.flatMap((s) => kippzeilen(s, (x) => (s.was === "betrag" ? alsText(x) : String(x)))),
+    ...gruende.map((g) => `Nicht verglichen: ${g}`),
+  ];
+}
 
 /** Setzt Spalten untereinander. Spalten in `rechts` werden rechtsbündig. */
 export function tabelle(kopf: Spalten, zeilen: readonly Spalten[], rechts: readonly number[]): string[] {

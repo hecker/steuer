@@ -1,5 +1,5 @@
 import { type Projektkippgrenze, type Projektvergleich, type Projektweg, alsText } from "@steuern/rechenkern";
-import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
+import { SCHLUSS, kippzeilen, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 const ZEILEN: [string, (w: Projektweg) => number, immer?: boolean][] = [
   ["Ergebnis des Projekts, mit Verkauf", (w) => w.summe.projektCent, true],
@@ -21,15 +21,7 @@ const ZEILEN: [string, (w: Projektweg) => number, immer?: boolean][] = [
 
 function grenzeText(k: Projektkippgrenze, titel: (weg: string) => string): string[] {
   const wert = (x: number): string => (k.was === "gewinn" ? alsText(x) : `${x} %`);
-  return [
-    `${k.titel}. Bei dir: ${wert(k.jetzt)}`,
-    ...(k.abschnitte.length === 1
-      ? [`  Von ${wert(k.bereich.von)} bis ${wert(k.bereich.bis)} bleibt immer hier am meisten: ${titel(k.abschnitte[0]!.vorn)}. Es kippt nicht.`]
-      : k.abschnitte.map((a, i) => {
-        const bis = k.abschnitte[i + 1]?.ab;
-        return `  ${i === 0 ? `unter ${wert(bis!)}` : bis === undefined ? `ab ${wert(a.ab)}` : `${wert(a.ab)} bis unter ${wert(bis)}`}: ${titel(a.vorn)}`;
-      })),
-  ];
+  return kippzeilen({ titel: k.titel, jetzt: k.jetzt, von: k.bereich.von, bis: k.bereich.bis, abschnitte: k.abschnitte.map((a) => ({ ab: a.ab, vorn: titel(a.vorn) })) }, wert);
 }
 
 /** Was für mehrere Wege gleich gilt, steht nur einmal da. */
