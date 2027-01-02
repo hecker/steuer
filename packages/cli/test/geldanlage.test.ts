@@ -61,6 +61,7 @@ test("Immobilienvergleich: Text und JSON nennen dieselben Werte, alle Wege neben
 });
 
 test("Projektvergleich: Text und JSON nennen dieselben Werte, mit Grenze, Warum und ohne Empfehlung", () => {
+  assert.match(cli("projektvergleich").stderr, /Die Datei mit deinen Angaben fehlt/);
   const { status, stdout } = cli("projektvergleich", beispiel("projektvergleich-2027.json"));
   assert.equal(status, 0);
   const v = JSON.parse(cli("projektvergleich", beispiel("projektvergleich-2027.json"), "--json").stdout);

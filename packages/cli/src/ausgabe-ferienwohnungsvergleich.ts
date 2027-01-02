@@ -43,7 +43,7 @@ export function ferienwohnungsvergleichText(v: Ferienwohnungsvergleich): string 
       ]), [1, 2, 3]),
     ] : []),
     "", `Kippgrenze: Ab wann lässt ein anderer Weg mehr übrig als privat? Alles andere bleibt wie angegeben.${v.kippgrenzen.length > 0 ? ` ${KURZE_STUECKE}` : ""}`,
-    ...(v.kippgrenzen.length === 0 ? ["Nicht berechnet, weil sich kein Weg mit dem privaten vergleichen lässt."] : kippgrenzen(v)),
+    ...(v.kippgrenzen.length === 0 ? ["Nicht berechnet, weil sich kein Weg mit dem privaten vergleichen lässt."] : [...kippgrenzen(v), ...(v.kippgrenzenDritte.length > 0 ? [v.kippgrenzenDritte.join(" ")] : [])]),
     "", "Woher der Unterschied kommt:",
     ...tabelle(spalten, [
       ["Gemeinsamer Ertrag vor allen Abzügen", ...v.wege.map((w) => (w.zahlen ? alsText(v.gemeinsamerErtragCent) : "–"))],

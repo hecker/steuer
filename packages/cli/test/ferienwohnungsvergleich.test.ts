@@ -19,7 +19,9 @@ test("Ferienwohnungsvergleich: Ausgabe für den Kauf", async () => {
   // Das Ergebnis steht ganz oben, gleiche Kippgrenzen stehen zusammen, der Rest nur in der Ausgabe mit --json
   assert.match(text.split("\n")[3]!, /^Mit diesen Zahlen lässt am meisten übrig/);
   assert.match(text, /\nUG, GmbH:\n/);
-  assert.ok(text.split("\n").length < 90);
+  // Die Grenzen vergleichen nur mit privat. Liegt ein dritter Weg noch davor, steht das dabei.
+  assert.match(text, /\nWo GbR mehr übrig lässt als privat, lässt zum Teil UG oder GmbH noch mehr übrig\. Wo GmbH mehr übrig lässt als privat, lässt überall, wo geprüft, UG noch mehr übrig\.\n/);
+  assert.ok(text.split("\n").length <= 90);
 });
 
 test("Ferienwohnungsvergleich: Ausgabe, wenn die Wohnung schon gehört, und als JSON dieselben Zahlen", async () => {

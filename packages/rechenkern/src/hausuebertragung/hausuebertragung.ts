@@ -344,7 +344,10 @@ export function berechneHausuebertragung(inhalt: string, heute: Tag): Hausuebert
     ...(f.zurueck && f.zurueck.gewerbesteuerOhneKuerzungCent > 0 ? [`${euro(f.zurueck.gewerbesteuerOhneKuerzungCent)} beim Rückkauf`] : []),
   ] : []);
   const gewerbesteuerHinweis = ((): string => {
-    const text = firmenfaelle.filter((f) => ohneKuerzung(f).length > 0).map((f) => `${f.was} ${ohneKuerzung(f).join(" und ")}`).join(", ");
+    const faelle = firmenfaelle.filter((f) => ohneKuerzung(f).length > 0).map((f) => ({ was: f.was, betraege: ohneKuerzung(f).join(" und ") }));
+    // Mit und ohne Preis gleich viel: einmal nennen
+    const gleich = faelle.length > 1 && faelle.every((f) => f.betraege === faelle[0]!.betraege);
+    const text = gleich ? `${faelle[0]!.betraege}, mit und ohne Preis gleich` : faelle.map((f) => `${f.was} ${f.betraege}`).join(", ");
     return `Bekommt die Firma die erweiterte Kürzung nicht, kommt Gewerbesteuer dazu: ${text}.${text.includes("beim Rückkauf") ? " Beim Rückkauf droht das, wenn sie ihr einziges Haus vor dem letzten Tag des Jahres verkauft." : ""}`;
   })();
   const firmaReicher = ((): string => {

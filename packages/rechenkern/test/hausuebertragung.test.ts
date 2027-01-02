@@ -206,3 +206,11 @@ test("Nießbrauch eines Elternteils allein, selbst bewohnt", () => {
   // 30.000 × 11,490 (Frau, 69) = 344.700; 900.000 − 344.700 − 400.000 = 155.300 × 11 %
   assert.equal(niessbrauch.schenkungsteuer.bisCent, 1708300);
 });
+
+test("Mit und ohne Preis gleich viel Gewerbesteuer: Der Betrag steht nur einmal da", () => {
+  // 1.000 € Preis bringen 65 € Grunderwerbsteuer, das ändert die Abschreibung um weniger als 1 € und nach der Abrundung auf 100 € nichts.
+  const { e, firma } = rechne((d) => { d["kaufpreis"] = "1000,00"; d["rueckkauf"] = null; });
+  const punkte = [...new Set(e.wege.flatMap((w) => [...w.offen, ...w.risiken]).filter((x) => x.startsWith("Bekommt die Firma die erweiterte Kürzung nicht")))];
+  assert.deepEqual(punkte, ["Bekommt die Firma die erweiterte Kürzung nicht, kommt Gewerbesteuer dazu: 2.614,50 € im Jahr, mit und ohne Preis gleich."]);
+  assert.equal(firma.jahr.gewerbesteuerOhneKuerzungCent, 261450);
+});
