@@ -1,0 +1,12 @@
+{
+  "format": "depotangaben/1",
+  "ziel": "anlage-kap",
+  "quelle": "portfolio-performance",
+  "jahr": 2026,
+  "depot": "Beispiel Broker (erfunden)",
+  "deutscheSteuerEinbehalten": false,
+  "wertpapiere": [
+    {"kennung": "XX0000000017", "name": "Nordlicht Corp. (erfunden)", "art": "aktie", "sitz": "ausland", "quellensteuerSatz": "15"},
+    {"kennung": "XX0000000025", "name": "Bergbach AG, Schweiz (erfunden)", "art": "aktie", "sitz": "ausland", "quellensteuerSatz": "15"}
+  ]
+}

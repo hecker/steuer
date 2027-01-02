@@ -35,6 +35,7 @@ import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { DEPOT_AUSSCHLUESSE } from "./holding/depot/format.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
+import { DEPOTIMPORT_NICHT_UNTERSTUETZT } from "./depotimport/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { ABRUF_NICHT_UNTERSTUETZT } from "./konto/auszugsdatei.ts";
 import { IMMOBILIENVERKAUF_AUSSCHLUESSE, IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT } from "./immobilienverkauf/format.ts";
@@ -197,6 +198,13 @@ export const umfang = (): readonly Umfang[] => [
     fuerWen: "alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen",
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: KONTO_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
+    titel: "CSV von Depot, Broker oder Börse einlesen",
+    fuerWen: "alle, die Käufe, Verkäufe und Erträge nicht abtippen wollen: für Anlage KAP, Krypto oder das Depot der Holding. Portfolio Performance und der Handelsverlauf von Kraken gehen direkt, andere CSV mit eigener Zuordnung der Spalten",
+    jahre: unterstuetzteJahre("anlage-kap"),
+    nichtUnterstuetzt: DEPOTIMPORT_NICHT_UNTERSTUETZT,
     ausschluesse: [],
   },
   {

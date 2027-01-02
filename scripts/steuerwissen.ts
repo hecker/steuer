@@ -262,6 +262,7 @@ ${auftrag(wurzel)}
 - [Belegablage](${REPO}/docs/belegablage.md): Belege nummerieren, mit Buchungen und Kontoumsätzen verbinden, Lücken finden
 - [Vor der Abgabe prüfen](${REPO}/docs/abgabe.md): Schätzungen markieren, offene Punkte finden
 - [Kontoabgleich](${REPO}/docs/kontoabgleich.md): Kontoauszug mit den Buchungen vergleichen
+- [CSV von Depot oder Börse](${REPO}/docs/depotimport.md): Käufe, Verkäufe und Erträge aus einer CSV übernehmen, mit Zuordnung der Spalten
 - [Auszugsdatei](${REPO}/docs/auszugsdatei.md): Format für einen Kontoauszug aus einem PDF
 - [Abruf](${REPO}/docs/abruf.md): Umsätze und Belege aus Qonto und Stripe holen
 - [E-Rechnung](${REPO}/docs/e-rechnung.md): XRechnung und ZUGFeRD lesen und prüfen

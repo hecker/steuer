@@ -102,7 +102,7 @@ Die Wahl gilt für alle solchen Rechnungen zusammen. Hatte schon das Vorjahr abg
 3. Frag bei Fonds nach der Art und dem Nachweis. Der Name des Fonds reicht nicht.
 4. Frag bei ausländischen Aktien: Wie viel Steuer hat das Land einbehalten, wie viel davon ist nach der Übersicht des BZSt anrechenbar, was erstattet das Land?
 5. Liegt ein Kurs unter dem Kaufpreis, bricht das Programm oft ab und fragt nach. Erkläre die Frage und lass den Menschen wählen: `dauerhaft` ist eine Einschätzung mit Begründung, `steuerlicheAbschreibung` ein Wahlrecht. Gib keine Empfehlung.
-6. Jede Abrechnung wird eine Bewegung mit Beleg. Das Geld auf dem Verrechnungskonto gehört zu `bank`.
+6. Jede Abrechnung wird eine Bewegung mit Beleg. Gibt es eine CSV der Bank, macht `pnpm steuern depotimport` daraus die Bewegungen (`docs/depotimport.md`). Zeig die Vorschau, lass sie bestätigen und trag danach die Abrechnungen als Belege ein. Das Geld auf dem Verrechnungskonto gehört zu `bank`.
 
 Ob ein Kauf oder Verkauf sinnvoll ist, beantwortest du nicht.
 

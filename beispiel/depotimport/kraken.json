@@ -1,0 +1,15 @@
+{
+  "format": "depotangaben/1",
+  "ziel": "krypto",
+  "quelle": "kraken-trades",
+  "depot": "Kraken",
+  "gebuehrInEuroBezahlt": true,
+  "paare": [
+    {"paar": "XXBTZEUR", "wert": "BTC", "gegen": "EUR"},
+    {"paar": "XETHZEUR", "wert": "ETH", "gegen": "EUR"},
+    {"paar": "XETHXXBT", "wert": "ETH", "gegen": "BTC"}
+  ],
+  "selbst": [
+    {"datei": "kraken-trades.csv", "zeile": 5, "datum": "2026-06-10", "grund": "Tausch BTC gegen ETH, trage ich als „tausch“ mit Marktwert ein"}
+  ]
+}

@@ -34,6 +34,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen | 2025, 2026, 2027 |
+| **CSV von Depot, Broker oder Börse einlesen** | alle, die Käufe, Verkäufe und Erträge nicht abtippen wollen: für Anlage KAP, Krypto oder das Depot der Holding. Portfolio Performance und der Handelsverlauf von Kraken gehen direkt, andere CSV mit eigener Zuordnung der Spalten | 2025, 2026 |
 | **Umsätze und Belege aus Qonto und Stripe holen** | alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz | 2025, 2026, 2027 |
 | **Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze** | Alle, die mit einer Datei dieses Programms etwas abgeben | 2025, 2026, 2027 |
 | **Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden** | alle mit einer Buchungsdatei und Belegen als Dateien | 2025, 2026, 2027 |
@@ -74,7 +75,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 1041 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 1048 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
@@ -172,7 +173,7 @@ Der Skill für die Holding heißt `jahresabschluss-holding`. Getestet ist er bis
 1. Lege einen Ordner **außerhalb** dieses Projekts an, z. B. `~/Steuern/2026/`. Dort kommen Belege und Kontoauszüge hinein.
 2. Starte deinen Agenten im Ordner `steuern` und sag, was du brauchst: „Bereite meine Umsatzsteuer-Voranmeldung für März 2026 vor. Meine Unterlagen liegen in ~/Steuern/2026.“
 3. Der Agent fragt nach, was fehlt, und legt deine Buchungsdatei in deinem Ordner an. Das Format steht in [`docs/buchungsdatei.md`](docs/buchungsdatei.md).
-4. Lade deinen Kontoauszug als CAMT.053 oder CSV herunter und lass ihn [mit den Buchungen abgleichen](docs/kontoabgleich.md). So siehst du, was fehlt oder doppelt ist. Gibt es nur ein PDF, z. B. von der Kreditkarte, überträgt der Agent es in eine [Auszugsdatei](docs/auszugsdatei.md), und das Programm prüft, ob sie aufgeht. Aus Qonto und Stripe holt [`pnpm abruf`](docs/abruf.md) Umsätze und Belege. Auch deine Belege kann das Programm [nummerieren und verbinden](docs/belegablage.md).
+4. Lade deinen Kontoauszug als CAMT.053 oder CSV herunter und lass ihn [mit den Buchungen abgleichen](docs/kontoabgleich.md). So siehst du, was fehlt oder doppelt ist. Gibt es nur ein PDF, z. B. von der Kreditkarte, überträgt der Agent es in eine [Auszugsdatei](docs/auszugsdatei.md), und das Programm prüft, ob sie aufgeht. Aus Qonto und Stripe holt [`pnpm abruf`](docs/abruf.md) Umsätze und Belege. Aus der CSV von Depot, Broker oder Börse macht [`depotimport`](docs/depotimport.md) die Einträge für Anlage KAP, Krypto oder Holding. Auch deine Belege kann das Programm [nummerieren und verbinden](docs/belegablage.md).
 5. Fehlt ein Beleg noch, kannst du die Zahl als [Schätzung](docs/abgabe.md) markieren. `pnpm steuern abgabe` sagt dir vor der Abgabe, ob noch etwas offen ist.
 6. Prüfe das Ergebnis und trag es mit seiner Hilfe in „Mein ELSTER“ ein. Den Knopf zum Versenden drückst du.
 

@@ -66,6 +66,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Belegablage](https://github.com/hecker/steuer/blob/main/docs/belegablage.md): Belege nummerieren, mit Buchungen und Kontoumsätzen verbinden, Lücken finden
 - [Vor der Abgabe prüfen](https://github.com/hecker/steuer/blob/main/docs/abgabe.md): Schätzungen markieren, offene Punkte finden
 - [Kontoabgleich](https://github.com/hecker/steuer/blob/main/docs/kontoabgleich.md): Kontoauszug mit den Buchungen vergleichen
+- [CSV von Depot oder Börse](https://github.com/hecker/steuer/blob/main/docs/depotimport.md): Käufe, Verkäufe und Erträge aus einer CSV übernehmen, mit Zuordnung der Spalten
 - [Auszugsdatei](https://github.com/hecker/steuer/blob/main/docs/auszugsdatei.md): Format für einen Kontoauszug aus einem PDF
 - [Abruf](https://github.com/hecker/steuer/blob/main/docs/abruf.md): Umsätze und Belege aus Qonto und Stripe holen
 - [E-Rechnung](https://github.com/hecker/steuer/blob/main/docs/e-rechnung.md): XRechnung und ZUGFeRD lesen und prüfen

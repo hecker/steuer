@@ -79,6 +79,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
+| [`depotimport/`](depotimport) | CSV-Dateien mit Depotangaben: ausländisches Depot aus Portfolio Performance, Handel bei Kraken, Depot der Holding mit eigener Zuordnung, deutsches Depot zum Vergleich mit der Bescheinigung |
 | `anlage-n-2026.json` | Angestellte mit Arbeitsweg, Homeoffice, Arbeitsmitteln und einer Dienstreise |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
@@ -301,6 +302,12 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 | **Summe** | **2.925,15** | mehr als 1.230 + 312 |
 
 **Einkünfte:** 48.000 − 2.925,15 = **45.074,85 €**.
+
+**CSV einlesen, Ordner `depotimport`:**
+- Ausland: 9 Zeilen, davon 6 übernommen. Es ist dasselbe Depot wie in `anlage-kap-2026.json`, schon in Euro. Verkauf 3.000,00 − 6,00 = 2.994,00 €, davon ab 804,00 € und die Hälfte von 1.254,17 €: Gewinn **1.562,91 €** (die Hälfte ist auf 627,09 € gerundet). Schweizer Dividende 200,00 €, Steuer 70,00 €, erlaubt 15 % = 30,00 €, Rest **40,00 €** als Anspruch in der Schweiz.
+- Kraken: 5 Zeilen, 4 übernommen, der Tausch kommt von Hand. Beim Verkauf von 0,06 BTC sind 0,05 BTC älter als ein Jahr. Für 0,01 BTC: 1.100,00 − 2,00 − 902,00 = **196,00 €**.
+- Holding: 8 Zeilen, 7 übernommen. Kapitalertragsteuer 61,25 + 150,00 = **211,25 €**, Soli 3,36 + 8,25 = **11,61 €**, wie auf der Bescheinigung. Die Bewegungen sind dieselben wie in `holding-depot-2026.json`.
+- Deutsches Depot: Steuer 263,75 + 105,50 − 52,75 = **316,50 €**, Bescheinigung 300,00 + 16,50 = 316,50 €.
 
 **Kapitalerträge, Anlage KAP 2026:**
 
