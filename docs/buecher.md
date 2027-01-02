@@ -20,6 +20,7 @@ pnpm steuern buecher <holdingdatei>                               # Holding
 | `--zeige pruefung` | nur die Prüfungen, dafür alle |
 | `--stand 2026-09` | Zwischenstand am Ende dieses Monats |
 | `--vorjahr <datei>` | Dateien des Vorjahres, bei GmbH und UG zweimal: Buchungsdatei und Abschlussdatei |
+| `--tabelle <datei.xlsx>` | alles davon als Excel-Datei, oder mit `.csv` als CSV, siehe [Tabellen](tabellen.md) |
 | `--json` | dasselbe zur Weiterverarbeitung |
 
 Dasselbe zeigt die App (`pnpm app <ordner>`) unter „Bücher“. Dort führt ein Klick von der Zahl zum Konto, zur Buchung und zum Beleg. Die App ändert keine Datei. Die Abschlussdatei nennt keine Firma. Deshalb gehört jede Firma in einen eigenen Ordner, mit Buchungsdatei und Abschlussdatei nebeneinander. Liegt dort mehr als eine Datei, die passen könnte, rät die App nicht. Auch eine JSON-Datei ohne richtige Zeile `format` zählt, wenn sie Felder einer Buchungs- oder Abschlussdatei enthält. Andere JSON-Dateien, z. B. ein Export deiner Bank, stören nicht. Aus anderen Ordnern nimmt sie keine. Woher Anfangsbestand und Abschluss stammen, steht über den Zahlen.

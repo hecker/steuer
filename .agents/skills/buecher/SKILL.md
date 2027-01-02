@@ -39,6 +39,8 @@ pnpm steuern buecher ~/Steuerunterlagen/gmbh-2026/buchungen-2026.json --angaben 
 
 Ohne `--stand` gilt das ganze Jahr mit allen Abschlussbuchungen. Liegen die Dateien des Vorjahres da, gib jede mit `--vorjahr` dazu. War das Vorjahr das Jahr der Gründung, lass `--vorjahr` weg: Dafür gibt es noch keine Bücher, die Anfangswerte kommen dann aus `vorjahr`. Dass der Vergleich mit dem Vorjahr offen bleibt, ist dann richtig.
 
+Will der Mensch Journal, Saldenliste oder Konten als Excel-Datei oder CSV, häng `--tabelle <neue Datei.xlsx>` an, siehe `docs/tabellen.md`.
+
 ## 3. Eine Zahl erklären
 
 1. Such in der Übersicht die Zeile und ihre Konten.

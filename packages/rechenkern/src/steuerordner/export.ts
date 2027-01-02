@@ -7,11 +7,15 @@ import { leseJson } from "../buchungen/json.ts";
 import { istObjekt, leseBuchhaltung } from "../buchungen/lesen.ts";
 import { istTag } from "../gemeinsam/datum.ts";
 import { leseBetrag } from "../gemeinsam/geld.ts";
+import { ohneFormel, wieFormel } from "../tabellen/csv.ts";
+import type { Zelle } from "../tabellen/format.ts";
 
 export const EXPORTTEILE = ["buchungen", "stammdaten", "felder"] as const;
 export type Exportteil = (typeof EXPORTTEILE)[number];
 
 export interface Export { csv: string; zeilen: number; hinweise: string[] }
+/** Dieselben Angaben mit echten Beträgen und Tagen, für eine Tabelle */
+export interface Exportinhalt { jahr: number; firma: string; spalten: string[]; zeilen: Zelle[][]; stammdaten: [string, Zelle][]; felder: [string, string][] }
 
 /** Was die Felder bedeuten. Unterfelder erben den Text des ersten Teils. Ausführlich: docs/buchungsdatei.md */
 export const FELDTEXTE: Readonly<Record<string, string>> = {
@@ -33,11 +37,14 @@ function flach(wert: unknown, pfad: string): [string, unknown][] {
 
 const alsText = (wert: unknown): string => (wert === null || wert === undefined ? "" : String(wert));
 
+/** Ein Betrag wie „-12,50“ ist keine Formel und bleibt, wie er ist. */
+const istFormel = (wert: string): boolean => wieFormel(wert) && !/^-\d+([.,]\d+)?$/.test(wert);
 /** Das Texteinschlusszeichen darf im Inhalt nicht vorkommen (GoBD Anlage 1 Nr. 4). */
-const feld = (wert: string): string => `"${wert.replaceAll('"', "'").replace(/\s*[\r\n]+\s*/g, " ")}"`;
+const feld = (wert: string): string => `"${(istFormel(wert) ? ohneFormel(wert) : wert).replaceAll('"', "'").replace(/\s*[\r\n]+\s*/g, " ")}"`;
 const alsCsv = (zeilen: readonly (readonly string[])[]): string => zeilen.map((z) => `${z.map(feld).join(";")}\r\n`).join("");
 
 const BETRAG = "Betrag mit Dezimalkomma";
+const TAG = "Datum JJJJ-MM-TT";
 /** Hier kann auch ein Text wie ein Betrag aussehen, z. B. eine Rechnungsnummer „12.50“. */
 const IMMER_TEXT = new Set(["id", "text", "beleg", "notiz", "rechnungsnummer", "empfaenger"]);
 
@@ -47,19 +54,36 @@ function art(spalte: string, werte: readonly unknown[]): string {
   if (da.length === 0) return "Text";
   if (da.every((w) => typeof w === "boolean")) return "Ja/Nein (true, false)";
   if (da.every((w) => typeof w === "number")) return "Zahl";
-  if (da.every((w) => typeof w === "string" && istTag(w))) return "Datum JJJJ-MM-TT";
+  if (da.every((w) => typeof w === "string" && istTag(w))) return TAG;
   if (da.every((w) => typeof w === "string" && leseBetrag(w) !== null)) return BETRAG;
   return "Text";
 }
 
-export function exportiere(json: string, teil: Exportteil): Export {
-  leseBuchhaltung(trenneSchaetzungen(json).text); // Nur eine gültige Buchungsdatei geht hinaus.
+function inhaltVon(json: string) {
+  const { buchhaltung } = leseBuchhaltung(trenneSchaetzungen(json).text); // Nur eine gültige Buchungsdatei geht hinaus.
   const { buchungen, ...kopf } = leseJson(json) as { buchungen: Record<string, unknown>[] };
-  const stammdaten = flach(kopf, "");
   const zeilen = buchungen.map((b) => new Map(flach(b, "")));
   const spalten = [...new Set(["id", ...zeilen.flatMap((z) => [...z.keys()])])];
+  return { buchhaltung, stammdaten: flach(kopf, ""), zeilen, spalten, arten: new Map(spalten.map((s) => [s, art(s, zeilen.map((z) => z.get(s)))])) };
+}
 
-  const arten = new Map(spalten.map((s) => [s, art(s, zeilen.map((z) => z.get(s)))]));
+export function exportinhalt(json: string): Exportinhalt {
+  const { buchhaltung, stammdaten, zeilen, spalten, arten } = inhaltVon(json);
+  const zelle = (wert: unknown, a: string): Zelle => {
+    if (wert === null || wert === undefined) return null;
+    const cent = a === BETRAG ? leseBetrag(String(wert)) : null;
+    if (cent !== null) return { cent };
+    if (a === "Zahl") return { zahl: Number(wert) };
+    return a === TAG ? { tag: String(wert) } : typeof wert === "boolean" ? (wert ? "ja" : "nein") : String(wert);
+  };
+  return {
+    jahr: buchhaltung.jahr, firma: buchhaltung.firma.name, spalten, zeilen: zeilen.map((z) => spalten.map((s) => zelle(z.get(s), arten.get(s) ?? ""))),
+    stammdaten: stammdaten.map(([f, w]) => [f, zelle(w, art(f, [w]))]), felder: spalten.map((s) => [s, FELDTEXTE[s.split(".")[0] ?? ""] ?? ""]),
+  };
+}
+
+export function exportiere(json: string, teil: Exportteil): Export {
+  const { stammdaten, zeilen, spalten, arten } = inhaltVon(json);
   // Die Buchungsdatei erlaubt auch „1234.56“. In der CSV steht überall ein Komma.
   const inhalt = (s: string, wert: unknown): string => (arten.get(s) === BETRAG ? alsText(wert).replace(".", ",") : alsText(wert));
 
@@ -81,6 +105,7 @@ export function exportiere(json: string, teil: Exportteil): Export {
       "UTF-8, Semikolon zwischen den Spalten, Dezimalkomma, Zeilenende CRLF, jede Angabe in Anführungszeichen, erste Zeile mit den Namen.",
       "Gib alle drei Teile zusammen ab: buchungen, stammdaten und felder. Frag vorher, welches Format die prüfende Person möchte. Eine index.xml erzeugt das Programm nicht.",
       ...(inhalte.some((t) => t.includes('"')) ? ["Anführungszeichen in deinen Texten stehen in der CSV als einfache Zeichen ('). Das Original bleibt, wie es ist."] : []),
+      ...(inhalte.some(istFormel) ? ["Texte mit =, +, - oder @ am Anfang haben in der CSV ein einfaches Zeichen (') davor. Sonst würde eine Tabellenkalkulation sie als Formel ausführen."] : []),
       ...(inhalte.some((t) => /[\r\n]/.test(t)) ? ["Zeilenumbrüche in deinen Texten stehen in der CSV als Leerzeichen."] : []),
     ],
   };

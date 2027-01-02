@@ -79,7 +79,7 @@ test("Verknüpfung in beide Richtungen und die drei Listen", () => {
   assert.deepEqual(v.umsaetzeOhneBeides, [id(-6_000)]);
 
   // Privat bestätigt: kein Umsatz ohne beides mehr
-  const erklaert = gleicheKontoAb(buchhaltung, [auszug], { csv: null, geschaeftskonten: [], bestaetigt: [{ umsaetze: [id(-6_000)], buchungen: [], erklaerung: "privat" }, { umsaetze: [id(-5_950)], buchungen: ["a2"], erklaerung: null, datumGeprueft: false }] });
+  const erklaert = gleicheKontoAb(buchhaltung, [auszug], { csv: null, excel: null, geschaeftskonten: [], bestaetigt: [{ umsaetze: [id(-6_000)], buchungen: [], erklaerung: "privat" }, { umsaetze: [id(-5_950)], buchungen: ["a2"], erklaerung: null, datumGeprueft: false }] });
   const w = verknuepfe(buchhaltung.buchungen, belege, new Map(), erklaert);
   assert.deepEqual(w.umsaetze?.map((u) => u.stand), ["vorschlag", "bestaetigt", "erklaert"]);
   assert.deepEqual(w.umsaetzeOhneBeides, []);

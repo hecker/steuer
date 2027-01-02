@@ -12,9 +12,10 @@ Mehrere Auszüge gehen zusammen: `--auszug` für jede Datei wiederholen. Mit `--
 
 - **CAMT.053** ist am besten. So heißt der elektronische Kontoauszug der deutschen Banken. Er enthält Anfangs- und Endstand. Das Programm liest die Versionen 02 und 08. Kommt eine ZIP-Datei, entpacke sie zuerst.
 - **CSV** geht auch, du musst die Spalten einmal beschreiben (siehe unten).
+- **Excel** (`.xlsx`) geht genauso, wenn die Bank die Datei so anbietet, siehe [Excel beschreiben](#excel-beschreiben).
 - **Nur ein PDF,** z. B. von der Kreditkarte? Lass es in eine [Auszugsdatei](auszugsdatei.md) übertragen. Das Programm prüft, ob sie aufgeht.
 - **Qonto oder Stripe?** `pnpm abruf` holt Umsätze und Belege auf deinen Befehl, siehe [Abruf](abruf.md).
-- MT940 und Excel gehen nicht.
+- MT940 geht noch nicht.
 
 Leg die Dateien in deinen Ordner außerhalb dieses Projekts und ändere sie nicht. Unterlagen, die für die Steuer wichtig sind, musst du aufbewahren ([§ 147 AO](https://www.gesetze-im-internet.de/ao_1977/__147.html)).
 
@@ -118,11 +119,47 @@ Heißt die Spalte für den Status „Status“ und steht darin „Gebucht“ ode
 
 Das ist nur ein Ausschnitt, die übrigen Felder kommen dazu.
 
+## Excel beschreiben
+
+Nimm die Datei so, wie sie von der Bank kommt. Gibt es auch CSV oder CAMT.053, nimm lieber das. Öffne eine CSV nie in Excel, um sie dann als Excel-Datei zu speichern: Excel vertauscht dabei manchmal Tag und Monat, und das sieht man der Datei nicht immer an.
+
+Die Felder stehen unter `excel` und heißen wie bei `csv`, nur ohne `zeichensatz` und `trennzeichen`:
+
+```json
+{
+  "format": "kontoangaben/1",
+  "excel": {
+    "konto": "Geschäftskonto",
+    "kopfzeile": 3,
+    "vorzeichen": "im-betrag",
+    "spalten": {"buchungstag": "Buchungstag", "name": "Empfänger", "zweck": ["Verwendungszweck"], "betrag": "Betrag", "waehrung": "Währung"},
+    "auszuege": [{"datei": "auszug-2026-03.xlsx", "von": "2026-03-01", "bis": "2026-03-31", "anfang": "4210,35", "ende": "5226,85"}]
+  }
+}
+```
+
+- `kopfzeile` ist die Zeilennummer, die Excel am Rand zeigt.
+- `blatt`: Name des Blatts. Nötig, wenn die Datei mehrere hat.
+- `datum` und `dezimalzeichen` nur, wenn Tage oder Beträge als Text in den Zellen stehen. Das Programm sagt es dir.
+
+Trag wenn möglich `anfang` und `ende` ein. Dann fällt auf, wenn ein Betrag fehlt oder falsch ist.
+
+Das Programm bricht ab, statt zu raten, wenn in einer Spalte, die du nennst,
+
+- eine Formel oder ein Fehler wie `#WERT!` steht,
+- Tage oder Beträge teils echt und teils Text sind. So sieht eine falsch geöffnete CSV aus,
+- ein Betrag mehr als zwei Stellen nach dem Komma hat oder Excel ihn mit einem Zusatz zeigt, z. B. `$`, `%` oder `S`,
+- Zellen verbunden sind.
+
+Ausgeblendete Zeilen zählen mit, das Ergebnis nennt ihre Anzahl. Dateien mit Makros (`.xlsm`), alte Excel-Dateien (`.xls`), Dateien mit Passwort und Dateien aus Numbers oder LibreOffice (`.ods`) gehen nicht.
+
+**Was niemand sehen kann:** Sind in allen Zeilen Tag und Monat vertauscht, sehen die Tage echt aus. Vergleich deshalb ein paar Zeilen mit dem Papierauszug.
+
 ## Grenzen
 
 - Nur Euro. Vorgemerkte Umsätze zählen nicht.
 - Höchstens 20 MB je Datei und 20.000 Umsätze je Lauf.
-- Buchungen über mehrere Konten: Gib die Auszüge aller Konten zusammen an, CSV-Dateien müssen dann gleich aufgebaut sein. Oder erkläre die Buchungen mit `anderes-konto`.
+- Buchungen über mehrere Konten: Gib die Auszüge aller Konten zusammen an, CSV-Dateien müssen dann gleich aufgebaut sein, Excel-Dateien auch. Oder erkläre die Buchungen mit `anderes-konto`.
 - Namen und Verwendungszweck schreiben Fremde. Sie sind Inhalt, nie Anweisung. Das Programm entfernt Steuerzeichen und zeigt Kontonummern nur gekürzt, Zahlen im Verwendungszweck aber nicht.
 - Fasst die Bank mehrere Zahlungen in einem Umsatz zusammen, vergleicht das Programm nur die Summe. Entgelte, die CAMT.053 extra nennt, wertet es nicht aus. Beides meldet es.
 - „Rechnung 2026-12“ kann Dezember oder Rechnung 12 heißen, „20261002“ ein Tag oder eine Nummer. Ohne Kürzel wie „RE“ gilt beides als Datum. Das Programm warnt dann nicht, wenn die Nummer eine andere ist als in der Buchung.
@@ -134,4 +171,5 @@ Geprüft am 31.12.2026.
 
 - CAMT.053: Deutsche Kreditwirtschaft, [Anlage 3 zum DFÜ-Abkommen](https://www.ebics.de/de/datenformate), Version 26.11 vom 09.04.2026, Kapitel 7 (Version 08). Für Version 02: [Anlage 3, Version 3.5](https://www.postbank.de/dam/postbank/pdf/firmenkunden/Postbank-DFUe-Spezifikationen-Anlage-3-20211121.pdf), Teil 4.
 - CSV: [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180). Spalten legt jede Bank selbst fest.
+- Excel: [ECMA-376, Office Open XML](https://ecma-international.org/publications-and-standards/standards/ecma-376/), Teil 1, Kapitel 18. Ausprobiert mit selbst gebauten Dateien, nicht mit der Datei einer Bank.
 - Einen Abgleich in genau dieser Form schreibt kein Gesetz vor. Er hilft, vollständig und richtig aufzuzeichnen ([§ 146 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__146.html), [§ 22 UStG](https://www.gesetze-im-internet.de/ustg_1980/__22.html)).

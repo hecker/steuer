@@ -188,7 +188,7 @@ Der Skill für die Holding heißt `jahresabschluss-holding`. Getestet ist er bis
 1. Lege einen Ordner **außerhalb** dieses Projekts an, z. B. `~/Steuerunterlagen/2026/`. Dort kommen Belege und Kontoauszüge hinein. Nenn ihn nicht `Steuern`, wenn daneben der Ordner `steuern` liegt: Auf Mac und Windows ist das meist derselbe. Nutzt du schon einen Ordner `~/Steuern` außerhalb dieses Projekts, behalt ihn. [Schon Belege im Projekt?](docs/steuerordner.md#belege-liegen-im-ordner-des-programms)
 2. Starte deinen Agenten im Ordner `steuern` und sag, was du brauchst: „Bereite meine Umsatzsteuer-Voranmeldung für März 2026 vor. Meine Unterlagen liegen in ~/Steuerunterlagen/2026.“
 3. Der Agent fragt nach, was fehlt, und legt deine Buchungsdatei in deinem Ordner an. Das Format steht in [`docs/buchungsdatei.md`](docs/buchungsdatei.md).
-4. Lade deinen Kontoauszug als CAMT.053 oder CSV herunter und lass ihn [mit den Buchungen abgleichen](docs/kontoabgleich.md). So siehst du, was fehlt oder doppelt ist. Gibt es nur ein PDF, z. B. von der Kreditkarte, überträgt der Agent es in eine [Auszugsdatei](docs/auszugsdatei.md), und das Programm prüft, ob sie aufgeht. Aus Qonto und Stripe holt [`pnpm abruf`](docs/abruf.md) Umsätze und Belege. Aus der CSV von Depot, Broker oder Börse macht [`depotimport`](docs/depotimport.md) die Einträge für Anlage KAP, Krypto oder Holding. Auch deine Belege kann das Programm [nummerieren und verbinden](docs/belegablage.md).
+4. Lade deinen Kontoauszug als CAMT.053, CSV oder Excel herunter und lass ihn [mit den Buchungen abgleichen](docs/kontoabgleich.md). So siehst du, was fehlt oder doppelt ist. Gibt es nur ein PDF, z. B. von der Kreditkarte, überträgt der Agent es in eine [Auszugsdatei](docs/auszugsdatei.md), und das Programm prüft, ob sie aufgeht. Aus Qonto und Stripe holt [`pnpm abruf`](docs/abruf.md) Umsätze und Belege. Aus der CSV von Depot, Broker oder Börse macht [`depotimport`](docs/depotimport.md) die Einträge für Anlage KAP, Krypto oder Holding. Auch deine Belege kann das Programm [nummerieren und verbinden](docs/belegablage.md).
 5. Fehlt ein Beleg noch, kannst du die Zahl als [Schätzung](docs/abgabe.md) markieren. `pnpm steuern abgabe` sagt dir vor der Abgabe, ob noch etwas offen ist.
 6. Prüfe das Ergebnis und trag es mit seiner Hilfe in „Mein ELSTER“ ein. Den Knopf zum Versenden drückst du.
 
@@ -204,6 +204,8 @@ pnpm app ~/Steuerunterlagen    # dein Ordner
 ```
 
 Die App zeigt den nächsten Schritt mit Frist und Betrag, die Umsatzsteuer je Zeitraum, Einnahmen, Ausgaben und Gewinn. Jede Zahl führt bis zu den Buchungen und ihren Belegen. Für Holding, Anteilstausch und Schenkung oder Erbschaft gibt es je eine Seite mit Ergebnis und Fristen. Hat die Holding ein Depot, zeigt die App jedes Wertpapier und führt von jeder Summe zu Kauf, Verkauf und Ausschüttung.
+
+Als Excel-Datei laden oder als PDF drucken geht auch. Im Terminal macht das [`--tabelle`](docs/tabellen.md).
 
 Für „Mein ELSTER“ gibt es eine Seite zum Danebenlegen oder Drucken. Unter „Offen“ steht, was fehlt und wie du es löst.
 
