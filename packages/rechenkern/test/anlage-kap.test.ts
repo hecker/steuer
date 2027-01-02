@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { ANLAGE_KAP_AUSSCHLUESSE, type AnlageKap, berechneAnlageKap, leseAnlageKap } from "../src/index.ts";
+import { ANLAGE_KAP_AUSSCHLUESSE, type AnlageKap, BUNDESLAENDER, berechneAnlageKap, leseAnlageKap } from "../src/index.ts";
 import { bricht } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
@@ -17,7 +17,7 @@ const aktie = (kaeufe: Felder[], verkaeufe: Felder[], rest: Felder = {}): Felder
 const depot = (wertpapiere: Felder[], ertraege: Felder[] = [], name = "Depot"): Felder => ({ name, wertpapiere, ertraege });
 
 const datei = (rest: Felder = {}, jahr = 2026): string => JSON.stringify({
-  format: "steuern-anlage-kap/1", jahr, name: "Test (erfunden)", veranlagung: "einzeln", ausschluss: Object.fromEntries(Object.keys(ANLAGE_KAP_AUSSCHLUESSE).map((k) => [k, false])),
+  format: "steuern-anlage-kap/1", jahr, name: "Test (erfunden)", veranlagung: "einzeln", kirchensteuer: null, ausschluss: Object.fromEntries(Object.keys(ANLAGE_KAP_AUSSCHLUESSE).map((k) => [k, false])),
   sparerPauschbetragAnderswo: "0,00", verlustvortrag: { aktien: "0,00", sonstige: "0,00" }, steuerbescheinigungen: [], auslandsdepots: [], ...rest,
 });
 const rechne = (rest: Felder = {}, jahr = 2026): AnlageKap => berechneAnlageKap(leseAnlageKap(datei(rest, jahr)));
@@ -161,4 +161,115 @@ test("Abbruch statt falscher Zahl", () => {
 test("Hinweis, wenn Steuer und Erträge der Bescheinigung nicht zusammenpassen", () => {
   const passt = (kapitalertragsteuer: string): boolean => !rechne({ steuerbescheinigungen: [bank({ kapitalertraege: "2000,00", sparerPauschbetrag: "1000,00", kapitalertragsteuer })] }).hinweise.some((h) => h.includes("abgeschrieben"));
   assert.deepEqual([passt("250,00"), passt("520,00")], [true, false]);
+});
+
+const kirche = (land: string, rest: Felder = {}): Felder => ({ land, ganzesJahr: true, ...rest });
+const steuern = (a: AnlageKap) => [a.steuerCent, a.solidaritaetszuschlagCent, a.kirchensteuer?.kirchensteuerCent, a.nachzahlungCent];
+
+test("Kirchensteuer, amtliches Beispiel Rn. 183a: 9 %, von der Bank einbehalten", () => {
+  const a = rechne({ kirchensteuer: kirche("NW"), sparerPauschbetragAnderswo: "1000,00", steuerbescheinigungen: [
+    bank({ kapitalertraege: "138879,46", kapitalertragsteuer: "33955,86", solidaritaetszuschlag: "1867,57", kirchensteuer: "3056,03" }),
+  ] });
+  // 138.879,46 / 4,09 = 33.955,858; 5,5 % = 1.867,572; 9 % = 3.056,027
+  assert.deepEqual(steuern(a), [3395586, 186757, 305603, 0]);
+  assert.deepEqual([a.kirchensteuer?.fehltBeiBank, a.auswahl, a.hinweise.some((h) => h.includes("abgeschrieben"))], [false, [], false]);
+  assert.ok(a.hinweise.some((h) => h.includes("nicht als Sonderausgabe")));
+});
+
+test("Kirchensteuer 8 %: mit Einbehalt geht es auf, mit Sperrvermerk wird nachgezahlt", () => {
+  const bayern = (rest: Felder) => rechne({ kirchensteuer: kirche("BY"), steuerbescheinigungen: [bank({ kapitalertraege: "5080,00", sparerPauschbetrag: "1000,00", ...rest })] });
+  // 5.080 − 1.000 = 4.080; / 4,08 = 1.000; Soli 55; Kirchensteuer 80
+  const mit = bayern({ kapitalertragsteuer: "1000,00", solidaritaetszuschlag: "55,00", kirchensteuer: "80,00" });
+  assert.deepEqual(steuern(mit), [100000, 5500, 8000, 0]);
+  assert.ok(mit.hinweise.some((h) => h.includes("meist freiwillig")));
+  // Ohne Kirchensteuer hat die Bank 25 % von 4.080 = 1.020 und 56,10 Soli einbehalten. 1.135 − 1.076,10 = 58,90
+  const ohne = bayern({ kapitalertragsteuer: "1020,00", solidaritaetszuschlag: "56,10", kirchensteuer: "0,00" });
+  assert.deepEqual(steuern(ohne), [100000, 5500, 8000, 5890]);
+  assert.equal(ohne.kirchensteuer?.ermaessigungCent, 2000);
+  assert.ok(ohne.hinweise.some((h) => h.includes("Sperrvermerk")) && ohne.hinweise.some((h) => h.includes("Kirchensteueramt")));
+  assert.ok(!ohne.hinweise.some((h) => h.includes("meist freiwillig") || h.includes("abgeschrieben")));
+});
+
+test("Kirchensteuer 9 %: zwei Banken, nur eine hat sie einbehalten", () => {
+  const a = rechne({ kirchensteuer: kirche("SN"), sparerPauschbetragAnderswo: "1000,00", steuerbescheinigungen: [
+    bank({ bank: "A", kapitalertraege: "4090,00", kapitalertragsteuer: "1000,00", solidaritaetszuschlag: "55,00", kirchensteuer: "90,00" }),
+    bank({ bank: "B", kapitalertraege: "4090,00", kapitalertragsteuer: "1022,50", solidaritaetszuschlag: "56,23", kirchensteuer: "0,00" }),
+  ] });
+  // 8.180 / 4,09 = 2.000; 110; 180. Einbehalten 2.022,50 + 111,23 + 90 = 2.223,73. 2.290 − 2.223,73 = 66,27
+  assert.deepEqual(steuern(a), [200000, 11000, 18000, 6627]);
+  assert.deepEqual(a.hinweise.filter((h) => h.includes("Sperrvermerk")).map((h) => h.slice(0, 2)), ["B:"]);
+  assert.ok(!a.hinweise.some((h) => h.includes("abgeschrieben")));
+});
+
+test("Kirchensteuer im ausländischen Depot, ausländische Steuer zählt vierfach in der Formel", () => {
+  const depotMit = (betrag: string, quellensteuer: string, land = "HE") => rechne({ kirchensteuer: kirche(land), auslandsdepots: [depot([], [ertrag(betrag, quellensteuer)])] });
+  // (4.090 − 4 × 100) / 4,09 = 902,20; 5,5 % = 49,62(1); 9 % = 81,19(8) → 81,20
+  const a = depotMit("5090,00", "100,00");
+  assert.deepEqual(steuern(a), [90220, 4962, 8120, 103302]);
+  // 1.022,50 − 100 − 902,20
+  assert.deepEqual([a.steuerVorAnrechnungCent, a.angerechnetCent, a.kirchensteuer?.ermaessigungCent, a.auswahl], [102250, 10000, 2030, []]);
+  // Mit 8 %: 3.690 / 4,08 = 904,41(2); 49,74(3); 72,35(3)
+  assert.deepEqual(steuern(depotMit("5090,00", "100,00", "BW")).slice(0, 3), [90441, 4974, 7235]);
+  // Grenze: 100 € zu versteuern, 25 € ausländische Steuer verbrauchen alles, der Rest verfällt
+  assert.deepEqual(steuern(depotMit("1100,00", "25,00")), [0, 0, 0, 0]);
+  const zuViel = depotMit("1100,00", "200,00");
+  assert.deepEqual([...steuern(zuViel), zuViel.angerechnetCent], [0, 0, 0, 0, 2500]);
+  // (100 − 4 × 24) / 4,09 = 0,97(8) → 0,98; 0,05(39); 0,08(8) → 0,09
+  assert.deepEqual(steuern(depotMit("1100,00", "24,00")), [98, 5, 9, 112]);
+  // Alles im Pauschbetrag
+  assert.deepEqual(steuern(depotMit("1000,00", "0,00")), [0, 0, 0, 0]);
+});
+
+test("Pauschbetrag von 2.000 €, wenn nur die Person mit den Kapitalerträgen in der Kirche ist", () => {
+  // 6.090 − 2.000 = 4.090
+  assert.deepEqual(steuern(rechne({ veranlagung: "zusammen", kirchensteuer: kirche("HH"), auslandsdepots: [depot([], [ertrag("6090,00")])] })), [100000, 5500, 9000, 114500]);
+});
+
+test("Kirchensteuersatz je Land, Ausnahme Bad Wimpfen", () => {
+  for (const jahr of [2025, 2026]) {
+    const satz = (k: Felder) => rechne({ kirchensteuer: k, steuerbescheinigungen: [bank({ kirchensteuer: "0,00" })] }, jahr).kirchensteuer?.satz;
+    for (const land of Object.keys(BUNDESLAENDER)) assert.equal(satz(kirche(land)), land === "BW" || land === "BY" ? 8 : 9, land);
+    assert.equal(satz(kirche("BW", { badWimpfenKatholisch: true })), 9);
+  }
+});
+
+test("Formularzeilen für Kirchensteuer 2025, 2026 offen", () => {
+  const zeilen = (jahr: number, kirchensteuer: string) => {
+    const a = rechne({ kirchensteuer: kirche("NI"), sparerPauschbetragAnderswo: "1000,00", steuerbescheinigungen: [
+      bank({ kapitalertraege: "4090,00", kapitalertragsteuer: "1000,00", solidaritaetszuschlag: "55,00", kirchensteuer }),
+      bank({ kapitalertraege: "4,00", kapitalertragsteuer: "1,00", kirchensteuer: "0,00" }),
+    ] }, jahr);
+    return [a.ausfuellhilfe.filter((e) => e.schluessel === "kirchensteuer").map((e) => [e.zeile, e.kennzahl, e.wertCent]), a.auswahl.map((e) => [e.zeile, e.kennzahl, e.eingabe])];
+  };
+  assert.deepEqual(zeilen(2025, "90,00"), [[[39, "282", 9000]], [[5, "202", "1 = Ja"], [6, "203", "1 = Ja"]]]);
+  assert.deepEqual(zeilen(2026, "90,00"), [[[null, null, 9000]], [[null, null, "1 = Ja"], [null, null, "1 = Ja"]]]);
+});
+
+test("Kirchensteuer: frühere Dateien gelten weiter, Widersprüche brechen ab", () => {
+  const ausschluss = (kirchensteuer?: boolean): Felder => ({ ...Object.fromEntries(Object.keys(ANLAGE_KAP_AUSSCHLUESSE).map((k) => [k, false])), ...(kirchensteuer === undefined ? {} : { kirchensteuer }) });
+  const b = { steuerbescheinigungen: [bank({})] };
+  assert.equal(rechne({ ...b, kirchensteuer: undefined, ausschluss: ausschluss(false) }).kirchensteuer, null);
+  scheitert({ ...b, kirchensteuer: undefined, ausschluss: ausschluss(true) }, /„kirchensteuer“ fehlt.*Bundesland/);
+  scheitert({ ...b, kirchensteuer: undefined }, /„kirchensteuer“ fehlt/);
+  scheitert({ ...b, ausschluss: ausschluss(true) }, /oben in der Datei steht aber null/);
+  scheitert({ steuerbescheinigungen: [bank({ kirchensteuer: "0,00" })], kirchensteuer: kirche("NW"), ausschluss: ausschluss(false) }, /oben in der Datei steht aber ein Bundesland/);
+  scheitert({ ...b, kirchensteuer: kirche("NW") }, /„kirchensteuer“/);
+  scheitert({ ...b, kirchensteuer: kirche("XX") }, /„land“/);
+  scheitert({ ...b, kirchensteuer: { land: "NW" } }, /„ganzesJahr“ fehlt/);
+  scheitert({ ...b, kirchensteuer: kirche("NW", { ganzesJahr: false }) }, /nur nach Monaten.*nicht unterstützt/);
+  scheitert({ ...b, kirchensteuer: kirche("NW", { badWimpfenKatholisch: true }) }, /nur mit „land“ BW/);
+  scheitert({ steuerbescheinigungen: [bank({ kapitalertragsteuer: "10,00", kirchensteuer: "0,01" })] }, /Bank hat Kirchensteuer einbehalten/);
+  scheitert({ kirchensteuer: kirche("NW"), steuerbescheinigungen: [bank({ kapitalertragsteuer: "1,00", kirchensteuer: "2,00" })] }, /vertauscht/);
+});
+
+test("Kirchensteuer, die nicht zum Land passt, fällt auf", () => {
+  // 9 % von 1.000 sind 90, für Bayern wären es 80
+  const a = rechne({ kirchensteuer: kirche("BY"), sparerPauschbetragAnderswo: "1000,00", steuerbescheinigungen: [bank({ kapitalertraege: "4090,00", kapitalertragsteuer: "1000,00", solidaritaetszuschlag: "55,00", kirchensteuer: "90,00" })] });
+  assert.ok(a.hinweise.some((h) => h.includes("80,00 € Kirchensteuer") && h.includes("Bundesland")));
+});
+
+test("Beispiel mit Kirchensteuer: von Hand gerechnet (beispiel/README.md)", () => {
+  const a = berechneAnlageKap(leseAnlageKap(readFileSync(join(resolve(import.meta.dirname, "../../.."), "beispiel/anlage-kap-kirche-2026.json"), "utf8")));
+  // (4.490 − 400) / 4,09 = 1.000; 55; 90; − 743,24 − 45
+  assert.deepEqual([a.rechnung.einkuenfteCent, ...steuern(a)], [449000, 100000, 5500, 9000, 35676]);
 });

@@ -71,7 +71,7 @@ Bitte nur um das, was zum Fall passt:
 - **Alle anderen:** Bescheinigung der Krankenversicherung. Privat: mit dem Anteil für den Basisschutz. Nachweise über Rentenversicherung, Versorgungswerk, Basisrente
 - Bescheinigungen über Elterngeld, Arbeitslosengeld, Krankengeld
 - Jahresbeiträge für Berufsunfähigkeit, Unfall, private Haftpflicht, Risikoleben
-- Spendenbestätigungen, gezahlte und erstattete Kirchensteuer
+- Spendenbestätigungen, gezahlte und erstattete Kirchensteuer, ohne die auf Kapitalerträge
 - **Kinder:** Geburtstage, Rechnungen für Kita oder Hort, Schulgeld, ab 18 Nachweis über Ausbildung und Wohnung
 - Krankheitskosten mit Erstattungen, Bescheid über den Grad der Behinderung, Pflegegrad
 - Rechnungen für Handwerker und Haushaltshilfe, Nebenkostenabrechnung mit den Anteilen nach § 35a
@@ -110,7 +110,7 @@ pnpm steuern est ~/Steuern/2025/einkommensteuer-2025.json --anlage ~/Steuern/202
 - **Elterngeld und Arbeitslosengeld** sind steuerfrei, erhöhen aber den Steuersatz. Deshalb kann eine Nachzahlung entstehen.
 - **Ausland:** Was angerechnet wurde, was verfällt und warum. Steuerfreie Miete kann trotzdem den Steuersatz erhöhen.
 - **Gewerbe:** Ein großer Teil der Gewerbesteuer wird angerechnet. Ist sie geschätzt, ist auch das Ergebnis geschätzt.
-- **Kirche:** Die Kirchensteuer kommt dazu, das Programm nennt ihren Betrag nicht.
+- **Kirche:** Das Programm nennt nur die Kirchensteuer auf Kapitalerträge. Die übrige kommt dazu, ihr Betrag fehlt.
 - **Frist:** Nennt ein Hinweis eine Pflicht, gilt nur die frühere Frist. Nennt die Ausgabe eine freiwillige Abgabe, klärt zuerst, ob eine Pflicht besteht. Der Hinweis nennt häufige Fälle, nicht alle.
 - Alle Hinweise und zutreffende Einträge aus „Nicht unterstützt“ weitergeben, dazu deine offenen Punkte.
 - Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
@@ -136,7 +136,7 @@ Ein Schritt nach dem anderen. Warte jeweils auf Rückmeldung.
 3. Persönliche Angaben, Steuernummern und Bankverbindung trägt der Mensch selbst ein. Die erste Person in der Datei ist Person A.
 4. Die Werte aus der Ausgabe eintragen, die der Anlagen N, V, KAP und EÜR aus ihren eigenen Befehlen. Steht bei der Zeile „offen“, sucht das Feld nach seiner Bezeichnung und nenne keine Zeilennummer. Hat „Mein ELSTER“ Werte schon geladen, vergleicht sie mit den Bescheinigungen.
 5. Eine nur geschätzte Gewerbesteuer nicht eintragen. Wartet auf die Bescheide, oder fragt das Finanzamt, wie es den Wert haben will.
-6. Im Bereich **Prüfen** Fehler beheben. Weicht die Steuerberechnung dort um mehr als wenige Euro ab: nicht senden, den Unterschied suchen. Die Kirchensteuer rechnet nur „Mein ELSTER“.
+6. Im Bereich **Prüfen** Fehler beheben. Weicht die Steuerberechnung dort um mehr als wenige Euro ab: nicht senden, den Unterschied suchen. Die Kirchensteuer auf das übrige Einkommen rechnet nur „Mein ELSTER“.
 7. Der Mensch prüft alles und entscheidet selbst über das **Versenden**. Bei Paaren prüfen beide.
 8. Dateien und JSON-Ausgabe aufheben. Kommt der Bescheid, mit `.agents/skills/steuerbescheid/SKILL.md` vergleichen. Die Frist für einen Einspruch ist kurz.
 

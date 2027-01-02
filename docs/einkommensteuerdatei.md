@@ -45,7 +45,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht
 | `verschiedeneWohnungen` | nur, wenn das Programm danach fragt: Namen aus Vermietungs- und Feststellungsdatei, z. B. `["Wohnung 1", "Wohnung 2"]`. Damit bestätigst du, dass es nicht dieselbe Wohnung ist. Ohne diese Bestätigung sagt `abgabe` Nein. Sonst weglassen |
 | `kinder` | siehe unten |
 | `spenden` | Spenden und Mitgliedsbeiträge an gemeinnützige Empfänger in Deutschland, mit Bestätigung, von beiden |
-| `kirchensteuer` | `gezahlt` und `erstattet` in diesem Jahr, auch vom Lohn einbehaltene. Nicht die, die eine Bank auf Zinsen einbehält |
+| `kirchensteuer` | `gezahlt` und `erstattet` in diesem Jahr, auch vom Lohn einbehaltene. Nicht die auf Kapitalerträge, egal ob die Bank sie einbehalten oder das Finanzamt sie festgesetzt hat. Zählen die Erträge im normalen Tarif, rechnet das Programm den Betrag der Bank selbst dazu |
 | `belastungen` | je `art` ein Eintrag mit `aufwendungen` und `erstattet`: `krankheit`, `pflege`, `behinderung`, `sonstige` |
 | `pflege` | wen du zu Hause unbezahlt pflegst: `pflegegrad` (2 bis 5), `hilflos` (Merkzeichen H), `pflegende` (wie viele pflegen, mit dir) |
 | `haushalt` | `minijob`, `dienste` (z. B. Putzhilfe, Garten), `handwerker`. Nur Arbeitskosten, mit Rechnung und überwiesen. Auch aus der Nebenkostenabrechnung. Wohnen zwei Alleinstehende zusammen, gelten die Höchstbeträge für beide zusammen nur einmal |
@@ -58,7 +58,7 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | Feld | Bedeutung |
 | --- | --- |
 | `name` | genau wie in den Dateien zu Lohn, Kapital, Krypto und Immobilienverkauf |
-| `kirchensteuerpflichtig` | `true`, wenn die Person in der Kirche ist. Die Kirchensteuer selbst rechnet das Programm nicht. Hat die Person Kapitalerträge, bricht es ab |
+| `kirchensteuerpflichtig` | `true`, wenn die Person in der Kirche ist. Das Programm rechnet nur die Kirchensteuer auf Kapitalerträge. Dafür muss in der Datei zur Anlage KAP dasselbe stehen: mit Kirche ein Bundesland, ohne Kirche `null`. Ist bei Paaren nur eine Person in der Kirche und hängt die Günstigerprüfung vom Recht des Landes ab, bricht es ab |
 | `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn`, `kapital`, `krypto` (`true` oder `false`), `immobilienverkauf` (`true` oder `false`, darf fehlen), `vermietung` (Liste der `objekt`-Namen), `beteiligungen` (Liste der `name` aus den Feststellungsdateien, darf fehlen). Gehört ein Objekt beiden, steht es bei beiden, jeder versteuert seinen Anteil |
 | `lohnersatz` | Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, laut Bescheinigung. Was auf der Lohnsteuerbescheinigung steht, gehört nur in die Datei für die Anlage N |
 | `altersvorsorge` | `arbeitnehmeranteil` (Nr. 23 der Lohnsteuerbescheinigung), `arbeitgeberanteil` (Nr. 22). Selbst gezahlt: `gesetzlicheRente`, `versorgungswerk`, `basisrente` (Rürup) |

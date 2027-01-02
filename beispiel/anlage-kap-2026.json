@@ -3,8 +3,8 @@
   "jahr": 2026,
   "name": "Kim Beispiel (erfunden)",
   "veranlagung": "einzeln",
+  "kirchensteuer": null,
   "ausschluss": {
-    "kirchensteuer": false,
     "fondsImAuslandsdepot": false,
     "andereWertpapiereImAuslandsdepot": false,
     "fremdwaehrungskonto": false,

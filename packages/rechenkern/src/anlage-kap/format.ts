@@ -1,11 +1,11 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Bundesland } from "../immobilienkauf/format.ts";
 
 export const ANLAGE_KAP_FORMAT = "steuern-anlage-kap/1";
 
 /** Fälle mit eigenen Regeln. Jede Frage braucht ein Ja oder Nein, „ja“ bricht ab. */
 export const ANLAGE_KAP_AUSSCHLUESSE = {
-  kirchensteuer: "Du bist Mitglied einer Kirche, die Kirchensteuer erhebt, oder deine Bank hat Kirchensteuer einbehalten. Dann gilt ein anderer Steuersatz.",
   fondsImAuslandsdepot: "Fonds oder ETFs in einem ausländischen Depot. Sie gehören in die Anlage KAP-INV, mit Vorabpauschale und Teilfreistellung. In einem deutschen Depot rechnet die Bank das schon ab.",
   andereWertpapiereImAuslandsdepot: "Anleihen, Zertifikate, Optionen, CFDs, Futures oder anderes außer Aktien in einem ausländischen Depot, auch Hinterlegungsscheine wie ADRs.",
   fremdwaehrungskonto: "Geld auf einem verzinsten Fremdwährungskonto, das du umgetauscht oder ausgegeben hast. Der Kursgewinn kann steuerpflichtig sein.",
@@ -37,6 +37,7 @@ export interface Steuerbescheinigung {
   sparerPauschbetrag: Cent;
   kapitalertragsteuer: Cent;
   solidaritaetszuschlag: Cent;
+  kirchensteuer: Cent;
   auslaendischeSteuerAngerechnet: Cent;
   auslaendischeSteuerNichtAngerechnet: Cent;
 }
@@ -74,10 +75,20 @@ export interface Auslandsertrag {
 
 export interface Auslandsdepot { name: string; wertpapiere: Wertpapier[]; ertraege: Auslandsertrag[] }
 
+/** Gilt für die Person, der die Kapitalerträge gehören, und für das ganze Jahr. */
+export interface KapKirchensteuerangaben {
+  /** Wohnsitz, danach richtet sich der Satz */
+  land: Bundesland;
+  /** Römisch-katholisch in Bad Wimpfen: 9 % statt 8 % */
+  badWimpfenKatholisch: boolean;
+}
+
 export interface AnlageKapAngaben {
   jahr: number;
   name: string;
   veranlagung: "einzeln" | "zusammen";
+  /** null: nicht in einer Kirche, die Kirchensteuer erhebt */
+  kirchensteuer: KapKirchensteuerangaben | null;
   /** Freistellungsaufträge, verbraucht für Erträge, die hier nicht stehen (Zeile 17) */
   sparerPauschbetragAnderswo: Cent;
   /** laut Feststellungsbescheid zum Ende des Vorjahres */

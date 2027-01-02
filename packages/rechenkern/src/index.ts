@@ -90,7 +90,7 @@ export { leseAusland } from "./ausland/lesen.ts";
 export { type Anrechnung, type Auslandsstaat, rechneAn } from "./ausland/anrechnung.ts";
 export { AUSLAND_NICHT_UNTERSTUETZT } from "./ausland/umfang.ts";
 export { leseAnlageKap } from "./anlage-kap/lesen.ts";
-export { type AnlageKap, type AnlageKapEintrag, type Aktienverkauf, type Kapitalrechnung, berechneAnlageKap, herkunftText } from "./anlage-kap/anlage-kap.ts";
+export { type AnlageKap, type AnlageKapAuswahl, type AnlageKapEintrag, type Aktienverkauf, type Kapitalkirchensteuer, type Kapitalrechnung, berechneAnlageKap, herkunftText } from "./anlage-kap/anlage-kap.ts";
 export { type Anlagenspiegel } from "./gmbh/anlagen.ts";
 export { E_BILANZ_HINWEIS_GMBH, erstelleGmbhEBilanz } from "./gmbh/ebilanz.ts";
 export * from "./verspaetung/format.ts";

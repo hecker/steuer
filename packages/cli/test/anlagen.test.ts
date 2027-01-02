@@ -29,3 +29,11 @@ test("Anlage KAP: Text und JSON", () => {
   assert.deepEqual([a.art, a.nachzahlungCent, a.programm.version !== undefined], ["anlage-kap", 16693, true]);
   assert.match(cli("anlage-kap", join(wurzel, "beispiel/anlage-n-2026.json")).stderr, /Unbekanntes Format/);
 });
+
+test("Anlage KAP mit Kirchensteuer: Ausgabe zum Lesen", () => {
+  const { status, stdout, stderr } = cli("anlage-kap", join(wurzel, "beispiel/anlage-kap-kirche-2026.json"));
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Nachzahlung: 356,76 €\. Gerechnet mit 25 % Steuer, Solidaritätszuschlag und 9 % Kirchensteuer/);
+  assert.match(stdout, /Kirchensteuer, 9 % der Steuer +90,00 €/);
+  assert.match(stdout, /Dazu auswählen:[\s\S]*Überprüfung des Steuereinbehalts.*1 = Ja/);
+});

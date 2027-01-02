@@ -308,8 +308,8 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(ANLAGE_N_AUSSCHLUESSE),
   },
   {
-    titel: "Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer",
-    fuerWen: "Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland",
+    titel: "Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer, 25 % Steuer und Kirchensteuer",
+    fuerWen: "Privatpersonen mit und ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland",
     jahre: unterstuetzteJahre("anlage-kap"),
     nichtUnterstuetzt: ANLAGE_KAP_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(ANLAGE_KAP_AUSSCHLUESSE),

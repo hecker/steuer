@@ -476,15 +476,114 @@ test("Zeigen die Eingaben eine Pflicht, gilt nur die frühere Frist", () => {
   assert.equal(rechne(2026, kim, kimLohn, JSON.stringify({ ...kap, kursquelle: undefined, auslandsdepots: [] })).freiwilligBis, "2030-12-31");
 });
 
-test("Kirchensteuer und Kapitalerträge derselben Person brechen ab", () => {
-  const name = "Kim Beispiel (erfunden)";
-  const kap = (veranlagung = "einzeln") => JSON.stringify({ ...JSON.parse(lies("anlage-kap-2026.json")), veranlagung });
-  const kim = (rest: Felder = {}) => person({ name, anlagen: { ...MIT_LOHN, kapital: true }, ...rest });
-  const verdient = (kirchensteuer: string) => lohn(2026, "40000,00", { kirchensteuer }, name);
-  bricht(() => rechne(2026, { personen: [kim({ kirchensteuerpflichtig: true })] }, verdient("0,00"), kap()), /„kirchensteuerpflichtig“ ist true.*anderer Steuersatz/);
-  bricht(() => rechne(2026, { personen: [kim()] }, verdient("0,01"), kap()), /Vom Lohn wurde Kirchensteuer einbehalten.*anderer Steuersatz/);
-  // Ist nur der Partner ohne Kapitalerträge in der Kirche, bleibt der Satz gleich.
-  assert.ok(rechne(2026, { veranlagung: "zusammen", personen: [kim(), person({ name: "Bo", kirchensteuerpflichtig: true })] }, verdient("0,00"), kap("zusammen")).kapital);
+/** Datei zur Anlage KAP 2026 mit einer Dividende im ausländischen Depot oder einer Bank */
+const kapital = (name: string, rest: Felder = {}, betrag: string | null = "5090,00"): string => JSON.stringify({
+  ...JSON.parse(lies("anlage-kap-2026.json")), name, kirchensteuer: null, kursquelle: undefined, sparerPauschbetragAnderswo: "0,00", verlustvortrag: { aktien: "0,00", sonstige: "0,00" }, steuerbescheinigungen: [],
+  auslandsdepots: betrag === null ? [] : [{ name: "Depot", wertpapiere: [], ertraege: [{ datum: "2026-05-04", art: "dividende", name: "Firma", betrag, quellensteuer: "0,00", erstattungsanspruch: "0,00", waehrung: "EUR" }] }], ...rest,
+});
+const KIRCHE = { kirchensteuer: { land: "NW", ganzesJahr: true } };
+const BANK = (kest: string, soli: string, kirchensteuer: string): Felder => ({ steuerbescheinigungen: [{
+  ...JSON.parse(lies("anlage-kap-2026.json")).steuerbescheinigungen[0], kapitalertraege: "5090,00", verlusteAktien: "0,00", sparerPauschbetrag: "1000,00", kapitalertragsteuer: kest, solidaritaetszuschlag: soli, kirchensteuer,
+}] });
+const MIT_KAPITAL = { ...mitBetrieb, kapital: true };
+const kirchlich = (gewinn: string, kap: string, p: Felder = {}, rest: Felder = {}, firma = FREI): Einkommensteuer =>
+  rechne(2026, { personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: true, ...p })], ...rest }, betrieb(2026, gewinn, firma), kap);
+/** Ada hat die Kapitalerträge (6.090 − 2.000 = 4.090), Bo nicht. */
+const ehepaar = (ada: string, bo: string, adaKirche: boolean, boKirche: boolean, kirchensteuer: Felder | null = adaKirche ? KIRCHE.kirchensteuer : null, betrag = "6090,00"): Einkommensteuer => rechne(2026, {
+  veranlagung: "zusammen", personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: adaKirche }), person({ name: "Bo", kirchensteuerpflichtig: boKirche, anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" } })],
+}, betrieb(2026, ada), betrieb(2026, bo, FREI, "Bo (erfunden)"), kapital("Ada", { veranlagung: "zusammen", kirchensteuer }, betrag));
+
+test("Kirchensteuer auf Kapitalerträge mit festem Satz", () => {
+  // 4.090 / 4,09 = 1.000, 9 % = 90, Soli 55
+  const e = kirchlich("60000,00", kapital("Ada", KIRCHE));
+  assert.deepEqual(e.kapital, { besteuerung: "abgeltung", einkuenfteCent: 409000, steuerCent: 100000, ersparnisCent: 0 });
+  assert.deepEqual(e.kirchensteuerKapital, { satz: 9, betragCent: 9000, einbehaltenCent: 0, restCent: 9000 });
+  // Steuer auf 60.000 - 36 = 59.964: 14.219. Dazu 1.000 + 55 + 90
+  assert.equal(e.abschluss.summeCent, 1421900 + 114500);
+  // Von der Bank einbehalten: nichts mehr offen, und sie ist keine Sonderausgabe
+  const bank = kirchlich("60000,00", kapital("Ada", { ...KIRCHE, ...BANK("1000,00", "55,00", "90,00") }, null));
+  assert.deepEqual([bank.kirchensteuerKapital?.restCent, bank.abschluss.summeCent, bank.uebrigeSonderausgaben.kirchensteuerCent], [0, 1421900, 0]);
+  // 8 %: 4.090 / 4,08 = 1.002,45, in vollen Euro 1.002. 8 % = 80,16
+  assert.deepEqual(kirchlich("60000,00", kapital("Ada", { kirchensteuer: { land: "BY", ganzesJahr: true } })).kirchensteuerKapital, { satz: 8, betragCent: 8016, einbehaltenCent: 0, restCent: 8016 });
+});
+
+test("Günstigerprüfung zählt die Kirchensteuer mit: Sie kann das Ergebnis drehen", () => {
+  // Gewinn 22.000. Steuer auf 21.964 = 2.063, mit Kapitalerträgen auf 26.054 = 3.131
+  // Ohne Kirche: 2.063 + 1.022 + 56,21 = 3.141,21, also 10,21 mehr als 3.131
+  const ohne = kirchlich("22000,00", kapital("Ada"), { kirchensteuerpflichtig: false });
+  assert.deepEqual([ohne.kapital?.besteuerung, ohne.kapital?.ersparnisCent, ohne.kirchensteuerKapital], ["tarif", 1021, null]);
+  // Mit 9 %: 2.063 + 1.000 + 55 + 275,67 = 3.393,67, im Tarif 3.131 + 281,79 = 3.412,79
+  const mit = kirchlich("22000,00", kapital("Ada", KIRCHE));
+  assert.deepEqual([mit.kapital?.besteuerung, mit.kirchensteuerKapital?.betragCent], ["abgeltung", 9000]);
+});
+
+test("Normaler Tarif: Kirchensteuer der Bank ist Sonderausgabe und wird angerechnet", () => {
+  const kap = kapital("Ada", { ...KIRCHE, ...BANK("1000,00", "55,00", "90,00") }, null);
+  // Ohne: 14.036 - 36 = 14.000, Steuer 256. Mit: 14.036 + 4.090 - 90 = 18.036, Steuer 1.091
+  const e = kirchlich("14036,00", kap);
+  assert.deepEqual([e.zuVersteuernCent, e.einkommensteuerCent, e.uebrigeSonderausgaben.kirchensteuerCent], [1803600, 109100, 9000]);
+  // 256 + 1.000 + 55 + 9 % × 1.256 = 1.424,04; 1.091 × 1,09 = 1.189,19
+  assert.deepEqual([e.kapital?.besteuerung, e.kapital?.ersparnisCent], ["tarif", 23485]);
+  // 9 % × (1.091 - 256) = 75,15; - 90 = -14,85. 1.091 - 1.000 - 55 - 14,85 = 21,15
+  assert.deepEqual(e.kirchensteuerKapital, { satz: 9, betragCent: 7515, einbehaltenCent: 9000, restCent: -1485 });
+  assert.equal(e.abschluss.summeCent, 2115);
+  // In das Formular kommt die Kirchensteuer der Bank nicht.
+  assert.ok(!e.eintragungen.some((x) => x.text === "Gezahlte Kirchensteuer"));
+  // Die Anrechnung der Gewerbesteuer senkt die Kirchensteuer nicht (§ 51a Abs. 2 Satz 3 EStG).
+  const gewerbe = kirchlich("14036,00", kap, { gewerbesteuer: { messbetrag: "20,00", zuZahlen: "100,00" } }, {}, GEWERBE);
+  assert.deepEqual([gewerbe.ermaessigungGewerbesteuerCent, gewerbe.einkommensteuerCent, gewerbe.kirchensteuerKapital?.betragCent], [8000, 101100, 7515]);
+  // Unter dem Grundfreibetrag kommt alles zurück: 1.000 + 55 + 90
+  assert.equal(kirchlich("5000,00", kap).abschluss.summeCent, -114500);
+});
+
+test("Kirchensteuer rechnet immer mit Kinderfreibetrag (§ 51a Abs. 2 EStG)", () => {
+  // Freibeträge 9.756. Ohne: 20.000 - 9.756 = 10.244, keine Steuer. Mit: 24.090 - 9.756 = 14.334, Steuer 314. 9 % = 28,26
+  const e = kirchlich("20036,00", kapital("Ada", KIRCHE), {}, { kinder: [kind()] });
+  assert.deepEqual([e.kinder[0]?.freibetragCent, e.kinder[0]?.freibetragBesser, e.kapital?.besteuerung, e.kirchensteuerKapital?.betragCent], [975600, false, "tarif", 2826]);
+});
+
+test("Paare: beide in der Kirche, eine Person oder keine", () => {
+  // 18.000 + 18.000 - 72 = 35.928: 2.148. Mit 4.090: 3.146. 2.148 + 1.000 + 55 + 90 - 3.146 = 147. 147 - 9 % × 998 = 57,18
+  const beide = ehepaar("18000,00", "18000,00", true, true);
+  assert.deepEqual([beide.kapital?.ersparnisCent, beide.kapital?.ersparnisMindestens, beide.kirchensteuerKapital?.betragCent], [5718, undefined, 8982]);
+  // Nur Ada: 10.000 und 20.000. 856 + 1.145 - 1.702 = 299. Nach Einkünften: 1.702 × 14.090 / 34.090 - 856 / 3 = 418,13. 9 % = 37,63
+  // Nach dem Grundtarif: 1.702 × 275 / (275 + 1.559) - 0 = 255,21. 9 % = 22,97. Der höhere Abzug zählt: 261,37
+  const ada = ehepaar("10000,00", "20000,00", true, false);
+  assert.deepEqual([ada.kapital?.besteuerung, ada.kapital?.ersparnisMindestens, ada.kirchensteuerKapital], ["tarif", true, { satz: 9, betragCent: null, einbehaltenCent: 0, restCent: null }]);
+  assert.ok(Math.abs((ada.kapital?.ersparnisCent ?? 0) - 26137) <= 1);
+  assert.ok(ada.hinweise.some((h) => h.includes("regelt euer Land")));
+  // Mit festem Satz gehört die Kirchensteuer allein zu Ada, auch im Bereich des Kirchgelds
+  const hoch = ehepaar("60000,00", "60000,00", true, false);
+  assert.deepEqual([hoch.kapital?.besteuerung, hoch.kirchensteuerKapital?.betragCent], ["abgeltung", 9000]);
+  // Ist nur Bo in der Kirche, bleibt der Satz für Adas Kapitalerträge bei 25 %
+  const bo = ehepaar("60000,00", "60000,00", false, true);
+  assert.deepEqual([bo.kapital?.steuerCent, bo.kirchensteuerKapital], [102200, null]);
+  // Römisch-katholisch in Bad Wimpfen: Bo kann dort evangelisch sein und 8 % zahlen
+  assert.equal(ehepaar("18000,00", "18000,00", true, true, { land: "BW", ganzesJahr: true, badWimpfenKatholisch: true }).kirchensteuerKapital?.betragCent, null);
+});
+
+test("Hängt die Günstigerprüfung vom Kirchensteuerrecht des Landes ab, bricht sie ab", () => {
+  // 28.000 und 16.000: nach Einkünften 16,22 günstiger, nach dem Grundtarif 4,43 teurer
+  bricht(() => ehepaar("28000,00", "16000,00", true, false), /Günstigerprüfung.*euer Land/);
+  // Bo in der Kirche mit 30.000, Ada mit 8.000 und 4.000 Kapitalerträgen
+  bricht(() => ehepaar("8000,00", "30000,00", false, true, null, "6000,00"), /Günstigerprüfung.*euer Land/);
+});
+
+test("Kirchensteuer: Beide Dateien müssen dasselbe sagen", () => {
+  const mitKirche = kapital("Ada", KIRCHE);
+  bricht(() => kirchlich("20000,00", kapital("Ada")), /„kirchensteuerpflichtig“ ist true.*anderer Steuersatz/);
+  bricht(() => kirchlich("20000,00", mitKirche, { kirchensteuerpflichtig: false }), /Was stimmt/);
+  const mitLohn = (kirchensteuerpflichtig: boolean, kap: string) => rechne(2026, { personen: [person({ anlagen: { ...MIT_LOHN, kapital: true }, kirchensteuerpflichtig })] }, lohn(2026, "40000,00", { kirchensteuer: "0,01" }), kap);
+  bricht(() => mitLohn(false, kapital("Ada")), /Vom Lohn wurde Kirchensteuer einbehalten.*anderer Steuersatz/);
+  assert.equal(mitLohn(true, mitKirche).kirchensteuerKapital?.satz, 9);
+});
+
+test("Hat die Bank keine Kirchensteuer einbehalten, ist die Erklärung Pflicht", () => {
+  const mit = (kest: string, soli: string, kirche: string) => rechne(2026, { personen: [person({ anlagen: { ...MIT_LOHN, kapital: true }, kirchensteuerpflichtig: true })] }, lohn(2026, "60000,00"), kapital("Ada", { ...KIRCHE, ...BANK(kest, soli, kirche) }, null));
+  const gesperrt = mit("1022,50", "56,23", "0,00");
+  assert.deepEqual([gesperrt.freiwilligBis, gesperrt.pflichtgruende.length], [null, 1]);
+  assert.match(gesperrt.hinweise[0] ?? "", /keine Kirchensteuer einbehalten/);
+  assert.equal(mit("1000,00", "55,00", "90,00").freiwilligBis, "2030-12-31");
 });
 
 test("Widersprüche zwischen den Dateien einer Person brechen ab", () => {

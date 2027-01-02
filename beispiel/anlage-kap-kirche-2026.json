@@ -1,0 +1,77 @@
+{
+  "format": "steuern-anlage-kap/1",
+  "jahr": 2026,
+  "name": "Toni Beispiel (erfunden)",
+  "veranlagung": "einzeln",
+  "kirchensteuer": {
+    "land": "SN",
+    "ganzesJahr": true
+  },
+  "ausschluss": {
+    "fondsImAuslandsdepot": false,
+    "andereWertpapiereImAuslandsdepot": false,
+    "fremdwaehrungskonto": false,
+    "kapitalmassnahmen": false,
+    "geerbtGeschenktUebertragen": false,
+    "beteiligung": false,
+    "nahestehende": false,
+    "betrieb": false,
+    "ausland": false,
+    "partnerMitKapitalertraegen": false,
+    "deutscheDividendeImAuslandsdepot": false,
+    "besondereZeilen": false,
+    "steuerOhneAbkommen": false
+  },
+  "sparerPauschbetragAnderswo": "0,00",
+  "verlustvortrag": {
+    "aktien": "0,00",
+    "sonstige": "0,00"
+  },
+  "steuerbescheinigungen": [
+    {
+      "bank": "Musterbank (erfunden)",
+      "kapitalertraege": "3045,00",
+      "aktiengewinne": "0,00",
+      "aktiengewinneVorVerrechnung": "0,00",
+      "verlusteOhneAktien": "0,00",
+      "verlusteAktien": "0,00",
+      "sparerPauschbetrag": "1000,00",
+      "kapitalertragsteuer": "500,00",
+      "solidaritaetszuschlag": "27,50",
+      "kirchensteuer": "45,00",
+      "auslaendischeSteuerAngerechnet": "0,00",
+      "auslaendischeSteuerNichtAngerechnet": "0,00"
+    },
+    {
+      "bank": "Beispielbank mit Sperrvermerk (erfunden)",
+      "kapitalertraege": "818,00",
+      "aktiengewinne": "0,00",
+      "aktiengewinneVorVerrechnung": "0,00",
+      "verlusteOhneAktien": "0,00",
+      "verlusteAktien": "0,00",
+      "sparerPauschbetrag": "0,00",
+      "kapitalertragsteuer": "204,50",
+      "solidaritaetszuschlag": "11,24",
+      "kirchensteuer": "0,00",
+      "auslaendischeSteuerAngerechnet": "0,00",
+      "auslaendischeSteuerNichtAngerechnet": "0,00"
+    }
+  ],
+  "auslandsdepots": [
+    {
+      "name": "Beispiel Broker (erfunden)",
+      "wertpapiere": [],
+      "ertraege": [
+        {
+          "datum": "2026-05-15",
+          "art": "dividende",
+          "name": "Nordlicht Corp. (erfunden)",
+          "betrag": "1627,00",
+          "quellensteuer": "100,00",
+          "erstattungsanspruch": "0,00",
+          "waehrung": "EUR"
+        }
+      ]
+    }
+  ]
+}
