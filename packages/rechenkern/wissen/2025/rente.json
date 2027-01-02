@@ -1,0 +1,50 @@
+{
+  "jahr": 2025,
+  "thema": "rente",
+  "quellen": {
+    "estg22": {"titel": "§ 22 EStG", "url": "https://www.gesetze-im-internet.de/estg/__22.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg9a": {"titel": "§ 9a EStG", "url": "https://www.gesetze-im-internet.de/estg/__9a.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg19": {"titel": "§ 19 EStG", "url": "https://www.gesetze-im-internet.de/estg/__19.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg24a": {"titel": "§ 24a EStG", "url": "https://www.gesetze-im-internet.de/estg/__24a.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "bmf": {"titel": "BMF-Schreiben vom 19.08.2013 zur Besteuerung von Altersbezügen (Amtliches Lohnsteuer-Handbuch 2025, Anhang 3 II)", "url": "https://lsth.bundesfinanzministerium.de/lsth/2025/B-Anhaenge/Anhang-03/II/inhalt.html", "geprueft": "2027-01-01"},
+    "vordruck": {"titel": "Anlage R 2025 (Vordruck 2025AnlR121NET, September 2025)", "url": "https://www.buhl.de/steuer/wp-content/uploads/sites/31/2026/02/anlage-r-2025.pdf", "geprueft": "2027-01-01", "hinweis": "Gelesen als Nachdruck auf der Seite eines Softwareanbieters."}
+  },
+  "werte": {
+    "pauschbetragRente": {"wert": 10200, "einheit": "Cent", "text": "Pauschbetrag für Werbungskosten bei Renten, höchstens so hoch wie die steuerpflichtigen Einnahmen", "quelle": "estg9a", "stelle": "§ 9a Satz 1 Nr. 3 und Satz 2 EStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "pauschbetragVersorgung": {"wert": 10200, "einheit": "Cent", "text": "Pauschbetrag für Werbungskosten bei Versorgungsbezügen", "quelle": "estg9a", "stelle": "§ 9a Satz 1 Nr. 1 Buchst. b und Satz 2 EStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "altersentlastungAlter": {"wert": 64, "einheit": "Jahre", "text": "Der Altersentlastungsbetrag gilt, wenn dieses Alter vor Beginn des Jahres vollendet war", "quelle": "estg24a", "stelle": "§ 24a Satz 3 EStG", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "zeilen": {
+    "betrag1": {"zeile": 4, "kennzahl": "101", "text": "Rentenbetrag, 1. Rente", "formular": "Anlage R", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "anpassung1": {"zeile": 5, "kennzahl": "102", "text": "Rentenanpassungsbetrag, 1. Rente", "formular": "Anlage R", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "beginn1": {"zeile": 6, "kennzahl": "103", "text": "Beginn der Rente, 1. Rente", "formular": "Anlage R", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "vorBeginn1": {"zeile": 7, "kennzahl": "105", "text": "Vorhergehende Rente: Beginn, 1. Rente", "formular": "Anlage R", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "vorEnde1": {"zeile": 8, "kennzahl": "106", "text": "Vorhergehende Rente: Ende, 1. Rente", "formular": "Anlage R", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "betrag2": {"zeile": 4, "kennzahl": "151", "text": "Rentenbetrag, 2. Rente", "formular": "Anlage R", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "anpassung2": {"zeile": 5, "kennzahl": "152", "text": "Rentenanpassungsbetrag, 2. Rente", "formular": "Anlage R", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "beginn2": {"zeile": 6, "kennzahl": "153", "text": "Beginn der Rente, 2. Rente", "formular": "Anlage R", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "vorBeginn2": {"zeile": 7, "kennzahl": "155", "text": "Vorhergehende Rente: Beginn, 2. Rente", "formular": "Anlage R", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "vorEnde2": {"zeile": 8, "kennzahl": "156", "text": "Vorhergehende Rente: Ende, 2. Rente", "formular": "Anlage R", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "werbungskosten": {"zeile": 25, "kennzahl": "800", "text": "Werbungskosten zu den Zeilen 4, 13 und 19", "formular": "Anlage R", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "kohorten": {
+    "besteuerungsanteil": {"einheit": "Prozent", "text": "Steuerpflichtiger Teil der Rente, je Jahr des Rentenbeginns. 2005 gilt auch für frühere Jahre", "quelle": "estg22", "stelle": "§ 22 Nr. 1 Satz 3 Buchst. a Doppelbuchst. aa Satz 3 EStG", "geprueft": "2027-01-01", "status": "belegt", "jahre": {
+      "2005": [50], "2006": [52], "2007": [54], "2008": [56], "2009": [58], "2010": [60],
+      "2011": [62], "2012": [64], "2013": [66], "2014": [68], "2015": [70], "2016": [72],
+      "2017": [74], "2018": [76], "2019": [78], "2020": [80], "2021": [81], "2022": [82],
+      "2023": [82.5], "2024": [83], "2025": [83.5], "2026": [84]
+    }},
+    "altersentlastung": {"einheit": "Prozent, Höchstbetrag in Cent", "text": "Altersentlastungsbetrag, je Jahr nach dem 64. Geburtstag. 2005 gilt auch für frühere Jahre", "quelle": "estg24a", "stelle": "§ 24a Satz 5 EStG", "geprueft": "2027-01-01", "status": "belegt", "jahre": {
+      "2005": [40, 190000], "2006": [38.4, 182400], "2007": [36.8, 174800], "2008": [35.2, 167200], "2009": [33.6, 159600], "2010": [32, 152000],
+      "2011": [30.4, 144400], "2012": [28.8, 136800], "2013": [27.2, 129200], "2014": [25.6, 121600], "2015": [24, 114000], "2016": [22.4, 106400],
+      "2017": [20.8, 98800], "2018": [19.2, 91200], "2019": [17.6, 83600], "2020": [16, 76000], "2021": [15.2, 72200], "2022": [14.4, 68400],
+      "2023": [14, 66500], "2024": [13.6, 64600], "2025": [13.2, 62700], "2026": [12.8, 60800]
+    }},
+    "versorgung": {"einheit": "Prozent, Höchstbetrag und Zuschlag in Cent", "text": "Versorgungsfreibetrag und Zuschlag, je Jahr des Versorgungsbeginns. 2005 gilt auch für frühere Jahre", "quelle": "estg19", "stelle": "§ 19 Abs. 2 Satz 3 EStG", "geprueft": "2027-01-01", "status": "belegt", "jahre": {
+      "2005": [40, 300000, 90000], "2006": [38.4, 288000, 86400], "2007": [36.8, 276000, 82800], "2008": [35.2, 264000, 79200], "2009": [33.6, 252000, 75600], "2010": [32, 240000, 72000],
+      "2011": [30.4, 228000, 68400], "2012": [28.8, 216000, 64800], "2013": [27.2, 204000, 61200], "2014": [25.6, 192000, 57600], "2015": [24, 180000, 54000], "2016": [22.4, 168000, 50400],
+      "2017": [20.8, 156000, 46800], "2018": [19.2, 144000, 43200], "2019": [17.6, 132000, 39600], "2020": [16, 120000, 36000], "2021": [15.2, 114000, 34200], "2022": [14.4, 108000, 32400],
+      "2023": [14, 105000, 31500], "2024": [13.6, 102000, 30600], "2025": [13.2, 99000, 29700], "2026": [12.8, 96000, 28800]
+    }}
+  }
+}

@@ -16,8 +16,8 @@ export interface Vorsorgeangaben {
   kinder: readonly Pick<EstKind, "krankenversicherung">[];
 }
 
-/** Vorsorge aller Personen zusammen. Bei Ehegatten verdoppelt sich der Höchstbetrag der Altersvorsorge, die übrigen werden addiert (§ 10 Abs. 3 und 4 EStG). */
-export function vorsorge(a: Vorsorgeangaben, w: Wissen): EstVorsorge {
+/** Vorsorge aller Personen zusammen. Bei Ehegatten verdoppelt sich der Höchstbetrag der Altersvorsorge, die übrigen werden addiert (§ 10 Abs. 3 und 4 EStG). `vonDerRente` sind Beiträge, die der Rententräger einbehält. */
+export function vorsorge(a: Vorsorgeangaben, w: Wissen, vonDerRente: Cent = 0): EstVorsorge {
   const arbeitgeberCent = summe(a.personen.map((p) => auf(p.altersvorsorge.arbeitgeberanteil)));
   const beitraegeCent = summe(a.personen.flatMap((p) => Object.values(p.altersvorsorge).map(auf)));
   const alterHoechstens = w.wert("altersvorsorgeHoechstens") * a.personen.length;
@@ -31,7 +31,7 @@ export function vorsorge(a: Vorsorgeangaben, w: Wissen): EstVorsorge {
     return gezahlt - ab(k.zuschuss) - kuerzung + auf(p.beitraege) - ab(p.erstattet) - ab(p.zuschuss);
   });
   const kinder = a.kinder.map((k) => auf(k.krankenversicherung.kranken) + auf(k.krankenversicherung.pflege));
-  const basisCent = summe([...basis, ...kinder]);
+  const basisCent = summe([...basis, ...kinder, vonDerRente]);
   const gekuerztCent = summe(gekuerzt);
   // Der Anteil für das Krankengeld bleibt eine weitere Vorsorge (§ 10 Abs. 1 Nr. 3a EStG, BMF-Schreiben zu Vorsorgeaufwendungen, Rz. 121).
   const weitereCent = gekuerztCent + summe(a.personen.flatMap((p) => [auf(p.krankenversicherung.wahlleistungen), ...Object.values(p.weitereVorsorge).map(auf)]));
@@ -122,7 +122,8 @@ export function haushaltsnah(h: Einkommensteuerangaben["haushalt"], w: Wissen): 
 }
 
 /** Kleine Nebeneinkünfte neben Lohn bleiben frei (§ 46 Abs. 3 EStG, § 70 EStDV). */
-export function haerteausgleich(nebeneinkuenfte: Cent, w: Wissen): Cent {
+export function haerteausgleich(nebeneinkuenfte: Cent, w: Wissen, altersentlastung: Cent = 0): Cent {
   if (nebeneinkuenfte <= 0) return 0;
-  return nebeneinkuenfte <= w.wert("nebeneinkuenfteFrei") ? nebeneinkuenfte : Math.max(0, w.wert("nebeneinkuenfteBis") - nebeneinkuenfte);
+  const rest = Math.max(0, nebeneinkuenfte - altersentlastung);
+  return nebeneinkuenfte <= w.wert("nebeneinkuenfteFrei") ? rest : Math.max(0, Math.min(rest, w.wert("nebeneinkuenfteBis") - rest));
 }

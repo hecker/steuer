@@ -26,6 +26,8 @@ export interface AnlageN {
   jahr: number;
   name: string;
   bruttoarbeitslohnCent: Cent;
+  /** Bruttoarbeitslohn ohne Pension und Betriebsrente */
+  aktivlohnCent: Cent;
   /** Einbehaltene Steuern, werden auf die Einkommensteuer und ihre Zuschläge angerechnet */
   lohnsteuerCent: Cent;
   solidaritaetszuschlagCent: Cent;
@@ -211,7 +213,7 @@ export function berechneAnlageN(a: AnlageNAngaben): AnlageN {
   if (ausfuellhilfe.some((e) => e.einheit === "Cent" && e.wert % 100 !== 0)) hinweise.push("Manche Felder nehmen nur ganze Euro. Wie zu runden ist, haben wir amtlich nicht belegt. Das Programm zeigt deshalb Cent.");
 
   return {
-    art: "anlage-n", jahr: a.jahr, name: a.name, bruttoarbeitslohnCent: brutto, lohnsteuerCent: vonAllen("lohnsteuer"), solidaritaetszuschlagCent: vonAllen("solidaritaetszuschlag"), kirchensteuerCent: vonAllen("kirchensteuer"),
+    art: "anlage-n", jahr: a.jahr, name: a.name, bruttoarbeitslohnCent: brutto, aktivlohnCent: brutto, lohnsteuerCent: vonAllen("lohnsteuer"), solidaritaetszuschlagCent: vonAllen("solidaritaetszuschlag"), kirchensteuerCent: vonAllen("kirchensteuer"),
     lohnersatzCent: vonAllen("lohnersatz"), posten, werbungskostenCent: werbungskosten, pauschbetragCent: pauschbetrag, gewerkschaftZusaetzlichCent: zusaetzlich,
     abzug: mitWerbungskosten ? "werbungskosten" : "pauschbetrag", abzugCent: abzug, einkuenfteCent: brutto - abzug, ausfuellhilfe, hinweise, nichtUnterstuetzt: ANLAGE_N_NICHT_UNTERSTUETZT,
   };

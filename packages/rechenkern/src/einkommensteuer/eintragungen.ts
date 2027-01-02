@@ -1,3 +1,4 @@
+import type { AnlageR } from "../anlage-r/anlage-r.ts";
 import type { FeststellungArt } from "../feststellung/format.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
@@ -72,6 +73,8 @@ const FELDER = {
   zuschussGesetzlich: [VORSORGE, "Zuschuss des Arbeitgebers zur gesetzlichen Krankenversicherung (Nr. 24 a)"],
   zuschussPrivat: [VORSORGE, "Zuschuss des Arbeitgebers zur privaten Krankenversicherung (Nr. 24 b)"],
   zuschussPflege: [VORSORGE, "Zuschuss des Arbeitgebers zur Pflegeversicherung (Nr. 24 c)"],
+  zuschussRenteGesetzlich: [VORSORGE, "Zuschuss der Rentenversicherung zur gesetzlichen Krankenversicherung"],
+  zuschussRentePrivat: [VORSORGE, "Zuschuss der Rentenversicherung zur privaten Krankenversicherung"],
   arbeitslosigkeitArbeitnehmer: [VORSORGE, "Arbeitslosenversicherung des Arbeitnehmers (Nr. 27)"],
   arbeitslosigkeit: [VORSORGE, "Versicherungen gegen Arbeitslosigkeit"],
   erwerbsunfaehigkeit: [VORSORGE, "Eigenständige Berufs- oder Erwerbsunfähigkeitsversicherung"],
@@ -113,7 +116,7 @@ type Feld = keyof typeof FELDER;
 const ANTEILE = { gewerblich: ["anteilGewerbe", "anteilGewerbe2"], freiberuflich: ["anteilFreiberuf"], vermietung: ["anteilVermietung", "anteilVermietung2"] } as const satisfies Record<FeststellungArt, readonly Feld[]>;
 
 /** Alle Felder in der Reihenfolge der Personen. Die zweite Person hat im Wissen eigene Schlüssel mit „B“. */
-export function eintragungen(a: Einkommensteuerangaben, betriebe: readonly (Betriebswerte | null)[], anteile: readonly (readonly Anteilseintrag[])[], guenstigerFuer: EstPerson | null, w: Wissen): EstEintragung[] {
+export function eintragungen(a: Einkommensteuerangaben, betriebe: readonly (Betriebswerte | null)[], anteile: readonly (readonly Anteilseintrag[])[], guenstigerFuer: EstPerson | null, w: Wissen, renten: readonly (AnlageR["vorsorge"] | null)[]): EstEintragung[] {
   const ergebnis: EstEintragung[] = [];
   const zusammen = a.personen.length > 1;
   const zeile = (feld: Feld, eingabe: string, person: number | null = null, zusatz = "", kind = ""): void => {
@@ -172,6 +175,8 @@ export function eintragungen(a: Einkommensteuerangaben, betriebe: readonly (Betr
     for (const feld of ["versorgungswerk", "gesetzlicheRente", "basisrente"] as const) betrag(feld, auf(v[feld]), i);
     betrag("rvArbeitgeber", auf(v.arbeitgeberanteil), i);
     const erstattet = ab(k.erstattet) + ab(pv.erstattet);
+    const r = renten[i] ?? { krankenCent: 0, pflegeCent: 0, erstattetCent: 0, zuschussCent: 0 };
+    const selbst = k.art === "gesetzlich";
     if (k.art === "arbeitnehmer") {
       betrag("krankenArbeitnehmer", auf(k.beitraege), i);
       if (!k.krankengeld) betrag("krankenOhneKrankengeld", auf(k.beitraege), i);
@@ -179,20 +184,25 @@ export function eintragungen(a: Einkommensteuerangaben, betriebe: readonly (Betr
       betrag("erstattetArbeitnehmer", erstattet, i);
       betrag("erstattetOhneKrankengeld", ab(pv.erstattet) + (k.krankengeld ? 0 : ab(k.erstattet)), i);
       betrag("wahlleistungenGesetzlich", auf(k.wahlleistungen), i);
-    } else if (k.art === "gesetzlich") {
-      betrag("krankenGesetzlich", auf(k.beitraege), i);
-      if (k.krankengeld) betrag("krankenKrankengeld", auf(k.beitraege), i);
-      betrag("pflegeGesetzlich", auf(pv.beitraege), i);
-      betrag("erstattetGesetzlich", erstattet, i);
+    }
+    // Auch Angestellte mit Rente: Was von der Rente abgeht, steht in den Feldern für Rentner.
+    if (k.art !== "privat") {
+      betrag("krankenGesetzlich", (selbst ? auf(k.beitraege) : 0) + auf(r.krankenCent), i);
+      if (selbst && k.krankengeld) betrag("krankenKrankengeld", auf(k.beitraege), i);
+      betrag("pflegeGesetzlich", (selbst ? auf(pv.beitraege) : 0) + auf(r.pflegeCent), i);
+      betrag("erstattetGesetzlich", (selbst ? erstattet : 0) + ab(r.erstattetCent), i);
+    }
+    if (selbst) {
       if (k.krankengeld) betrag("erstattetKrankengeld", ab(k.erstattet), i);
       betrag("wahlleistungenGesetzlich", auf(k.wahlleistungen), i);
-    } else {
+    } else if (k.art === "privat") {
       betrag("krankenPrivat", auf(k.beitraege), i);
       betrag("pflegePrivat", auf(pv.beitraege), i);
       betrag("erstattetPrivat", erstattet, i);
       betrag("wahlleistungenPrivat", auf(k.wahlleistungen), i);
     }
     betrag(k.art === "privat" ? "zuschussPrivat" : "zuschussGesetzlich", ab(k.zuschuss), i);
+    betrag(k.art === "privat" ? "zuschussRentePrivat" : "zuschussRenteGesetzlich", ab(r.zuschussCent), i);
     betrag("zuschussPflege", ab(pv.zuschuss), i);
     if (p.anlagen.lohn) betrag("arbeitslosigkeitArbeitnehmer", auf(p.weitereVorsorge.arbeitslosigkeit), i);
     if (!p.krankheitskostenAnspruch) zeile("krankheitskosten", "2", i);
