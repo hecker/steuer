@@ -8,7 +8,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser, leseGeldstaende, leseGesellschaftsangaben, leseNebenleistung } from "../holding/lesen.ts";
 import { NICHT_EINGEFORDERT, NUR_NEGATIV, leseEinlagen, pruefeVertrag } from "../holding/einlagen.ts";
 import { anfangswerte, leseGruendung } from "../holding/gruendung.ts";
-import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN, type GmbhDarlehen } from "./format.ts";
+import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN, type Darlehensverzicht, type GmbhDarlehen } from "./format.ts";
 import { GMBH_KONTEN, SALDENKONTEN } from "./konten.ts";
 
 function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"] {
@@ -62,6 +62,15 @@ function leseEBilanz(l: HoldingLeser, jahr: number, gruendung: boolean): Abschlu
   return angaben;
 }
 
+function leseVerzicht(l: HoldingLeser, jahr: number): Darlehensverzicht {
+  const v = { datum: l.tag("datum"), betrag: l.groesserNull("betrag"), werthaltig: l.positiv("werthaltig"), besserungsschein: l.antwort("besserungsschein"), beleg: l.textOderNull("beleg") };
+  if (jahrVon(v.datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}.`);
+  if (v.werthaltig > v.betrag) l.melde("„werthaltig“ ist höher als „betrag“.");
+  if (v.werthaltig > 0) l.nur("kapitalruecklage", true, "Der werthaltige Teil geht nicht in die Kapitalrücklage. Dann weichen Handelsbilanz und Steuer voneinander ab. Das wird nicht unterstützt.");
+  l.unbekannteFelder();
+  return v;
+}
+
 function leseGmbhDarlehen(l: HoldingLeser, jahr: number, laufend: boolean): GmbhDarlehen {
   const art = l.auswahl("art", GMBH_DARLEHEN);
   const vorjahr = l.positiv("vorjahr");
@@ -70,18 +79,28 @@ function leseGmbhDarlehen(l: HoldingLeser, jahr: number, laufend: boolean): Gmbh
     if (jahrVon(x.datum) !== jahr) b.melde(`„datum“ liegt nicht in ${jahr}.`);
     return x;
   }).sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0)) : null;
+  const verzicht = art === "gesellschafter" && l.hat("verzicht") ? leseVerzicht(l.abschnitt("verzicht"), jahr) : null;
+  if (verzicht !== null && bewegungen === null) l.melde("Mit „verzicht“ braucht das Darlehen auch „bewegungen“: jede Auszahlung und Tilgung mit Tag, ohne Zahlung [].");
   let stand = vorjahr;
+  let erlassen = verzicht === null;
+  const erlasse = (): void => {
+    erlassen = true;
+    if (verzicht && verzicht.betrag > stand) l.melde(`„verzicht“: Am ${tagAlsText(verzicht.datum)} sind nur noch ${alsText(Math.max(stand, 0))} offen.`);
+    stand -= verzicht?.betrag ?? 0;
+  };
   for (const b of bewegungen ?? []) {
+    if (!erlassen && verzicht && b.datum > verzicht.datum) erlasse();
     stand += b.betrag;
     if (stand < 0) l.melde(`„bewegungen“: Am ${tagAlsText(b.datum)} wäre mehr getilgt als offen. Eine Auszahlung ist positiv, eine Tilgung negativ.`);
   }
+  if (!erlassen) erlasse();
   // Im laufenden Jahr ergibt sich der Stand aus den Zahlungen.
   const fehlt = laufend && !l.hat("jahresende");
   if (fehlt && bewegungen === null) l.melde("Im laufenden Jahr fehlt „jahresende“. Dann trag jede Auszahlung und Tilgung unter „bewegungen“ ein, ohne Zahlung [].");
   const jahresende = fehlt ? Math.max(stand, 0) : l.positiv("jahresende");
-  if (bewegungen !== null && stand >= 0 && stand !== jahresende) l.melde(`„vorjahr“ und „bewegungen“ ergeben ${alsText(stand)}, „jahresende“ ist ${alsText(jahresende)}.`);
+  if (bewegungen !== null && stand >= 0 && stand !== jahresende) l.melde(`„vorjahr“${verzicht ? ", „bewegungen“ und „verzicht“" : " und „bewegungen“"} ergeben ${alsText(stand)}, „jahresende“ ist ${alsText(jahresende)}.`);
   const zinsen = art === "gesellschafter" && l.hat("zinsen") ? l.positiv("zinsen") : null;
-  return { name: l.text("name"), art, vorjahr, jahresende, bewegungen, beleg: l.textOderNull("beleg"), zinsen, ueber25Prozent: zinsen !== null && zinsen > 0 && l.antwort("ueber25Prozent") };
+  return { name: l.text("name"), art, vorjahr, jahresende, bewegungen, beleg: l.textOderNull("beleg"), zinsen, ueber25Prozent: zinsen !== null && zinsen > 0 && l.antwort("ueber25Prozent"), verzicht };
 }
 
 /** Liest und prüft die Abschlussdatei. Bei jedem Fehler wird abgebrochen. `laufend`: Die Werte zum 31.12. dürfen noch fehlen. `eroeffnung`: nur für die Eröffnungsbilanz, auch offene Einlagen zum 31.12. zählen nicht. */

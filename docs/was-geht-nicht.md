@@ -44,6 +44,7 @@
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer, 25 % Steuer und Kirchensteuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot** | Privatpersonen mit und ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
+| **Darlehen an die eigene GmbH oder UG in der Krise: Verzicht, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber** | Gesellschafter, Familie oder Holding, die einer GmbH oder UG Geld geliehen haben. Das Jahr meint den Tag von Verzicht, Rangrücktritt oder Ausfall | 2025, 2026, 2027 |
 | **Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich** | Eltern und ein erwachsenes Kind, dem die Holding (GmbH oder UG) allein gehört. Das Jahr meint die Auszahlung | 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
@@ -357,7 +358,7 @@
 - Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen
 - Vorabausschüttungen und Ausschüttungen aus Rücklagen
 - Mehrere Gesellschafter: eine GmbH oder andere Gesellschaft als Gesellschafter, Ausschüttungen oder Zuzahlungen, die nicht den Anteilen folgen, und eigene Anteile der Gesellschaft
-- Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen
+- Zinseszins. Rangrücktritt oder Verzicht bei einem Darlehen, das die Holding selbst schuldet. Verzicht auf Zinsen, teilweise gefährdete Darlehen, Verzicht und Ausfall bei Wandeldarlehen und SAFE
 - Anteilskäufe mit später fälligem Kaufpreis
 - Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer
 - Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag
@@ -386,7 +387,7 @@
 - Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.
 - Immobilien, Edelmetalle oder andere Anlagen. Nicht gemeint sind Beteiligungen, Darlehen und der Abschnitt „depot“ mit börsennotierten Aktien, Fonds, Anleihen und Kryptowerten.
 - Eine früher abgeschriebene Beteiligung ist wieder mehr wert.
-- Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.
+- Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Nicht gemeint ist, was als Vorgang „darlehen-verlust“ in der Datei steht, wenn der Rest sicher ist.
 - Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“, und das Depot, das seine Steuerwerte selbst nennt.
 - Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).
 - Depot: Die Gesellschaft ist Bank, Wertpapierinstitut oder gehört solchen Instituten zu mehr als 50 %, oder das ist unklar. Gewinne mit Aktien sind dann vielleicht voll steuerpflichtig (§ 8b Abs. 7 KStG).
@@ -432,7 +433,7 @@
 - Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.
 - In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.
 - In diesem Jahr gab es eine Ausschüttung, die nicht in „ausschuettungen“ passt: am 31.12. beschlossen, aber noch nicht ausgezahlt, in einem früheren Jahr beschlossen, Gewinn des laufenden Jahres (Vorabausschüttung), Geld aus Rücklagen, Sachwerte oder nicht nach Anteilen verteilt.
-- In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“.
+- In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. Auch nicht gemeint ist ein Verzicht, der beim Darlehen unter „verzicht“ steht.
 - Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.
 - Die Gesellschaft besitzt ein Grundstück oder Gebäude.
 - Die Gesellschaft hat ein Fahrzeug gekauft oder geleast, das nicht als Firmenwagen in der Buchungsdatei steht, auch ein Fahrrad. Oder sie darf oder muss ein geleastes Auto laut Vertrag zu einem festen Preis kaufen oder weiter leasen, auch beim Mietkauf.
@@ -447,7 +448,7 @@
 - Zuschüsse, Zulagen, Spenden, Sonderabschreibungen oder Investitionsabzugsbetrag.
 - Rückstellungen für drohende Verluste aus Aufträgen, für Schadenersatz oder mit mehr als zwölf Monaten Laufzeit. Steuerlich gelten dafür eigene Regeln.
 - Eine Rechnung oder Zahlung betrifft einen Zeitraum über den 31.12. hinaus und steht nicht in „abgrenzungen“.
-- Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab.
+- Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab, z. B. nach einem Rangrücktritt, bei dem nur aus künftigen Gewinnen oder Überschüssen zu zahlen ist.
 - Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum ohne Vereinbarung (verdeckte Gewinnausschüttung).
 
 </details>
@@ -1177,9 +1178,9 @@
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
-- Es gibt einen Rangrücktritt. Muss die Gesellschaft nur aus künftigen Gewinnen oder Einnahmen zurückzahlen, verschwindet die Schuld aus der Steuerbilanz und erhöht den Gewinn (§ 5 Abs. 2a EStG, BMF-Schreiben vom 08.09.2006). Der Wortlaut entscheidet.
-- Jemand verzichtet auf Darlehen oder Zinsen, auch nur teilweise, vorübergehend oder mit Besserungsschein. Bei einer Gesellschaft ist nur der Teil eine Einlage, der noch etwas wert war. Beim Gesellschafter gilt dieser Teil als zugeflossen, der Rest kann bei der Gesellschaft Gewinn sein (H 8.9 KStH). In der Familie kann es eine Schenkung sein.
-- Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen.
+- Es gibt einen Rangrücktritt, und der Befehl „darlehenskrise“ sagt nicht, dass die Schuld in der Steuerbilanz bleibt. Der Wortlaut entscheidet: Muss die Gesellschaft nur aus künftigen Gewinnen oder Einnahmen zurückzahlen, verschwindet die Schuld aus der Steuerbilanz und erhöht den Gewinn (§ 5 Abs. 2a EStG, BMF-Schreiben vom 08.09.2006).
+- Jemand verzichtet auf Darlehen oder Zinsen, auch nur teilweise, vorübergehend oder mit Besserungsschein. Bei einer Gesellschaft ist nur der Teil eine Einlage, der noch etwas wert war. Beim Gesellschafter gilt dieser Teil als zugeflossen, der Rest kann bei der Gesellschaft Gewinn sein (H 8.9 KStH). Den Verzicht auf ein Darlehen an eine GmbH oder UG rechnet der Befehl „darlehenskrise“. In der Familie kann es eine Schenkung sein.
+- Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen. Den Ausfall eines Darlehens an eine GmbH oder UG rechnet der Befehl „darlehenskrise“.
 - Der Vertrag wurde nach der ersten Auszahlung geändert, z. B. Zins, Rate oder Laufzeit, oder Zahlungen wurden gestundet.
 - Es gibt gar keine Vereinbarung, das Geld läuft nur über ein Verrechnungskonto.
 - Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE.
@@ -1195,6 +1196,36 @@
 - Der Anteil an der Gesellschaft lag im Steuerjahr einmal unter und einmal ab 10 %, oder einmal bis und einmal über 50 %.
 - Es wurde kein Geld verliehen, sondern z. B. ein Kaufpreis, ein Erbteil oder ein Gehalt gestundet.
 - Das Darlehen endet mit dem Tod einer Person, oder Geldgeber oder Geldnehmer sind seit der Auszahlung verstorben.
+
+</details>
+
+**Darlehen an die eigene GmbH oder UG in der Krise: Verzicht, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber**
+
+- Ob die Gesellschaft zahlungsunfähig oder überschuldet ist. Das Programm stellt nie fest, dass keine Insolvenz vorliegt
+- Was das Darlehen noch wert ist. Diesen Wert gibst du an, mit Nachweis
+- Ob ein Verzicht, Rangrücktritt oder Besserungsschein wirksam ist, und der Text dafür
+- Wandeldarlehen und SAFE: Umwandlung, Abwertung, Verkauf und Ausfall
+- Ob ein Verzicht andere Gesellschafter beschenkt (§ 7 Abs. 8 ErbStG)
+- Anfechtung von Rückzahlungen nach der Insolvenzordnung
+- Kirchensteuer und die Steuer des Geldgebers auf diese Beträge
+- Die Zeilen in der Steuererklärung des Geldgebers
+- Die Holding als Schuldnerin: Verzicht, Rangrücktritt und Ausfall eines Darlehens an die Holding selbst
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Auch andere verzichten, z. B. Bank, Lieferanten oder Vermieter, oder der Verzicht gehört zu einem Plan, der die Firma retten soll. Dann kann der Gewinn steuerfrei sein, dafür gehen alte Verluste verloren (§ 3a EStG).
+- Der Verzicht hat einen geschäftlichen Grund, den auch ein Fremder gehabt hätte, z. B. eine Lieferbeziehung. Dann ist er keine Einlage.
+- Der Geldgeber verzichtet auch auf offene Zinsen. Der Teil, der noch etwas wert ist, gilt bei ihm als zugeflossen (H 8.9 KStH).
+- Der Geldgeber hat den Betrag nicht selbst in Geld ausgezahlt, z. B. weil Gehalt, Kaufpreis oder Miete stehen blieb oder er die Forderung gekauft, geerbt oder geschenkt bekommen hat.
+- Dasselbe Darlehen wurde früher schon ganz oder teilweise abgeschrieben, erlassen oder mit einem Rangrücktritt geändert.
+- Es ist ein Wandeldarlehen, ein SAFE oder eine stille Beteiligung, oder Zins oder Rückzahlung hängen vom Gewinn ab.
+- Der private Geldgeber hält das Darlehen oder seine Anteile in einem Betrieb, oder es gibt eine Betriebsaufspaltung (Firma und Geldgeber teilen sich z. B. ein Grundstück und dieselben Eigentümer).
+- Es gibt eine Sicherheit, eine Bürgschaft oder jemanden, der für die Schuld einsteht.
+- Jemand der Beteiligten wohnt oder sitzt nicht in Deutschland.
+- Das Darlehen lautet auf eine fremde Währung.
+- Geldgeber oder Gesellschafter ist eine GbR, KG, Stiftung oder ein Verein, oder die Anteile liegen ganz oder zum Teil bei einem Treuhänder.
+- Der Geldgeber hat seine Anteile an der Gesellschaft schon verkauft oder verschenkt, ganz oder zum Teil, oder er hat sie selbst geschenkt bekommen.
+- Die Holding handelt beruflich mit Anteilen oder gehört zu einer Bank (§ 8b Abs. 7 KStG).
 
 </details>
 

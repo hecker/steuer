@@ -36,6 +36,7 @@ import { leseJson } from "../buchungen/json.ts";
 import { istObjekt, leseBuchhaltung } from "../buchungen/lesen.ts";
 import { DATEV_FORMAT } from "../datev/format.ts";
 import { DARLEHENSFORMAT } from "../darlehen/format.ts";
+import { DARLEHENSKRISE_FORMAT } from "../darlehenskrise/format.ts";
 import { berechneEinkommensteuer } from "../einkommensteuer/einkommensteuer.ts";
 import { EIGNUNG_FORMAT, EIGNUNG_FORMAT_ALT } from "../eignung/format.ts";
 import { EST_FORMAT } from "../einkommensteuer/format.ts";
@@ -131,6 +132,7 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [ERBFALL_FORMAT]: "Die Erbfalldatei ergibt nur eine Liste mit Fristen. Dafür gibt es nichts abzugeben.",
   [LOHN_FORMAT]: "Die Lohndatei bereitet eine Anstellung nur vor. Dafür gibt es nichts abzugeben.",
   [DARLEHENSFORMAT]: "Die Darlehensdatei rechnet nur Plan und Zinsen. Dafür gibt es nichts abzugeben.",
+  [DARLEHENSKRISE_FORMAT]: "Die Krisendatei rechnet nur, was ein Verzicht, Rangrücktritt oder Ausfall für die Steuer bedeutet. Dafür gibt es nichts abzugeben.",
   [IMMOBILIENKAUF_FORMAT]: "Zum Immobilienkauf rechnet das Programm nur mit Annahmen. Dafür gibt es nichts abzugeben.",
   [WEGZUG_FORMAT]: "Zum Umzug ins Ausland rechnet das Programm nur Zahlen und Fristen. Die Steuererklärung dafür kann es nicht vor der Abgabe prüfen.",
   [VERKAUF_FORMAT]: "Zum Firmenverkauf rechnet das Programm nur Zahlen. Dafür gibt es nichts abzugeben.",

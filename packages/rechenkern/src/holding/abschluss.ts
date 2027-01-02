@@ -12,7 +12,7 @@ import { type Depotergebnis, auslandsanrechnung } from "./depot/rechnen.ts";
 import { EIN_PROZENT, type Holding } from "./format.ts";
 import { NICHT_EINGEFORDERT, einlagenhinweise, einlagenstand, pruefeDeckung, pruefeStand } from "./einlagen.ts";
 import { type Gruendungsergebnis, eroeffnungsbilanz, gewerbesteuerBeginn, gruendungshinweise, pruefeFreibetrag, pruefeGruendungskosten } from "./gruendung.ts";
-import { AKTIVA, type Buchungssatz, GESELLSCHAFTERZINSEN, GUV, type Journal, PASSIVA } from "./konten.ts";
+import { AKTIVA, type Buchungssatz, GESELLSCHAFTERZINSEN, GUV, type Journal, NICHT_ABZIEHBARE_ABSCHREIBUNG, PASSIVA } from "./konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "./offenlegung.ts";
 import { type Dividendensteuer, dividendensteuer, gewerbesteuer, hinzurechnungFinanzierung, koerperschaftsteuer, ugRegelnGelten, ugRuecklage, verlustabzug, vomHundert } from "./steuern.ts";
 import { type Holdingumsatzsteuer, offeneAuslandsrechnungen, umsatzsteuerHinweise, umsatzsteuerJahr } from "./umsatzsteuer.ts";
@@ -194,7 +194,7 @@ const OHNE_DEPOT_NICHT_UNTERSTUETZT: readonly string[] = [
   "Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen",
   "Vorabausschüttungen und Ausschüttungen aus Rücklagen",
   "Mehrere Gesellschafter: eine GmbH oder andere Gesellschaft als Gesellschafter, Ausschüttungen oder Zuzahlungen, die nicht den Anteilen folgen, und eigene Anteile der Gesellschaft",
-  "Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen",
+  "Zinseszins. Rangrücktritt oder Verzicht bei einem Darlehen, das die Holding selbst schuldet. Verzicht auf Zinsen, teilweise gefährdete Darlehen, Verzicht und Ausfall bei Wandeldarlehen und SAFE",
   "Anteilskäufe mit später fälligem Kaufpreis",
   "Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer",
   "Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag",
@@ -216,7 +216,7 @@ function berechneKst(h: Holding, j: Journal, merk: Merkposten, ergebnisVorSteuer
     steuerfreierVerkaufsgewinn: 0 - gewinn,
     nichtAbziehbarVerkaufsgewinn: vomHundert(gewinn, w.wert("nichtAbziehbarVerkauf")),
     nichtAbziehbarerVerkaufsverlust: 0 - verlust,
-    nichtAbziehbareAbschreibung: j.saldo("4200"),
+    nichtAbziehbareAbschreibung: summe(NICHT_ABZIEHBARE_ABSCHREIBUNG.map((k) => j.saldo(k))),
     nichtAbziehbareKosten: summe(["4190", "4315", "4325", "4335"].map((k) => j.saldo(k))),
     andereAbgrenzung: h.vorjahr.abgrenzungNurHandelsbilanz - merk.abgrenzungNurHandelsbilanz,
   };
@@ -413,6 +413,7 @@ function anhangspunkte(h: Holding, j: Journal, b: Bilanz): string[] {
     "Bewertungsmethoden: Beteiligungen und Ausleihungen zu Anschaffungskosten, bei dauerhafter Wertminderung niedriger",
     ...(h.depot ? depotbewertung(h.depot) : []),
     ...h.jahresende.wertminderungen.map((w) => `Abschreibung auf ${w.beteiligung}: neuer Wert ${betrag(w.wert)}. Grund: ${w.nachweis}`),
+    ...h.vorgaenge.flatMap((v) => (v.art === "darlehen-verlust" ? [`${v.anlass === "verzicht" ? "Verzicht auf" : "Ausfall von"} „${v.darlehen}“: ${betrag(v.betrag - v.werthaltig)} Verlust${v.werthaltig > 0 ? `, ${betrag(v.werthaltig)} erhöhen die Beteiligung ${v.beteiligung}` : ""}`] : [])),
     ...ausstehendeEinlagen(h).flatMap((e) => [
       ...(e.eingefordertCent > 0 ? [`Eingeforderte, noch nicht gezahlte Einlage bei ${e.beteiligung}: ${betrag(e.eingefordertCent)}, steht als Schuld in der Bilanz`] : []),
       ...(e.nichtEingefordertCent > 0 ? [`Noch nicht eingeforderte Einlage bei ${e.beteiligung}: ${betrag(e.nichtEingefordertCent)}, steht nicht in der Bilanz. Als sonstige finanzielle Verpflichtung nennen, wenn sie für die Finanzlage wichtig ist, bei verbundenen Unternehmen gesondert (§ 285 Nr. 3a HGB)`] : []),
@@ -459,6 +460,7 @@ function sammleHinweise(h: Holding, a: { kst: Koerperschaftsteuer; gewst: Gewerb
   if (a.merk.abgrenzungNurHandelsbilanz > 0 || a.kst.andereAbgrenzung !== 0) {
     hinweise.push("Handelsbilanz und Steuer weichen bei der Abgrenzung voneinander ab. Der Unterschied gehört in die Überleitungsrechnung zur E-Bilanz oder in eine eigene Steuerbilanz (§ 60 Abs. 2 EStDV). Latente Steuern nach § 274 HGB muss eine kleine Gesellschaft dafür nicht ansetzen (§ 274a Nr. 4 HGB).");
   }
+  if (h.vorgaenge.some((v) => v.art === "darlehen-verlust")) hinweise.push("Darlehensverlust: Über 25 % Beteiligung, auch früher, mindert er die Steuer nur, wenn du nachweist, dass ein Fremder das Darlehen auch so gegeben oder noch nicht zurückverlangt hätte (§ 8b Abs. 3 Satz 4 bis 7 KStG). Prüf auch, ob die Beteiligung selbst noch so viel wert ist.");
   hinweise.push("Zieht ein Gesellschafter oder die Geschäftsführung ins Ausland? Prüf die Steuer vor dem Umzug mit dem Befehl „wegzug“ (§ 6 AStG, § 12 KStG).");
   if (mehrere) {
     hinweise.push("Über Abschluss und Gewinn beschließen alle Gesellschafter zusammen. Nach dem Gesetz zählt die Mehrheit, jeder Euro Anteil ist eine Stimme (§§ 46, 47 GmbHG). Ausgeschüttet wird nach Anteilen (§ 29 Abs. 3 GmbHG). Der Gesellschaftsvertrag kann anderes bestimmen.");

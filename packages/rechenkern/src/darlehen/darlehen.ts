@@ -297,7 +297,7 @@ function warne(d: Darlehensdatei, wissen: Wissen, rueckstand: readonly Rueckstan
 function vorsorge(d: Darlehensdatei): string[] {
   if (!d.gesellschaft) return [];
   return d.fall === "an-gesellschaft"
-    ? ["Vor einem Rangrücktritt oder Verzicht erst beraten lassen. Eine falsche Formulierung im Rangrücktritt kann bei der Gesellschaft sofort Gewinn auslösen (§ 5 Abs. 2a EStG). Ein Verzicht kann beim Gesellschafter als zugeflossenes Geld und bei der Gesellschaft als Gewinn zählen (H 8.9 KStH)."]
+    ? ["Vor einem Rangrücktritt oder Verzicht erst beraten lassen. Eine falsche Formulierung im Rangrücktritt kann bei der Gesellschaft sofort Gewinn auslösen (§ 5 Abs. 2a EStG). Ein Verzicht kann beim Gesellschafter als zugeflossenes Geld und bei der Gesellschaft als Gewinn zählen (H 8.9 KStH). Die Folgen rechnet der Befehl „darlehenskrise“."]
     : [
       "Verzichtet die Gesellschaft auf Geld oder Zinsen, kann das eine verdeckte Gewinnausschüttung sein. Vorher beraten lassen.",
       ...(d.gesellschaft.geschaeftsfuehrer ? [] : ["Hat der Geldnehmer Prokura oder eine Vollmacht für den ganzen Betrieb, darf die Gesellschaft ihm kein Geld leihen, das sie zum Erhalt des Stammkapitals braucht. Ein solches Darlehen ist sofort zurückzuzahlen, egal was vereinbart ist (§ 43a GmbHG)."]),

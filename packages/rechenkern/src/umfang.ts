@@ -33,6 +33,7 @@ import { AUSLAND_AUSSCHLUESSE } from "./ausland/format.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { DATEV_NICHT_UNTERSTUETZT } from "./datev/format.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
+import { DARLEHENSKRISE_AUSSCHLUESSE, DARLEHENSKRISE_NICHT_UNTERSTUETZT } from "./darlehenskrise/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { VERKAUF_AUSSCHLUESSE, VERKAUF_AUSSCHLUESSE_HOLDING, VERKAUF_AUSSCHLUESSE_PRIVAT, VERKAUF_NICHT_UNTERSTUETZT } from "./firmenverkauf/format.ts";
 import { FIRMENWAGEN_LOHN_NICHT_UNTERSTUETZT, UEBERLASSUNG_AUSSCHLUESSE } from "./fahrzeug/format.ts";
@@ -422,6 +423,14 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("darlehen"),
     nichtUnterstuetzt: DARLEHEN_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(DARLEHENSVERTRAG_AUSSCHLUESSE),
+  },
+  {
+    id: "darlehenskrise",
+    titel: "Darlehen an die eigene GmbH oder UG in der Krise: Verzicht, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber",
+    fuerWen: "Gesellschafter, Familie oder Holding, die einer GmbH oder UG Geld geliehen haben. Das Jahr meint den Tag von Verzicht, Rangrücktritt oder Ausfall",
+    jahre: unterstuetzteJahre("darlehenskrise"),
+    nichtUnterstuetzt: DARLEHENSKRISE_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(DARLEHENSKRISE_AUSSCHLUESSE),
   },
   {
     id: "finanzierungsvergleich",

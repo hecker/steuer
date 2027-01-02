@@ -10,7 +10,7 @@ import {
   berechneAufgabe, leseAufgabe,
   berechneDarlehen,
   berechneErbfall,
-  berechneAnmeldung, berechneAuskunft, berechneImmobilienkauf, berechneImmobilienverkauf, berechneZugewinnausgleich, berechneWegzug, berechneGewerbesteuererklaerung, berechneLiquidation, berechneSchenkung, leseGewerbesteuerangaben,
+  berechneAnmeldung, berechneAuskunft, berechneImmobilienkauf, berechneImmobilienverkauf, berechneDarlehenskrise, berechneZugewinnausgleich, berechneWegzug, berechneGewerbesteuererklaerung, berechneLiquidation, berechneSchenkung, leseGewerbesteuerangaben,
   ICS_HINWEIS, berechneUebersicht, kalenderdatei,
   alsRtf, bereiteLohnVor, bereiteOffenlegungVor, berechneAusschuettung,
   berechneVorauszahlungen, berechneLohnsteuer,
@@ -47,6 +47,7 @@ import { ANSICHTEN, type Ansicht, ausschnitt, buecherText } from "./ausgabe-buec
 import { bescheidText } from "./ausgabe-bescheid.ts";
 import { PAKET_HINWEIS, eignungText, fragebogenText, paketText } from "./ausgabe-eignung.ts";
 import { darlehenText } from "./ausgabe-darlehen.ts";
+import { darlehenskriseText } from "./ausgabe-darlehenskrise.ts";
 import { einkommensteuerText } from "./ausgabe-einkommensteuer.ts";
 import { firmenverkaufText } from "./ausgabe-firmenverkauf.ts";
 import { feststellungText } from "./ausgabe-feststellung.ts";
@@ -120,6 +121,7 @@ const HILFE = `Aufruf:
   pnpm steuern depotimport <depotangaben> --auszug <csv> [--auszug <csv> ...] [--json]
   pnpm steuern schenkung <datei> [--json | --schreiben]
   pnpm steuern darlehen <datei> --jahr 2026 [--json]
+  pnpm steuern darlehenskrise <datei> [--json]
   pnpm steuern verspaetet <datei> [--json | --vorlage einspruch]
   pnpm steuern auskunft <datei> [--json | --schreiben]
   pnpm steuern eignung [--thema est ...] [--ja <frage> ...] [--json]
@@ -200,6 +202,7 @@ altersvorsorgedepot: Zulagen und Steuervorteil ab 2027, im Vergleich mit einem n
 auszahlungsvergleich: Geld aus der eigenen Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding nebeneinander, ohne Empfehlung.
 schenkung: Schenkung- und Erbschaftsteuer, mit Freibetrag, Zehnjahresregel, GmbH-Anteil und Frist für die Anzeige.
 darlehen: Darlehen in der Familie oder mit der eigenen GmbH, mit Tilgungsplan, Steuer auf die Zinsen und Fremdvergleich.
+darlehenskrise: Darlehen an die eigene GmbH oder UG in der Krise: was Verzicht, Rangrücktritt und Ausfall für Firma und Geldgeber bedeuten.
 finanzierungsvergleich: Geld von den Eltern für die eigene Holding, als Darlehen oder Schenkung, vier Wege nebeneinander.
 verspaetet: was eine verpasste Frist kostet und was zuerst zu tun ist, auch bei Schätzung und Ordnungsgeld.
 --vorlage: Brief zum Ausfüllen: einspruch, aussetzung, stundung, erlass oder fristverlaengerung. Es wird nichts versendet.
@@ -253,7 +256,7 @@ das der Vorauszahlungsdatei in docs/vorauszahlungsdatei.md,
 das der Datei für verpasste Fristen in docs/verspaetungsdatei.md,
 das der Ausschüttungsdatei in docs/ausschuettungsdatei.md, das der Verkaufsdatei in docs/verkaufsdatei.md, das der Beteiligungsdatei in docs/beteiligungsdatei.md,
 das der Erbfalldatei in docs/erbfalldatei.md,
-das der Darlehensdatei in docs/darlehensdatei.md, das für den Vergleich bei Geld von den Eltern in docs/finanzierungsvergleichsdatei.md,
+das der Darlehensdatei in docs/darlehensdatei.md, das der Krisendatei in docs/darlehenskrisedatei.md, das für den Vergleich bei Geld von den Eltern in docs/finanzierungsvergleichsdatei.md,
 das der Lohndatei in docs/lohndatei.md, das der Lohnsteuerdatei in docs/lohnsteuerdatei.md,
 das der Vorjahrdatei in docs/vorjahrdatei.md,
 das der Aktendatei für die Übersicht in docs/aktendatei.md,
@@ -607,9 +610,9 @@ function starte(args: string[]): string {
     return `${themen ? themenText() : umfangText(thema)}\n${FUSS}`;
   }
   if (values.themen) throw new Aufruffehler("--themen gibt es nur bei „umfang“.");
-  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "datev", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "datev", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "darlehenskrise", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (befehl !== "eignung" && (values.thema || values.ja || values.paket)) throw new Aufruffehler("--ja und --paket gibt es nur bei „eignung“, --thema auch bei „umfang“.");
-  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "darlehenskrise", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -764,6 +767,10 @@ function starte(args: string[]): string {
   if (befehl === "immobilienkauf") {
     const ergebnis = berechneImmobilienkauf(lies(datei));
     return values.json ? alsJson(ergebnis) : immobilienkaufText(ergebnis) + FUSS;
+  }
+  if (befehl === "darlehenskrise") {
+    const ergebnis = berechneDarlehenskrise(lies(datei), heute());
+    return values.json ? alsJson(ergebnis) : darlehenskriseText(ergebnis) + FUSS;
   }
   if (befehl === "zugewinn") {
     const ergebnis = berechneZugewinnausgleich(lies(datei), heute());

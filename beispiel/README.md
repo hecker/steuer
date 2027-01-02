@@ -41,6 +41,9 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `darlehen-2026.json` | Gesellschafterin leiht ihrer GmbH Geld und bekommt es in zwölf Quartalen zurück |
 | `darlehen-familie-2027.json` | Schwester leiht ihrem Bruder 60.000 € zu 3 %, zurückgezahlt nach zehn Jahren |
 | `darlehen-zinslos-2027.json` | dasselbe Darlehen ohne Zinsen |
+| `darlehenskrise-verzicht-2026.json` | Gesellschafterin verzichtet auf 60.000 €, das Darlehen ist noch 9.000 € wert |
+| `darlehenskrise-holding-2026.json` | Holding verliert ein Darlehen über 40.000 € an eine Firma, an der sie 30 % hält |
+| `darlehenskrise-rangruecktritt-2027.json` | Geplanter Rangrücktritt, bei dem die Schuld in der Steuerbilanz bleibt |
 | `schenkung-zinsvorteil-2027.json` | der Zinsvorteil aus `darlehen-zinslos-2027.json` als Schenkung |
 | `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
 | `erbfall-ausland-2026.json` | Ehefrau erbt Geld und ein Ferienhaus in Spanien, mit Witwenrente und Steuer in Spanien |
@@ -511,6 +514,13 @@ Die geerbte Wohnung kaufte die Großmutter am 02.10.2017. Die zehn Jahre enden a
 - Am Jahresende offen: 24.000 − 3 × 2.000 = **18.000 €**
 - Zinsen über die ganze Laufzeit: 25 € × (12 + 11 + … + 1) = 25 × 78 = 1.950 €
 - Steuer: Die Gesellschafterin hält mindestens 10 %, also gilt ihr persönlicher Steuersatz ohne Sparer-Pauschbetrag
+
+**Verzicht 2026:** Von 60.000 € waren zu Beginn der Krise noch 24.000 € wert, am Tag des Verzichts 9.000 €.
+
+- Gesellschaft: Einlage 9.000 €, Gewinn 60.000 − 9.000 = **51.000 €**
+- Gesellschafterin: Verlust bei den Kapitalerträgen 60.000 − 24.000 = **36.000 €**. Die Anteile kosten sie 24.000 € mehr: Darlehensverlust 24.000 − 9.000 = **15.000 €** und Einlage **9.000 €**
+
+**Ausfall bei der Holding 2026:** 30 % sind mehr als 25 %, und der Nachweis fehlt: **40.000 €** mindern das Jahresergebnis, aber nicht die Steuer.
 
 **Abschluss 2025 übernehmen:** Bilanz mit 43.080 € auf beiden Seiten.
 

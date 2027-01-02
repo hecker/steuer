@@ -64,7 +64,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen. Ausnahme: Der M
 - **Beteiligungen:** Wie viel Prozent am 1. Januar, auf alle Nachkommastellen? Was kam im Jahr dazu, auf einmal oder in Schritten? Bei 10 % und 15 % liegen Steuergrenzen.
 - **Dividenden:** Liegt die Steuerbescheinigung vor? Steht darin ein Betrag aus dem Einlagekonto? Ist eine Dividende beschlossen, aber noch nicht gezahlt?
 - **Verkauf:** Wie viele Anteile von wie vielen? Preis ganz bezahlt? Kosten? Wurden die Anteile vom Gesellschafter in die Holding eingebracht? Bei Ja frag nach Sperrfrist und jährlichem Nachweis, dafür gibt es `.agents/skills/anteilstausch/SKILL.md`.
-- **Wert:** Geht es einer Beteiligung dauerhaft schlecht? Womit lässt sich das belegen? Sind Darlehen gefährdet?
+- **Wert:** Geht es einer Beteiligung dauerhaft schlecht? Womit lässt sich das belegen? Sind Darlehen gefährdet? Ist eines ausgefallen oder hat die Holding darauf verzichtet, dann zuerst `.agents/skills/darlehenskrise/SKILL.md`.
 - **Anzeichen für weniger Wert:** Frag bei jeder Beteiligung danach, z. B. hohe Verluste, Geldnot, eine Finanzierungsrunde zu niedrigerem Preis.
 - **Eigenes Stammkapital:** Wie hoch ist es laut Gesellschaftsvertrag, und ist es voll eingezahlt? Lass nachsehen und trag die Zahl in `stammkapitalLautVertrag` ein, nicht den Wert aus der alten Bilanz. Fehlt noch etwas aus der Gründung, lies `einlagen` in `docs/abschlussdatei.md` und frag, was in diesem Jahr eingefordert und gezahlt wurde. Fehlt etwas aus einer Erhöhung, hier aufhören. Nie den eingezahlten Teil eintragen und nie deshalb die Rechtsform ändern.
 - **Offene Einlage:** Ist die Stammeinlage jeder Beteiligung voll eingezahlt? Wenn nein: Wie viel fehlt, und wie viel davon hat die Gesellschaft schon angefordert?

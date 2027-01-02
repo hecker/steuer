@@ -3,6 +3,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Gmbhabschluss } from "../gmbh/abschluss.ts";
 import type { Holdingabschluss } from "../holding/abschluss.ts";
 import type { Eintragungsschluessel } from "../holding/ausfuellhilfe.ts";
+import { NICHT_ABZIEHBARE_ABSCHREIBUNG } from "../holding/konten.ts";
 import { vomHundert } from "../holding/steuern.ts";
 import type { Journalzeile, Kontoblatt, Buchpruefung } from "./format.ts";
 
@@ -58,7 +59,7 @@ export function stimmeSteuernAb(abschluss: Gmbhabschluss | Holdingabschluss, bla
     verkaufsgewinn: () => mit(verkauf, verkaufGesamt + zeile("verkaufsverlust")),
     verkaufsverlust: () => mit(verkauf, zeile("verkaufsgewinn") - verkaufGesamt),
     verkaufsgewinnPauschal: () => mit(verkauf, pauschal(verkaufGesamt + zeile("verkaufsverlust"), "nichtAbziehbarVerkauf")),
-    abschreibung: () => mit(nurHolding(["4200"]), summe(nurHolding(["4200"]).map(saldo))),
+    abschreibung: () => mit(nurHolding(NICHT_ABZIEHBARE_ABSCHREIBUNG), summe(nurHolding(NICHT_ABZIEHBARE_ABSCHREIBUNG).map(saldo))),
     steuernJahr: () => mit(steuern, summe(steuern.map(saldo))),
     steuernVorjahre: () => mit([k.vorjahre], saldo(k.vorjahre)),
     nichtAbziehbar: () => mit(k.nichtAbziehbar, summe(k.nichtAbziehbar.map(saldo))),

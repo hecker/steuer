@@ -1,0 +1,41 @@
+{
+  "format": "steuern-darlehenskrise/1",
+  "gesellschaft": "Tarnholm Keramik GmbH (erfunden)",
+  "darlehen": "Darlehen von Runa Tarn",
+  "ereignis": "verzicht",
+  "datum": "2026-10-15",
+  "gewaehrtAm": "2023-02-01",
+  "offenVorher": "60000,00",
+  "betrag": "60000,00",
+  "geldgeber": {
+    "art": "gesellschafter",
+    "name": "Runa Tarn (erfunden)",
+    "hoechsterAnteil": "100"
+  },
+  "krise": {
+    "art": "stehen-gelassen",
+    "wert": "24000,00",
+    "zwischendurchErholt": false
+  },
+  "verzicht": {
+    "werthaltig": "9000,00",
+    "nachweis": "Zwischenbilanz und Planung vom 30.09.2026 (erfunden)",
+    "kapitalruecklage": true,
+    "besserungsschein": true
+  },
+  "ausschluss": {
+    "sanierung": false,
+    "geschaeftlich": false,
+    "zinsen": false,
+    "nichtAusgezahlt": false,
+    "frueher": false,
+    "umwandelbar": false,
+    "betriebsvermoegen": false,
+    "sicherheit": false,
+    "ausland": false,
+    "fremdwaehrung": false,
+    "andereBeteiligte": false,
+    "anteileUebertragen": false,
+    "finanzunternehmen": false
+  }
+}
