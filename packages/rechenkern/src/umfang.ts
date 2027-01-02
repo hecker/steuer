@@ -17,6 +17,7 @@ import { ANLAGE_R_NICHT_UNTERSTUETZT } from "./anlage-r/anlage-r.ts";
 import { ANLAGE_R_AUSSCHLUESSE } from "./anlage-r/format.ts";
 import { ANMELDUNG_AUSSCHLUESSE, ANMELDUNG_NICHT_UNTERSTUETZT } from "./anmeldung/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
+import { EINBRINGUNG_AUSSCHLUESSE, EINBRINGUNG_NICHT_UNTERSTUETZT } from "./einbringung/format.ts";
 import { AUFGABE_AUSSCHLUESSE, AUFGABE_NICHT_UNTERSTUETZT } from "./aufgabe/format.ts";
 import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NICHT } from "./auskunft/format.ts";
 import { AUSSCHUETTUNG_AUSSCHLUESSE, AUSSCHUETTUNG_NICHT_UNTERSTUETZT } from "./ausschuettung/format.ts";
@@ -462,6 +463,14 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("aufgabe"),
     nichtUnterstuetzt: AUFGABE_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AUFGABE_AUSSCHLUESSE).map(([frage]) => frage),
+  },
+  {
+    id: "einbringung",
+    titel: "Vom Einzelunternehmen in die GmbH: einbringen, einzelne Dinge übertragen oder neu anfangen, mit Steuer, Sperrfrist und Schritten",
+    fuerWen: "Einzelunternehmen und Freiberufler, denen Betrieb und GmbH allein gehören. Bei einer UG nur einzelne Dinge und Neuanfang",
+    jahre: unterstuetzteJahre("einbringung"),
+    nichtUnterstuetzt: EINBRINGUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(EINBRINGUNG_AUSSCHLUESSE),
   },
   {
     id: "liquidation",

@@ -109,6 +109,7 @@ const AUFRUFE: readonly string[][] = [
   ["export", "beispiel/steuerordner/2026/buchungen-2026.json"],
   ["immobilienkauf", "beispiel/immobilienkauf-2027.json", "--json"],
   ["immobilienkauf", "beispiel/immobilienkauf-gemischt-2027.json", "--json"],
+  ["einbringung", "beispiel/einbringung-2027.json", "--json"],
   ["zugewinn", "beispiel/zugewinn-2027.json", "--json"],
   ["anlage-v", "beispiel/ferienwohnung-2025.json", "--json"],
   ["ustva", "beispiel/ferienwohnung-buchungen-2025.json", "--zeitraum", "2025-Q3", "--json"],

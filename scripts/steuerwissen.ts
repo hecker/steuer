@@ -311,6 +311,7 @@ ${auftrag(wurzel)}
 - [Steuerordner](${REPO}/docs/steuerordner.md): Belege prüfen, abgegebene Stände festhalten, Buchungen für eine Außenprüfung exportieren
 - [Immobilienkaufdatei](${REPO}/docs/immobilienkaufdatei.md): Format der Eingabedatei für den Kauf eines Hauses oder einer Wohnung
 - [Immobilienverkaufsdatei](${REPO}/docs/immobilienverkaufsdatei.md): Format der Eingabedatei für den privaten Verkauf von Haus, Wohnung oder Grundstück
+- [Einbringungsdatei](${REPO}/docs/einbringungsdatei.md): Format der Eingabedatei für den Wechsel vom Einzelunternehmen in eine GmbH
 - [Zugewinndatei](${REPO}/docs/zugewinndatei.md): Format der Eingabedatei für den Zugewinnausgleich unter Eheleuten zu Lebzeiten
 - [Wegzugsdatei](${REPO}/docs/wegzugsdatei.md): Format der Eingabedatei für einen Umzug ins Ausland mit GmbH-Anteilen
 - [Offenlegungsdatei](${REPO}/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister

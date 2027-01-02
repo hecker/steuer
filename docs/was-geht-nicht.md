@@ -49,6 +49,7 @@
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
 | **Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.** | Wer allein als Einzelunternehmen oder freiberuflich anfängt oder eine GmbH oder UG mit Geld gründet | 2026, 2027 |
 | **Selbständigkeit beenden: letzter Gewinn, Übergang, Gewinn aus der Aufgabe, Abmeldungen und Fristen** | Einzelunternehmen und Freiberufler mit EÜR, die ihren einzigen Betrieb ganz aufgeben und in einem Jahr auflösen | 2026 |
+| **Vom Einzelunternehmen in die GmbH: einbringen, einzelne Dinge übertragen oder neu anfangen, mit Steuer, Sperrfrist und Schritten** | Einzelunternehmen und Freiberufler, denen Betrieb und GmbH allein gehören. Bei einer UG nur einzelne Dinge und Neuanfang | 2026, 2027 |
 | **Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung** | Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen | 2026, 2027 |
 | **Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung** | Erwachsene, die nach deutschem Recht erben oder erben könnten | 2025, 2026, 2027 |
 | **Lohn vorbereiten: Geschäftsführergehalt, Minijob und erste Anstellung, mit Liste aller Schritte** | Einzelunternehmen, Freiberufler, GmbH und UG, die das erste Mal Lohn zahlen | 2027 |
@@ -1340,6 +1341,36 @@
 - Der Betrieb hat eine Betriebsstätte im Ausland, oder du ziehst ins Ausland.
 - Du verkaufst etwas an Angehörige oder Freunde unter Wert.
 - Es gibt Forderungen, Schulden oder Zahlungen, die nicht in der Buchungsdatei stehen: z. B. Kaution, Darlehen mit offenen Zinsen, im Voraus bezahlte Miete oder Versicherung, die du zurückbekommst, Anzahlungen von Kunden ohne Leistung, erwartete Erstattung oder Nachzahlung.
+
+</details>
+
+**Vom Einzelunternehmen in die GmbH: einbringen, einzelne Dinge übertragen oder neu anfangen, mit Steuer, Sperrfrist und Schritten**
+
+- Den Wert des Betriebs oder einzelner Dinge bestimmen: Das Programm schätzt ihn nie
+- Prüfen, ob etwas wesentlich ist und ob die GmbH wirklich den ganzen Betrieb bekommt
+- Verträge, Gesellschaftsvertrag, Sachgründungsbericht, Übergangsbilanz und die Arbeit von Notariat und Handelsregister
+- Gewerbesteuer, Kirchensteuer und Zinsen
+- Ob sich eine GmbH lohnt, und die laufenden Steuern danach
+- Umsatzsteuer auf einzelne Dinge, die an die GmbH gehen
+- Offene Rechnungen an Kunden, die bei dir bleiben, während der Betrieb übergeht
+- Der Gewinn aus dem Verkauf der Anteile selbst und der Gewinn der Holding
+- Nach dem Stichtag entnommene Dinge. Nur entnommenes Geld wird gerechnet
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Betrieb gehört nicht dir allein, sondern z. B. einer GbR, OHG oder Erbengemeinschaft.
+- Es geht um einen Teil eines Betriebs, der für sich allein laufen kann (Teilbetrieb), oder du hast mehrere Betriebe.
+- Du, der Betrieb oder die GmbH sitzt im Ausland, oder zum Betrieb gehört dort etwas.
+- Zum Betrieb gehört ein Grundstück, ein Gebäude oder ein Teil davon, auch ein Arbeitszimmer im eigenen Haus.
+- Zum Betrieb gehören Anteile an Firmen, Wertpapiere oder Kryptowerte.
+- An der GmbH ist oder wird noch jemand anderes beteiligt.
+- Die GmbH gehört schon deiner Holding oder einer anderen Firma. Dann bekommst nicht du die neuen Anteile, und der Weg hier passt nicht.
+- Im Betrieb gibt es steuerfreie Rücklagen, einen Investitionsabzugsbetrag oder Gewinn, der nach § 34a EStG niedrig besteuert wurde.
+- Der Betrieb hat Pensionen zugesagt, oder ein Vertrag mit Angehörigen oder der GmbH hängt am Betrieb, z. B. ein Nießbrauch oder eine stille Beteiligung.
+- Die GmbH soll freiwillig mehr als den Buchwert, aber weniger als den vollen Wert ansetzen.
+- Es geht um Land- oder Forstwirtschaft oder um einen Beruf mit Kammer, z. B. Arztpraxis, Kanzlei oder Architekturbüro.
+- Schulden des Betriebs sollen bei dir bleiben, oder die GmbH übernimmt private Schulden.
+- Der Betrieb gehört zu einer Umwandlung, Erbschaft oder Schenkung, für die noch eine Sperrfrist läuft.
 
 </details>
 

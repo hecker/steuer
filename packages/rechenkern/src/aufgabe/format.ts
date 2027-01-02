@@ -6,7 +6,7 @@ export const AUFGABE_FORMAT = "steuern-aufgabe/1";
 
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab und nennt den Grund. */
 export const AUFGABE_AUSSCHLUESSE = {
-  ganzUebertragen: ["Jemand übernimmt den Betrieb oder wesentliche Teile davon im Ganzen, z. B. durch Kauf, Schenkung, Erbe oder Einbringung in eine GmbH.", "Dann gelten andere Regeln, auch für die Umsatzsteuer (§ 1 Abs. 1a UStG, § 6 Abs. 3 EStG, § 20 UmwStG)."],
+  ganzUebertragen: ["Jemand übernimmt den Betrieb oder wesentliche Teile davon im Ganzen, z. B. durch Kauf, Schenkung, Erbe oder Einbringung in eine GmbH.", "Dann gelten andere Regeln, auch für die Umsatzsteuer (§ 1 Abs. 1a UStG, § 6 Abs. 3 EStG, § 20 UmwStG). Den Wechsel in die eigene GmbH rechnet der Befehl „einbringung“."],
   nurPause: ["Du machst nur eine Pause, verpachtest den Betrieb oder machst mit denselben Dingen anders weiter.", "Dann ist der Betrieb vielleicht gar nicht aufgegeben (§ 16 Abs. 3b EStG)."],
   mehrereJahre: ["Die Auflösung geht über den Jahreswechsel: Etwas Wichtiges wurde schon im Vorjahr verkauft oder entnommen, oder das passiert erst im nächsten Jahr.", "Dann verteilt sich der Gewinn auf zwei Jahre."],
   grundstueck: ["Zum Betrieb gehört ein Grundstück, ein Gebäude, ein eigener Raum im eigenen Haus, ein Fahrzeug oder ein Anteil an einer GmbH.", "Das kann der größte Teil des Gewinns sein und wird nicht gerechnet."],

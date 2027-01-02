@@ -73,7 +73,7 @@ const NUR_EINBRINGUNG: ReadonlySet<string> = new Set(["umwstg20", "umwstg22", "u
 const nach = (zahlung: Tag | null, jahr: number): boolean => zahlung === null || jahrVon(zahlung) > jahr;
 
 /** Erster Tag, an dem das Lebensjahr vollendet ist. Es endet mit dem Tag vor dem Geburtstag (§ 108 Abs. 1 AO, § 187 Abs. 2, § 188 Abs. 2 BGB). */
-function geburtstagIm(geburtstag: Tag, alter: number): Tag {
+export function geburtstagIm(geburtstag: Tag, alter: number): Tag {
   const t = `${jahrVon(geburtstag) + alter}${geburtstag.slice(4)}`;
   return istTag(t) ? t : tag(jahrVon(t), 3, 1);
 }

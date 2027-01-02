@@ -63,6 +63,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vorjahr-euer-2025.json` | EÜR 2025 der Filmwerkstatt, zum Vergleich mit `abgang-2026.json` |
 | `pruefung-2026.json` | Fotostudio mit Nachfrage, Außenprüfung, einer vergessenen Einnahme, alten Unterlagen und Verfahrensdokumentation. Mehrere Fälle in einer Datei, damit jeder Teil zu sehen ist |
 | `immobilienverkauf-2025.json` | Zweifamilienhaus, unten selbst bewohnt und oben vermietet, nach sieben Jahren verkauft, dazu eine geerbte Wohnung ohne Verkauf |
+| `einbringung-2027.json` | Aus einem Einzelunternehmen mit eigener Software wird eine GmbH: Betrieb einbringen oder nur einzelne Dinge verkaufen, später in die Holding |
 | `zugewinn-2027.json` | Ehepaar wechselt per Ehevertrag in die Gütertrennung, mit angerechnetem Geschenk und Zahlung in Geld, Wohnung und GmbH-Anteilen |
 | `wegzug-2026.json` | Gründerin zieht mit ihrer Holding und 5 % an einer zweiten GmbH ins Ausland |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
@@ -455,6 +456,27 @@ Zu versteuern **53.038 €**, Steuer 11.785 €. Minus 7.168 € Gewerbesteuer =
 | Kirchensteuer | 90,00 | 9 % |
 | Schon einbehalten | −788,24 | Steuer 500 + 204,50, Soli 27,50 + 11,24, Kirchensteuer 45 |
 | **Nachzahlung** | **356,76** | |
+
+**Vom Einzelunternehmen in die GmbH 2027 (`einbringung-2027.json`):** Stichtag 31.12.2026. Ein altes Lastenrad bleibt privat.
+
+| Zum Buchwert | € | Rechenweg |
+| --- | ---: | --- |
+| Buchwert | 29.600 | 6.000 Geräte + 11.900 offene Rechnungen + 15.000 Konto − 1.900 − 1.400 Schulden |
+| Übergang von der EÜR | 8.600 | 11.900 − 1.400 − 1.900 |
+| Lastenrad | 1.000 | 1.500 − 500 |
+| Kosten | −5.000 | |
+| **Gewinn, der sofort zählt** | **4.600** | |
+| **Steuer darauf** | **1.811** | Tarif für 64.600: 16.044, für 60.000: 14.233 |
+
+| Mit vollem Wert | € | Rechenweg |
+| --- | ---: | --- |
+| Gewinn | 147.000 | 181.600 − 29.600 − 5.000 |
+| Freibetrag | −34.000 | 45.000 − (147.000 − 136.000) |
+| Fünftelregelung | 65.556 | 18.096 auf 69.600, dazu 5 × (27.588 auf 92.200 − 18.096) |
+| **Steuer mit Fünftelregelung** | **54.928,58** | 65.556 − 14.233 + 3.605,58 Soli |
+| **Steuer mit ermäßigtem Satz** | **28.826,21** | 18.096 + 113.000 × 65.556 / 182.600 × 56 % = 40.814,42, − 14.233 + 2.244,79 Soli |
+
+Verkauf aller Anteile im zweiten Jahr der Sperrfrist: 147.000 × 6/7 = 126.000 € nachträglicher Gewinn. Werden nur einzelne Dinge übertragen: Geräte 8.000 − 6.000 und Software 60.000 − 0 = 62.000 € Gewinn, obwohl für die Software nur 20.000 € fließen. Steuer darauf: 40.104 − 14.233 + 2.205,72 Soli = 28.076,72 €.
 
 **Zugewinnausgleich 2027:** Ehe seit 05.06.2020, Ehevertrag am 15.03.2027. Der Preisindex steigt von 100,0 auf 124,5. Der Wert am Ende ist erfunden.
 

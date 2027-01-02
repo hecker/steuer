@@ -8,7 +8,7 @@ pnpm steuern aufgabe <buchungsdatei> --angaben <aufgabedatei> --schreiben  # Bri
 pnpm steuern aufgabe <buchungsdatei> --angaben <aufgabedatei> --json       # zur Weiterverarbeitung
 ```
 
-Eine GmbH oder UG wird aufgelöst, dafür gibt es die [Liquidationsdatei](liquidationsdatei.md). Den Wechsel vom Einzelunternehmen in eine GmbH erklärt [diese Seite](steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md). Gerechnet wird er nicht.
+Eine GmbH oder UG wird aufgelöst, dafür gibt es die [Liquidationsdatei](liquidationsdatei.md). Den Wechsel vom Einzelunternehmen in eine GmbH rechnet die [Einbringungsdatei](einbringungsdatei.md).
 
 ## Zuerst die Buchungsdatei
 
@@ -67,7 +67,7 @@ Bei der Gewerbesteuer zählt der laufende Gewinn mit dem Übergang, der Gewinn a
 
 | Feld | `true`, wenn das zutrifft |
 | --- | --- |
-| `ganzUebertragen` | Jemand übernimmt den Betrieb oder wesentliche Teile davon im Ganzen, z. B. durch Kauf, Schenkung, Erbe oder Einbringung in eine GmbH. Dann gelten andere Regeln, auch für die Umsatzsteuer (§ 1 Abs. 1a UStG, § 6 Abs. 3 EStG, § 20 UmwStG). |
+| `ganzUebertragen` | Jemand übernimmt den Betrieb oder wesentliche Teile davon im Ganzen, z. B. durch Kauf, Schenkung, Erbe oder Einbringung in eine GmbH. Dann gelten andere Regeln, auch für die Umsatzsteuer (§ 1 Abs. 1a UStG, § 6 Abs. 3 EStG, § 20 UmwStG). Den Wechsel in die eigene GmbH rechnet der Befehl „einbringung“. |
 | `nurPause` | Du machst nur eine Pause, verpachtest den Betrieb oder machst mit denselben Dingen anders weiter. Dann ist der Betrieb vielleicht gar nicht aufgegeben (§ 16 Abs. 3b EStG). |
 | `mehrereJahre` | Die Auflösung geht über den Jahreswechsel: Etwas Wichtiges wurde schon im Vorjahr verkauft oder entnommen, oder das passiert erst im nächsten Jahr. Dann verteilt sich der Gewinn auf zwei Jahre. |
 | `grundstueck` | Zum Betrieb gehört ein Grundstück, ein Gebäude, ein eigener Raum im eigenen Haus, ein Fahrzeug oder ein Anteil an einer GmbH. Das kann der größte Teil des Gewinns sein und wird nicht gerechnet. |

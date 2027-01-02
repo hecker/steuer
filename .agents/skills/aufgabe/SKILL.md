@@ -26,7 +26,7 @@ Will jemand nur ausprobieren, nimm `beispiel/fotostudio-2026.json` mit `beispiel
 
 - **Ganz aufhören, niemand macht weiter:** weiter mit Schritt 2.
 - **Jemand übernimmt den Betrieb**, gekauft, geschenkt oder geerbt: Das rechnet das Programm nicht. Halt an und rate zu einer Steuerberatung, bevor etwas unterschrieben ist.
-- **Wechsel in eine GmbH oder UG:** Lies `docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md` und erkläre es mit eigenen Worten. Gerechnet wird nichts. Wichtig ist die Reihenfolge: erst beraten lassen, dann zum Notar. Nachträglich lässt sich vieles nicht ändern.
+- **Wechsel in eine GmbH oder UG:** weiter mit `.agents/skills/einbringung/SKILL.md`.
 - **Nur eine Pause:** Dann ist vielleicht nichts aufzugeben. Der Mensch fragt das Finanzamt.
 - **GmbH oder UG beenden:** `.agents/skills/liquidation/SKILL.md`.
 

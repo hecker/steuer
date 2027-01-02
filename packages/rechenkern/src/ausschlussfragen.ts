@@ -50,6 +50,7 @@ import { VERSPAETUNG_AUSSCHLUESSE } from "./verspaetung/format.ts";
 import { VORAUS_AUSSCHLUESSE } from "./vorauszahlungen/format.ts";
 import { ABSCHLUSS_AUSSCHLUESSE, ERKLAERUNG_AUSSCHLUESSE } from "./vorjahr/format.ts";
 import { WEGZUG_AUSSCHLUESSE } from "./wegzug/format.ts";
+import { EINBRINGUNG_AUSSCHLUESSE } from "./einbringung/format.ts";
 import { ZUGEWINN_ANTEILE_AUSSCHLUESSE, ZUGEWINN_AUSSCHLUESSE, ZUGEWINN_IMMOBILIE_AUSSCHLUESSE, ZUGEWINN_SACHE_AUSSCHLUESSE } from "./zugewinn/format.ts";
 
 /** Ein Paar besteht aus der Frage und dem Grund für den Abbruch. */
@@ -86,6 +87,7 @@ export const AUSSCHLUSSFRAGEN: Readonly<Record<string, readonly Fragentabelle[]>
   beteiligungsdatei: [immer(WECHSEL_AUSSCHLUESSE)],
   buchungsdatei: [nur("Unter `trifftZu`, für die Umsatzsteuer-Jahreserklärung", JAHR_AUSSCHLUESSE), nur("Je Firmenwagen unter `ueberlassung`, im Abschnitt `ausschluss`", UEBERLASSUNG_AUSSCHLUESSE), nur("Unter `arbeitszimmer`, im Abschnitt `ausschluss`", ARBEITSZIMMER_AUSSCHLUESSE), nur("Dazu unter `arbeitszimmer` bei `kosten`", ARBEITSZIMMER_KOSTEN_AUSSCHLUESSE)],
   darlehensdatei: [immer(DARLEHENSVERTRAG_AUSSCHLUESSE)],
+  einbringungsdatei: [immer(EINBRINGUNG_AUSSCHLUESSE)],
   einkommensteuerdatei: [immer(EST_AUSSCHLUESSE), nur("Im Abschnitt `parteispenden`, nur bei Zahlungen an Parteien oder Wählervereinigungen", PARTEISPENDEN_AUSSCHLUESSE), nur("Je Haus unter `denkmal`", EIGENHEIM_AUSSCHLUESSE)],
   erbfalldatei: [immer(ERBFALL_AUSSCHLUESSE)],
   feststellungsdatei: [

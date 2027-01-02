@@ -134,6 +134,12 @@ export { type Immobilienkaufergebnis, type SteuerJeKaeufer, berechneImmobilienka
 export { type Gebuehren, type Gebuehrenzeile } from "./immobilienkauf/gebuehren.ts";
 export { type Kreditjahr, type Kreditplan } from "./immobilienkauf/kredit.ts";
 export { type Mietjahr, type Vermietungsergebnis, type Zinszuordnung } from "./immobilienkauf/vermietung.ts";
+export * from "./einbringung/format.ts";
+export {
+  type Betragszeile, type Buchwertweg, type Einbringungsergebnis, type Einbringungsrechnung, type Einzelposten, type Einzelrechnung, type Holdingkette, type Verkaufsjahr, type Vollwertweg, berechneEinbringung,
+} from "./einbringung/einbringung.ts";
+export type { Mehrsteuer } from "./einbringung/steuer.ts";
+export type { Wechselschritt } from "./einbringung/schritte.ts";
 export * from "./zugewinn/format.ts";
 export { type Anteilszahlungsergebnis, type Ausgleichsergebnis, type Geschenkanrechnung, berechneZugewinnausgleich } from "./zugewinn/zugewinn.ts";
 export * from "./immobilienverkauf/format.ts";

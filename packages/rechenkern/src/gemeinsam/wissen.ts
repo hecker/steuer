@@ -78,6 +78,7 @@ import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "j
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
 import schenkungImmobilie2027 from "../../wissen/2027/schenkung-immobilie.json" with { type: "json" };
 import schenkungBefreiung2027 from "../../wissen/2027/schenkung-befreiung.json" with { type: "json" };
+import einbringung2027 from "../../wissen/2027/einbringung.json" with { type: "json" };
 import zugewinn2027 from "../../wissen/2027/zugewinn.json" with { type: "json" };
 import schenkungAusland2027 from "../../wissen/2027/schenkung-ausland.json" with { type: "json" };
 import schenkungErklaerung2027 from "../../wissen/2027/schenkung-erklaerung.json" with { type: "json" };
@@ -280,6 +281,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   // Eine Datei für alle Steuerjahre: Abweichungen für 2020 bis 2024 stehen dort mit der Jahreszahl im Namen (Art. 97 § 36 EGAO).
   ...[2020, 2021, 2022, 2023, 2024, 2025].map((jahr) => ({ ...verspaetung2026, jahr })), verspaetung2026,
   // Das Jahr der Auflösung. Das Recht ist 2026 und 2027 gleich, die Steuersätze stehen je Jahr des Endes darin.
+  // §§ 20 und 22 UmwStG gelten für beide Jahre gleich.
+  { ...einbringung2027, jahr: 2026 }, einbringung2027,
   { ...liquidation2027, jahr: 2026 }, liquidation2027,
   // Die Regeln zur Gründung sind für alle drei Jahre dieselben.
   { ...gruendung2027, jahr: 2025 }, { ...gruendung2027, jahr: 2026 }, gruendung2027,
@@ -344,7 +347,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   schenkung: "Schenkung- und Erbschaftsteuer", "schenkung-immobilie": "Immobilie in der Schenkung- und Erbschaftsteuer", vervielfaeltiger: "Nießbrauch und Wohnrecht",
   darlehen: "Darlehen", fahrzeug: "Auto im Betrieb",
   "schenkung-befreiung": "Befreiungen in der Schenkung- und Erbschaftsteuer",
-  aufgabe: "Betrieb aufgeben",
+  aufgabe: "Betrieb aufgeben", einbringung: "Wechsel in eine GmbH",
   "schenkung-versorgung": "Renten für Hinterbliebene in der Erbschaftsteuer",
   "schenkung-erklaerung": "Ausfüllhilfe zur Schenkung- und Erbschaftsteuererklärung", "schenkung-adoption": "Adoption in der Schenkung- und Erbschaftsteuer",
   "schenkung-ausland": "Auslandsvermögen in der Schenkung- und Erbschaftsteuer",

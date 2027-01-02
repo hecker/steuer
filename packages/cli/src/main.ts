@@ -10,7 +10,7 @@ import {
   berechneAufgabe, leseAufgabe,
   berechneDarlehen,
   berechneErbfall,
-  berechneAnmeldung, berechneAuskunft, berechneImmobilienkauf, berechneImmobilienverkauf, berechneZugewinnausgleich, berechneWegzug, berechneGewerbesteuererklaerung, berechneLiquidation, berechneSchenkung, leseGewerbesteuerangaben,
+  berechneAnmeldung, berechneAuskunft, berechneImmobilienkauf, berechneImmobilienverkauf, berechneEinbringung, berechneZugewinnausgleich, berechneWegzug, berechneGewerbesteuererklaerung, berechneLiquidation, berechneSchenkung, leseGewerbesteuerangaben,
   ICS_HINWEIS, berechneUebersicht, kalenderdatei,
   alsRtf, bereiteLohnVor, bereiteOffenlegungVor, berechneAusschuettung,
   berechneVorauszahlungen, berechneLohnsteuer,
@@ -66,6 +66,7 @@ import { pruefungText, pruefungsvorlageText } from "./ausgabe-pruefung.ts";
 import { STAND_HINWEIS, ordnerText } from "./ausgabe-steuerordner.ts";
 import { rechnungText, rechnungsformatText } from "./ausgabe-rechnung.ts";
 import { immobilienkaufText } from "./ausgabe-immobilienkauf.ts";
+import { einbringungSchreibenText, einbringungText } from "./ausgabe-einbringung.ts";
 import { zugewinnText } from "./ausgabe-zugewinn.ts";
 import { immobilienverkaufText } from "./ausgabe-immobilienverkauf.ts";
 import { wegzugText } from "./ausgabe-wegzug.ts";
@@ -143,6 +144,7 @@ const HILFE = `Aufruf:
   pnpm steuern wegzug  <datei> [--json]
   pnpm steuern immobilienkauf <datei> [--json]
   pnpm steuern immobilienverkauf <datei> [--json]
+  pnpm steuern einbringung <datei> [--json | --schreiben]
   pnpm steuern zugewinn <datei> [--json]
   pnpm steuern umfang [--thema est ...]    was unterstützt ist und was nicht, mit --themen nur die Liste der Themen
   pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
@@ -234,6 +236,7 @@ belege: verbindet Buchung, Beleg und Umsatz auf dem Konto und zeigt, was noch fe
 wegzug: Umzug ins Ausland mit GmbH-Anteilen: Wegzugsteuer, Raten, Rückkehr, Ort der Geschäftsleitung.
 immobilienkauf: Haus oder Wohnung kaufen: Grunderwerbsteuer, Notar, Grundbuch, Kreditplan, bei Vermietung Ergebnis und Steuer je Jahr.
 immobilienverkauf: Haus, Wohnung oder Grundstück privat verkaufen: erster steuerfreier Tag, eigene Nutzung, Gewinn, Freigrenze.
+einbringung: Vom Einzelunternehmen in die GmbH: einbringen, einzelne Dinge übertragen oder neu anfangen, mit Steuer, Sperrfrist und Schritten.
 zugewinn: Zugewinnausgleich unter Eheleuten zu Lebzeiten: Anspruch, Schenkungsteuer, frühere Geschenke, Zahlung mit Immobilie oder GmbH-Anteilen.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 --ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
@@ -261,6 +264,7 @@ das der Prüfungsdatei in docs/pruefungsdatei.md. Ordner, Stände und Export bes
 das der Wegzugsdatei in docs/wegzugsdatei.md,
 das der Immobilienkaufdatei in docs/immobilienkaufdatei.md,
 das der Immobilienverkaufsdatei in docs/immobilienverkaufsdatei.md,
+das der Einbringungsdatei in docs/einbringungsdatei.md,
 das der Zugewinndatei in docs/zugewinndatei.md,
 das der Feststellungsdatei in docs/feststellungsdatei.md,
 das der Anmeldungsdatei in docs/anmeldungsdatei.md,
@@ -607,9 +611,9 @@ function starte(args: string[]): string {
     return `${themen ? themenText() : umfangText(thema)}\n${FUSS}`;
   }
   if (values.themen) throw new Aufruffehler("--themen gibt es nur bei „umfang“.");
-  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "datev", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "datev", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "einbringung", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (befehl !== "eignung" && (values.thema || values.ja || values.paket)) throw new Aufruffehler("--ja und --paket gibt es nur bei „eignung“, --thema auch bei „umfang“.");
-  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "einbringung", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -629,7 +633,7 @@ function starte(args: string[]): string {
   if (befehl !== "zm" && values.csv) throw new Aufruffehler("--csv gibt es nur bei „zm“.");
   if (values.json && values.csv) throw new Aufruffehler("Bitte nur --json oder nur --csv angeben.");
   if (values.json && values.xml) throw new Aufruffehler("Bitte nur --json oder nur --xml angeben.");
-  if (!["anteilstausch", "schenkung", "auskunft", "vorauszahlungen", "anmeldung", "aufgabe"].includes(befehl ?? "") && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“, „schenkung“, „auskunft“, „vorauszahlungen“, „anmeldung“ und „aufgabe“.");
+  if (!["anteilstausch", "schenkung", "auskunft", "vorauszahlungen", "anmeldung", "aufgabe", "einbringung"].includes(befehl ?? "") && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“, „schenkung“, „auskunft“, „vorauszahlungen“, „anmeldung“, „aufgabe“ und „einbringung“.");
   if (values.json && values.schreiben) throw new Aufruffehler("Bitte nur --json oder nur --schreiben angeben. Bei --json steht die Vorlage schon in der Ausgabe.");
   const vorlagen: Readonly<Record<string, string>> | null = befehl === "verspaetet" ? VORLAGEN : befehl === "pruefung" ? PRUEFUNG_VORLAGEN : null;
   if (values.vorlage !== undefined && vorlagen === null) throw new Aufruffehler("--vorlage gibt es nur bei „verspaetet“ und „pruefung“.");
@@ -764,6 +768,10 @@ function starte(args: string[]): string {
   if (befehl === "immobilienkauf") {
     const ergebnis = berechneImmobilienkauf(lies(datei));
     return values.json ? alsJson(ergebnis) : immobilienkaufText(ergebnis) + FUSS;
+  }
+  if (befehl === "einbringung") {
+    const ergebnis = berechneEinbringung(lies(datei), heute());
+    return values.json ? alsJson(ergebnis) : (values.schreiben ? einbringungSchreibenText(ergebnis) : einbringungText(ergebnis)) + FUSS;
   }
   if (befehl === "zugewinn") {
     const ergebnis = berechneZugewinnausgleich(lies(datei), heute());
