@@ -3,10 +3,12 @@
 Eine JSON-Datei für den Wechsel vom Einzelunternehmen in eine GmbH oder UG. Fertiges Beispiel: [`beispiel/einbringung-2027.json`](../beispiel/einbringung-2027.json).
 
 ```sh
-pnpm steuern einbringung <datei>              # Wege, Steuer, Sperrfrist, Schritte mit Fristen
+pnpm steuern einbringung <datei>              # kurz: Kosten, Wege, Schritte mit Fristen, Sperrfrist
 pnpm steuern einbringung <datei> --schreiben  # Vorlagen: Antrag auf den Buchwert, jährlicher Nachweis
-pnpm steuern einbringung <datei> --json       # zur Weiterverarbeitung
+pnpm steuern einbringung <datei> --json       # alles, auch die Einzelheiten
 ```
+
+Die kurze Ausgabe lässt weg, was man erst beim Nachprüfen braucht. Mit `--json` steht es da: Rechenweg (`einbringung.buchwert.sofort`, `einbringung.voll`), Beträge für jedes Jahr der Sperrfrist (`einbringung.jahre`), jedes einzelne Ding (`einzeln.posten`), Erklärung und Fundstelle je Schritt (`schritte`), alle Regeln zur Holding (`holding.regeln`), weitere Hinweise (`einzelheiten`) und Quellen mit Link (`quellen`).
 
 **Ohne Notariat und Bewertung geht es nicht.** Lass alles vor dem Notartermin von einer Steuerberatung prüfen. Danach lässt sich fast nichts mehr ändern.
 

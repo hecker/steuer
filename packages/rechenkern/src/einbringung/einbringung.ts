@@ -12,7 +12,7 @@ import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../gem
 import { type Betriebseinbringung, type Dingart, EINBRINGUNG_NICHT_UNTERSTUETZT, type Einbringungsdatei, type Einbringungsweg, type Einzeln, type Schuldart, type Steuerangaben, type Uebertragung } from "./format.ts";
 import { buchwertDesBetriebs, leseEinbringungsdatei } from "./lesen.ts";
 import { type Einbringungsschreiben, WEG, antragsschreiben, nachweisbrief } from "./schreiben.ts";
-import { type Wechselschritt, hilfeNoetig, schritteDerEinbringung, schritteEinzeln } from "./schritte.ts";
+import { type Wechselschritt, hilfeNoetig, naechsterSchritt, schritteDerEinbringung, schritteEinzeln } from "./schritte.ts";
 import { type Mehrsteuer, type Satz, mehrsteuer } from "./steuer.ts";
 
 export interface Betragszeile { text: string; betragCent: Cent }
@@ -45,6 +45,8 @@ export interface Vollwertweg {
   /** Übergang zur Bilanz, mit dem normalen Satz */
   laufend: Betragszeile[];
   laufendCent: Cent;
+  /** Gewinn nach Freibetrag und Übergang zusammen */
+  sofortCent: Cent | null;
   varianten: { satz: Satz; steuer: Mehrsteuer }[];
   gewerbesteuer: string;
 }
@@ -121,7 +123,11 @@ export interface Einbringungsergebnis {
   holding: Holdingkette | null;
   schritte: { weg: string; schritte: Wechselschritt[] }[];
   hilfe: string[];
+  /** Folgen aus den Angaben */
   hinweise: string[];
+  /** Gilt immer oder erklärt nur die Rechnung. Steht nur in der Ausgabe mit --json. */
+  einzelheiten: string[];
+  naechsterSchritt: string;
   offeneAngaben: string[];
   offeneRechtsfragen: string[];
   schreiben: Einbringungsschreiben | null;
@@ -221,7 +227,7 @@ function rechneEinbringung(d: Einbringungsdatei, e: Betriebseinbringung, heute: 
     const nachFreibetragCent = gewinnCent === null ? null : gewinnCent - frei.freibetragCent;
     const saetze: Satz[] = nachFreibetragCent === null ? [] : nachFreibetragCent <= 0 ? ["normal"] : ["fuenftelregelung", ...(s && alt === "ja" && !s.ermaessigterSatzGenutzt && nachFreibetragCent <= wissen.wert("ermaessigtBis") ? ["ermaessigt" as const] : [])];
     voll = {
-      wertCent: wert, bleibt, gewinnCent, ...frei, nachFreibetragCent, laufend, laufendCent, gewerbesteuer: wissen.datei.werte["gewerbesteuer"]?.text ?? "",
+      wertCent: wert, bleibt, gewinnCent, ...frei, nachFreibetragCent, laufend, laufendCent, sofortCent: nachFreibetragCent === null ? null : nachFreibetragCent + laufendCent, gewerbesteuer: wissen.datei.werte["gewerbesteuer"]?.text ?? "",
       varianten: saetze.flatMap((satz) => { const m = steuer(laufendCent, nachFreibetragCent ?? 0, satz); return m ? [{ satz, steuer: m }] : []; }),
     };
   }
@@ -306,6 +312,7 @@ export function berechneEinbringung(inhalt: string, heute: Tag): Einbringungserg
   const r = gerechnet?.rechnung ?? null;
   const einzeln = d.einzeln ? rechneEinzeln(d, d.einzeln, wissen) : null;
   const hinweise: string[] = [];
+  const einzelheiten: string[] = [];
   const offeneAngaben: string[] = d.dinge.filter((x) => x.wesentlich === "unklar").map((x) => `Ob „${x.name}“ wesentlich ist, ist noch offen.`);
   for (const [art, was] of [["kunden", "fehlen Kunden und Ruf"], ["selbst-geschaffen", "fehlt selbst Geschaffenes wie Software, Domain oder Marke"]] as const) {
     if (!d.dinge.some((x) => x.art === art)) offeneAngaben.push(`Unter „dinge“ ${was}. Gibt es das wirklich nicht? Es steht in keiner Bilanz, kann aber viel wert sein.`);
@@ -320,7 +327,7 @@ export function berechneEinbringung(inhalt: string, heute: Tag): Einbringungserg
     if (gerechnet.fehlt.length > 0) offeneAngaben.push(`Für ${gerechnet.fehlt.join(", ")} fehlt der Wert. Deshalb fehlt auch, was du sofort versteuerst.`);
     for (const [name, t] of [["antragGestellt", e.antragGestellt], ["schlussbilanzAbgegeben", e.schlussbilanzAbgegeben]] as const) if (t === "unklar") offeneAngaben.push(`„${name}“ ist unklar. Davon hängt ab, ob der Buchwert überhaupt gilt.`);
     if (d.gewinnermittlung === "euer" && d.dinge.some((x) => x.art === "forderung") && !d.schulden.some((x) => x.art === "umsatzsteuer")) offeneAngaben.push("In offenen Rechnungen an Kunden steckt oft Umsatzsteuer. Sie gehört als Schuld „umsatzsteuer“ dazu, auch wenn du sie erst nach der Zahlung abführst. Sonst ist der Gewinn aus dem Übergang zu hoch.");
-    if (e.vertragAm > heute) hinweise.push(`Der Vertrag ist noch geplant. ${AUSKUNFT_VORHER}`);
+    if (e.vertragAm > heute) einzelheiten.push(`Der Vertrag ist noch geplant. ${AUSKUNFT_VORHER}`);
     if (e.weg === "sachgruendung" || e.weg === "sachkapitalerhoehung" || e.weg === "ausgliederung") {
       if (r.buchwert.ansatzCent < e.neueAnteile) hinweise.push(`Der Ansatz (${alsText(r.buchwert.ansatzCent)}) ist kleiner als der Nennbetrag der Anteile (${alsText(e.neueAnteile)}). In der Handelsbilanz muss trotzdem das ganze Stammkapital stehen. Steuerlich gleicht das ein Ausgleichsposten aus, es entsteht kein Gewinn (Umwandlungssteuererlass Rn. 20.20).`);
     }
@@ -332,14 +339,15 @@ export function berechneEinbringung(inhalt: string, heute: Tag): Einbringungserg
       if (r.voll && altGenug(d.steuer, e, wissen) === "unklar") hinweise.push("Ob dein Alter am Stichtag oder am Übergang zählt, ist hier offen. Freibetrag und ermäßigter Satz sind deshalb nicht gerechnet.");
       if (r.voll && (r.voll.nachFreibetragCent ?? 0) > wissen.wert("ermaessigtBis")) hinweise.push(`Über ${alsText(wissen.wert("ermaessigtBis"))} Gewinn gilt der ermäßigte Satz nur für einen Teil. Das rechnet das Programm nicht.`);
     }
+    if (r.sperrfrist.stand !== "vorbei") hinweise.push("In der Sperrfrist zählen auch andere Schritte wie ein Verkauf: Anteile ohne Geld in eine Firma geben, die GmbH auflösen oder umwandeln, Einlagen zurückzahlen, ins Ausland ziehen (§ 22 Abs. 1 Satz 6 UmwStG).");
     if (r.reservenCent !== null) {
-      hinweise.push("Verkaufst du nur einen Teil der Anteile, gilt die Tabelle für diesen Teil. Auch andere Schritte zählen wie ein Verkauf: Anteile ohne Geld in eine Firma geben, die GmbH auflösen oder umwandeln, Einlagen zurückzahlen, ins Ausland ziehen (§ 22 Abs. 1 Satz 6 UmwStG).");
-      hinweise.push("Der Gewinn aus dem Verkauf der Anteile selbst kommt dazu. Der Einbringungsgewinn I erhöht dafür deine Anschaffungskosten (§ 22 Abs. 1 Satz 4 UmwStG).");
-      if (r.kostenCent > 0 && r.reservenCent > 0) hinweise.push(`Bei einem Verkauf in der Sperrfrist zieht der Einbringungsgewinn I die Kosten ab. Der Gewinn im Jahr ${jahrVon(e.stichtag)} steigt dafür nachträglich um ${alsText(r.kostenCent)} (Umwandlungssteuererlass Rn. 22.09). In der Steuer der Tabelle ist das enthalten.`);
+      einzelheiten.push("Verkaufst du nur einen Teil der Anteile, gelten die Beträge je Jahr für diesen Teil.");
+      einzelheiten.push("Der Gewinn aus dem Verkauf der Anteile selbst kommt dazu. Der Einbringungsgewinn I erhöht dafür deine Anschaffungskosten (§ 22 Abs. 1 Satz 4 UmwStG).");
+      if (r.kostenCent > 0 && r.reservenCent > 0) einzelheiten.push(`Bei einem Verkauf in der Sperrfrist zieht der Einbringungsgewinn I die Kosten ab. Der Gewinn im Jahr ${jahrVon(e.stichtag)} steigt dafür nachträglich um ${alsText(r.kostenCent)} (Umwandlungssteuererlass Rn. 22.09). In der Steuer der Tabelle ist das enthalten.`);
     }
-    hinweise.push("Ein Gewerbeverlust deines Betriebs geht nicht auf die GmbH über (§ 23 Abs. 5 UmwStG). Ein Verlustvortrag bei der Einkommensteuer bleibt bei dir.");
+    einzelheiten.push("Ein Gewerbeverlust deines Betriebs geht nicht auf die GmbH über (§ 23 Abs. 5 UmwStG). Ein Verlustvortrag bei der Einkommensteuer bleibt bei dir.");
     for (const n of r.nachweise) {
-      if (n.landesfeiertag && (n.stand === "kuenftig" || n.stand === "faellig")) hinweise.push(`Der ${tagAlsText(n.frist)} ist in manchen Bundesländern ein Feiertag (${n.landesfeiertag}). Halt trotzdem diesen Tag ein.`);
+      if (n.landesfeiertag && (n.stand === "kuenftig" || n.stand === "faellig")) einzelheiten.push(`Der ${tagAlsText(n.frist)} ist in manchen Bundesländern ein Feiertag (${n.landesfeiertag}). Halt trotzdem diesen Tag ein.`);
     }
     const fehlt = r.nachweise.filter((n) => !["erbracht", "anerkannt", "kuenftig", "faellig"].includes(n.stand) && n.frist < heute);
     const [erster] = fehlt;
@@ -350,7 +358,8 @@ export function berechneEinbringung(inhalt: string, heute: Tag): Einbringungserg
   }
 
   if (d.steuer === null) hinweise.push("Ohne den Abschnitt „steuer“ stehen hier nur Gewinne, keine Steuer.");
-  if (steuerjahre.length > 0) hinweise.push(...new Set(steuerjahre.flatMap((jahr) => weitergeltenderTarif(jahr).hinweise)), "Die Steuer ist der Unterschied zum Jahr ohne Wechsel, ohne Kirchensteuer, Gewerbesteuer und Zinsen. Elterngeld und andere Einkünfte, die nur den Steuersatz ändern, sind nicht berücksichtigt.");
+  if (steuerjahre.length > 0) hinweise.push(...new Set(steuerjahre.flatMap((jahr) => weitergeltenderTarif(jahr).hinweise)));
+  if (steuerjahre.length > 0) einzelheiten.push("Die Steuer ist der Unterschied zum Jahr ohne Wechsel, ohne Kirchensteuer, Gewerbesteuer und Zinsen. Elterngeld und andere Einkünfte, die nur den Steuersatz ändern, sind nicht berücksichtigt.");
   if (d.steuer && d.einzeln && d.einzeln.uebertragungen.length > 0 && d.einzeln.einkommen === null) offeneAngaben.push(`Für die Steuer auf einzelne Dinge fehlt dein Einkommen ${jahrVon(d.einzeln.am)} ohne den Wechsel („einkommen“ unter „einzeln“).`);
 
   const holding = d.holding && e && r ? ((h): Holdingkette => ({
@@ -379,7 +388,8 @@ export function berechneEinbringung(inhalt: string, heute: Tag): Einbringungserg
   return {
     art: "einbringung", rechtsstand, heute, person: d.person, betrieb: d.betrieb, gesellschaft: d.gesellschaft,
     einbringung: r, einzeln, holding, schritte,
-    hilfe: hilfeNoetig(d, holding !== null && holding.inErsterSperrfrist !== false), hinweise, offeneAngaben,
+    hilfe: hilfeNoetig(d, holding !== null && holding.inErsterSperrfrist !== false), hinweise, einzelheiten, offeneAngaben,
+    naechsterSchritt: naechsterSchritt(d, schritte.flatMap((w) => w.schritte), r?.nachweise ?? [], heute),
     offeneRechtsfragen: [
       ...(r?.buchwert.sofort.some((z) => z.text.startsWith("Übergang")) ? ["uebergangVerteilen"] : []),
       ...(r ? ["fristwochenende"] : []), ...(r?.nachweise.some((n) => n.nichtEindeutig) ? ["letzterNachweis"] : []),

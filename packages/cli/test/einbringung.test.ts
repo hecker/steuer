@@ -10,16 +10,24 @@ const cli = (...args: string[]) => spawnSync(process.execPath, [join(wurzel, "pa
 test("Einbringung: Text, JSON und Vorlagen", () => {
   const { status, stdout, stderr } = cli("einbringung", beispiel("einbringung-2027.json"));
   assert.equal(status, 0, stderr);
-  assert.match(stdout, /Ansatz bei der GmbH +29\.600,00 €/);
-  assert.match(stdout, /Gewinn aus der Einbringung +148\.000,00 €/);
-  assert.match(stdout, /Anschaffungskosten deiner neuen Anteile +54\.600,00 €/);
-  assert.match(stdout, /Einkommensteuer und Soli darauf, ohne Gewerbesteuer +1\.811,00 €/);
+  assert.match(stdout, /^Zum Buchwert kostet der Wechsel sofort 1\.811,00 €.*\nMit vollem Wert kostet der Wechsel sofort 55\.359,02 €.*28\.833,04 €.*\nGewerbesteuer ist nicht enthalten\.\nNächster Schritt: .*15\.03\.2027/m);
+  // Die kurze Ausgabe soll jemand lesen
+  assert.ok(stdout.split("\n").length <= 120);
+  assert.match(stdout, /Nachweis, wem .*31\.05\.2028, .*03\.06\.2031/);
+  assert.match(stdout, /Anschaffungskosten deiner neuen Anteile dabei: 54\.600,00 €/);
+  assert.match(stdout, /Ganzer Betrieb mit vollem Wert +123\.600,00 € +55\.359,02 € +keine Sperrfrist/);
   assert.match(stdout, /nur wenn die GmbH unter dem vollen Wert ansetzt/);
-  assert.match(stdout, /01\.01\.2028 bis 31\.12\.2028 +6 +126\.000,00 €/);
+  assert.match(stdout, /bis 31\.12\.2027, versteuerst du rückwirkend für 2026 noch 147\.000,00 €.*68\.182,98 €/);
   assert.match(stdout, /UNTER WERT: 40\.000,00 €/);
-  assert.match(stdout, /Wer: Notariat/);
+  assert.match(stdout, /Vertrag beurkunden \(Notariat\).*Letzter Tag: 31\.08\.2027/);
   assert.match(stdout, /sendet nichts/);
-  assert.equal(JSON.parse(cli("einbringung", beispiel("einbringung-2027.json"), "--json").stdout).einbringung.reservenCent, 14_700_000);
+  assert.match(stdout, /Ansatz bei der GmbH 29/);
+  // Was im Text fehlt, steht im JSON
+  const json = JSON.parse(cli("einbringung", beispiel("einbringung-2027.json"), "--json").stdout);
+  assert.equal(json.einbringung.reservenCent, 14_700_000);
+  assert.equal(json.einbringung.jahre.length, 7);
+  assert.ok(json.quellen.length > 0 && json.einzelheiten.some((x: string) => /Gewerbeverlust/.test(x)));
+  assert.doesNotMatch(stdout, /Gewerbeverlust|\nQuellen:|https:/);
   assert.match(cli("einbringung", beispiel("einbringung-2027.json"), "--schreiben").stdout, /--- Antrag der GmbH ---/);
 });
 

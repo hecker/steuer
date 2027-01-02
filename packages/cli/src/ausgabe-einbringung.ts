@@ -1,92 +1,99 @@
-import { type Betragszeile, type Einbringungsergebnis, type Einbringungsrechnung, type Einzelrechnung, type Holdingkette, type Mehrsteuer, type Wechselschritt, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type Einbringungsergebnis, type Einbringungsrechnung, type Einzelrechnung, type Holdingkette, type Mehrsteuer, type Wechselschritt, alsText, tagAlsText } from "@steuern/rechenkern";
 import { NACHWEISSTAND } from "./ausgabe-anteilstausch.ts";
 import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 const WEG = { sachgruendung: "Gründung der GmbH mit dem Betrieb", sachkapitalerhoehung: "Kapitalerhöhung gegen den Betrieb", aufgeld: "Bareinlage mit dem Betrieb als Aufgeld", ausgliederung: "Ausgliederung nach dem Umwandlungsgesetz" } as const;
-const UEBERTRAGUNG = { verkauf: "Verkauf", "ohne-geld": "ohne Geld", ueberlassen: "überlassen" } as const;
-const SATZ = { normal: "Einkommensteuer und Soli", fuenftelregelung: "Einkommensteuer und Soli mit Fünftelregelung", ermaessigt: "Einkommensteuer und Soli mit ermäßigtem Satz (auf Antrag, nur einmal)" } as const;
-
-const zeilen = (z: readonly Betragszeile[]): string[][] => z.map((x) => [x.text, alsText(x.betragCent)]);
 const offen = (cent: number | null): string => (cent === null ? "offen" : alsText(cent));
-const steuer = (s: Mehrsteuer | null): string => (s === null ? "nicht gerechnet" : alsText(s.gesamtCent));
+const steuer = (s: Mehrsteuer | null | undefined): string => (s ? alsText(s.gesamtCent) : "nicht gerechnet");
+const buchwertName = (r: Einbringungsrechnung): string => (r.buchwert.aufstockungCent === 0 ? "zum Buchwert" : "so nah am Buchwert wie möglich");
 
-function einbringung(r: Einbringungsrechnung): string[] {
-  const b = r.buchwert;
-  const v = r.voll;
+/** Die Antwort in wenigen Sätzen */
+function zuerst(e: Einbringungsergebnis): string[] {
+  const r = e.einbringung;
+  const kostet = (wie: string, s: Mehrsteuer | null | undefined, gewinn: number | null): string =>
+    (s ? (s.gesamtCent < 0 ? `${wie} sinken Einkommensteuer und Soli sofort um ${alsText(-s.gesamtCent)}.` : `${wie} kostet der Wechsel sofort ${alsText(s.gesamtCent)} Einkommensteuer und Soli.`) : gewinn === null ? `${wie}: Die Kosten sind offen, es fehlen Angaben.` : `${wie} zählt sofort ein Gewinn von ${alsText(gewinn)}. Die Steuer darauf ist nicht gerechnet.`);
+  const [voll, ermaessigt] = r?.voll?.varianten ?? [];
   return [
-    "", `WEG 1: DEN GANZEN BETRIEB EINBRINGEN (${WEG[r.weg]})`,
-    `Stichtag ${tagAlsText(r.stichtag)}, Vertrag ${tagAlsText(r.vertragAm)}, Übergang ${tagAlsText(r.uebergangAm)}.`,
-    "", ...tabelle([b.aufstockungCent === 0 ? "Zum Buchwert" : "So nah am Buchwert wie möglich", ""], [
-      ["Buchwert: Dinge minus Schulden", alsText(b.buchwertCent)],
-      ["Ansatz bei der GmbH", alsText(b.ansatzCent)],
-      ["Geld oder Darlehen neben den Anteilen, höchstens ohne Folgen", alsText(b.erlaubteGegenleistungCent)],
-      ...zeilen(b.sofort),
-      ["Gewinn, der sofort zählt", offen(b.sofortCent)],
-      ["Einkommensteuer und Soli darauf, ohne Gewerbesteuer", steuer(b.steuer)],
-      ["Anschaffungskosten deiner neuen Anteile", alsText(b.anschaffungskostenCent)],
-    ], [1]),
-    ...(v === null ? [] : [
-      "", ...tabelle(["Mit vollem Wert", ""], [
-        ["Wert des Betriebs", alsText(v.wertCent)],
-        ["Buchwert", alsText(-b.buchwertCent)],
-        ["Kosten der Einbringung, die du trägst", alsText(-r.kostenCent)],
-        ...zeilen(v.bleibt),
-        ["Gewinn aus der Einbringung", offen(v.gewinnCent)],
-        ["Freibetrag", alsText(-v.freibetragCent)],
-        ["Gewinn nach Freibetrag", offen(v.nachFreibetragCent)],
-        ...zeilen(v.laufend),
-        ...v.varianten.map((x) => [SATZ[x.satz], alsText(x.steuer.gesamtCent)]),
-      ], [1]), `Freibetrag: ${v.freibetragGrund}`, `${v.gewerbesteuer}.`,
-    ]),
-    "", `Sperrfrist für die neuen Anteile, nur wenn die GmbH unter dem vollen Wert ansetzt: ${tagAlsText(r.sperrfrist.beginn)} bis ${tagAlsText(r.sperrfrist.ende)}${r.sperrfrist.stand === "vorbei" ? ", vorbei" : ""}. Sicher frei ab ${tagAlsText(r.sperrfrist.sicherFreiAb)}.`,
-    ...(r.alteAnteileCent > 0 ? [`Auch deine alten Anteile (${alsText(r.alteAnteileCent)}) können mitgesperrt sein: soweit die neuen weniger wert sind, als du dafür gegeben hast, und der Wert auf die alten übergeht (§ 22 Abs. 7 UmwStG).`] : []),
-    "", ...tabelle(["Verkauf aller Anteile", "Siebtel", "Einbringungsgewinn I", "Einkommensteuer und Soli"], r.jahre.map((j) => [
-      `${tagAlsText(j.von)} bis ${tagAlsText(j.bis)}`, String(j.siebtel), offen(j.gewinnCent), steuer(j.steuer),
-    ]), [1, 2, 3]),
-    `Zu versteuern ist er rückwirkend für ${r.stichtag.slice(0, 4)}.`,
-    "", ...tabelle(["Nachweis", "Stichtag", "muss ankommen bis", "Stand"], r.nachweise.map((n) => [String(n.nr), tagAlsText(n.stichtag), `${tagAlsText(n.frist)}${n.nichtEindeutig ? " *" : ""}`, NACHWEISSTAND[n.stand]]), []),
-    ...(r.nachweise.some((n) => n.nichtEindeutig) ? ["* Ob dieser Nachweis noch nötig ist, ist nicht eindeutig. Gib ihn vorsichtshalber ab."] : []),
+    ...e.hinweise.filter((h) => h.startsWith("ACHTUNG")),
+    ...(r ? [
+      kostet(r.buchwert.aufstockungCent === 0 ? "Zum Buchwert" : "So nah am Buchwert wie möglich", r.buchwert.steuer, r.buchwert.sofortCent),
+      kostet("Mit vollem Wert", voll?.steuer, r.voll?.sofortCent ?? null) + (ermaessigt ? ` Mit ermäßigtem Satz sind es ${alsText(ermaessigt.steuer.gesamtCent)} (auf Antrag, einmal im Leben).` : ""),
+    ] : e.einzeln ? [e.einzeln.neuanfang ? "Neu anfangen kostet selbst keine Steuer, solange nichts auf die GmbH übergeht." : kostet("Mit einzelnen Dingen", e.einzeln.steuer, e.einzeln.gewinnCent)] : []),
+    ...(e.einzeln?.neuanfang && !r ? [] : ["Gewerbesteuer ist nicht enthalten."]),
+    `Nächster Schritt: ${e.naechsterSchritt}`,
   ];
 }
 
-function einzeln(e: Einzelrechnung): string[] {
+function wege(e: Einbringungsergebnis): string[] {
+  const { einbringung: r, einzeln: z } = e;
+  const v = r?.voll;
+  const danach = "keine Sperrfrist";
   return [
-    "", e.neuanfang ? "WEG 2: NEU ANFANGEN, DEN ALTEN BETRIEB AUSLAUFEN LASSEN" : `WEG 2: NUR EINZELNE DINGE ÜBERTRAGEN, AM ${tagAlsText(e.am)}`,
-    ...(e.neuanfang
-      ? ["Nichts geht über, also entsteht daraus kein Gewinn. Der alte Betrieb läuft mit seinen Aufträgen aus. Sein Ende rechnet „pnpm steuern aufgabe“."]
-      : ["", ...tabelle(["Ding", "Weg", "Wert", "Preis", "Buchwert", "Gewinn"], [
-        ...e.posten.map((p) => [p.name, UEBERTRAGUNG[p.weg], offen(p.wertCent), alsText(p.preisCent), alsText(p.buchwertCent), offen(p.gewinnCent)]),
-        ["zusammen", "", "", "", "", offen(e.gewinnCent)],
-        ["Einkommensteuer und Soli, ohne Gewerbesteuer", "", "", "", "", steuer(e.steuer)],
-      ], [2, 3, 4, 5]), ...e.posten.map((p) => `- ${p.name}: ${p.text}`)]),
-    ...liste("Achtung:", e.warnungen),
+    "", ...tabelle(["Weg", "Gewinn, der sofort zählt", "Einkommensteuer und Soli", "Danach"], [
+      ...(r ? [[`Ganzer Betrieb ${buchwertName(r)}`, offen(r.buchwert.sofortCent), steuer(r.buchwert.steuer), "sieben Jahre Sperrfrist"]] : []),
+      ...(v ? [["Ganzer Betrieb mit vollem Wert", offen(v.sofortCent), steuer(v.varianten[0]?.steuer), danach]] : []),
+      ...(v?.varianten[1] ? [["- mit ermäßigtem Satz", offen(v.sofortCent), steuer(v.varianten[1].steuer), danach]] : []),
+      ...(z ? [z.neuanfang ? ["Neu anfangen, alter Betrieb läuft aus", offen(0), offen(0), danach] : [`Nur einzelne Dinge, am ${tagAlsText(z.am)}`, offen(z.gewinnCent), steuer(z.steuer), danach]] : []),
+    ], [1, 2]),
+    "Auch Kirchensteuer und Zinsen sind nicht enthalten.",
+    ...(r ? [
+      `Ganzer Betrieb: ${WEG[r.weg]}. Stichtag ${tagAlsText(r.stichtag)}, Vertrag ${tagAlsText(r.vertragAm)}, Übergang ${tagAlsText(r.uebergangAm)}.`,
+      `Buchwert ${alsText(r.buchwert.buchwertCent)}, Ansatz bei der GmbH ${alsText(r.buchwert.ansatzCent)}. Mehr als ${alsText(r.buchwert.erlaubteGegenleistungCent)} Geld oder Darlehen neben den Anteilen kostet sofort Steuer.`,
+      `Anschaffungskosten deiner neuen Anteile dabei: ${alsText(r.buchwert.anschaffungskostenCent)}. Heb die Zahl für einen Verkauf auf.`,
+    ] : []),
+    ...(v ? [`Freibetrag beim vollen Wert: ${alsText(v.freibetragCent)}. ${v.freibetragGrund}`] : []),
+  ];
+}
+
+const einzeln = (z: Einzelrechnung): string[] => liste(z.neuanfang ? "Achtung beim Neuanfang:" : "Achtung bei einzelnen Dingen:", [
+  ...z.posten.filter((p) => p.gewinnCent === null || p.verdeckteEinlageCent !== null).map((p) => `${p.name}: ${p.text}`), ...z.warnungen,
+]);
+
+function sperrfrist(r: Einbringungsrechnung, heute: string): string[] {
+  const s = r.sperrfrist;
+  const jetzt = r.jahre.find((j) => j.bis >= heute);
+  return [
+    "", `SPERRFRIST für die neuen Anteile, nur wenn die GmbH unter dem vollen Wert ansetzt: ${tagAlsText(s.beginn)} bis ${tagAlsText(s.ende)}${s.stand === "vorbei" ? ", vorbei" : ""}. Sicher frei ab ${tagAlsText(s.sicherFreiAb)}.`,
+    ...(jetzt ? [jetzt.gewinnCent === null ? "- Verkaufst du vorher, versteuerst du den Gewinn von damals nachträglich. Wie viel, ist offen, weil „wertBetrieb“ fehlt." : `- Verkaufst du alle Anteile bis ${tagAlsText(jetzt.bis)}, versteuerst du rückwirkend für ${r.stichtag.slice(0, 4)} noch ${alsText(jetzt.gewinnCent)}. Einkommensteuer und Soli darauf: ${steuer(jetzt.steuer)}. Der Gewinn sinkt mit jedem vollen Jahr um ein Siebtel.`] : []),
+    ...(r.alteAnteileCent > 0 ? [`- Auch deine alten Anteile (${alsText(r.alteAnteileCent)}) können mitgesperrt sein: soweit die neuen weniger wert sind, als du dafür gegeben hast, und der Wert auf die alten übergeht (§ 22 Abs. 7 UmwStG).`] : []),
+    `- Nachweis, wem die Anteile gehören, muss ankommen bis: ${r.nachweise.map((n) => `${tagAlsText(n.frist)}${n.nichtEindeutig ? "*" : ""}${n.stand === "kuenftig" ? "" : ` (${NACHWEISSTAND[n.stand]})`}`).join(", ")}.`,
+    ...(r.nachweise.some((n) => n.nichtEindeutig) ? ["  * Ob dieser noch nötig ist, ist nicht eindeutig. Gib ihn vorsichtshalber ab."] : []),
   ];
 }
 
 const holding = (h: Holdingkette): string[] => [
-  "", `SPÄTER IN DIE HOLDING: ${h.name}${h.am ? `, ${tagAlsText(h.am)}` : ", noch ohne Tag"}`, ...h.regeln.map((x) => `- ${x}`),
-  ...(h.sperrfrist ? [
-    `Zweite Sperrfrist: ${tagAlsText(h.sperrfrist.beginn)} bis ${tagAlsText(h.sperrfrist.ende)}.`,
-    `Nachweise dafür, Stichtag und letzter Tag: ${h.nachweise.map((n) => `${tagAlsText(n.stichtag)} (${tagAlsText(n.frist)})`).join(", ")}.`,
-  ] : []),
+  "", `SPÄTER IN DIE HOLDING: ${h.name}${h.am ? `, ${tagAlsText(h.am)}` : ", noch ohne Tag"}`, ...h.regeln.slice(0, 2).map((x) => `- ${x}`),
+  ...(h.sperrfrist ? [`- Zweite Sperrfrist: ${tagAlsText(h.sperrfrist.beginn)} bis ${tagAlsText(h.sperrfrist.ende)}. Nachweise dafür bis: ${h.nachweise.map((n) => tagAlsText(n.frist)).join(", ")}.`] : []),
 ];
 
-const schritt = (s: Wechselschritt, i: number): string[] => [
-  `${i + 1}. ${s.was}`, `   Wer: ${s.wer}`, `   Wann: ${s.wann}${s.bis ? `. Letzter Tag: ${tagAlsText(s.bis)}` : ""}`, `   ${s.text}`,
-  ...(s.quellen.length > 0 ? [`   Quelle: ${s.quellen.map((q) => q.text).join("; ")}`] : []),
-];
+/** Was auf beiden Wegen gleich ist, steht nur einmal da. */
+function schritte(e: Einbringungsergebnis): string[] {
+  const schon = new Map<string, number>();
+  const gleich = (s: Wechselschritt): string => [s.was, s.wer, s.bis, s.wann].join("|");
+  return e.schritte.flatMap((w) => {
+    const wieOben = w.schritte.filter((s) => schon.has(gleich(s))).map((s) => schon.get(gleich(s)));
+    const neu = w.schritte.filter((s) => !schon.has(gleich(s)));
+    const zeilen = neu.flatMap((s, i) => [`${i + 1}. ${s.was} (${s.wer}): ${s.wann}${s.bis ? `. Letzter Tag: ${tagAlsText(s.bis)}` : ""}`, ...(s.wichtig ? [`   ${s.text}`] : [])]);
+    neu.forEach((s, i) => schon.set(gleich(s), i + 1));
+    return ["", `SCHRITTE: ${w.weg}`, ...zeilen, ...(wieOben.length > 0 ? [`Dazu wie oben: Schritt ${wieOben.join(", ")}.`] : [])];
+  });
+}
 
 export function einbringungText(e: Einbringungsergebnis): string {
   return [
     `Vom Einzelunternehmen in die GmbH oder UG: ${e.betrieb} und ${e.gesellschaft}`, `Stand ${tagAlsText(e.heute)}, Recht ${e.rechtsstand}.`,
-    ...liste("Hier brauchst du jemanden:", e.hilfe),
+    "", ...zuerst(e),
     ...liste("Es fehlt noch:", e.offeneAngaben),
-    ...(e.einbringung ? einbringung(e.einbringung) : []), ...(e.holding ? holding(e.holding) : []), ...(e.einzeln ? einzeln(e.einzeln) : []),
-    ...e.schritte.flatMap((w) => ["", `SCHRITTE: ${w.weg}`, ...w.schritte.flatMap(schritt)]),
-    ...liste("Hinweise:", e.hinweise),
+    ...wege(e),
+    ...schritte(e),
+    ...(e.einbringung ? sperrfrist(e.einbringung, e.heute) : []),
+    ...(e.einzeln ? einzeln(e.einzeln) : []),
+    ...(e.holding ? holding(e.holding) : []),
+    ...liste("Hier brauchst du jemanden:", e.hilfe),
+    ...liste("Hinweise:", e.hinweise.filter((h) => !h.startsWith("ACHTUNG"))),
     ...liste("Nicht sicher geklärt:", e.offeneRechtsfragen),
-    ...liste("Quellen:", e.quellen.map((q) => `${q.titel}: ${q.url}`)),
     ...nichtUnterstuetzt(e.nichtUnterstuetzt),
+    "", "Rechenweg, Beträge für jedes Jahr der Sperrfrist, weitere Hinweise und Quellen: derselbe Befehl mit --json.",
     ...SCHLUSS,
     "",
   ].join("\n");

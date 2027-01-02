@@ -61,10 +61,12 @@ Lies zuerst `docs/einbringungsdatei.md`. Nimm das Beispiel nur als Muster für d
 pnpm steuern einbringung ~/Steuerunterlagen/2027/einbringung-2027.json
 ```
 
+Die Ausgabe ist kurz. Mit `--json` kommen Rechenweg, Beträge für jedes Jahr der Sperrfrist, jedes einzelne Ding, Erklärung und Fundstelle je Schritt, weitere Hinweise (`einzelheiten`) und Quellen. Lies sie, und zeig davon, was der Mensch fragt oder was für ihn zutrifft.
+
 1. **Wo es ohne andere nicht geht:** was unter „Hier brauchst du jemanden“ steht.
 2. **Was sofort kostet**, zum Buchwert und mit vollem Wert. Sag dazu: Auch zum Buchwert kann der Übergang von der EÜR Steuer kosten, obwohl kein Geld fließt.
-3. **Sieben Jahre Sperrfrist:** was ein Verkauf in welchem Jahr kostet, und der Nachweis jedes Jahr. Fehlt er, gelten die Anteile als verkauft. Beides gilt nur, wenn die GmbH unter dem vollen Wert ansetzt.
-4. **Einzelne Dinge:** der Gewinn je Ding und jede Warnung, vor allem „UNTER WERT“.
+3. **Sieben Jahre Sperrfrist:** was ein Verkauf in welchem Jahr kostet (`einbringung.jahre` mit `--json`), und der Nachweis jedes Jahr. Fehlt er, gelten die Anteile als verkauft. Beides gilt nur, wenn die GmbH unter dem vollen Wert ansetzt.
+4. **Einzelne Dinge:** der Gewinn je Ding (`einzeln.posten` mit `--json`) und jede Warnung, vor allem „UNTER WERT“.
 5. **Holding:** was der zweite Schritt in der Sperrfrist bedeutet. Den Tausch selbst begleitet `.agents/skills/anteilstausch/SKILL.md`.
 6. **Schritte:** als Liste mit Frist und wer es macht.
 7. Alle Hinweise, was unter „Es fehlt noch“ und „Nicht sicher geklärt“ steht, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.

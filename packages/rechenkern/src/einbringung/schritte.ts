@@ -14,6 +14,8 @@ export interface Wechselschritt {
   bis: Tag | null;
   wann: string;
   text: string;
+  /** Wer es übersieht, zahlt oder haftet. Dann steht `text` auch in der kurzen Ausgabe. */
+  wichtig?: true;
   quellen: Fundstelle[];
 }
 
@@ -49,15 +51,15 @@ export function schritteDerEinbringung(d: Einbringungsdatei, e: Betriebseinbring
       text: "Sinnvoll vor allem, wenn nicht sicher ist, ob etwas wesentlich ist oder zurückbleiben darf.", quellen: [q("stauskv1", "Abs. 2 Nr. 5")] },
     { was: d.gewinnermittlung === "euer" ? "Bilanz zum Stichtag und Übergang von der EÜR rechnen" : "Bilanz zum Stichtag aufstellen", wer: "Steuerberatung", bis: null, wann: `zum ${tagAlsText(e.stichtag)}`,
       text: "Diese Bilanz legt den Buchwert fest, den die GmbH übernimmt.", quellen: [q("r45", "Satz 2"), ...(ganz ? [q("umwg17", "Abs. 2")] : [])] },
-    { was: "Vertrag beurkunden", wer: "Notariat", bis: ganz ? null : grenze, wann: `geplant oder geschehen am ${tagAlsText(e.vertragAm)}`, text: NOTAR[e.weg],
+    { was: "Vertrag beurkunden", wer: "Notariat", bis: ganz ? null : grenze, wann: `geplant oder geschehen am ${tagAlsText(e.vertragAm)}`, text: NOTAR[e.weg], wichtig: true,
       quellen: { sachgruendung: [q("gmbhg2"), q("gmbhg5", "Abs. 4")], sachkapitalerhoehung: [q("gmbhg55"), q("gmbhg56")], aufgeld: [q("erlass", "Rn. 01.44")], ausgliederung: [q("umwg125"), q("umwg152"), q("umwg157")] }[e.weg] },
     ...(sacheinlage ? [uebergabe, anmeldung] : [anmeldung, uebergabe]),
     { was: "Antrag auf den Buchwert stellen", wer: "GmbH, bei ihrem Finanzamt", bis: null, wann: "spätestens, wenn die GmbH ihre erste Steuerbilanz mit dem Betrieb abgibt",
-      text: `Gemeint ist die Bilanz für das Wirtschaftsjahr, in dem der Stichtag liegt, beim Kalenderjahr die für ${jahrVon(e.stichtag)}. ${e.stichtag < e.uebergangAm ? "Im selben Schreiben den Rückbezug auf den Stichtag beantragen. " : ""}Der Antrag lässt sich nicht zurücknehmen. Ohne ihn gilt der volle Wert.${betraege.zumBuchwert ? ` Der Buchwert ist nach deinen Angaben ${alsText(betraege.buchwert)}.` : ""}`, quellen: [q("umwstg20", "Abs. 2 Satz 3 und Abs. 5"), q("erlass", "Rn. 20.21 und 20.24")] },
+      text: `Gemeint ist die Bilanz für das Wirtschaftsjahr, in dem der Stichtag liegt, beim Kalenderjahr die für ${jahrVon(e.stichtag)}. ${e.stichtag < e.uebergangAm ? "Im selben Schreiben den Rückbezug auf den Stichtag beantragen. " : ""}Der Antrag lässt sich nicht zurücknehmen. Ohne ihn gilt der volle Wert.${betraege.zumBuchwert ? ` Der Buchwert ist nach deinen Angaben ${alsText(betraege.buchwert)}.` : ""}`, wichtig: true, quellen: [q("umwstg20", "Abs. 2 Satz 3 und Abs. 5"), q("erlass", "Rn. 20.21 und 20.24")] },
     ...anmeldungen(d, e.neueGmbh ? frueherer(e.vertragAm, e.uebergangAm) : null, anzeige, wissen),
     { was: "Umsatzsteuer", wer: "du und die GmbH", bis: null, wann: `ab dem ${tagAlsText(e.uebergangAm)}`,
-      text: "Geht der ganze Betrieb über, kommt keine Umsatzsteuer auf die Übertragung. Weist sie auch nicht im Vertrag aus, sonst schuldest du sie. Gib der GmbH die Angaben zu teuren Geräten der letzten Jahre, sie muss die Vorsteuer weiter beobachten. Rechnungen schreibt ab dann die GmbH mit eigener Nummer. Der Stichtag davor ändert daran nichts.", quellen: [q("ustg1", "Abs. 1a"), q("ustae15"), q("ustg14c", "Abs. 1")] },
-    { was: "Jedes Jahr nachweisen, wem die Anteile gehören", wer: "du, bei deinem Finanzamt", bis: naechster?.frist ?? null, wann: "sieben Jahre lang, bis zum 31. Mai", text: "Nur nötig, wenn die GmbH unter dem vollen Wert ansetzt. Der Nachweis muss bis dahin angekommen sein. Die Frist lässt sich nicht verlängern. Fehlt er, gelten die Anteile als verkauft. Alle Tage stehen oben.", quellen: [q("umwstg22", "Abs. 3"), q("erlass", "Rn. 22.28 bis 22.33")] },
+      text: "Geht der ganze Betrieb über, kommt keine Umsatzsteuer auf die Übertragung. Weist sie auch nicht im Vertrag aus, sonst schuldest du sie. Gib der GmbH die Angaben zu teuren Geräten der letzten Jahre, sie muss die Vorsteuer weiter beobachten. Rechnungen schreibt ab dann die GmbH mit eigener Nummer. Der Stichtag davor ändert daran nichts.", wichtig: true, quellen: [q("ustg1", "Abs. 1a"), q("ustae15"), q("ustg14c", "Abs. 1")] },
+    { was: "Jedes Jahr nachweisen, wem die Anteile gehören", wer: "du, bei deinem Finanzamt", bis: naechster?.frist ?? null, wann: "sieben Jahre lang, bis zum 31. Mai", text: "Nur nötig, wenn die GmbH unter dem vollen Wert ansetzt. Der Nachweis muss bis dahin angekommen sein. Die Frist lässt sich nicht verlängern. Fehlt er, gelten die Anteile als verkauft. Alle Tage stehen unter „Sperrfrist“.", wichtig: true, quellen: [q("umwstg22", "Abs. 3"), q("erlass", "Rn. 22.28 bis 22.33")] },
   ];
 }
 
@@ -71,9 +73,9 @@ function anmeldungen(d: Einbringungsdatei, gruendung: Tag | null, anzeige: Tag, 
       wann: gruendung ? "innerhalb eines Monats nach dem Termin beim Notariat" : "neue GmbH: innerhalb eines Monats nach dem Termin beim Notariat. Gibt es sie schon: wenn sie jetzt erst ein Geschäft beginnt, innerhalb eines Monats danach", text: "Mit dem Fragebogen zur steuerlichen Erfassung. Dort auch die USt-IdNr. beantragen. Den Fragebogen bereitet „pnpm steuern anmeldung“ vor.", quellen: [q("ao137", "Abs. 2"), q("ao138", "Abs. 1, 1b und 4")] },
     { was: "Gewerbe der GmbH anmelden und das alte abmelden", wer: "GmbH und du, bei der Gemeinde", bis: null, wann: "sofort, wenn die GmbH beginnt und dein Betrieb endet", text: "Die GmbH braucht eine eigene Anmeldung. Läuft der alte Betrieb noch weiter, meldest du ihn erst am Ende ab.", quellen: [q("gewo14", "Abs. 1")] },
     { was: "Ende des alten Betriebs beim Finanzamt anzeigen", wer: "du", bis: d.einzeln && !d.einbringung ? null : anzeige, wann: "innerhalb eines Monats nach dem Ende", text: "Für die Zeit bis dahin gibst du noch EÜR oder Bilanz, Umsatzsteuer und Gewerbesteuer ab.", quellen: [q("ao138", "Abs. 1 und 4")] },
-    ...(d.beschaeftigte ? [{ was: "Beschäftigte informieren", wer: "du oder die GmbH", bis: null, wann: "vor dem Übergang, in Textform", text: "Geht der Betrieb oder ein Teil davon über, gehen die Arbeitsverträge mit. Jede Person kann innerhalb eines Monats nach der Information widersprechen. Lass den Text von einer Rechtsberatung prüfen.", quellen: [q("bgb613a", "Abs. 1, 5 und 6")] }] : []),
+    ...(d.beschaeftigte ? [{ was: "Beschäftigte informieren", wer: "du oder die GmbH", bis: null, wann: "vor dem Übergang, in Textform", text: "Geht der Betrieb oder ein Teil davon über, gehen die Arbeitsverträge mit. Jede Person kann innerhalb eines Monats nach der Information widersprechen. Lass den Text von einer Rechtsberatung prüfen.", wichtig: true as const, quellen: [q("bgb613a", "Abs. 1, 5 und 6")] }] : []),
     { was: "Verträge, Konten und Versicherungen umstellen", wer: "du, mit Zustimmung der anderen Seite", bis: null, wann: "vor dem Übergang",
-      text: `Kunden, Vermieter, Bank, Anbieter von Software und Versicherungen einzeln fragen. ${vonSelbst ? "" : "Schulden übernimmt die GmbH nur wirksam, wenn die Gläubiger zustimmen. "}Führt die GmbH den Namen deiner eingetragenen Firma weiter, kann sie für alte Schulden haften.${haftet ? " Für Betriebssteuern wie Umsatzsteuer und Gewerbesteuer seit Beginn des Vorjahres kann sie auch sonst haften, mit dem übernommenen Vermögen." : ""}`,
+      text: `Kunden, Vermieter, Bank, Anbieter von Software und Versicherungen einzeln fragen. ${vonSelbst ? "" : "Schulden übernimmt die GmbH nur wirksam, wenn die Gläubiger zustimmen. "}Führt die GmbH den Namen deiner eingetragenen Firma weiter, kann sie für alte Schulden haften.${haftet ? " Für Betriebssteuern wie Umsatzsteuer und Gewerbesteuer seit Beginn des Vorjahres kann sie auch sonst haften, mit dem übernommenen Vermögen." : ""}`, wichtig: true,
       quellen: [...(vonSelbst ? [] : [q("bgb415", "Abs. 1")]), q("hgb25", "Abs. 1"), ...(haftet ? [q("ao75", "Abs. 1")] : [])] },
   ];
 }
@@ -82,15 +84,34 @@ export function schritteEinzeln(d: Einbringungsdatei, e: Einzeln, wissen: Wissen
   const q = (quelle: string, stelle = ""): Fundstelle => fundstelle(wissen, quelle, stelle);
   const anzeige = naechsterWerktag(plusMonate(e.am, wissen.wert("anzeigeMonate")));
   return [
-    { was: "GmbH oder UG mit Geld gründen", wer: "Notariat", bis: null, wann: "zuerst, wenn es sie noch nicht gibt", text: "Der Gesellschaftsvertrag braucht das Notariat. Plan einen Kauf bei dir nicht schon bei der Gründung fest ein, ohne es dort zu sagen: Das kann eine verdeckte Sacheinlage sein. Frag danach.", quellen: [q("gmbhg2")] },
+    { was: "GmbH oder UG mit Geld gründen", wer: "Notariat", bis: null, wann: "zuerst, wenn es sie noch nicht gibt", text: "Der Gesellschaftsvertrag braucht das Notariat. Plan einen Kauf bei dir nicht schon bei der Gründung fest ein, ohne es dort zu sagen: Das kann eine verdeckte Sacheinlage sein. Frag danach.", wichtig: true, quellen: [q("gmbhg2")] },
     ...(e.uebertragungen.length > 0 ? [
       { was: "Jedes Ding bewerten", wer: "du, bei Kunden und Software mit Steuerberatung oder Gutachten", bis: null, wann: "vor dem Vertrag", text: "Preis und Wert müssen zusammenpassen, auch bei Software, Domains und Kunden.", quellen: [q("ksth8")] },
-      { was: "Verträge mit der GmbH schriftlich schließen", wer: "du und die GmbH", bis: e.am, wann: "vor der Übergabe", text: "Was, zu welchem Preis, ab wann. Die Geschäftsführung braucht die Erlaubnis, mit sich selbst Verträge zu schließen (§ 181 BGB).", quellen: [] },
-      { was: "Umsatzsteuer", wer: "du", bis: null, wann: "in der Voranmeldung für den Monat oder das Quartal der Übergabe", text: "Verkäufe einzelner Dinge sind meist umsatzsteuerpflichtig, auch wenn kein oder wenig Geld fließt. Bist du Kleinunternehmer (du schreibst Rechnungen ohne Umsatzsteuer), sind sie steuerfrei. Geht doch der ganze Betrieb über, fällt auch keine an. Klär es vor der Rechnung, falsch ausgewiesene Umsatzsteuer schuldest du trotzdem.", quellen: [q("ustg1", "Abs. 1a"), q("ustg3", "Abs. 1b"), q("ustg10", "Abs. 4 und 5"), q("ustg14c"), q("ustg19", "Abs. 1")] },
+      { was: "Verträge mit der GmbH schriftlich schließen", wer: "du und die GmbH", bis: e.am, wann: "vor der Übergabe", text: "Was, zu welchem Preis, ab wann. Die Geschäftsführung braucht die Erlaubnis, mit sich selbst Verträge zu schließen (§ 181 BGB).", wichtig: true as const, quellen: [] },
+      { was: "Umsatzsteuer", wer: "du", bis: null, wann: "in der Voranmeldung für den Monat oder das Quartal der Übergabe", text: "Verkäufe einzelner Dinge sind meist umsatzsteuerpflichtig, auch wenn kein oder wenig Geld fließt. Bist du Kleinunternehmer (du schreibst Rechnungen ohne Umsatzsteuer), sind sie steuerfrei. Geht doch der ganze Betrieb über, fällt auch keine an. Klär es vor der Rechnung, falsch ausgewiesene Umsatzsteuer schuldest du trotzdem.", wichtig: true as const, quellen: [q("ustg1", "Abs. 1a"), q("ustg3", "Abs. 1b"), q("ustg10", "Abs. 4 und 5"), q("ustg14c"), q("ustg19", "Abs. 1")] },
     ] : []),
     ...anmeldungen({ ...d, einbringung: null }, e.gruendungAm, anzeige, wissen),
     { was: "Alten Betrieb beenden", wer: "du", bis: null, wann: "wenn dort nichts mehr läuft", text: "Was übrig bleibt, wird verkauft oder privat. Den letzten Gewinn rechnet „pnpm steuern aufgabe“.", quellen: [] },
   ];
+}
+
+/** Was als Nächstes dran ist, mit Tag. Ob etwas ohne eigenes Feld schon erledigt ist, weiß das Programm nicht. */
+export function naechsterSchritt(d: Einbringungsdatei, schritte: readonly Wechselschritt[], nachweise: readonly Nachweisfrist[], heute: Tag): string {
+  const { einbringung: e, einzeln } = d;
+  const frist = schritte.filter((s) => s.bis !== null && s.bis >= heute && !["Vertrag beurkunden", "Betrieb übergeben", "Zum Handelsregister anmelden"].includes(s.was)).sort((a, b) => ((a.bis ?? "") < (b.bis ?? "") ? -1 : 1))[0];
+  const mitFrist = frist?.bis ? `${frist.was}, letzter Tag ${tagAlsText(frist.bis)}, falls noch nicht geschehen.` : null;
+  if (e) {
+    if (e.vertragAm >= heute) return `Bewertung und Steuerberatung, vor dem Notartermin am ${tagAlsText(e.vertragAm)}.`;
+    if (e.anmeldungAm !== null && e.anmeldungAm >= heute) return `Zum Handelsregister anmelden, geplant am ${tagAlsText(e.anmeldungAm)}.`;
+    if (e.uebergangAm >= heute) return `Betrieb übergeben, geplant am ${tagAlsText(e.uebergangAm)}.`;
+    const fehlt = nachweise.find((n) => !["erbracht", "anerkannt"].includes(n.stand) && n.frist < heute);
+    if (fehlt) return `Den Nachweis zum ${tagAlsText(fehlt.stichtag)} sofort nachholen, letzter Tag war der ${tagAlsText(fehlt.frist)}.`;
+    const antrag = e.antragGestellt === null ? `Antrag auf den Buchwert, spätestens mit der Steuerbilanz der GmbH für ${jahrVon(e.stichtag)}.` : null;
+    return [antrag, mitFrist].filter((x) => x !== null).join(" Außerdem: ") || "Keine Frist aus diesem Wechsel ist mehr offen.";
+  }
+  if (einzeln?.gruendungAm && einzeln.gruendungAm >= heute) return `GmbH oder UG gründen, Notartermin am ${tagAlsText(einzeln.gruendungAm)}.`;
+  if (einzeln && einzeln.am >= heute) return einzeln.uebertragungen.length > 0 ? `Bewertung und Verträge mit der GmbH, vor der Übergabe am ${tagAlsText(einzeln.am)}.` : `Start der GmbH am ${tagAlsText(einzeln.am)}.`;
+  return mitFrist ?? "Den alten Betrieb beenden, wenn dort nichts mehr läuft.";
 }
 
 /** Wo der Mensch nicht allein weiterkommt */

@@ -197,6 +197,19 @@ test("Einbringung: Der Antrag nennt die Bilanz für das Jahr des Stichtags", () 
   assert.match(antrag(beispiel(tage("2027-04-01", "2027-03-15", "2027-04-01"))), /beim Kalenderjahr die für 2027/);
 });
 
+test("Einbringung: nächster Schritt mit Tag", () => {
+  const am = (heute: string, d = beispiel()) => rechne(d, heute).naechsterSchritt;
+  assert.match(am("2027-03-15"), /vor dem Notartermin am 15\.03\.2027/);
+  assert.match(am("2027-03-16"), /^Betrieb übergeben, geplant am 01\.04\.2027/);
+  assert.match(am("2027-04-02"), /^Antrag auf den Buchwert.* für 2026\. Außerdem: GmbH beim Finanzamt anmelden, letzter Tag 15\.04\.2027/);
+  const gestellt = beispiel((d) => { d.einbringung.antragGestellt = "2027-05-10"; });
+  assert.match(am("2027-06-01", gestellt), /^Jedes Jahr nachweisen.*letzter Tag 31\.05\.2028/);
+  assert.match(am("2028-06-01", gestellt), /^Den Nachweis zum 31\.12\.2027 sofort nachholen, letzter Tag war der 31\.05\.2028/);
+  const nurEinzeln = beispiel((d) => Object.assign(d, { einbringung: null, holding: null }));
+  assert.match(am("2027-03-01", nurEinzeln), /^GmbH oder UG gründen, Notartermin am 15\.03\.2027/);
+  assert.match(am("2027-03-20", nurEinzeln), /vor der Übergabe am 01\.04\.2027/);
+});
+
 test("Einbringung: nur die passenden Quellen", () => {
   const titel = (d: Roh) => rechne(d).quellen.map((q) => q.titel).join("\n");
   assert.doesNotMatch(titel(beispiel()), /UmwG|613a|§ 56/);
