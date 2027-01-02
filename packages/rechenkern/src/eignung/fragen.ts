@@ -452,7 +452,7 @@ export const BLOECKE: readonly Block[] = [
     p("Die Firma hält eigene Anteile", { holding: ["Mehrere Gesellschafter"], ausschuettung: ["Die Gesellschafter bekommen"], auszahlungsvergleich: ["Die Gesellschafter bekommen"] }),
     p("Ein Gesellschafter ist selbst eine Firma", { holding: ["Mehrere Gesellschafter"] }),
     p("Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen", { gmbh: ["Die Gesellschaft hält", "Auflösung, Erhöhung"] }),
-    p("Grundstück, Gebäude oder Fahrzeug, auch Fahrräder. Nicht gemeint ist ein Auto, das jemand laut Arbeitsvertrag auch privat fahren darf, außer bei Mietkauf oder Leasing mit fest vereinbartem Kauf oder Verlängerung", { gmbh: ["Die Gesellschaft besitzt", "Die Gesellschaft hat ein Fahrzeug", "Fahrzeuge, außer", "Auflösung, Erhöhung"] }),
+    p("Grundstück, Gebäude oder Fahrzeug, auch Fahrräder. Nicht gemeint ist ein Auto, das jemand laut Arbeitsvertrag auch privat fahren darf, außer bei Mietkauf, bei Leasing mit fest vereinbartem Kauf oder Verlängerung oder mit einer Sonderzahlung, die erst im Jahr nach dem Beginn bezahlt ist", { gmbh: ["Die Gesellschaft besitzt", "Die Gesellschaft hat ein Fahrzeug", "Fahrzeuge, außer", "Mietkauf von Autos", "Auflösung, Erhöhung"] }),
     p("Zinsen oder Kapitalerträge, von denen Steuer abgezogen wurde", { gmbh: ["Die Gesellschaft hat Zinsen"] }),
     p("Guthaben, Rechnungen oder Darlehen in fremder Währung am 31.12.", { gmbh: ["Angefangene Aufträge", "Am 31.12. gab es Guthaben"] }),
     p("Zuschüsse, Zulagen, auch für Forschung, oder Spenden", { gmbh: ["Angefangene Aufträge", "Verlustrücktrag", "Zuschüsse, Zulagen"] }),
