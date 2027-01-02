@@ -7,7 +7,7 @@ import type { Holdingabschluss } from "./abschluss.ts";
 import { NICHT_EINGEFORDERT } from "./einlagen.ts";
 import type { EBilanzangaben, Holding } from "./format.ts";
 import { OHNE_GRUENDUNG, eroeffnungsbilanz, eroeffnungssalden } from "./gruendung.ts";
-import { type Konto, kontenplan } from "./konten.ts";
+import { DARLEHENSVERLUST, type Konto, kontenplan } from "./konten.ts";
 
 export const E_BILANZ_HINWEIS_HOLDING = "Bei mehreren Bankkonten verlangt das Finanzamt jedes einzeln, das Programm kennt bei der Holding nur eines.";
 
@@ -46,6 +46,8 @@ function bucheAnlagen(p: Positionen, h: Holding, a: Holdingabschluss, angaben: E
     if (istAnlage(s.soll) === istAnlage(s.haben)) continue;
     if (istAnlage(s.soll)) p.addiere("gross.addition", s.betragCent);
     else if (s.soll === "4200") p.addiere("accDepr.DeprPeriod.extraordinary", s.betragCent);
+    // Abschreibung und Abgang am selben Tag
+    else if ((DARLEHENSVERLUST as readonly string[]).includes(s.soll)) for (const position of ["accDepr.DeprPeriod.extraordinary", "accDepr.release", "gross.release"] as const) p.addiere(position, s.betragCent);
     // Eine gezahlte Einlage war schon beim Einfordern ein Zugang.
     else if (s.soll.startsWith("25")) p.addiere("gross.addition", -s.betragCent);
     else p.addiere("gross.release", s.betragCent);

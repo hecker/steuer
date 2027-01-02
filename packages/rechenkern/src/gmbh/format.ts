@@ -18,7 +18,7 @@ export const GMBH_AUSSCHLUESSE = {
   abweichendesWirtschaftsjahr: "Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.",
   gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.",
   ausschuettung: "In diesem Jahr gab es eine Ausschüttung, die nicht in „ausschuettungen“ passt: am 31.12. beschlossen, aber noch nicht ausgezahlt, in einem früheren Jahr beschlossen, Gewinn des laufenden Jahres (Vorabausschüttung), Geld aus Rücklagen, Sachwerte oder nicht nach Anteilen verteilt.",
-  kapital: "In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“.",
+  kapital: "In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“. Auch nicht gemeint ist ein Verzicht, der beim Darlehen unter „verzicht“ steht.",
   beteiligungen: "Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.",
   immobilien: "Die Gesellschaft besitzt ein Grundstück oder Gebäude.",
   fahrzeuge: "Die Gesellschaft hat ein Fahrzeug gekauft oder geleast, das nicht als Firmenwagen in der Buchungsdatei steht, auch ein Fahrrad. Oder sie darf oder muss ein geleastes Auto laut Vertrag zu einem festen Preis kaufen oder weiter leasen, auch beim Mietkauf.",
@@ -33,7 +33,7 @@ export const GMBH_AUSSCHLUESSE = {
   foerderung: "Zuschüsse, Zulagen, Spenden, Sonderabschreibungen oder Investitionsabzugsbetrag.",
   besondereRueckstellungen: "Rückstellungen für drohende Verluste aus Aufträgen, für Schadenersatz oder mit mehr als zwölf Monaten Laufzeit. Steuerlich gelten dafür eigene Regeln.",
   weitereAbgrenzungen: "Eine Rechnung oder Zahlung betrifft einen Zeitraum über den 31.12. hinaus und steht nicht in „abgrenzungen“.",
-  andereSteuerwerte: "Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab.",
+  andereSteuerwerte: "Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab, z. B. nach einem Rangrücktritt, bei dem nur aus künftigen Gewinnen oder Überschüssen zu zahlen ist.",
   verdeckteAusschuettung: "Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum ohne Vereinbarung (verdeckte Gewinnausschüttung).",
 } as const;
 export type GmbhAusschluss = keyof typeof GMBH_AUSSCHLUESSE;
@@ -76,6 +76,17 @@ export interface GmbhDarlehen {
   zinsen: Cent | null;
   /** Hält dieser Gesellschafter mehr als 25 %, allein oder als nahestehende Person? Die E-Bilanz trennt danach. */
   ueber25Prozent: boolean;
+  /** Nur bei „gesellschafter“: Verzicht in diesem Jahr, Werte aus dem Befehl „darlehenskrise“ */
+  verzicht: Darlehensverzicht | null;
+}
+
+export interface Darlehensverzicht {
+  datum: Tag;
+  betrag: Cent;
+  /** Einlage in die Kapitalrücklage. Der Rest ist Ertrag. */
+  werthaltig: Cent;
+  besserungsschein: boolean;
+  beleg: string | null;
 }
 
 export const GMBH_STEUERN = ["koerperschaftsteuer", "solidaritaetszuschlag", "gewerbesteuer"] as const;

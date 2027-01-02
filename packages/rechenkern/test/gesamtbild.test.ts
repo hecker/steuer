@@ -153,6 +153,11 @@ test("Darlehen: Richtung, Zinsen und die Grenze von 10 %", () => {
   assert.match(hinweis({ von: ICH, an: HOLDING, zinsen: false })!, /zählen bei der Firma nicht als Geld/);
   assert.match(hinweis({ von: HOLDING, an: ICH, zinsen: false })!, /verdeckte Gewinnausschüttung/);
   assert.match(hinweis({ von: GMBH, an: HOLDING, zinsen: false })!, /verdeckte Gewinnausschüttung.*zwischen zwei Firmen/);
+  // „darlehenskrise“ rechnet den Gesellschafter als Geldgeber, nicht die Tochter.
+  assert.doesNotMatch(hinweis({ von: GMBH, an: HOLDING, zinsen: false })!, /darlehenskrise/);
+  assert.match(hinweis({ von: HOLDING, an: GMBH, zinsen: false })!, /nicht als Geld.*zwischen zwei Firmen prüft der Befehl „darlehen“ nicht.*„darlehenskrise“/);
+  const skill = (von: string, an: string) => rechne([person({ firmen, beteiligungen: kette("100", "60"), darlehen: [{ von, an, zinsen: false }] }), ...gesellschaften()]).beruehrungen.find((b) => b.thema === "darlehen")?.skill;
+  assert.deepEqual([skill(HOLDING, GMBH), skill(GMBH, HOLDING), skill(ICH, GMBH)], ["darlehenskrise", null, "darlehen"]);
   assert.match(hinweis({ von: ICH, an: HOLDING, zinsen: true }, "10")!, /mindestens 10 %.*persönlichen Steuersatz/);
   assert.equal(hinweis({ von: ICH, an: HOLDING, zinsen: true }, "9,99"), undefined);
   // Darlehen an die Tochter der Holding: BFH VIII R 27/15 verlangt die Mehrheit in der Holding und mindestens 10 % der Holding an der Tochter.

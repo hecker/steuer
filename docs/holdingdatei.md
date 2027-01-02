@@ -199,6 +199,7 @@ Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zus�
 | `abschlusskosten-vorjahr` | `betrag`, `erledigt` (`true`: alles bezahlt, der Rest der Rückstellung wird aufgelöst) |
 | `offene-rechnung-bezahlt` | `betrag`: Rechnung, die am 31.12. des Vorjahres offen war |
 | `darlehen-auszahlung`, `darlehen-rueckzahlung`, `zinszahlung` | `darlehen`, `betrag` |
+| `darlehen-verlust` | Verzicht oder endgültiger Ausfall, nur bei `art` `darlehen`. `darlehen`, `betrag`, `anlass` (`verzicht` oder `ausfall`), `werthaltig`, `beteiligung`, `hoechsterAnteil` (der höchste Anteil in Prozent, den die Holding je hatte, direkt und über andere Firmen zusammen). Über 25 % `gegenbeweis`, sonst `nahestehend`: `false`. Den Eintrag liefert `pnpm steuern darlehenskrise`, siehe [Krisendatei](darlehenskrisedatei.md) |
 | `wandlung` | `darlehen`, `beteiligung`, `anteil`, `zinsen` (`gewandelt` oder `bar`), `mitAbschlag` |
 | `bankzinsen` | `betrag`, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung` |
 | `einlage` | `betrag`: Zuzahlung in die Kapitalrücklage, bei mehreren Gesellschaftern je Person ein Vorgang mit `gesellschafter` |
@@ -423,7 +424,7 @@ Die Fundstelle jeder Position steht unter `belege` in [`2026/ebilanz.json`](../p
 | `abweichendesWirtschaftsjahr` | Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr. |
 | `anderesVermoegen` | Immobilien, Edelmetalle oder andere Anlagen. Nicht gemeint sind Beteiligungen, Darlehen und der Abschnitt „depot“ mit börsennotierten Aktien, Fonds, Anleihen und Kryptowerten. |
 | `wertaufholung` | Eine früher abgeschriebene Beteiligung ist wieder mehr wert. |
-| `ausleihungGefaehrdet` | Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden. |
+| `ausleihungGefaehrdet` | Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Nicht gemeint ist, was als Vorgang „darlehen-verlust“ in der Datei steht, wenn der Rest sicher ist. |
 | `andereSteuerwerte` | Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“, und das Depot, das seine Steuerwerte selbst nennt. |
 | `verdeckteAusschuettung` | Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung). |
 

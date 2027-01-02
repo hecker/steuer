@@ -197,6 +197,7 @@ export const GESAMTBILD_NICHT_UNTERSTUETZT: readonly string[] = [
   "Entscheiden, ob deine Einkommensteuererklärung Pflicht ist. Das steht in der Akte, das Programm fragt nur nach, wenn andere Einkünfte dagegen sprechen",
   "Weitere Anlagen zur Einkommensteuer, z. B. für Kinder, Vorsorge oder Riester. Danach fragt der Skill „einkommensteuer“",
   "Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“",
+  "Steuer aus einem Verlust in anderen Jahren, Wechsel vom Einzelunternehmen in eine GmbH, Darlehen, auf die jemand verzichtet oder die ausfallen. Dafür gibt es die Skills „verluste“, „einbringung“ und „darlehenskrise“",
   "Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen",
   // Kapitalertragsteuer und gesonderte Feststellungen kennt das Gesamtbild, anders als die Übersicht.
   ...AKTE_NICHT_UNTERSTUETZT.filter((t) => !/^(Kapitalertragsteuer|Gesonderte Feststellungen)/.test(t)),

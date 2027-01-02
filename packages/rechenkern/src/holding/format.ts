@@ -36,7 +36,7 @@ export const AUSSCHLUESSE = {
   abweichendesWirtschaftsjahr: "Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.",
   anderesVermoegen: "Immobilien, Edelmetalle oder andere Anlagen. Nicht gemeint sind Beteiligungen, Darlehen und der Abschnitt „depot“ mit börsennotierten Aktien, Fonds, Anleihen und Kryptowerten.",
   wertaufholung: "Eine früher abgeschriebene Beteiligung ist wieder mehr wert.",
-  ausleihungGefaehrdet: "Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.",
+  ausleihungGefaehrdet: "Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Nicht gemeint ist, was als Vorgang „darlehen-verlust“ in der Datei steht, wenn der Rest sicher ist.",
   andereSteuerwerte: "Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“, und das Depot, das seine Steuerwerte selbst nennt.",
   verdeckteAusschuettung: "Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).",
 } as const;
@@ -218,6 +218,8 @@ export type HoldingVorgang = Basis & (
   | { art: "offene-rechnung-bezahlt"; betrag: Cent }
   | { art: "darlehen-auszahlung" | "darlehen-rueckzahlung" | "zinszahlung"; darlehen: string; betrag: Cent }
   | { art: "wandlung"; darlehen: string; beteiligung: string; anteil: Prozent; zinsen: "gewandelt" | "bar"; mitAbschlag: boolean }
+  /** Verzicht oder endgültiger Ausfall, Werte aus dem Befehl „darlehenskrise“. `gegenbeweis` nur über 25 % (§ 8b Abs. 3 Satz 7 KStG), sonst null */
+  | { art: "darlehen-verlust"; darlehen: string; betrag: Cent; anlass: "verzicht" | "ausfall"; werthaltig: Cent; beteiligung: string; hoechsterAnteil: Prozent; gegenbeweis: boolean | null }
   | { art: "bankzinsen"; betrag: Cent; kapitalertragsteuer: Cent; solidaritaetszuschlag: Cent }
   /** `gesellschafter`: null, wenn es nur einen gibt */
   | { art: "einlage"; betrag: Cent; gesellschafter: string | null }

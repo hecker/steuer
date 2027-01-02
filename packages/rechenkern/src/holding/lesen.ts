@@ -14,13 +14,13 @@ import {
 } from "./format.ts";
 import { NICHT_EINGEFORDERT, NUR_NEGATIV, einlagenstand, leseEinlagen, pruefeStand, pruefeVertrag } from "./einlagen.ts";
 import { anfangswerte, leseGruendung, pruefeEinzahlung, pruefeEinzahlungJePerson } from "./gruendung.ts";
-import { einlagenkonto, kontenplan } from "./konten.ts";
+import { anteilJahresende, einlagenkonto, kontenplan } from "./konten.ts";
 import { abgerundet, vomHundert } from "./steuern.ts";
 import { leseVerlustbescheid } from "../verluste/bescheid.ts";
 
 const ARTEN: readonly HoldingArt[] = [
   "dividende", "anteilskauf", "anteilsverkauf", "verkaufskosten", "kosten", "kostenerstattung", "abgrenzung-aufloesung", "abschlusskosten-vorjahr", "offene-rechnung-bezahlt",
-  "darlehen-auszahlung", "darlehen-rueckzahlung", "zinszahlung", "wandlung", "bankzinsen", "einlage", "ausschuettung", "steuerzahlung",
+  "darlehen-auszahlung", "darlehen-rueckzahlung", "zinszahlung", "wandlung", "darlehen-verlust", "bankzinsen", "einlage", "ausschuettung", "steuerzahlung",
 ];
 
 /** Andere als Privatpersonen brechen ab: Mit einer GmbH als Gesellschafter ändern sich Bilanz und Steuerabzug. */
@@ -373,6 +373,18 @@ function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer, ge
       return { ...basis, art, betrag: l.groesserNull("betrag"), gesellschafter: gesellschaft.gesellschafter.length > 1 ? (lesePerson(l, gesellschaft.gesellschafter)?.name ?? null) : null };
     case "ausschuettung":
       return { ...basis, art, betrag: l.groesserNull("betrag"), steuer: leseAusschuettungssteuer(l, gesellschaft) };
+    case "darlehen-verlust": {
+      const anlass = l.auswahl("anlass", ["verzicht", "ausfall"] as const);
+      const betrag = l.groesserNull("betrag");
+      const werthaltig = l.positiv("werthaltig");
+      const beteiligung = l.text("beteiligung");
+      const hoechsterAnteil = l.prozent("hoechsterAnteil", 100);
+      if (werthaltig > betrag) l.melde("„werthaltig“ ist höher als „betrag“.");
+      if (anlass === "ausfall" && werthaltig !== 0) l.melde("Bei einem Ausfall ist nichts mehr werthaltig. „werthaltig“ ist dann \"0,00\".");
+      const streng = hoechsterAnteil > ladeWissen("darlehenskrise", jahr).wert("abzugsverbot") * EIN_PROZENT;
+      if (!streng) l.nur("nahestehend", false, "Die Holding steht jemandem nahe, der mit mehr als 25 % beteiligt ist oder war (§ 8b Abs. 3 Satz 5 KStG). Das wird nicht unterstützt.");
+      return { ...basis, art, darlehen: l.text("darlehen"), betrag, anlass, werthaltig, beteiligung, hoechsterAnteil, gegenbeweis: streng ? l.antwort("gegenbeweis") : null };
+    }
     case "darlehen-auszahlung":
     case "darlehen-rueckzahlung":
     case "zinszahlung":
@@ -490,6 +502,12 @@ function pruefe(h: Holding, eroeffnung: boolean, fehler: string[]): void {
   for (const v of [...h.vorgaenge, ...h.jahresende.wertminderungen]) {
     if ("beteiligung" in v && !beteiligungen.has(v.beteiligung)) fehler.push(`Die Beteiligung „${v.beteiligung}“ fehlt in der Liste „beteiligungen“.`);
     if ("darlehen" in v && !darlehen.has(v.darlehen)) fehler.push(`Das Darlehen „${v.darlehen}“ fehlt in der Liste „darlehen“.`);
+  }
+  for (const v of h.vorgaenge) {
+    if (v.art !== "darlehen-verlust") continue;
+    const b = h.beteiligungen.find((x) => x.name === v.beteiligung);
+    const anteil = Math.max(b?.anteilJahresbeginn ?? 0, b ? anteilJahresende(h, b.name, b.anteilJahresbeginn) : 0);
+    if (v.hoechsterAnteil < anteil) fehler.push(`${v.text}: „hoechsterAnteil“ ist kleiner als der Anteil an „${v.beteiligung}“ laut dieser Datei. Gemeint ist der höchste Anteil, den die Holding je hatte.`);
   }
   const frueher = h.ebilanz?.fruehereAbschreibungen ?? [];
   for (const n of doppelte(frueher.map((x) => x.beteiligung))) fehler.push(`ebilanz: Für „${n}“ gibt es mehrere frühere Abschreibungen. Bitte zusammenzählen.`);
