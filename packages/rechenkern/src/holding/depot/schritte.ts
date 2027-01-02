@@ -86,9 +86,9 @@ export function wirkungAus(w: Wertpapier, vorher: Gemerkt, nachher: Gemerkt, buc
     verkauf: 0 - soll(k.gewinn, k.verlust),
     // Kryptowerte haben keinen laufenden Ertrag, ihr Ertragskonto ist das Gewinnkonto.
     ertraege: k.ertrag === k.gewinn ? 0 : 0 - soll(k.ertrag),
-    bewertung: 0 - soll(k.abschreibung, "3450"),
+    bewertung: 0 - soll(k.abschreibung, k.zuschreibung),
     gebuehren: 0 - soll("4250"),
-    quellensteuer: 0 - soll("4440"),
+    quellensteuer: 0 - soll("4440", "4445"),
   };
   const aenderung = (feld: keyof Gemerkt): Cent => nachher[feld] - vorher[feld];
   return {

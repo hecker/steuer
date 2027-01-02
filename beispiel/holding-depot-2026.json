@@ -45,6 +45,16 @@
     {"art": "kosten", "datum": "2026-12-31", "text": "Kontoführung 2026", "kategorie": "kontofuehrung", "betrag": "120,00", "zahlungsdatum": "2026-12-31"}
   ],
   "jahresende": {"bank": "52075,72", "rueckstellungAbschluss": "500,00", "wertminderungen": []},
+  "ebilanz": {
+    "steuernummer": "9999012345678",
+    "strasse": "Beispielweg",
+    "hausnummer": "3",
+    "plz": "12345",
+    "ort": "Musterstadt",
+    "geschaeftstaetigkeit": "Halten von Beteiligungen und Wertpapieren",
+    "vorjahrBeginn": "2025-01-01",
+    "fruehereAbschreibungen": []
+  },
   "depot": {
     "angaben": {
       "finanzunternehmen": false,

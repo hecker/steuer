@@ -46,6 +46,26 @@ export interface Auslandseinkuenfte {
   anrechenbarCent: Cent;
 }
 
+/** Was in der Steuerbilanz anders ist als in der Handelsbilanz, je Konto. Plus heißt: Der Betrag ist in der Steuerbilanz höher. */
+export interface Depotueberleitung {
+  bestand: { konto: string; vorjahreCent: Cent; jahrCent: Cent }[];
+  erfolg: { konto: string; jahrCent: Cent }[];
+  /** Aktiver Ausgleichsposten für Vorabpauschalen (BMF-Schreiben zum InvStG, Rn. 18.5 und 19.10) */
+  ausgleichsposten: { vorjahreCent: Cent; zugangCent: Cent; aufloesungCent: Cent };
+}
+
+/** Entwicklung der Wertpapiere und Kryptowerte im Anlagevermögen, mit den Werten der Steuerbilanz */
+export interface Depotanlagen {
+  kostenAnfangCent: Cent;
+  abschreibungenAnfangCent: Cent;
+  zugangCent: Cent;
+  abgangCent: Cent;
+  /** Frühere Abschreibungen auf das, was verkauft wurde */
+  abgangAbschreibungenCent: Cent;
+  abschreibungCent: Cent;
+  zuschreibungCent: Cent;
+}
+
 export interface Depotergebnis {
   positionen: Depotposition[];
   /** Jedes Wertpapier mit allen Schritten des Jahres, auch ganz verkaufte */
@@ -55,6 +75,8 @@ export interface Depotergebnis {
   /** Alle Wertpapiere zusammen am 31.12. */
   endbestand: Depotwerte;
   korrekturen: Depotkorrekturen;
+  ueberleitung: Depotueberleitung;
+  anlagen: Depotanlagen;
   /** Die Hälfte der Teilfreistellung zählt bei der Gewerbesteuer nicht (§ 20 Abs. 5 InvStG). */
   teilfreistellungGewerbesteuerCent: Cent;
   vorabpauschalen: { fonds: string; fuerJahr: number; zufluss: Tag; betragCent: Cent; kapitalertragsteuerCent: Cent }[];
@@ -128,8 +150,19 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
   const hinweise: string[] = [];
   const vorabpauschalen: Depotergebnis["vorabpauschalen"] = [];
   const ausland = new Map<string, Auslandseinkuenfte & { aktien: Set<string> }>();
+  const erfolg = new Map<string, Cent>();
+  const anlagen: Depotanlagen = { kostenAnfangCent: 0, abschreibungenAnfangCent: 0, zugangCent: 0, abgangCent: 0, abgangAbschreibungenCent: 0, abschreibungCent: 0, zuschreibungCent: 0 };
+  const entwickle = (w: Wertpapier, feld: keyof Depotanlagen, betrag: Cent): void => {
+    if (w.zuordnung === "anlage") anlagen[feld] += betrag;
+  };
   let kapitalertragsteuer = 0;
   let soli = 0;
+
+  /** Ein Ergebnis steht je nach Vorzeichen auf einem von zwei Konten. Mit anderem Steuerwert kann aus einem Gewinn ein Verlust werden. */
+  const weicheAb = (plus: string, minus: string, handel: Cent, steuer: Cent): void => {
+    erfolg.set(plus, (erfolg.get(plus) ?? 0) + Math.max(steuer, 0) - Math.max(handel, 0));
+    erfolg.set(minus, (erfolg.get(minus) ?? 0) + Math.max(0 - steuer, 0) - Math.max(0 - handel, 0));
+  };
 
   /** Führt einen Schritt aus und hält fest, was er an Bestand, Konten und steuerlichen Summen ändert. */
   const schritt = (p: Position, art: Depotschrittart, datum: Tag, rechne: () => Schrittrechnung): void => {
@@ -172,6 +205,8 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
     behalteEin(zufluss, "1500", v, `${w.name}, Vorabpauschale ${jahr - 1}`);
     p.ausgleich += betrag;
     p.ordneEin(betrag);
+    const { ertrag } = depotkonten(w);
+    erfolg.set(ertrag, (erfolg.get(ertrag) ?? 0) + betrag);
     vorabpauschalen.push({ fonds: w.name, fuerJahr: jahr - 1, zufluss, betragCent: betrag, kapitalertragsteuerCent: v.kapitalertragsteuer });
     return betrag;
   };
@@ -188,7 +223,7 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
       p[feld] -= teil;
       return teil;
     };
-    nimm("kosten");
+    const kosten = nimm("kosten");
     nimm("nebenkosten");
     nimm("bezug");
     const [handelswert, steuerwert, ausgleich] = [nimm("handelswert"), nimm("steuerwert"), nimm("ausgleich")];
@@ -200,6 +235,9 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
     j.buche(b.datum, "1500", k.bestand, Math.min(erloes, handelswert), `${wo}, Buchwert`);
     if (ergebnis >= 0) j.buche(b.datum, "1500", k.gewinn, ergebnis, `${wo}, Gewinn`);
     else j.buche(b.datum, k.verlust, k.bestand, -ergebnis, `${wo}, Verlust`);
+    weicheAb(k.gewinn, k.verlust, ergebnis, erloes - steuerwert);
+    entwickle(w, "abgangCent", kosten);
+    entwickle(w, "abgangAbschreibungenCent", kosten - steuerwert);
     p.andereBewertung += handelswert - steuerwert;
     p.verrechnet += ausgleich;
     p.ordneEin(erloes - steuerwert - ausgleich);
@@ -214,7 +252,8 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
     j.buche(b.datum, "1500", ertrag, b.betrag - b.kapitalertragsteuer - b.solidaritaetszuschlag - b.quellensteuer, wo);
     behalteEin(b.datum, ertrag, b, wo);
     j.buche(b.datum, "1440", ertrag, b.erstattungsanspruch, `${wo}, Erstattung im Ausland zu beantragen`);
-    j.buche(b.datum, "4440", ertrag, b.quellensteuer - b.erstattungsanspruch, `${wo}, ausländische Quellensteuer`);
+    j.buche(b.datum, "4440", ertrag, b.anrechenbar, `${wo}, anrechenbare ausländische Quellensteuer`);
+    j.buche(b.datum, "4445", ertrag, b.quellensteuer - b.erstattungsanspruch - b.anrechenbar, `${wo}, nicht anrechenbare ausländische Quellensteuer`);
     const land = p.w.land ?? "";
     const gerechnet = aufsKonto(b, b.quellensteuer);
     if (b.quellensteuer === 0) return gerechnet;
@@ -237,6 +276,7 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
       case "kauf":
         j.buche(b.datum, k.bestand, "1500", b.kurswert + b.gebuehren, wo);
         j.buche(b.datum, k.ertrag, "1500", b.stueckzinsen, `${wo}, gezahlte Stückzinsen`);
+        entwickle(p.w, "zugangCent", b.kurswert + b.gebuehren);
         p.menge += b.menge;
         p.kosten += b.kurswert + b.gebuehren;
         p.nebenkosten += b.gebuehren;
@@ -322,7 +362,9 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
     const handelsergebnis = handelswert - p.handelswert;
     const steuerergebnis = steuerwert - p.steuerwert;
     if (handelsergebnis < 0) j.schliesse(ende, k.abschreibung, k.bestand, -handelsergebnis, `${w.name}, Abschreibung auf den Kurs am 31.12.`);
-    else j.schliesse(ende, k.bestand, "3450", handelsergebnis, `${w.name}, Zuschreibung`);
+    else j.schliesse(ende, k.bestand, k.zuschreibung, handelsergebnis, `${w.name}, Zuschreibung`);
+    weicheAb(k.zuschreibung, k.abschreibung, handelsergebnis, steuerergebnis);
+    entwickle(w, steuerergebnis < 0 ? "abschreibungCent" : "zuschreibungCent", Math.abs(steuerergebnis));
     p.andereBewertung += steuerergebnis - handelsergebnis;
     if (steuerergebnis !== 0) p.ordneEin(steuerergebnis);
     const vorher = p.handelswert;
@@ -351,6 +393,9 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
   const alle = [...positionen.values()];
   for (const [i, p] of alle.entries()) {
     j.herkunft = PROGRAMM;
+    const a = p.w.anfang;
+    entwickle(p.w, "kostenAnfangCent", a?.anschaffungskosten ?? 0);
+    entwickle(p.w, "abschreibungenAnfangCent", (a?.anschaffungskosten ?? 0) - (a?.steuerwert ?? 0));
     const zinsen = p.w.anfang?.stueckzinsen ?? 0;
     if (zinsen !== 0) schritt(p, "jahresanfang", anfang, () => {
       j.buche(anfang, depotkonten(p.w).ertrag, "1740", zinsen, `${p.w.name}, Zinsen ${jahr - 1}, schon im Vorjahr erfasst`);
@@ -407,21 +452,33 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
     teilfreistellung,
   };
 
-  if (von("steuerwert") !== von("handelswert") || von("ausgleich") !== 0) hinweise.push("Depot: Handelsbilanz und Steuerbilanz haben verschiedene Werte. Der Unterschied gehört in die Überleitungsrechnung zur E-Bilanz oder in eine eigene Steuerbilanz (§ 60 Abs. 2 EStDV). Heb die Werte für das nächste Jahr auf.");
+  const abstand = (konto: string, wert: (p: Position) => Cent): Cent => summe(alle.filter((p) => depotkonten(p.w).bestand === konto).map(wert));
+  const ueberleitung: Depotueberleitung = {
+    bestand: [...new Set(alle.map((p) => depotkonten(p.w).bestand))].sort().flatMap((konto) => {
+      const vorjahreCent = abstand(konto, ({ w }) => (w.anfang?.steuerwert ?? 0) - (w.anfang?.handelswert ?? 0));
+      const jahrCent = abstand(konto, (p) => p.steuerwert - p.handelswert) - vorjahreCent;
+      return vorjahreCent === 0 && jahrCent === 0 ? [] : [{ konto, vorjahreCent, jahrCent }];
+    }),
+    erfolg: [...erfolg].filter(([, cent]) => cent !== 0).map(([konto, jahrCent]) => ({ konto, jahrCent })).sort((a, b) => a.konto.localeCompare(b.konto)),
+    ausgleichsposten: { vorjahreCent: summe(alle.map(({ w }) => w.anfang?.vorabpauschalen ?? 0)), zugangCent: korrekturen.vorabpauschalen, aufloesungCent: von("verrechnet") },
+  };
+
+  if (von("steuerwert") !== von("handelswert") || von("ausgleich") !== 0) hinweise.push("Depot: Handelsbilanz und Steuerbilanz haben verschiedene Werte. Der Unterschied gehört in die Überleitungsrechnung zur E-Bilanz oder in eine eigene Steuerbilanz (§ 60 Abs. 2 EStDV). Die Datei aus --ebilanz enthält die Überleitung. Heb die Werte für das nächste Jahr auf.");
   if (bestand.some((b) => b.zuordnung === "umlauf")) hinweise.push("Depot: Im Umlaufvermögen steht in der Handelsbilanz höchstens der reine Kurs vom 31.12., ohne Kaufgebühren. Ob sie dazugehören, ist nicht ausdrücklich geregelt. Auf die Steuer wirkt das nicht.");
   if (alle.some((p) => p.w.art === "krypto")) hinweise.push("Kryptowerte: Gewinne sind voll steuerpflichtig, auch nach mehr als einem Jahr. Die Haltefrist gilt nur für Privatpersonen. Heb Tageskurse, Wallets und die Abrechnungen der Handelsplätze auf.");
+  if (j.saldo("4240") !== 0) hinweise.push("Offen: Für die Abschreibung auf Kryptowerte im Umlaufvermögen (Konto 4240) ist amtlich keine Position der E-Bilanz genannt. Das Programm nimmt „andere sonstige betriebliche Aufwendungen“. Auf die Steuer wirkt das nicht, weil die Steuerbilanz diese Abschreibung nicht übernimmt.");
   if (alle.some((p) => p.aktiengewinn > 0 || p.aktienverlust > 0)) hinweise.push("Aktien: Gewinne sind zu 95 % steuerfrei, Verluste zählen nicht (§ 8b Abs. 2 und 3 KStG). Das setzt voraus, dass die Gesellschaft kein Finanzunternehmen im Besitz von Banken oder Wertpapierinstituten ist (§ 8b Abs. 7 KStG).");
   if (alle.some((p) => p.w.art === "fonds")) hinweise.push("Fonds: Die Teilfreistellung hängt an der Art des Fonds. Heb Anlagebedingungen oder die Angabe der Fondsgesellschaft auf. Nach einem Verlust kann das Finanzamt Nachweise für die ganze Zeit verlangen, wenn die Art von dir nachgewiesen wurde (§ 20 Abs. 4 InvStG).");
   if (ausland.size > 0) hinweise.push("Ausländische Quellensteuer: Für die Anrechnung braucht das Finanzamt einen Nachweis, dass sie festgesetzt und gezahlt ist, z. B. den Beleg der Bank (§ 68b EStDV). Was das Land erstattet, wird nicht angerechnet. Den Antrag dort stellst du selbst.");
 
   return {
     positionen: bestand, wertpapiere, summe: zusammen(wertpapiere.map((w) => w.summe)),
-    endbestand: { anschaffungskosten: von("kosten"), handelsbilanz: von("handelswert"), steuerbilanz: von("steuerwert"), ausgleichsposten: von("ausgleich") }, korrekturen,
+    endbestand: { anschaffungskosten: von("kosten"), handelsbilanz: von("handelswert"), steuerbilanz: von("steuerwert"), ausgleichsposten: von("ausgleich") }, korrekturen, ueberleitung, anlagen,
     teilfreistellungGewerbesteuerCent: 0 - anteil(teilfreistellung, 100 - wissen.wert("teilfreistellungGewerbesteuer"), 100),
     vorabpauschalen,
     ausland: [...ausland.values()].map(({ aktien, ...a }) => ({ ...a, einkuenfteCent: a.einkuenfteCent - summe([...aktien].map((name) => positionen.get(name)?.gebuehren ?? 0)) })),
     angerechnet: [],
-    auslaendischeSteuerCent: j.saldo("4440"), kapitalertragsteuerCent: kapitalertragsteuer, solidaritaetszuschlagCent: soli,
+    auslaendischeSteuerCent: j.saldo("4440") + j.saldo("4445"), kapitalertragsteuerCent: kapitalertragsteuer, solidaritaetszuschlagCent: soli,
     folgejahr: { angaben: null, wertpapiere: alle.filter((p) => p.menge > 0n).map(naechstesJahr), bewegungen: [] },
     hinweise,
   };

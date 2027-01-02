@@ -366,7 +366,7 @@ test("Holding mit Depot: Belege, Zwischenstand und Gegenprobe der Steuern", () =
   assert.match(b.pruefungen.find((p) => p.was === "Anlage WA: Einbehaltene Kapitalertragsteuer")?.text ?? "", /^346,65 €, auch laut Konten/);
   assert.equal(b.guv.find((z) => z.posten === "11")?.text, "Sonstige Zinsen und ähnliche Erträge");
   const verkauf = b.belege.find((z) => z.herkunft.id === "depot.bewegungen Nr. 11");
-  assert.deepEqual([verkauf?.herkunft.beleg, verkauf?.datum, verkauf?.konten], ["2026-11-02-verkauf.pdf", "2026-11-02", ["1500", "1730", "3440"]]);
+  assert.deepEqual([verkauf?.herkunft.beleg, verkauf?.datum, verkauf?.konten], ["2026-11-02-verkauf.pdf", "2026-11-02", ["1500", "1730", "3445"]]);
 
   // Juni, auch ohne Werte zum 31.12.: 1.990 Gewinn + 600 + 350 − 149,59 Stückzinsen − 150 Beitrag
   const roh = JSON.parse(beispiel("holding-depot-2026"));

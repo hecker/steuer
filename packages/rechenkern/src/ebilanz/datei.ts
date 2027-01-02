@@ -16,6 +16,14 @@ export interface Nachweis {
   betragCent: Cent;
 }
 
+/** Ein Betrag je Position, um den die Steuerbilanz von der Handelsbilanz abweicht. Plus heißt: dort höher. */
+export interface Abweichung {
+  position: string;
+  /** Schon in früheren Jahren entstanden, nur bei der Bilanz */
+  vorjahreCent: Cent;
+  jahrCent: Cent;
+}
+
 /** Was Holding und GmbH für die Datei liefern */
 export interface Bilanzdaten {
   jahr: number;
@@ -34,6 +42,8 @@ export interface Bilanzdaten {
   vorjahr: ReadonlyMap<string, Cent>;
   einlagenCent: Cent;
   ausschuettungenCent: Cent;
+  /** Leer, wenn Handels- und Steuerbilanz gleich sind */
+  abweichungen?: readonly Abweichung[];
 }
 
 /** Werte je Position. Jeder Betrag zählt auch in allen Oberpositionen mit. */
@@ -72,21 +82,34 @@ function kontennachweise(d: Bilanzdaten, w: EBilanzwissen, mitVerwendung: boolea
   });
 }
 
-function bucheBetriebsvermoegen(p: Positionen, d: Bilanzdaten): void {
-  p.addiere("BVV.profitLoss.assetsCurrentYear", p.wert("bs.eqLiab.equity"));
-  p.addiere("BVV.profitLoss.assetsPreviousYear.assets", summe(["2000", "2005", "2010", "2015", "2020", "2030"].map((k) => d.vorjahr.get(k) ?? 0)));
+/** Überleitung von der Handels- zur Steuerbilanz (§ 60 Abs. 2 EStDV). Sie gilt je Position, deshalb auch für jede Oberposition. */
+interface Ueberleitung {
+  vorjahre: Positionen;
+  jahr: Positionen;
+}
+
+const steuerwert = (p: Positionen, u: Ueberleitung, position: string): Cent => p.wert(position) + u.vorjahre.wert(position) + u.jahr.wert(position);
+
+/** Mit den Werten der Steuerbilanz (Technischer Leitfaden, B.14.3.2.12) */
+function bucheBetriebsvermoegen(p: Positionen, u: Ueberleitung, d: Bilanzdaten): void {
+  p.addiere("BVV.profitLoss.assetsCurrentYear", steuerwert(p, u, "bs.eqLiab.equity"));
+  p.addiere("BVV.profitLoss.assetsPreviousYear.assets", summe([...["2000", "2005", "2010", "2015", "2020", "2030"].map((k) => d.vorjahr.get(k) ?? 0), u.vorjahre.wert("bs.eqLiab.equity")]));
   for (const [position, cent] of [["withdrawalDistrib", d.ausschuettungenCent], ["contribution", d.einlagenCent]] as const) {
     if (cent !== 0) p.addiere(`BVV.profitLoss.${position}`, cent);
   }
 }
 
-function pruefe(p: Positionen, d: Bilanzdaten, mitVerwendung: boolean): void {
+function pruefe(p: Positionen, u: Ueberleitung, d: Bilanzdaten, mitVerwendung: boolean): void {
+  const mehr = u.jahr.wert("bs.eqLiab.equity");
   const gleich: [string, Cent, Cent][] = [
     ["Aktiva", p.wert("bs.ass"), d.bilanzsummeCent],
     ["Passiva", p.wert("bs.eqLiab"), d.bilanzsummeCent],
     ["Jahresergebnis", p.wert("is.netIncome"), d.jahresergebnisCent],
-    ["Betriebsvermögensvergleich", p.wert("BVV.profitLoss"), d.jahresergebnisCent],
-    ["Anlagenspiegel", p.wert("all"), p.wert("bs.ass.fixAss")],
+    ["Überleitung der Vorjahre", u.vorjahre.wert("bs.ass"), u.vorjahre.wert("bs.eqLiab")],
+    ["Überleitung des Jahres", u.jahr.wert("bs.ass"), u.jahr.wert("bs.eqLiab")],
+    ["Ergebnis der Steuerbilanz", steuerwert(p, u, "is.netIncome"), d.jahresergebnisCent + mehr],
+    ["Betriebsvermögensvergleich", p.wert("BVV.profitLoss"), d.jahresergebnisCent + mehr],
+    ["Anlagenspiegel", p.wert("all"), steuerwert(p, u, "bs.ass.fixAss")],
     ...(mitVerwendung ? [["Bilanzgewinn", p.wert("incomeUse.gainLoss"), p.wert("bs.eqLiab.equity.profitLoss")] as [string, Cent, Cent]] : []),
   ];
   for (const [name, ist, soll] of gleich) {
@@ -103,7 +126,7 @@ const euro = (cent: Cent): string => `${cent < 0 ? "-" : ""}${Math.floor(Math.ab
 /** Stammdaten (GCD). `null` ist ein Mussfeld ohne Wert, eine Liste ein Tupel. */
 type Stammdatum = readonly [string, string | null | readonly Stammdatum[]];
 
-function stammdaten(d: Bilanzdaten, stand: string, mitVerwendung: boolean, erstellt: Tag): Stammdatum[] {
+function stammdaten(d: Bilanzdaten, stand: string, mitVerwendung: boolean, uebergeleitet: boolean, erstellt: Tag): Stammdatum[] {
   const { jahr, angaben: e } = d;
   const bestandteil = (name: string, wert: string | null): Stammdatum => [`genInfo.report.id.reportElement.reportElements.${name}`, wert];
   const gesellschafter = "genInfo.company.id.shareholder";
@@ -116,15 +139,17 @@ function stammdaten(d: Bilanzdaten, stand: string, mitVerwendung: boolean, erste
       bestandteil("B", "Bilanz"), bestandteil("GuV", "GuV"), bestandteil("BVV", "Steuerlicher Betriebsvermögensvergleich"),
       bestandteil("BAL", "Anlagenspiegel (brutto)"), bestandteil("KS", "Kontensalden zu einer oder mehreren Positionen"),
       bestandteil("EV", mitVerwendung ? "Ergebnisverwendung" : null),
-      ...["EB", "KKE", "SGE", "SGEP", "STU"].map((name) => bestandteil(name, null)),
+      bestandteil("STU", uebergeleitet ? "steuerliche Überleitungsrechnung" : null),
+      ...["EB", "KKE", "SGE", "SGEP"].map((name) => bestandteil(name, null)),
     ]],
     // Mit der Taxonomie 6.10 gestrichen
     ...(stand === TAXONOMIE_6_9 ? [bestandteil("transmissionNotYetPossible", null)] : []),
     ["genInfo.report.id.statementType", [["genInfo.report.id.statementType.statementType.E", "Jahresabschluss"]]],
     ["genInfo.report.id.statementType.tax", [["genInfo.report.id.statementType.tax.statementTypeTax.GHB", null]]],
     ["genInfo.report.id.incomeStatementendswithBalProfit", String(mitVerwendung)],
-    // Handels- und Steuerbilanz sind gleich, sonst bricht das Programm vorher ab.
-    ["genInfo.report.id.accountingStandard", [["genInfo.report.id.accountingStandard.accountingStandard.HAOE", "deutsches Handelsrecht (sog. Einheitsbilanz)"]]],
+    ["genInfo.report.id.accountingStandard", [uebergeleitet
+      ? ["genInfo.report.id.accountingStandard.accountingStandard.HGBM", "deutsches Handelsrecht"]
+      : ["genInfo.report.id.accountingStandard.accountingStandard.HAOE", "deutsches Handelsrecht (sog. Einheitsbilanz)"]]],
     ["genInfo.report.id.specialAccountingStandard", [["genInfo.report.id.specialAccountingStandard.K", "Kerntaxonomie"]]],
     ["genInfo.report.id.incomeStatementFormat", [["genInfo.report.id.incomeStatementFormat.incomeStatementFormat.GKV", "Gesamtkostenverfahren"]]],
     ["genInfo.report.id.consolidationRange", [["genInfo.report.id.consolidationRange.consolidationRange.EA", "Einzelabschluss"]]],
@@ -195,6 +220,26 @@ function kopf(jahr: number, steuernummer: string, stand: string): string[] {
   ];
 }
 
+/** Ein Tupel mit allen Abweichungen. Nur Positionen mit Betrag, leere Einträge sind unzulässig (Technischer Leitfaden, B.15.1). */
+function schreibeUeberleitung({ vorjahre, jahr }: Ueberleitung): string[] {
+  const basis = "de-gaap-ci:hbst.transfer";
+  const betrag = (name: string, cent: Cent): string => `      <${name} contextRef="D-AKTJAHR" unitRef="EUR" decimals="2">${euro(cent)}</${name}>`;
+  const eintraege = (anfang: string, art: string, mitVorjahren: boolean): string[] =>
+    [...new Set([...vorjahre.werte.keys(), ...jahr.werte.keys()])].filter((name) => name.startsWith(anfang) && (vorjahre.wert(name) !== 0 || jahr.wert(name) !== 0)).flatMap((name) => [
+      `    <${basis}.${art}>`,
+      `      <${basis}.${art}.name contextRef="D-AKTJAHR">de-gaap-ci:${name}</${basis}.${art}.name>`,
+      betrag(`${basis}.${art}.changeValueActualPeriod`, jahr.wert(name)),
+      ...(mitVorjahren ? [betrag(`${basis}.${art}.changeValuePreviousPeriod`, vorjahre.wert(name))] : []),
+      `    </${basis}.${art}>`,
+    ]);
+  return [
+    `  <${basis}>`,
+    `    <${basis}.kind><${basis}.kind.changeValue contextRef="D-AKTJAHR">Änderung der Wertansätze</${basis}.kind.changeValue></${basis}.kind>`,
+    ...eintraege("bs.ass", "bsAss", true), ...eintraege("bs.eqLiab", "bsEqLiab", true), ...eintraege("is.", "isChangeNetIncome", false),
+    `  </${basis}>`,
+  ];
+}
+
 /** E-Bilanz nach § 5b EStG als XBRL-Datei, mit Kontennachweisen. Es wird nichts versendet. */
 export function schreibeEBilanz(d: Bilanzdaten, erstellt: Tag): string {
   const w = ladeWissen("ebilanz", d.jahr).datei.ebilanz;
@@ -212,8 +257,14 @@ export function schreibeEBilanz(d: Bilanzdaten, erstellt: Tag): string {
   // 0,00 heißt „war vorhanden“, leer heißt „gab es nicht“ (FAQ der Finanzverwaltung). Nur die Summe steht immer da.
   p.addiere("all", 0);
   d.anlagen(p);
-  bucheBetriebsvermoegen(p, d);
-  pruefe(p, d, mitVerwendung);
+  const u: Ueberleitung = { vorjahre: new Positionen(w.summen), jahr: new Positionen(w.summen) };
+  for (const a of d.abweichungen ?? []) {
+    u.vorjahre.addiere(a.position, a.vorjahreCent);
+    u.jahr.addiere(a.position, a.jahrCent);
+  }
+  const uebergeleitet = [...u.vorjahre.werte.values(), ...u.jahr.werte.values()].some((cent) => cent !== 0);
+  bucheBetriebsvermoegen(p, u, d);
+  pruefe(p, u, d, mitVerwendung);
 
   const { bilanz, guv, betriebsvermoegen, ergebnisverwendung, anlagen } = w.pflicht;
   const namen = new Set([...bilanz, ...guv, ...betriebsvermoegen, ...(mitVerwendung ? ergebnisverwendung : []), ...anlagen, ...p.werte.keys()]);
@@ -226,8 +277,9 @@ export function schreibeEBilanz(d: Bilanzdaten, erstellt: Tag): string {
   const konto = "de-gaap-ci:detailedInformation.accountbalances";
   return [
     ...kopf(d.jahr, d.angaben.steuernummer, w.stand),
-    ...stammdaten(d, w.stand, mitVerwendung, erstellt).flatMap((s) => schreibeStammdatum(s, 1)),
+    ...stammdaten(d, w.stand, mitVerwendung, uebergeleitet, erstellt).flatMap((s) => schreibeStammdatum(s, 1)),
     ...zahlen,
+    ...(uebergeleitet ? schreibeUeberleitung(u) : []),
     ...nachweise.flatMap((n) => [
       "  <de-gaap-ci:detailedInformation.accountBalances>",
       `    <${konto}.positionName contextRef="D-AKTJAHR">de-gaap-ci:${n.position}</${konto}.positionName>`,
