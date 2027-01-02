@@ -1,0 +1,10 @@
+Musterbroker (erfunden), Umsätze 2026
+Handelstag;Vorgang;ISIN;Name;Anzahl;Kurs;Betrag;Gebühr;Kapitalertragsteuer;Solidaritätszuschlag;Quellensteuer;Währung;Referenz
+30.12.2026;Depotgebühr;XX0000000058;Weltkorb Aktien ETF;;;-24,00;;;;;EUR;R-008
+01.10.2026;Verkauf;XX0000000058;Weltkorb Aktien ETF;400;60,00;24.000,00;20,00;;;;EUR;R-007
+15.09.2026;Ertrag;XX0000000041;Bluebird Tools Inc.;;;300,00;;;;45,00;EUR;R-006
+02.06.2026;Ertrag;XX0000000033;Nordlicht Werke AG;;;600,00;;150,00;8,25;;EUR;R-005
+05.05.2026;Verkauf;XX0000000033;Nordlicht Werke AG;50;140,00;7.000,00;10,00;;;;EUR;R-004
+20.03.2026;Ertrag;XX0000000058;Weltkorb Aktien ETF;;;350,00;;61,25;3,36;;EUR;R-003
+10.02.2026;Kauf;XX0000000041;Bluebird Tools Inc.;100;100,00;-10.000,00;15,00;;;;EUR;R-002
+02.02.2026;Einzahlung;;;;;12.000,00;;;;;EUR;R-001

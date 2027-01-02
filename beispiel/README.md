@@ -86,6 +86,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
 | `anlage-kap-inv-2025.json` | Privatperson mit ETF und Mischfonds im ausländischen Depot, Anlage KAP-INV |
 | `anlage-kap-kirche-2026.json` | Kirchenmitglied mit zwei deutschen Banken, eine mit Sperrvermerk, und ausländischem Depot |
+| [`depotimport/`](depotimport) | CSV-Dateien mit Depotangaben: ausländisches Depot aus Portfolio Performance, Handel bei Kraken, Depot der Holding mit eigener Zuordnung, deutsches Depot zum Vergleich mit der Bescheinigung |
 | `anlage-n-2026.json` | Angestellte mit Arbeitsweg, Homeoffice, Arbeitsmitteln und einer Dienstreise |
 | `anlage-av-2025.json` | Riester für die Familie aus `familie-einkommensteuer-2025.json`, mit zwei Kindern |
 | `anlage-av-2027.json` | Selbständige Person mit einem neuen Vertrag ab 2027, mit Vergleich |
@@ -335,6 +336,12 @@ Zu versteuern **53.038 €**, Steuer 11.785 €. Minus 7.168 € Gewerbesteuer =
 | **Summe** | **2.925,15** | mehr als 1.230 + 312 |
 
 **Einkünfte:** 48.000 − 2.925,15 = **45.074,85 €**.
+
+**CSV einlesen, Ordner `depotimport`:**
+- Ausland: 9 Zeilen, davon 6 übernommen. Es ist dasselbe Depot wie in `anlage-kap-2026.json`, schon in Euro. Verkauf 3.000,00 − 6,00 = 2.994,00 €, davon ab 804,00 € und die Hälfte von 1.254,17 €: Gewinn **1.562,91 €** (die Hälfte ist auf 627,09 € gerundet). Schweizer Dividende 200,00 €, Steuer 70,00 €, erlaubt 15 % = 30,00 €, Rest **40,00 €** als Anspruch in der Schweiz.
+- Kraken: 5 Zeilen, 4 übernommen, der Tausch kommt von Hand. Der letzte Kauf war am 31.12.2026 um 23:30 Uhr Weltzeit, in Deutschland also am **01.01.2027**. Beim Verkauf von 0,06 BTC sind 0,05 BTC älter als ein Jahr. Für 0,01 BTC: 1.100,00 − 2,00 − 902,00 = **196,00 €**.
+- Holding: 8 Zeilen, 7 übernommen. Kapitalertragsteuer 61,25 + 150,00 = **211,25 €**, Soli 3,36 + 8,25 = **11,61 €**, wie auf der Bescheinigung. Die Bewegungen sind dieselben wie in `holding-depot-2026.json`.
+- Deutsches Depot: Steuer 263,75 + 105,50 − 52,75 = **316,50 €**, Bescheinigung 300,00 + 16,50 = 316,50 €.
 
 **Kapitalerträge, Anlage KAP 2026:**
 

@@ -1,0 +1,8 @@
+{
+  "format": "depotangaben/1",
+  "ziel": "bescheinigung",
+  "quelle": "portfolio-performance",
+  "jahr": 2026,
+  "depot": "Musterbank (erfunden)",
+  "steuerbescheinigung": {"kapitalertragsteuer": "300,00", "solidaritaetszuschlag": "16,50", "kirchensteuer": "0,00", "auslaendischeSteuer": "0,00"}
+}

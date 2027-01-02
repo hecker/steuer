@@ -121,6 +121,7 @@ test("Eignung: Jede Beispieldatei läuft über „rechnung“", () => {
     ["bescheid", 2026, { datei: b("bescheid-2025.json") }],
     ["rechnung", 2026, { datei: b("e-rechnung-2026.xml") }],
     ["konto", 2026, { datei: k("buchungen-2026.json"), auszuege: [k("auszug-2026-03.xml")] }],
+    ["depotimport", 2026, { datei: b("depotimport/auslandsdepot-2026.json"), auszuege: [b("depotimport/auslandsdepot-2026.csv")] }],
     ["anteilstausch", 2026, { datei: b("anteilstausch-2026.json") }],
     ["anlage-v", 2025, { datei: b("vermietung-2025.json") }],
     ["krypto", 2026, { datei: b("krypto-2026.json") }],

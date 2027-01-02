@@ -111,6 +111,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["aktienvergleich", { datei: "aktienvergleich-ausland-2027.json" }],
     ["aktienvergleich", { datei: "aktienvergleich-bitcoin-2027.json" }],
     ["krypto", { datei: "krypto-2026.json", jahr: "2026" }],
+    ["depotimport", { datei: "depotimport/kraken.json", auszug: ["depotimport/kraken-trades.csv"] }],
     ["schenkung", { datei: "schenkung-2026.json" }],
     ["schenkung", { datei: "schenkung-firmenanteil-2026.json" }],
     ["schenkung", { datei: "schenkung-nachsteuer-2025.json" }],

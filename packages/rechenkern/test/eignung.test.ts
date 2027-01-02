@@ -103,7 +103,7 @@ test("Wer in der Kirche ist, kann die Einkommensteuer selbst machen", () => {
 
 test("Ohne Sonderfall: „geht hier“ nur, wo weder Steuerbetrag noch Erklärung herauskommt", () => {
   const geht = themen().filter((u) => stufen(u.jahre[0]!, [u.id])[0] === "geht").map((u) => u.id);
-  assert.deepEqual(geht, ["fristen", "rechnung", "konto", "abruf", "belege"]);
+  assert.deepEqual(geht, ["fristen", "rechnung", "konto", "depotimport", "abruf", "belege"]);
   assert.match(pruefe(2025, ["euer"]).themen[0]!.gruende.join(), /Noch keine Steuerberatung/);
 });
 
