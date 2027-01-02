@@ -40,7 +40,23 @@ test("Krypto: Handelsverlauf von Kraken geht in die Kryptodatei", () => {
   // Von Hand: 0,05 BTC sind über ein Jahr alt und steuerfrei. 0,01 BTC vom 01.09.2025: Erlös 1100,00 - 2,00, Kauf 900,00 + 2,00. Gewinn 196,00.
   assert.deepEqual(k.abgaenge.map((a) => [a.menge, a.steuerbar, a.gewinnCent]), [["0,05", false, 148_000], ["0,01", true, 19_600]]);
   assert.equal(k.veraeusserungen.ausDateiCent, 19_600);
+  // 31.12.2026 um 23:30 Weltzeit ist in Deutschland schon der 01.01.2027.
   assert.ok(d.hinweise.some((h) => /Weltzeit.*Zeile 6/.test(h)));
+  assert.equal((d.abschnitt as { bewegungen: { am: string }[] }).bewegungen.at(-1)?.am, "2027-01-01");
+});
+
+test("Krypto: Die Haltefrist beginnt am deutschen Tag, nicht am Tag in Weltzeit", () => {
+  // Kauf am 01.03.2025 um 23:30 Weltzeit, in Deutschland am 02.03.2025. Verkauf am 02.03.2026: genau ein Jahr, noch steuerbar.
+  const datei = join(ordner, "frist.csv");
+  const zeile = (nr: string, zeit: string, art: string, preis: string, kosten: string): string => `"${nr}","o","XXBTZEUR","${zeit}","${art}","limit","${preis}","${kosten}","0.00","0.01000000","0.00000","","l"`;
+  const verkauf = (zeit: string): boolean | undefined => {
+    writeFileSync(datei, [lies("depotimport/kraken-trades.csv").split("\n")[0], zeile("T1", "2025-03-01 23:30:00", "buy", "80000.0", "800.00"), zeile("T2", zeit, "sell", "90000.0", "900.00")].join("\n"));
+    const { selbst: _, ...angaben } = json("depotimport/kraken.json");
+    const { bewegungen } = importiereDepot(JSON.stringify(angaben), [datei]).abschnitt as { bewegungen: unknown[] };
+    return berechneKrypto(JSON.stringify({ ...json("krypto-2026.json"), bewegungen }), 2026, "2027-01-02").abgaenge[0]?.steuerbar;
+  };
+  assert.equal(verkauf("2026-03-02 12:00:00"), true);
+  assert.equal(verkauf("2026-03-02 23:30:00"), false);
 });
 
 test("Holding: eigene Zuordnung, gleiche Bilanz wie mit abgetippten Bewegungen", () => {
@@ -111,6 +127,7 @@ test("Befehl: Vorschau und JSON, ohne CSV eine klare Meldung", () => {
   assert.equal(text.status, 0, text.stderr);
   assert.match(text.stdout, /5 Zeilen mit Daten: 4 übernommen, 0 nicht nötig, 1 von Hand/);
   assert.match(text.stdout, /Das Programm ändert keine Datei/);
+  assert.match(text.stdout, /01\.01\.2027 \(CSV: 31\.12\.2026\)/);
   const roh = cli("depotimport", pfad, "--auszug", "beispiel/depotimport/kraken-trades.csv", "--json");
   assert.equal(JSON.parse(roh.stdout).abschnitt.bewegungen.length, 4);
   // Nummern der Börse braucht niemand in der Ausgabe.

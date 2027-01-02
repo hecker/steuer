@@ -1,12 +1,12 @@
 /** Macht aus gedeuteten Zeilen den Abschnitt für Anlage KAP, Krypto oder Holding. Jede Zeile wird übernommen oder mit Grund genannt. */
-import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
+import { jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
 import { hundertstel } from "../holding/steuern.ts";
 import { mengeAlsText } from "../krypto/menge.ts";
-import { deuteKraken, deutePortfolioPerformance, deuteSpalten } from "./deuten.ts";
+import { andererTag, deuteKraken, deutePortfolioPerformance, deuteSpalten } from "./deuten.ts";
 import {
   AUFBAU_QUELLEN, DEPOTIMPORT_NICHT_UNTERSTUETZT, type Depotangaben, type Depotimport, HOECHSTENS_ZEILEN, type Importwertpapier, type Rohzeile, type Depotsteuervergleich, type Tabelle, type Vorschauzeile, type Zeilenergebnis,
 } from "./format.ts";
@@ -40,13 +40,16 @@ function spielraum(a: bigint, stellenA: number | null, b: bigint, stellenB: numb
   return teile(a * halb(stellenB) + (stellenA === null ? 0n : b * halb(stellenA)), EINS) + EINS / 100n;
 }
 
-/** Stück mal Kurs muss den Betrag ergeben. So fällt eine falsch zugeordnete Spalte auf. */
-function pruefeRechnung(z: Rohzeile, b: Betraege, m: Zeilenmeldungen): void {
+/** Stück mal Kurs muss den Betrag ergeben. So fällt eine falsch zugeordnete Spalte auf. false: Ein falsches „betragIst“ bliebe unbemerkt. */
+function pruefeRechnung(z: Rohzeile, b: Betraege, m: Zeilenmeldungen): boolean {
+  let sicher = !handel(z);
   const brutto = BigInt(b.brutto) * (EINS / 100n);
   if (z.preis && z.stueck !== null && (z.art === "kauf" || z.art === "verkauf")) {
     const stueck = betragVon(z.stueck);
     const soll = teile(stueck * z.preis.wert, EINS);
-    if (betragVon(soll - brutto) > spielraum(stueck, z.stueckStellen < 3 ? null : z.stueckStellen, z.preis.wert, Math.max(2, z.preis.stellen))) {
+    const erlaubt = spielraum(stueck, z.stueckStellen < 3 ? null : z.stueckStellen, z.preis.wert, Math.max(2, z.preis.stellen));
+    sicher = b.gebuehren === 0 || BigInt(b.gebuehren) * (EINS / 100n) > erlaubt;
+    if (betragVon(soll - brutto) > erlaubt) {
       m.melde(z.datei, z.zeile, "Stück mal Preis ergibt nicht den Betrag vor Gebühren und Steuern. Stimmen die Spalten, das Dezimalzeichen, „betragIst“ und die Währung des Preises?", true);
     }
   }
@@ -57,6 +60,7 @@ function pruefeRechnung(z: Rohzeile, b: Betraege, m: Zeilenmeldungen): void {
       m.melde(z.datei, z.zeile, "Bruttobetrag mal Wechselkurs ergibt nicht den Betrag vor Gebühren und Steuern.", true);
     }
   }
+  return sicher;
 }
 
 /** Anteil nach dem Abkommen. Was darüber liegt, rechnet Deutschland nicht an. */
@@ -155,9 +159,14 @@ function regelKrypto(a: Depotangaben): Regel {
 function regelHolding(a: Depotangaben, jahr: number): Regel {
   const soliSatz = ladeWissen("ausschuettung", jahr).wert("soliSatz");
   const hoechstens = ladeWissen("wertpapiere", jahr).wert("quellensteuerHoechstens");
-  /** Steht nur die Summe da, ist die Kapitalertragsteuer Summe / 1,055. Der Rest ist der Solidaritätszuschlag (§ 4 SolzG). */
+  /**
+   * Steht nur die Summe da, ist die Kapitalertragsteuer Summe / 1,055, aufgerundet. Der Rest ist der Solidaritätszuschlag.
+   * Aufgerundet, weil beim Zuschlag Bruchteile eines Cents wegfallen (§ 4 Satz 3 SolzG): Die Summe ist nie größer als das 1,055-Fache.
+   */
   const deutsch = (b: Betraege): { kapitalertragsteuer: string; solidaritaetszuschlag: string } => {
-    const kap = b.steuern === 0 ? b.kapitalertragsteuer : anteil(b.steuern, 10_000, 10_000 + hundertstel(soliSatz));
+    const nenner = 10_000 + hundertstel(soliSatz);
+    const rest = (b.steuern * 10_000) % nenner;
+    const kap = b.steuern === 0 ? b.kapitalertragsteuer : (b.steuern * 10_000 - rest) / nenner + (rest === 0 ? 0 : 1);
     return { kapitalertragsteuer: alsEingabe(kap), solidaritaetszuschlag: alsEingabe(b.steuern === 0 ? b.solidaritaetszuschlag : b.steuern - kap) };
   };
   return (z, b) => {
@@ -240,13 +249,13 @@ const EINFUEGEN = {
   bescheinigung: "Nichts einzufügen. In die Anlage-KAP-Datei gehören die Beträge der Jahressteuerbescheinigung.",
 } as const;
 
-const zeitlich = (x: { tag: Tag; zeit: string }, y: { tag: Tag; zeit: string }): number => (x.tag !== y.tag ? (x.tag < y.tag ? -1 : 1) : x.zeit < y.zeit ? -1 : x.zeit > y.zeit ? 1 : 0);
+const zeitlich = (x: Rohzeile, y: Rohzeile): number => (x.folge < y.folge ? -1 : x.folge > y.folge ? 1 : 0);
 
 /** Steht das Neueste oben, wird die Datei umgedreht. So bleibt die Reihenfolge innerhalb eines Tages richtig. */
 function geordnet(dateien: readonly Rohzeile[][]): Rohzeile[] {
   return dateien.flatMap((zeilen) => {
     const [erste, letzte] = [zeilen[0], zeilen.at(-1)];
-    return erste && letzte && erste.tag + erste.zeit > letzte.tag + letzte.zeit ? [...zeilen].reverse() : zeilen;
+    return erste && letzte && erste.folge > letzte.folge ? [...zeilen].reverse() : zeilen;
   }).sort(zeitlich);
 }
 
@@ -274,7 +283,7 @@ export function baueDepotimport(a: Depotangaben, tabellen: readonly Tabelle[]): 
     if (!tabellen[i]?.zeilen.some((z) => z.nummer === s.zeile)) m.melde(s.datei, s.zeile, "Unter „selbst“ genannt, aber dort stehen keine Daten.");
   }
   for (const g of gedeutet) pruefeVorzeichen(g.zeilen, m);
-  const hinweise = [...gedeutet.flatMap((g) => g.hinweise), ...pruefeDoppelte(gedeutet.flatMap((g) => g.zeilen), m)];
+  const hinweise = [...gedeutet.flatMap((g) => g.hinweise), ...pruefeDoppelte(gedeutet.flatMap((g) => g.zeilen), (z) => a.wertpapiere.find((w) => z.kennungen.includes(w.kennung))?.name ?? z.kennungen[0] ?? "", m)];
   m.wirf();
 
   const alle = geordnet(gedeutet.map((g) => g.zeilen));
@@ -283,11 +292,13 @@ export function baueDepotimport(a: Depotangaben, tabellen: readonly Tabelle[]): 
 
   const ergebnisse: Zeilenergebnis[] = [
     ...gedeutet.flatMap((g, i) => g.hand.map((h) => ({ datei: namen[i] ?? "", zeile: h.zeile, stand: "von-hand" as const, text: h.grund }))),
+    ...gedeutet.flatMap((g, i) => g.nichtAusgefuehrt.map((n) => ({ datei: namen[i] ?? "", zeile: n.zeile, stand: "nicht-noetig" as const, text: n.grund }))),
     ...tabellen.flatMap((t) => t.ausgelassen.map((z) => ({ datei: t.datei, zeile: z.nummer, stand: "nicht-noetig" as const, text: "Laut „schlusszeilen“ kein Geschäft." }))),
   ];
   const neu: { z: Rohzeile; b: Betraege; eintrag: Record<string, unknown>; gruppe: string | null }[] = [];
   const vorschau: Vorschauzeile[] = [];
-  const merke = (z: Rohzeile, stand: Zeilenergebnis["stand"], text: string): void => { ergebnisse.push({ datei: z.datei, zeile: z.zeile, stand, text }); };
+  const merke = (z: Rohzeile, stand: Zeilenergebnis["stand"], text: string): void => { ergebnisse.push({ datei: z.datei, zeile: z.zeile, stand, text: stand === "nicht-noetig" && z.tag !== z.tagInDatei ? `${text} ${andererTag(z)}` : text }); };
+  const ungeprueft: Rohzeile[] = [];
   for (const z of zeilen) {
     const ziel = zugeordnet.get(z);
     const b = betraege(z);
@@ -297,15 +308,16 @@ export function baueDepotimport(a: Depotangaben, tabellen: readonly Tabelle[]): 
       continue;
     }
     if (z.art === "hand" && a.ziel !== "bescheinigung" && !(a.ziel === "holding" && jahrVon(z.tag) !== a.jahr)) { m.melde(z.datei, z.zeile, z.grund, true); continue; }
-    if (a.ziel !== "bescheinigung") pruefeRechnung(z, b, m);
+    const geprueft = a.ziel === "bescheinigung" || pruefeRechnung(z, b, m);
     const aus = regel(z, b);
     if ("fehler" in aus) { m.melde(z.datei, z.zeile, aus.fehler, true); continue; }
     if ("unnoetig" in aus) { merke(z, "nicht-noetig", aus.unnoetig); continue; }
     merke(z, "uebernommen", "");
+    if (!geprueft && a.quelle === "spalten") ungeprueft.push(z);
     const t = steuerteile(z, b);
     neu.push({ z, b: a.ziel === "bescheinigung" ? t : b, eintrag: aus.neu, gruppe: aus.gruppe ?? null });
     vorschau.push({
-      datei: z.datei, zeile: z.zeile, datum: z.tag, art: z.art, wertpapier: aus.name, menge: z.stueck === null ? "" : mengeAlsText(betragVon(z.stueck)), waehrung: z.waehrung,
+      datei: z.datei, zeile: z.zeile, datum: z.tag, datumInDatei: z.tag === z.tagInDatei ? null : z.tagInDatei, art: z.art, wertpapier: aus.name, menge: z.stueck === null ? "" : mengeAlsText(betragVon(z.stueck)), waehrung: z.waehrung,
       betragCent: b.brutto, gebuehrenCent: b.gebuehren + b.gebuehrenEuro, steuerCent: a.ziel === "bescheinigung" && b.steuer === 0 ? t.steuern : b.steuer,
     });
   }
@@ -337,11 +349,23 @@ export function baueDepotimport(a: Depotangaben, tabellen: readonly Tabelle[]): 
   if (abgleich && !abgleich.passt) {
     offen.push("Die Steuer in der CSV passt nicht zur Bescheinigung. In die Steuererklärung gehören die Beträge der Bescheinigung. Mögliche Gründe: fehlende Zeilen, eine zweite CSV, Steuer auf die Vorabpauschale, Erstattung nach Verlusten oder ausländische Steuer, die nicht angerechnet wird. Frag sonst die Bank.");
   }
-  hinweise.push(...zielhinweise(a, neu.map((n) => n.z)));
+  for (const datei of namen) {
+    const nummern = ungeprueft.filter((z) => z.datei === datei).map((z) => z.zeile);
+    if (nummern.length > 0) hinweise.push(`${datei}, ${zeilenText(nummern)}: Betrag nicht nachgerechnet. Es fehlt der Preis, oder die Gebühr ist kleiner als der Spielraum für gerundete Preise. Vergleich mit einer Abrechnung, ob „betragIst“ stimmt.`);
+  }
+  hinweise.push(...zeithinweise(zeilen), ...zielhinweise(a, neu.map((n) => n.z)));
   return {
     ziel: a.ziel, quelle: a.quelle, jahr: a.jahr, depot: a.depot, zaehlung, vorschau, zeilen: ergebnisse, abschnitt, einfuegen: EINFUEGEN[a.ziel], abgleich, offen, hinweise,
     nichtUnterstuetzt: DEPOTIMPORT_NICHT_UNTERSTUETZT, quellen: AUFBAU_QUELLEN[a.quelle],
   };
+}
+
+function zeithinweise(zeilen: readonly Rohzeile[]): string[] {
+  const anders = zeilen.filter((z) => z.tag !== z.tagInDatei);
+  const [erste] = anders;
+  if (!erste) return [];
+  const wo = [...new Set(anders.map((z) => z.datei))].map((datei) => `${datei}, ${zeilenText(anders.filter((z) => z.datei === datei).map((z) => z.zeile).sort((x, y) => x - y))}`);
+  return [`Die CSV nennt Weltzeit oder eine andere Zeitzone. In deutscher Zeit ist es ein anderer Tag: ${wo.join("; ")}. Es zählt der deutsche Tag, auch für Jahr und Haltefrist. Das folgern wir aus § 1 Abs. 2 und § 4 EinhZeitG. Ausdrücklich für die Steuer steht es dort nicht.`];
 }
 
 function zielhinweise(a: Depotangaben, zeilen: readonly Rohzeile[]): string[] {
@@ -355,8 +379,6 @@ function zielhinweise(a: Depotangaben, zeilen: readonly Rohzeile[]): string[] {
   if (a.ziel === "bescheinigung") h.push("Verglichen ist nur die einbehaltene Steuer. Ob Kapitalerträge und Gewinne der Bescheinigung stimmen (Zeile 7 und 8), lässt sich aus der CSV nicht sicher nachrechnen.");
   if (a.quelle === "portfolio-performance") h.push("Portfolio Performance zeigt, was du dort eingetragen hast. Maßgeblich sind die Abrechnungen der Bank. Einlieferungen stehen nur im Export des Depots, Dividenden nur im Export des Kontos.");
   if (a.quelle === "kraken-trades") h.push("Im Handelsverlauf von Kraken fehlen Staking, Ein- und Auszahlungen und Käufe außerhalb des Handels. Schau im Export „Ledgers“ nach und trag sie selbst ein.");
-  const spaet = zeilen.filter((z) => z.utc && z.zeit >= "22:00:00");
-  if (spaet.length > 0) h.push(`Die CSV nennt Weltzeit (UTC). Bei ${spaet.length === 1 ? "einem Geschäft" : `${spaet.length} Geschäften`} nach 22 Uhr kann in Deutschland schon der nächste Tag gewesen sein (${spaet[0]?.datei}, ${zeilenText(spaet.map((z) => z.zeile))}). Übernommen ist der Tag aus der CSV. Wichtig ist das am Jahresende und bei der Frist von einem Jahr.`);
   const ohneZeit = new Set(handelszeilen.filter((z) => z.zeit === "" && handelszeilen.some((x) => x.tag === z.tag && x.art !== z.art && x.kennungen[0] === z.kennungen[0])).map((z) => tagAlsText(z.tag)));
   if (ohneZeit.size > 0) h.push(`Kauf und Verkauf desselben Werts am selben Tag ohne Uhrzeit: ${[...ohneZeit].slice(0, 5).join(", ")}. Übernommen ist die Reihenfolge der Datei. Bitte prüfen.`);
   return h;

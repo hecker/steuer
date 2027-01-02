@@ -25,7 +25,7 @@ export function depotimportText(d: Depotimport): string {
     ...liste("Noch offen:", d.offen),
     ...(d.vorschau.length === 0 ? [] : ["", ...tabelle(
       [mitDatei ? "Datei, Zeile" : "Zeile", "Tag", "Art", "Wertpapier", "Stück", "Betrag", "Gebühren", "Steuer", ""],
-      d.vorschau.map((v) => [mitDatei ? `${v.datei}, ${v.zeile}` : String(v.zeile), tagAlsText(v.datum), ARTEN[v.art] ?? v.art, kurz(v.wertpapier), v.menge, alsEingabe(v.betragCent), alsEingabe(v.gebuehrenCent), alsEingabe(v.steuerCent), v.waehrung]),
+      d.vorschau.map((v) => [mitDatei ? `${v.datei}, ${v.zeile}` : String(v.zeile), v.datumInDatei === null ? tagAlsText(v.datum) : `${tagAlsText(v.datum)} (CSV: ${tagAlsText(v.datumInDatei)})`, ARTEN[v.art] ?? v.art, kurz(v.wertpapier), v.menge, alsEingabe(v.betragCent), alsEingabe(v.gebuehrenCent), alsEingabe(v.steuerCent), v.waehrung]),
       mitDatei ? [4, 5, 6, 7] : [0, 4, 5, 6, 7],
     )]),
     ...gruende("Übernommen in einer anderen Zeile:", d.zeilen.filter((z) => z.stand === "uebernommen" && z.text !== "")),

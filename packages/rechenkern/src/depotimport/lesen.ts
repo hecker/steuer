@@ -5,7 +5,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
   ABZUEGE_MIT, BETRAG_IST, DATUMSFORMATE_IMPORT, DEPOTANGABEN_FORMAT, DEPOTIMPORT_QUELLEN, DEPOTIMPORT_ZIELE, type Depotangaben, type Depotimportziel, type Importwertpapier, KURSRICHTUNGEN, type Kurs, SPALTEN, type Spalte,
-  STEUERSPALTEN, type Spaltenangaben, WERTPAPIERARTEN_IMPORT, ZEILENARTEN, type Zeilenart,
+  STEUERSPALTEN, type Spaltenangaben, WERTPAPIERARTEN_IMPORT, ZEILENARTEN, ZEITZONEN, type Zeilenart,
 } from "./format.ts";
 
 const TRENNZEICHEN = { ";": ";", ",": ",", tab: "\t" } as const;
@@ -50,6 +50,9 @@ function leseSpalten(l: HoldingLeser): Spaltenangaben {
   if (spalten.waehrung !== undefined && l.hat("waehrung")) l.melde("„waehrung“ nur angeben, wenn die Datei keine Spalte dafür hat.");
   if (!mitAbzug && l.hat("abzuegeMit")) l.melde("„abzuegeMit“ gibt es nur, wenn Gebühren oder Steuern zugeordnet sind.");
   if (spalten.wechselkurs === undefined && l.hat("kursrichtung")) l.melde("„kursrichtung“ gibt es nur mit der Spalte „wechselkurs“.");
+  const ausgefuehrt = texte(l, "ausgefuehrt");
+  if (spalten.status !== undefined && ausgefuehrt.length === 0) l.melde("„ausgefuehrt“ fehlt: die Liste der Texte in der Spalte „status“, die „ausgeführt“ heißen.");
+  if (spalten.status === undefined && l.hat("ausgefuehrt")) l.melde("„ausgefuehrt“ gibt es nur mit der Spalte „status“.");
   return {
     datei: l.textOderNull("datei"),
     zeichensatz: l.auswahl("zeichensatz", ["utf-8", "windows-1252"]),
@@ -62,7 +65,8 @@ function leseSpalten(l: HoldingLeser): Spaltenangaben {
     abzuegeMit: mitAbzug ? l.auswahl("abzuegeMit", ABZUEGE_MIT) : null,
     kursrichtung: spalten.wechselkurs === undefined ? null : l.auswahl("kursrichtung", KURSRICHTUNGEN),
     waehrung: spalten.waehrung === undefined ? waehrung(l, "waehrung") : null,
-    spalten, arten,
+    zeitzone: l.hat("zeitzone") ? l.auswahl("zeitzone", ZEITZONEN) : null,
+    ausgefuehrt, spalten, arten,
     ignorieren: texte(l, "ignorieren"),
   };
 }

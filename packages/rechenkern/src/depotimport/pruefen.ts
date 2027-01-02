@@ -1,7 +1,8 @@
 /** Prüft alle Zeilen zusammen: Vorzeichen, doppelte Geschäfte, eigene Steuerzeilen. */
+import type { Cent } from "../gemeinsam/geld.ts";
 import type { Rohzeile, Zeilenart } from "./format.ts";
 import { type Zeilenmeldungen, zeilenText } from "./meldungen.ts";
-import { betragVon } from "./zahl.ts";
+import { alsCent, betragVon } from "./zahl.ts";
 
 type Schema = Partial<Record<Zeilenart, 1 | -1>>;
 
@@ -32,20 +33,75 @@ export function pruefeVorzeichen(zeilen: readonly Rohzeile[], m: Zeilenmeldungen
 
 const HANDEL: readonly (Zeilenart | "hand")[] = ["kauf", "verkauf", "dividende", "zinsen", "gebuehr", "steuer", "steuererstattung"];
 
-/** Dasselbe Geschäft in zwei Dateien zählt sonst zweimal. In einer Datei können es zwei echte Ausführungen sein. */
-export function pruefeDoppelte(zeilen: readonly Rohzeile[], m: Zeilenmeldungen): string[] {
-  const gesehen = new Map<string, Rohzeile[]>();
+interface Vergleichszeile { z: Rohzeile; stueck: bigint; vor: Cent; nach: Cent }
+
+/** Betrag vor und nach Gebühren und Steuern, damit auch brutto gegen netto auffällt */
+function zumVergleich(z: Rohzeile): Vergleichszeile {
+  const abzug = Object.values(z.steuern).reduce((x, y) => x + y, z.gebuehrenInEuro ? 0n : z.gebuehren);
+  const betrag = betragVon(z.betrag);
+  const mehr = z.art === "kauf" ? abzug : -abzug;
+  const [vor, nach] = z.betragIst === "vor-abzug" ? [betrag, betrag + mehr] : [betrag - mehr, betrag];
+  return { z, stueck: betragVon(z.stueck ?? 0n), vor: alsCent(vor), nach: alsCent(nach) };
+}
+
+/** Eine Datei zeigt vielleicht weniger Nachkommastellen als die andere. */
+function gleicheStuecke(a: Vergleichszeile, b: Vergleichszeile): boolean {
+  const stellen = Math.min(a.z.stueckStellen, b.z.stueckStellen);
+  return betragVon(a.stueck - b.stueck) <= (stellen < 3 ? 0n : 10n ** BigInt(18 - stellen) / 2n);
+}
+
+function gleicherBetrag(a: Vergleichszeile, b: Vergleichszeile): boolean {
+  const gleich = (x: Cent, y: Cent): boolean => Math.abs(x - y) <= 1;
+  // Nennt nur eine Datei die Abzüge, kann der Betrag der anderen davor oder danach gemeint sein.
+  const einseitig = a.vor === a.nach || b.vor === b.nach;
+  return a.z.waehrung === b.z.waehrung && (gleich(a.vor, b.vor) || (einseitig && (gleich(a.vor, b.nach) || gleich(a.nach, b.vor))));
+}
+
+/** Nur wenn beide eine Uhrzeit haben, kann sie zwei Geschäfte unterscheiden. Manche Dateien lassen die Sekunden weg. */
+function gleicheZeit(a: Rohzeile, b: Rohzeile): boolean {
+  if (a.zeit === "" || b.zeit === "") return true;
+  return a.zeit === b.zeit || (a.zeit.slice(0, 5) === b.zeit.slice(0, 5) && (a.zeit.endsWith(":00") || b.zeit.endsWith(":00")));
+}
+
+/**
+ * Dasselbe Geschäft in zwei Dateien zählt sonst zweimal. In einer Datei können es zwei echte Ausführungen sein.
+ * Die Dateien dürfen verschieden aufgebaut sein, deshalb zählen die fertigen Werte. `wer` nennt das Wertpapier einheitlich.
+ */
+export function pruefeDoppelte(zeilen: readonly Rohzeile[], wer: (z: Rohzeile) => string, m: Zeilenmeldungen): string[] {
+  const nummern = new Map<string, Rohzeile>();
+  const inDatei = new Map<string, Rohzeile[]>();
+  const gruppen = new Map<string, Vergleichszeile[]>();
+  const aehnlich: string[] = [];
+  const doppelt = (z: Rohzeile, vorher: Rohzeile): void => m.melde(z.datei, z.zeile, `Dasselbe Geschäft steht schon in ${vorher.datei}, Zeile ${vorher.zeile}. Überschneiden sich die Dateien? Nimm jeden Zeitraum und jedes Geschäft nur einmal.`, true);
   for (const z of zeilen) {
-    if (!HANDEL.includes(z.art) && z.nummer === null) continue;
-    const schluessel = z.nummer !== null ? `nr ${z.nummer}` : JSON.stringify([z.tag, z.zeit, z.art, z.kennungen, String(betragVon(z.stueck ?? 0n)), String(betragVon(z.betrag)), z.waehrung]);
-    const erste = gesehen.get(schluessel);
-    if (!erste) { gesehen.set(schluessel, [z]); continue; }
-    const vorher = erste.find((e) => z.nummer !== null || e.datei !== z.datei);
-    if (vorher) m.melde(z.datei, z.zeile, `Dasselbe Geschäft steht schon in ${vorher.datei}, Zeile ${vorher.zeile}. Überschneiden sich die Dateien? Nimm jeden Zeitraum und jedes Geschäft nur einmal.`, true);
-    erste.push(z);
+    if (z.nummer !== null) {
+      const vorher = nummern.get(z.nummer);
+      if (vorher) doppelt(z, vorher);
+      else nummern.set(z.nummer, z);
+      continue;
+    }
+    if (!HANDEL.includes(z.art)) continue;
+    const genau = JSON.stringify([z.datei, z.tag, z.zeit, z.art, z.kennungen, String(betragVon(z.stueck ?? 0n)), String(betragVon(z.betrag)), z.waehrung]);
+    const gleiche = inDatei.get(genau);
+    if (gleiche) gleiche.push(z);
+    else inDatei.set(genau, [z]);
+
+    const schluessel = JSON.stringify([z.tag, z.art, wer(z)]);
+    const v = zumVergleich(z);
+    const gruppe = gruppen.get(schluessel) ?? [];
+    const handel = z.art === "kauf" || z.art === "verkauf";
+    const andere = gruppe.filter((x) => x.z.datei !== z.datei && (!handel || gleicheStuecke(x, v)));
+    const vorher = andere.find((x) => gleicherBetrag(x, v) && gleicheZeit(x.z, z));
+    if (vorher) doppelt(z, vorher.z);
+    else if (andere[0] && (handel || z.art === "dividende")) aehnlich.push(`${z.datei}, Zeile ${z.zeile} und ${andere[0].z.datei}, Zeile ${andere[0].z.zeile}`);
+    gruppe.push(v);
+    gruppen.set(schluessel, gruppe);
   }
-  const gleiche = [...gesehen.values()].filter((g) => g.length > 1 && g[0]?.nummer === null);
-  return gleiche.map((g) => `${g[0]?.datei}, ${zeilenText(g.map((z) => z.zeile))}: gleicher Tag, gleiche Stücke, gleicher Betrag. Alle zählen. Sind es wirklich mehrere Geschäfte?`);
+  const gleiche = [...inDatei.values()].filter((g) => g.length > 1);
+  return [
+    ...gleiche.map((g) => `${g[0]?.datei}, ${zeilenText(g.map((z) => z.zeile))}: gleicher Tag, gleiche Stücke, gleicher Betrag. Alle zählen. Sind es wirklich mehrere Geschäfte?`),
+    ...(aehnlich.length === 0 ? [] : [`Vielleicht dasselbe Geschäft in zwei Dateien: ${aehnlich.slice(0, 5).join("; ")}${aehnlich.length > 5 ? ` und ${aehnlich.length - 5} weitere` : ""}. Tag und Wertpapier sind gleich, Betrag oder Uhrzeit nicht. Beide zählen. Prüf das, bevor du etwas übernimmst.`]),
+  ];
 }
 
 /**

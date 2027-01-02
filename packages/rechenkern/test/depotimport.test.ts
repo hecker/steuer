@@ -134,6 +134,13 @@ test("Holding: aus einer Summe werden Kapitalertragsteuer und Soli", () => {
   assert.deepEqual([b?.["kapitalertragsteuer"], b?.["solidaritaetszuschlag"], b?.["steuerbescheinigung"]], ["150,00", "8,25", true]);
   bricht(() => holding(["02.06.2026|Dividende|DE1|||600,00||158,25|EUR"], { steuerbescheinigungVorhanden: false }), /§ 36 Abs\. 2 Nr\. 2 EStG/);
   bricht(() => holding(["02.06.2026|Dividende|DE1|||600,00|||EUR"]), /ohne Steuerabzug/);
+  // Soli ohne Bruchteile eines Cents: 5,5 % von 2,50 = 0,1375 → 0,13, von 0,18 = 0,0099 → 0,00, von 0,19 = 0,01045 → 0,01, von 100,01 = 5,50055 → 5,50
+  for (const [summe, kap, soli] of [["2,63", "2,50", "0,13"], ["0,18", "0,18", "0,00"], ["0,20", "0,19", "0,01"], ["105,50", "100,00", "5,50"], ["105,51", "100,01", "5,50"]]) {
+    const [x] = bewegungen(holding([`02.06.2026|Dividende|DE1|||600,00||${summe}|EUR`]));
+    assert.deepEqual([x?.["kapitalertragsteuer"], x?.["solidaritaetszuschlag"]], [kap, soli], summe);
+  }
+  const genau = holding(["02.06.2026|Dividende|DE1|||10,00||2,63|EUR"], { steuerbescheinigung: { kapitalertragsteuer: "2,50", solidaritaetszuschlag: "0,13" } });
+  assert.equal(genau.abgleich?.passt, true);
   // Ausland: genau 15 % geht, ein Cent mehr nicht
   assert.equal(bewegungen(holding(["02.06.2026|Dividende|XX1|||300,00||45,00|EUR"]))[0]?.["anrechenbar"], "45,00");
   bricht(() => holding(["02.06.2026|Dividende|XX1|||300,00||45,01|EUR"]), /mehr ausländische Steuer/);
@@ -146,7 +153,7 @@ test("Eigene Zuordnung: jede Spalte und jede Buchungsart muss beschrieben sein",
   const kauf = "02.06.2026|Kauf|XX1|10|12,50|125,00|1,00||EUR";
   bricht(() => rechne(HOLDING, tabelle("b.csv", `${KOPF}|Depotnummer`, `${kauf}|123456`)), /„Depotnummer“ ist nicht beschrieben/);
   bricht(() => rechne(HOLDING, tabelle("b.csv", KOPF.replace("Gebühr", "Entgelt"), kauf)), /„Gebühr“ gibt es nicht/);
-  bricht(() => holding(["02.06.2026|Split|XX1|10|||||EUR"]), /„Split“ fehlt in „arten“/);
+  bricht(() => holding(["02.06.2026|Split|XX1|10|||||EUR"]), /„Split“ fehlt in „arten“.*gehört die Zeile unter „selbst“/);
   bricht(() => holding(["2026-06-02|Kauf|XX1|10|12,50|125,00|||EUR"]), /passt nicht zum Format/);
   bricht(() => holding(["30.02.2026|Kauf|XX1|10|12,50|125,00|||EUR"]), /passt nicht zum Format/);
   bricht(() => holding(["02.06.2026|Kauf|XX1|10|12.50|125,00|||EUR"]), /nicht lesbar/);
@@ -198,7 +205,6 @@ test("Kraken: absteigende Datei wird gedreht, auch innerhalb eines Tages", () =>
   const d = kraken([z("T3", "2026-03-03 10:00:00.0000", "sell"), z("T2", "2026-03-02 21:59:59.0000", "sell"), z("T1", "2026-03-02 08:00:00.0000", "buy")]);
   assert.deepEqual(bewegungen(d).map((b) => b["art"]), ["kauf", "verkauf", "verkauf"]);
   assert.doesNotMatch(d.hinweise.join(), /Weltzeit/);
-  assert.match(kraken([z("T1", "2026-03-02 22:00:00.0000", "buy")]).hinweise.join(), /Weltzeit/);
 });
 
 test("Kraken: Margin, Tausch, unbekannte Paare und Spalten brechen ab", () => {
@@ -232,4 +238,156 @@ test("Angaben: falsches Format, unbekannte Felder und Ziele", () => {
   bricht(() => leseDepotangaben(JSON.stringify({ format: "depotangaben/1", ...KAP, ziel: "euer" })), /„ziel“/);
   bricht(() => leseDepotangaben(JSON.stringify({ format: "depotangaben/1", ...KAP, jahr: 2019 })), /2019/);
   bricht(() => leseDepotangaben(JSON.stringify({ format: "depotangaben/1", ...KAP, wertpapiere: [AKTIE, AKTIE] })), /steht mehrfach/);
+});
+
+// Zwei verschieden aufgebaute Dateien: b.csv wie oben, c.csv mit Uhrzeit, Betrag nach Abzug und Name statt ISIN
+const KOPF_C = "Zeit|Typ|Name|Anzahl|Summe|Kosten|Abzug";
+const CSV_C = {
+  zeichensatz: "utf-8", trennzeichen: ";", kopfzeile: 1, datum: "JJJJ-MM-TT", dezimalzeichen: ".", betragIst: "nach-abzug", abzuegeMit: "plus", waehrung: "EUR",
+  spalten: { datum: "Zeit", art: "Typ", kennung: "Name", stueck: "Anzahl", betrag: "Summe", gebuehren: "Kosten", steuern: "Abzug" }, arten: { buy: "kauf", div: "dividende" },
+};
+const zwei = (b: string[], c: string[], csvB: Felder = CSV): Depotimport => rechne(
+  { ...HOLDING, quelle: "spalten", csv: [{ ...csvB, datei: "b.csv" }, { ...CSV_C, datei: "c.csv" }], wertpapiere: [AKTIE, { kennung: "Korb A", name: "Korb", art: "fonds" }] }, tabelle("b.csv", KOPF, ...b), tabelle("c.csv", KOPF_C, ...c));
+
+test("Dasselbe Geschäft aus verschieden aufgebauten Dateien bricht ab", () => {
+  const doppelt = /c\.csv, Zeile 2: Dasselbe Geschäft steht schon in b\.csv, Zeile 2/;
+  const kauf = "02.06.2026|Kauf|XX1|10|100,00|1.000,00|5,00||EUR";
+  // Uhrzeit nur in einer Datei, 1.000,00 vor und 1.005,00 nach Gebühren
+  bricht(() => zwei([kauf], ["2026-06-02T10:15:00|buy|XX1|10|1005.00|5.00|"]), doppelt);
+  // Eine Datei nennt keine Gebühr: 1.005,00 oder 1.000,00 ohne weitere Angabe
+  bricht(() => zwei([kauf], ["2026-06-02|buy|XX1|10|1005.00||"]), doppelt);
+  bricht(() => zwei([kauf], ["2026-06-02|buy|XX1|10|1000.00||"]), doppelt);
+  // Dividende 100,00 brutto, 85,00 netto mit und ohne Angabe der Steuer
+  bricht(() => zwei(["02.06.2026|Dividende|XX1|||100,00||15,00|EUR"], ["2026-06-02|div|XX1|10|85.00||15.00"]), doppelt);
+  bricht(() => zwei(["02.06.2026|Dividende|XX1|||100,00||15,00|EUR"], ["2026-06-02|div|XX1|10|85.00||"]), doppelt);
+  // ISIN in der einen, Name in der anderen Datei: erst in „wertpapiere“ dasselbe
+  const a = { ...HOLDING, csv: [{ ...CSV, datei: "b.csv" }, { ...CSV_C, datei: "c.csv" }] };
+  bricht(() => rechne({ ...a, wertpapiere: [AKTIE] }, tabelle("b.csv", KOPF, kauf), tabelle("c.csv", KOPF_C, "2026-06-02T10:15:00|buy|XX1|10.0000|1005.00|5.00|")), doppelt);
+});
+
+test("Ähnliche Geschäfte aus zwei Dateien: Hinweis, kein Abbruch. Zwei gleiche in einer Datei zählen beide", () => {
+  const kauf = "02.06.2026|Kauf|XX1|10|100,00|1.000,00|5,00||EUR";
+  // Anderer Betrag, obwohl beide Dateien ihre Gebühr nennen
+  const d = zwei([kauf], ["2026-06-02|buy|XX1|10|1010.00|5.00|"]);
+  assert.equal(d.zaehlung.uebernommen, 2);
+  assert.match(d.hinweise.join(), /Vielleicht dasselbe Geschäft in zwei Dateien: c\.csv, Zeile 2 und b\.csv, Zeile 2/);
+  // Dividende netto ohne jede Angabe der Steuer
+  assert.match(zwei(["02.06.2026|Dividende|XX1|||100,00|||EUR"], ["2026-06-02|div|XX1||85.00||"]).hinweise.join(), /Vielleicht dasselbe/);
+  // Andere Stückzahl oder anderer Tag: nichts
+  assert.doesNotMatch(zwei([kauf], ["2026-06-02|buy|XX1|11|1105.00|5.00|", "2026-06-03|buy|XX1|10|1005.00|5.00|"]).hinweise.join(), /Vielleicht dasselbe/);
+  const beide = holding([kauf, kauf]);
+  assert.equal(beide.zaehlung.uebernommen, 2);
+  assert.match(beide.hinweise.join(), /Zeilen 2 und 3: gleicher Tag/);
+});
+
+test("Zwei Uhrzeiten: gleiche Minute ohne Sekunden ist dasselbe, eine andere Minute nur ein Hinweis", () => {
+  const spalten = { ...CSV, datum: "TT.MM.JJJJ" };
+  const kauf = (zeit: string): string => `02.06.2026 ${zeit}|Kauf|XX1|10|100,00|1.000,00|5,00||EUR`;
+  const c = ["2026-06-02T10:15:42|buy|XX1|10|1005.00|5.00|"];
+  bricht(() => zwei([kauf("10:15")], c, spalten), /Dasselbe Geschäft/);
+  bricht(() => zwei([kauf("00:00:00")], c, spalten), /Dasselbe Geschäft/);
+  assert.match(zwei([kauf("10:16")], c, spalten).hinweise.join(), /Vielleicht dasselbe/);
+});
+
+test("Weltzeit wird deutsche Zeit, auch in der Sommerzeit und am Jahreswechsel", () => {
+  const tag = (zeit: string): unknown => bewegungen(kraken([kr("T1", zeit, "buy", ["50000.0", "500.0", "1.0", "0.01"])]))[0]?.["am"];
+  // Winter: eine Stunde mehr
+  assert.equal(tag("2026-03-02 22:59:59.9999"), "2026-03-02");
+  assert.equal(tag("2026-03-02 23:00:00.0000"), "2026-03-03");
+  // Sommer: zwei Stunden mehr. Beginn am 29.03.2026, Ende am 25.10.2026, jeweils um 1 Uhr Weltzeit
+  assert.equal(tag("2026-07-01 21:59:59"), "2026-07-01");
+  assert.equal(tag("2026-07-01 22:00:00"), "2026-07-02");
+  assert.equal(tag("2026-03-28 22:30:00"), "2026-03-28");
+  assert.equal(tag("2026-03-29 22:30:00"), "2026-03-30");
+  assert.equal(tag("2026-10-24 22:30:00"), "2026-10-25");
+  assert.equal(tag("2026-10-25 22:30:00"), "2026-10-25");
+  assert.equal(tag("2026-03-02 00:00:00"), "2026-03-02");
+  const d = kraken([kr("T1", "2025-12-31 23:30:00", "buy", ["50000.0", "500.0", "1.0", "0.01"])]);
+  assert.deepEqual([d.vorschau[0]?.datum, d.vorschau[0]?.datumInDatei], ["2026-01-01", "2025-12-31"]);
+  assert.match(d.hinweise.join(), /t\.csv, Zeile 2.*Das folgern wir aus § 1 Abs\. 2 und § 4 EinhZeitG/);
+});
+
+test("Weltzeit: Dividende an Silvester zählt im neuen Jahr, und die Zeile nennt beide Tage", () => {
+  const c = (...zeilen: string[]): Depotimport => rechne({ ...HOLDING, wertpapiere: [AKTIE], csv: CSV_C }, tabelle("c.csv", KOPF_C, ...zeilen));
+  const d = c("2025-12-31T23:10:00Z|div|XX1||85.00||15.00", "2026-12-31T23:10:00Z|div|XX1||85.00||15.00", "2026-12-31T22:59:00Z|div|XX1||8.50||1.50");
+  assert.deepEqual(d.zeilen.map((z) => z.stand), ["uebernommen", "nicht-noetig", "uebernommen"]);
+  assert.deepEqual(bewegungen(d).map((b) => b["datum"]), ["2026-01-01", "2026-12-31"]);
+  assert.match(d.zeilen[1]?.text ?? "", /Liegt nicht in 2026.*In der CSV steht der 31\.12\.2026, in deutscher Zeit war es der 01\.01\.2027/);
+  // Von Hand: Der Tag aus der CSV genügt, der deutsche steht im Ergebnis.
+  const hand = rechne({ ...HOLDING, wertpapiere: [AKTIE], csv: CSV_C, selbst: [{ datei: "c.csv", zeile: 2, datum: "2025-12-31", grund: "Trage ich ein" }] }, tabelle("c.csv", KOPF_C, "2025-12-31T23:10:00Z|div|XX1||85.00||15.00"));
+  assert.match(hand.zeilen[0]?.text ?? "", /Trage ich ein\. .*war es der 01\.01\.2026/);
+});
+
+test("Zeitzone in der Uhrzeit, im eigenen Feld oder gar nicht", () => {
+  const lauf = (zeit: string, mehr: Felder = {}): Depotimport => rechne({ ...HOLDING, wertpapiere: [AKTIE], csv: { ...CSV_C, ...mehr } }, tabelle("c.csv", KOPF_C, `${zeit}|buy|XX1|1|10.00||`));
+  const tag = (d: Depotimport): unknown => bewegungen(d)[0]?.["datum"];
+  assert.equal(tag(lauf("2026-03-01T23:30:00+01:00")), "2026-03-01");
+  assert.equal(tag(lauf("2026-03-01T23:30:00 UTC")), "2026-03-02");
+  // 20:00 in New York (-05:00) ist 01:00 Weltzeit und 02:00 in Deutschland
+  assert.equal(tag(lauf("2026-03-01T20:00:00-05:00")), "2026-03-02");
+  assert.equal(tag(lauf("2026-03-01 23:30:00", { zeitzone: "utc" })), "2026-03-02");
+  assert.doesNotMatch(lauf("2026-03-01 23:30:00", { zeitzone: "deutsch" }).hinweise.join(), /Zeitzone/);
+  const ohne = lauf("2026-03-01 23:30:00");
+  assert.equal(tag(ohne), "2026-03-01");
+  assert.match(ohne.hinweise.join(), /nennen keine Zeitzone und zählen als deutsche Zeit/);
+  assert.doesNotMatch(lauf("2026-03-01").hinweise.join(), /Zeitzone/);
+  bricht(() => lauf("2026-03-01T23:30:00+25:00"), /passt nicht zum Format/);
+});
+
+test("Doppelte Stunde am Ende der Sommerzeit: Die Reihenfolge bleibt richtig", () => {
+  // 00:50 Weltzeit ist 02:50 Sommerzeit, 01:10 Weltzeit ist 02:10 Winterzeit. Der Kauf war zuerst.
+  const werte = ["50000.0", "500.0", "1.0", "0.01"] as const;
+  const d = kraken([kr("T1", "2026-10-25 00:50:00", "buy", werte), kr("T2", "2026-10-25 01:10:00", "sell", werte)]);
+  assert.deepEqual(bewegungen(d).map((b) => b["art"]), ["kauf", "verkauf"]);
+});
+
+test("Status: Nur ausgeführte Zeilen zählen, der Rest steht mit Grund da", () => {
+  const spalten = { ...CSV.spalten, status: "Status" };
+  const lauf = (csv: Felder, ...zeilen: string[]): Depotimport => rechne({ ...HOLDING, csv: { ...CSV, ...csv } }, tabelle("b.csv", `${KOPF}|Status`, ...zeilen));
+  const kauf = "02.06.2026|Kauf|XX1|10|12,50|125,00|1,00||EUR";
+  const d = lauf({ spalten, ausgefuehrt: ["Executed"] }, `${kauf}|Executed`, `${kauf}|Cancelled`, "||||||||EUR|");
+  assert.deepEqual(d.zaehlung, { zeilen: 3, uebernommen: 1, nichtNoetig: 2, vonHand: 0 });
+  assert.match(d.zeilen[1]?.text ?? "", /Status „Cancelled“/);
+  assert.match(d.zeilen[2]?.text ?? "", /Status leer/);
+  assert.match(d.hinweise.join(), /2 Zeilen zählen wegen des Status nicht/);
+  bricht(() => lauf({ spalten, ausgefuehrt: ["executed"] }, `${kauf}|Executed`), /Keinen Text aus „ausgefuehrt“.*„Executed“/);
+  bricht(() => lauf({ spalten }, `${kauf}|Executed`), /„ausgefuehrt“ fehlt/);
+  bricht(() => lauf({ ausgefuehrt: ["Executed"], ignorieren: ["Status"] }, `${kauf}|Executed`), /nur mit der Spalte „status“/);
+  // Ignoriert: zählt, aber nicht still. Auch wenn die Spalte anders heißt.
+  const ignoriert = lauf({ ignorieren: ["Status"] }, `${kauf}|Cancelled`);
+  assert.equal(ignoriert.zaehlung.uebernommen, 1);
+  assert.match(ignoriert.hinweise.join(), /„Status“ steht unter „ignorieren“.*„Cancelled“/);
+  const info = (wert: string): string => rechne({ ...HOLDING, csv: { ...CSV, ignorieren: ["Info"] } }, tabelle("b.csv", `${KOPF}|Info`, `${kauf}|${wert}`)).hinweise.join();
+  assert.match(info("storniert"), /sieht aber nach einem Status aus/);
+  assert.doesNotMatch(info("Sparplan"), /nach einem Status/);
+});
+
+test("Zahlen mit Eurozeichen, Minus am Ende und Strich für leer", () => {
+  const betraege = (zeile: string): unknown[] => { const [b] = bewegungen(holding([zeile])); return [b?.["menge"], b?.["kurswert"], b?.["gebuehren"]]; };
+  assert.deepEqual(betraege("02.06.2026|Kauf|XX1|10|€100,00|1.000,00 €|-|–|EUR"), ["10", "1000,00", "0,00"]);
+  assert.deepEqual(betraege("02.06.2026|Kauf|XX1|10|100,00|1.000,00-|5,00€|-|EUR"), ["10", "1000,00", "5,00"]);
+  assert.deepEqual(betraege("02.06.2026|Kauf|XX1|10|100,00|-€1.000,00|5,00||EUR"), ["10", "1000,00", "5,00"]);
+  // Das Minus am Ende zählt als Vorzeichen: Ein Storno bleibt ein Storno.
+  bricht(() => holding(["02.06.2026|Kauf|XX1|10|100,00|1.000,00|||EUR", "03.06.2026|Kauf|XX1|10|100,00|1.000,00-|||EUR"]), /Vorzeichen/);
+  bricht(() => holding(["02.06.2026|Kauf|XX1|10|100,00|1.000,00 €|||USD"]), /Eurozeichen, die Währung ist aber „USD“/);
+  bricht(() => holding(["02.06.2026|Kauf|XX1|10|100,00|-|||EUR"]), /„Betrag“ ist leer/);
+  bricht(() => holding(["02.06.2026|Kauf|XX1|10|100,00|$1.000,00|||EUR"]), /nicht lesbar/);
+});
+
+test("Tag und Monat vertauschbar: Hinweis, solange kein Tag nach dem 12. vorkommt", () => {
+  const lauf = (...tage: string[]): string => holding(tage.map((t) => `${t}|Kauf|XX1|1|10,00|10,00|||EUR`), { csv: { ...CSV, datum: "TT/MM/JJJJ" } }).hinweise.join();
+  assert.match(lauf("03/04/2026", "12/05/2026"), /Kein Tag liegt nach dem 12\./);
+  assert.doesNotMatch(lauf("03/04/2026", "13/05/2026"), /Kein Tag liegt/);
+  assert.doesNotMatch(holding(["03.04.2026|Kauf|XX1|1|10,00|10,00|||EUR"]).hinweise.join(), /Kein Tag liegt/);
+});
+
+test("Betrag nicht nachgerechnet: ohne Preis oder mit einer Gebühr unter dem Spielraum", () => {
+  const hinweis = (zeile: string): boolean => /Zeile 2: Betrag nicht nachgerechnet/.test(holding([zeile]).hinweise.join());
+  assert.equal(hinweis("02.06.2026|Kauf|XX1|10||1.102,50|5,00||EUR"), true);
+  assert.equal(hinweis("02.06.2026|Kauf|XX1|10|110,25|1.102,50|5,00||EUR"), false);
+  // 300 Stück: Spielraum 300 × 0,005 + 0,01 = 1,51. Eine Gebühr von 1,51 fiele nicht auf, 1,52 schon.
+  assert.equal(hinweis("02.06.2026|Kauf|XX1|300|10,00|3.000,00|1,51||EUR"), true);
+  assert.equal(hinweis("02.06.2026|Kauf|XX1|300|10,00|3.000,00|1,52||EUR"), false);
+  assert.equal(hinweis("02.06.2026|Kauf|XX1|300|10,00|3.000,00|||EUR"), false);
+  assert.equal(hinweis("02.06.2026|Dividende|XX1|||300,00||45,00|EUR"), false);
 });

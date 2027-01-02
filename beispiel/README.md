@@ -305,7 +305,7 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 
 **CSV einlesen, Ordner `depotimport`:**
 - Ausland: 9 Zeilen, davon 6 übernommen. Es ist dasselbe Depot wie in `anlage-kap-2026.json`, schon in Euro. Verkauf 3.000,00 − 6,00 = 2.994,00 €, davon ab 804,00 € und die Hälfte von 1.254,17 €: Gewinn **1.562,91 €** (die Hälfte ist auf 627,09 € gerundet). Schweizer Dividende 200,00 €, Steuer 70,00 €, erlaubt 15 % = 30,00 €, Rest **40,00 €** als Anspruch in der Schweiz.
-- Kraken: 5 Zeilen, 4 übernommen, der Tausch kommt von Hand. Beim Verkauf von 0,06 BTC sind 0,05 BTC älter als ein Jahr. Für 0,01 BTC: 1.100,00 − 2,00 − 902,00 = **196,00 €**.
+- Kraken: 5 Zeilen, 4 übernommen, der Tausch kommt von Hand. Der letzte Kauf war am 31.12.2026 um 23:30 Uhr Weltzeit, in Deutschland also am **01.01.2027**. Beim Verkauf von 0,06 BTC sind 0,05 BTC älter als ein Jahr. Für 0,01 BTC: 1.100,00 − 2,00 − 902,00 = **196,00 €**.
 - Holding: 8 Zeilen, 7 übernommen. Kapitalertragsteuer 61,25 + 150,00 = **211,25 €**, Soli 3,36 + 8,25 = **11,61 €**, wie auf der Bescheinigung. Die Bewegungen sind dieselben wie in `holding-depot-2026.json`.
 - Deutsches Depot: Steuer 263,75 + 105,50 − 52,75 = **316,50 €**, Bescheinigung 300,00 + 16,50 = 316,50 €.
 

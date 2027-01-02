@@ -54,7 +54,7 @@ Manche Zeilen kann das Programm nicht sicher übernehmen, z. B. eine Einlieferun
 "selbst": [{ "datei": "kraken-trades.csv", "zeile": 5, "datum": "2026-06-10", "grund": "Tausch BTC gegen ETH, trage ich selbst ein" }]
 ```
 
-Der Tag muss zur Zeile passen. So fällt auf, wenn du später eine neue CSV mit anderen Zeilen nimmst. Bei einem Storno gehören beide Zeilen hierher, das Geschäft und sein Storno.
+Der Tag muss zur Zeile passen, so wie er in der CSV steht. So fällt auf, wenn du später eine neue CSV mit anderen Zeilen nimmst. Bei einem Storno gehören beide Zeilen hierher, das Geschäft und sein Storno.
 
 ## Ziel: Anlage KAP
 
@@ -77,7 +77,7 @@ Bei Kraken brauchst du zusätzlich:
 | `gebuehrInEuroBezahlt` | `true`, wenn die Gebühr in Euro abgezogen wurde. Kraken zeigt sie immer in der Währung des Kurses, auch wenn sie in Krypto bezahlt wurde. Dann bricht das Programm ab |
 | `ignorieren` | freiwillig: Spalten, die nicht in der Anleitung von Kraken stehen und die du nicht brauchst |
 
-- **Kraken nennt Weltzeit (UTC).** Spät am Abend ist in Deutschland schon der nächste Tag. Das Programm übernimmt den Tag aus der CSV und nennt dir die Zeilen nach 22 Uhr.
+- **Kraken nennt Weltzeit (UTC).** Spät am Abend ist in Deutschland schon der nächste Tag. Das Programm rechnet um, siehe [Uhrzeit](#uhrzeit).
 - Staking, Ein- und Auszahlungen stehen nicht im Export „Trades“. Die trägst du selbst ein.
 
 ## Ziel: Holding
@@ -85,7 +85,7 @@ Bei Kraken brauchst du zusätzlich:
 Die Zeilen des Jahres werden zu `depot`, `bewegungen`. Nur Euro. Anleihen gehen nicht, weil Stückzinsen eigene Angaben brauchen.
 
 - Wurde deutsche Steuer einbehalten, bestätigst du mit `"steuerbescheinigungVorhanden": true`, dass die Bescheinigung vorliegt. Ohne sie wird nichts angerechnet ([§ 36 Abs. 2 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__36.html)).
-- Steht in der CSV nur eine Summe, teilt das Programm sie auf: Kapitalertragsteuer ist die Summe geteilt durch 1,055, der Rest ist der Solidaritätszuschlag ([§ 4 SolzG](https://www.gesetze-im-internet.de/solzg_1995/__4.html)). Vergleich die Beträge mit der Bescheinigung. Sie können um einen Cent abweichen.
+- Steht in der CSV nur eine Summe, teilt das Programm sie auf: Kapitalertragsteuer ist die Summe geteilt durch 1,055, aufgerundet. Der Rest ist der Solidaritätszuschlag, bei dem Bruchteile eines Cents wegfallen ([§ 4 SolzG](https://www.gesetze-im-internet.de/solzg_1995/__4.html)). Beispiel: 2,63 € sind 2,50 € und 0,13 €. Vergleich die Beträge mit der Bescheinigung. Nur wenn die Bank anders rundet, weichen sie um einen Cent ab.
 - Freiwillig: `steuerbescheinigung` mit `kapitalertragsteuer` und `solidaritaetszuschlag`. Dann vergleicht das Programm beides.
 - Als `beleg` steht Datei und Zeile der CSV da. Die Abrechnung der Bank ersetzt das nicht, trag ihren Dateinamen ein.
 - Es zählt der Handelstag, nicht der Tag der Wertstellung.
@@ -110,23 +110,36 @@ Das fertige Beispiel ist [`depot-holding-2026.json`](../beispiel/depotimport/dep
 | `betragIst` | `vor-abzug`: ohne Gebühren und Steuern. `nach-abzug`: was auf dem Konto ankam oder abging |
 | `abzuegeMit` | wie Gebühren und Steuern in der CSV stehen: `plus` oder `minus`. Nur nötig, wenn du eine solche Spalte zuordnest |
 | `waehrung` | nur wenn es keine Spalte dafür gibt, z. B. `"EUR"` |
+| `zeitzone` | freiwillig: `deutsch` oder `utc`, für Uhrzeiten ohne eigene Zeitzone. Steht sie dabei, z. B. `Z`, `UTC` oder `+01:00`, gilt diese |
+| `ausgefuehrt` | nur mit der Spalte `status`: alle Texte, die „ausgeführt“ heißen, z. B. `["Executed"]` |
 | `kursrichtung` | nur mit `wechselkurs`: `fremd-je-euro` (1,10 Dollar je Euro) oder `euro-je-fremd` (0,91 Euro je Dollar) |
 | `spalten` | welche Spalte was ist, siehe unten |
 | `arten` | jeder Text aus der Spalte `art` und was er bedeutet: `kauf`, `verkauf`, `dividende` (auch Ausschüttung), `zinsen`, `gebuehr`, `steuer`, `steuererstattung` oder `geld` (Ein- und Auszahlung) |
 | `ignorieren` | Spalten, die du bewusst weglässt |
 
-Unter `spalten` sind `datum`, `art` und `betrag` Pflicht. Dazu kommen, wenn es sie gibt: `uhrzeit`, `kennung`, `stueck`, `preis`, `gebuehren`, `gebuehrenWaehrung`, `waehrung`, `wechselkurs`, `quellensteuer`, `kapitalertragsteuer`, `solidaritaetszuschlag`, `kirchensteuer`. Gibt es nur eine Spalte für alle Steuern, nimm `steuern`.
+Unter `spalten` sind `datum`, `art` und `betrag` Pflicht. Dazu kommen, wenn es sie gibt: `uhrzeit`, `kennung`, `stueck`, `preis`, `gebuehren`, `gebuehrenWaehrung`, `waehrung`, `wechselkurs`, `status`, `quellensteuer`, `kapitalertragsteuer`, `solidaritaetszuschlag`, `kirchensteuer`. Gibt es nur eine Spalte für alle Steuern, nimm `steuern`.
 
-Ordne `preis` zu, wenn es geht: Dann prüft das Programm, ob Stück mal Preis den Betrag ergibt. So fällt eine falsche Zuordnung auf.
+**Gibt es eine Spalte für den Status, ordne sie als `status` zu.** Sonst zählt ein stornierter Auftrag wie ein Kauf. Zeilen mit einem anderen Status als in `ausgefuehrt` stehen mit Grund unter „nicht nötig“. Schau sie an: Ein teilweise ausgeführter Auftrag kann fehlen. Eine solche Spalte unter `ignorieren` ergibt einen Hinweis, wenn das Programm sie am Namen oder Inhalt erkennt.
+
+Ein Eurozeichen, ein Minus hinter der Zahl und ein Strich für ein leeres Feld sind erlaubt.
+
+Ordne `preis` zu, wenn es geht: Dann prüft das Programm, ob Stück mal Preis den Betrag ergibt. So fällt eine falsche Zuordnung auf. Geht das nicht, steht „Betrag nicht nachgerechnet“ bei den Hinweisen.
 
 Haben zwei Dateien verschiedene Spalten, wird `csv` eine Liste. Jeder Eintrag nennt dann mit `datei` den Namen seiner CSV.
+
+## Uhrzeit
+
+Es zählt der Tag in deutscher gesetzlicher Zeit, auch für das Steuerjahr und die Haltefrist. Nennt die CSV Weltzeit oder eine andere Zeitzone, rechnet das Programm um: im Winter eine Stunde mehr als Weltzeit, in der Sommerzeit zwei. Ist es dadurch ein anderer Tag, zeigt die Vorschau beide.
+
+Im geschäftlichen Verkehr gilt die gesetzliche Zeit, und das ist die mitteleuropäische ([§ 1 Abs. 2](https://www.gesetze-im-internet.de/me_einhg/__1.html) und [§ 4 EinhZeitG](https://www.gesetze-im-internet.de/me_einhg/__4.html)). Dass sie auch für die Steuer zählt, ist unser Schluss daraus. Ausdrücklich steht es dort nicht, und für Geschäfte mit Staaten außerhalb des Europäischen Wirtschaftsraums gibt es in § 1 Abs. 3 eine Ausnahme. Hängt bei dir viel an einem Tag, frag das Finanzamt.
 
 ## Was geprüft wird
 
 - **Vorzeichen:** Ein Kauf mit umgekehrtem Vorzeichen ist oft ein Storno. Das Programm zählt ihn nicht, sondern fragt.
-- **Doppelte Geschäfte:** Steht dasselbe in zwei Dateien, bricht es ab. Nimm bei Portfolio Performance nur den Export des Kontos, dort stehen auch die Dividenden. Zwei gleiche Zeilen in einer Datei zählen beide, mit Hinweis.
+- **Doppelte Geschäfte:** Steht dasselbe in zwei Dateien, bricht es ab, auch wenn sie verschieden aufgebaut sind. Verglichen werden Tag, Art, Wertpapier, Stück und Betrag vor Abzügen, die Uhrzeit nur, wenn beide eine nennen. Passt nur der Betrag oder die Uhrzeit nicht, zählen beide, mit Hinweis. Nimm bei Portfolio Performance nur den Export des Kontos, dort stehen auch die Dividenden. Zwei gleiche Zeilen in einer Datei zählen beide, mit Hinweis.
 - **Stück mal Preis** und bei fremder Währung Betrag mal Kurs, mit etwas Spielraum für gerundete Anzeigen.
 - **„1.234“** kann 1234 oder 1,234 heißen. Zeigt keine andere Zahl der Datei, welches Dezimalzeichen gilt, bricht es ab.
+- **Tag und Monat:** Steht das Datum mit Schrägstrichen da und kommt kein Tag nach dem 12. vor, gibt es einen Hinweis. Dann könnten Tag und Monat vertauscht sein.
 - **Steuer in einer eigenen Zeile** kommt zur Dividende, wenn es am selben Tag genau eine zum selben Wertpapier gibt. Sonst fragt das Programm.
 
 Notizen, Kontonummern und Nummern der Geschäfte stehen nicht in der Ausgabe.

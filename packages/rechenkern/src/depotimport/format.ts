@@ -25,10 +25,11 @@ export const DATUMSFORMATE_IMPORT = ["TT.MM.JJJJ", "TT/MM/JJJJ", "MM/TT/JJJJ", "
 export const KURSRICHTUNGEN = ["fremd-je-euro", "euro-je-fremd"] as const;
 export const BETRAG_IST = ["vor-abzug", "nach-abzug"] as const;
 export const ABZUEGE_MIT = ["plus", "minus"] as const;
+export const ZEITZONEN = ["deutsch", "utc"] as const;
 
 export const STEUERSPALTEN = ["quellensteuer", "kapitalertragsteuer", "solidaritaetszuschlag", "kirchensteuer", "steuern"] as const;
 export type Steuerspalte = (typeof STEUERSPALTEN)[number];
-export const SPALTEN = ["datum", "uhrzeit", "art", "kennung", "stueck", "preis", "betrag", "gebuehren", "gebuehrenWaehrung", "waehrung", "wechselkurs", ...STEUERSPALTEN] as const;
+export const SPALTEN = ["datum", "uhrzeit", "art", "kennung", "stueck", "preis", "betrag", "gebuehren", "gebuehrenWaehrung", "waehrung", "wechselkurs", "status", ...STEUERSPALTEN] as const;
 export type Spalte = (typeof SPALTEN)[number];
 
 /** Beschreibt eine CSV-Datei. Das Programm rät keine Spalte. */
@@ -46,6 +47,10 @@ export interface Spaltenangaben {
   abzuegeMit: (typeof ABZUEGE_MIT)[number] | null;
   kursrichtung: (typeof KURSRICHTUNGEN)[number] | null;
   waehrung: string | null;
+  /** Gilt für Uhrzeiten ohne eigene Zeitzone. null: nicht angegeben, zählt als deutsche Zeit */
+  zeitzone: (typeof ZEITZONEN)[number] | null;
+  /** Texte in der Spalte „status“, die „ausgeführt“ heißen */
+  ausgefuehrt: readonly string[];
   spalten: Partial<Record<Spalte, string>>;
   arten: ReadonlyMap<string, Zeilenart>;
   ignorieren: readonly string[];
@@ -99,11 +104,14 @@ export interface Steuern { quellensteuer: Menge; kapitalertragsteuer: Menge; sol
 export interface Rohzeile {
   datei: string;
   zeile: number;
+  /** In deutscher gesetzlicher Zeit */
   tag: Tag;
-  /** "HH:MM:SS", leer: nicht bekannt */
+  /** Weicht ab, wenn die Datei Weltzeit oder eine andere Zeitzone nennt */
+  tagInDatei: Tag;
+  /** "HH:MM:SS" in deutscher gesetzlicher Zeit, leer: nicht bekannt */
   zeit: string;
-  /** Die Datei nennt Weltzeit, nicht deutsche Zeit */
-  utc: boolean;
+  /** Zum Ordnen nach Zeit, auch in der doppelten Stunde am Ende der Sommerzeit */
+  folge: string;
   /** „hand“: bekannt, aber nicht sicher zu übernehmen. Warum, steht in `grund` */
   art: Zeilenart | "hand";
   grund: string;
@@ -134,6 +142,8 @@ export interface Vorschauzeile {
   datei: string;
   zeile: number;
   datum: Tag;
+  /** Tag laut CSV, wenn er in deutscher Zeit ein anderer ist. Sonst null */
+  datumInDatei: Tag | null;
   art: string;
   wertpapier: string;
   menge: string;

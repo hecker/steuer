@@ -35,7 +35,7 @@ Frag zuerst nach den häufigsten Gründen, warum es nicht passt: Kirchenmitglied
 
 Lies zuerst `docs/anlage-kap-datei.md`. Nimm das Beispiel nur als Muster für den Aufbau. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 
-Hat der Mensch eine CSV des Brokers, tipp nichts ab. Lies `docs/depotimport.md`, schreib die Depotangaben und ruf `pnpm steuern depotimport <depotangaben> --auszug <csv>` auf. Frag nach jeder unbekannten Spalte und Buchungsart und danach, was ein Wertpapier ist. Zeig die Vorschau und die Zeilen, die nicht übernommen sind. Erst nach der Bestätigung fügst du den Abschnitt unter `auslandsdepots` ein. Bei einem deutschen Depot vergleicht `"ziel": "bescheinigung"` nur die einbehaltene Steuer.
+Hat der Mensch eine CSV des Brokers, tipp nichts ab. Lies `docs/depotimport.md`, schreib die Depotangaben und ruf `pnpm steuern depotimport <depotangaben> --auszug <csv>` auf. Frag nach jeder unbekannten Spalte und Buchungsart und danach, was ein Wertpapier ist. Gibt es eine Spalte für den Status, ordne sie als `status` zu und frag, welche Texte „ausgeführt“ heißen. Ignorier sie nie ungelesen, sonst zählen stornierte Aufträge mit. Zeig die Vorschau und die Zeilen, die nicht übernommen sind. Erst nach der Bestätigung fügst du den Abschnitt unter `auslandsdepots` ein. Bei einem deutschen Depot vergleicht `"ziel": "bescheinigung"` nur die einbehaltene Steuer.
 
 ## 4. Rechnen und erklären
 
