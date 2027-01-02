@@ -14,7 +14,7 @@ export function einkommensteuerText(e: Einkommensteuer): string {
   const einkuenfte = e.personen.flatMap((p): Zeile[] => {
     const wer = zusammen ? `${p.name}: ` : "";
     const allein = p.beteiligungen.filter((b) => b.einkunftsart === "vermietung").reduce((s, b) => s - b.einkuenfteCent, p.vermietungCent ?? 0);
-    return [[`${wer}Gewinn`, p.betrieb?.einkuenfteCent ?? 0], ...p.beteiligungen.map((b): Zeile => [`${wer}Anteil an ${b.name}`, b.einkuenfteCent]), [`${wer}Lohn`, p.lohnCent ?? 0], [`${wer}Vermietung`, allein], [`${wer}Private Verkäufe`, p.privateVerkaeufeCent ?? 0], [`${wer}Krypto`, p.kryptoCent ?? 0]];
+    return [[`${wer}Gewinn`, p.betrieb?.einkuenfteCent ?? 0], ...p.beteiligungen.map((b): Zeile => [`${wer}Anteil an ${b.name}`, b.einkuenfteCent]), [`${wer}${p.lohnCent !== null && p.versorgung ? "Lohn und Pension" : "Lohn"}`, p.lohnCent ?? 0], [`${wer}Rente`, p.renteCent ?? 0], [`${wer}Vermietung`, allein], [`${wer}Private Verkäufe`, p.privateVerkaeufeCent ?? 0], [`${wer}Krypto`, p.kryptoCent ?? 0]];
   });
   const kapitalCent = e.summeEinkuenfteCent - einkuenfte.reduce((s, [, c]) => s + c, 0);
   const r = e.angerechnet;
@@ -28,6 +28,7 @@ export function einkommensteuerText(e: Einkommensteuer): string {
     ...rechnung("So entsteht das zu versteuernde Einkommen", [
       ...einkuenfte,
       ["Kapitalerträge im normalen Tarif", kapitalCent],
+      ["Altersentlastungsbetrag", -e.altersentlastungCent],
       ["Entlastungsbetrag für Alleinerziehende", -e.alleinerziehendCent],
       ["Altersvorsorge", -e.altersvorsorge.abziehbarCent],
       ["Kranken- und Pflegeversicherung und andere Versicherungen", -e.sonstigeVorsorge.abziehbarCent],
