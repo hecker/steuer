@@ -30,7 +30,7 @@ export interface Projektzahlen {
   glaeubigerCent: Cent;
   andereCent: Cent;
   privatCent: Cent;
-  /** Nur vorhandene GmbH: So viel vom Darlehen der Person ist durch das Projekt wieder gedeckt */
+  /** Nur vorhandene GmbH: So viel vom Darlehen der Person ist durch das Projekt wieder gedeckt. Negativ: nicht mehr gedeckt */
   darlehenCent: Cent;
   inFirmaCent: Cent;
   inHoldingCent: Cent;
@@ -49,6 +49,8 @@ export interface Projektlauf {
   anteilsverlust: { verlustCent: Cent; gespartCent: Cent };
   /** Nur vorhandene GmbH: Verlustvorträge am Ende, wenn sie das Projekt nicht macht */
   ohneProjekt: { verlustEinkommenCent: Cent; verlustGewerbesteuerCent: Cent } | null;
+  /** Nur vorhandene GmbH: So viel fehlt ihr ohne das Projekt höchstens für ihre Schulden und in welchem Jahr, und wie viel Verlust des Projekts weder Kapital noch das Darlehen der Person deckt */
+  minus: { ohneProjektCent: Cent; jahr: number; ungedecktCent: Cent } | null;
 }
 
 /** `allesPrivat`: Am Ende des letzten Jahres kommt alles, was noch in Firma und Holding liegt, bei der Person an. */
@@ -90,7 +92,7 @@ function alsEinzelunternehmen(d: Projektvergleichsdatei, person: Person): Projek
       privatCent: betrieb + verkauf - gewerbesteuer - s.steuerCent - s.krankenkasseCent,
     };
   });
-  return { jahre, summe: addiere(jahre), verlustEinkommenCent: verlustvortrag, verlustGewerbesteuerCent: gewerbeverlust, zuschussCent: 0, anteilsverlust: KEIN_ANTEILSVERLUST, ohneProjekt: null };
+  return { jahre, summe: addiere(jahre), verlustEinkommenCent: verlustvortrag, verlustGewerbesteuerCent: gewerbeverlust, zuschussCent: 0, anteilsverlust: KEIN_ANTEILSVERLUST, ohneProjekt: null, minus: null };
 }
 
 /** `anPerson` negativ: So viel Geld der Person ist bei der Auflösung verloren. */
@@ -157,7 +159,7 @@ function alsNeueFirma(d: Projektvergleichsdatei, f: NeueFirma, unterHolding: boo
   });
   return {
     jahre, summe: addiere(jahre), verlustEinkommenCent: firma.verlustKoerperschaftsteuer, verlustGewerbesteuerCent: firma.verlustGewerbesteuer,
-    zuschussCent: Math.max(-tiefster - f.stammkapital, 0), anteilsverlust: verlust, ohneProjekt: null,
+    zuschussCent: Math.max(-tiefster - f.stammkapital, 0), anteilsverlust: verlust, ohneProjekt: null, minus: null,
   };
 }
 
@@ -169,6 +171,7 @@ function inVorhandenerGmbh(d: Projektvergleichsdatei, v: VorhandeneGmbh, person:
   let dazu = 0;
   let bisher = { glaeubiger: 0, darlehen: 0, meins: 0 };
   let verlust = KEIN_ANTEILSVERLUST;
+  let minus = { ohneProjektCent: 0, jahr: d.startjahr, ungedecktCent: 0 };
   const { gewinne, verkaufspreis } = d.projekt;
   const jahre = gewinne.map((g, i): Projektjahr => {
     const jahr = d.startjahr + i;
@@ -185,15 +188,23 @@ function inVorhandenerGmbh(d: Projektvergleichsdatei, v: VorhandeneGmbh, person:
     const alles = art.allesPrivat && letztes;
     dazu += mehr;
     // Ist mehr verloren als das Stammkapital, füllt ein Gewinn zuerst dieses Loch: erst für andere Gläubiger, dann für das eigene Darlehen.
-    const loch = Math.max(-o.stand.gewinnvortrag - v.stammkapital, 0);
-    const gefuellt = Math.min(Math.max(dazu, 0), loch);
-    const glaeubiger = Math.min(gefuellt, Math.max(loch - (v.eigenesDarlehen?.betrag ?? 0), 0));
-    // Gewinn und Ausschüttung gehören allen nach Anteilen.
-    const neu = { glaeubiger, darlehen: gefuellt - glaeubiger, meins: anteil(dazu - gefuellt, v.anteil, GANZ) };
+    // Ein Verlust geht den umgekehrten Weg: erst das Kapital aller, dann das eigene Darlehen. Was Gesellschafter schon ausgeschüttet bekamen, deckt nichts mehr.
     const [vortragMit, vortragOhne] = [e.stand.gewinnvortrag, o.stand.gewinnvortrag];
+    const unterschied = vortragMit - vortragOhne;
+    const kapitalOhne = vortragOhne + v.stammkapital;
+    const loch = Math.max(-kapitalOhne, 0);
+    const geliehen = v.eigenesDarlehen?.betrag ?? 0;
+    const gefuellt = Math.min(Math.max(unterschied, 0), loch);
+    const glaeubiger = Math.min(gefuellt, Math.max(loch - geliehen, 0));
+    const ueberKapital = Math.max(-unterschied - Math.max(kapitalOhne, 0), 0);
+    const entwertet = Math.min(ueberKapital, Math.max(geliehen - loch, 0));
+    const darlehen = gefuellt - glaeubiger - entwertet;
+    minus = { ...(loch > minus.ohneProjektCent ? { ohneProjektCent: loch, jahr } : { ohneProjektCent: minus.ohneProjektCent, jahr: minus.jahr }), ungedecktCent: Math.max(minus.ungedecktCent, ueberKapital - entwertet) };
+    // Alles andere gehört allen nach Anteilen, auch ein Verlust, den weder Kapital noch Darlehen deckt.
+    const neu = { glaeubiger, darlehen, meins: anteil(dazu - glaeubiger - darlehen, v.anteil, GANZ) };
     const gesamt = alles ? Math.max(Math.max(vortragMit, 0) - Math.max(vortragOhne, 0), 0) : vomUeberschuss(d, m.jahresueberschussCent - o.jahresueberschussCent, e.ausschuettbarCent);
     // Was nur das Stammkapital wieder auffüllt, ist bei der Auflösung Rückzahlung und kein Gewinn. Negativ: Kapital, das durch das Projekt verloren ist.
-    const kapital = alles ? Math.min(vortragMit, 0) - Math.min(vortragOhne, 0) - gefuellt : 0;
+    const kapital = alles ? Math.min(vortragMit, 0) - Math.min(vortragOhne, 0) - glaeubiger - darlehen : 0;
     mit = schuetteAus(e.stand, gesamt + kapital);
     ohne = o.stand;
     const ausschuettung = anteil(gesamt, v.anteil, GANZ);
@@ -225,7 +236,7 @@ function inVorhandenerGmbh(d: Projektvergleichsdatei, v: VorhandeneGmbh, person:
   });
   return {
     jahre, summe: addiere(jahre), verlustEinkommenCent: mit.verlustKoerperschaftsteuer, verlustGewerbesteuerCent: mit.verlustGewerbesteuer, zuschussCent: 0, anteilsverlust: verlust,
-    ohneProjekt: { verlustEinkommenCent: ohne.verlustKoerperschaftsteuer, verlustGewerbesteuerCent: ohne.verlustGewerbesteuer },
+    ohneProjekt: { verlustEinkommenCent: ohne.verlustKoerperschaftsteuer, verlustGewerbesteuerCent: ohne.verlustGewerbesteuer }, minus,
   };
 }
 

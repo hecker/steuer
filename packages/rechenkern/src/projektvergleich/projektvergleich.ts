@@ -167,18 +167,25 @@ function ergebnis(d: Projektvergleichsdatei, wege: readonly Projektweg[]): strin
   ];
 }
 
-/** Nur wenn mehr verloren ist als das Stammkapital */
+/** Nur wenn mehr verloren ist als das Stammkapital, heute, später oder durch das Projekt */
 function minusInBilanz(d: Projektvergleichsdatei, lauf: Projektlauf | undefined): string[] {
   const v = d.vorhandeneGmbh;
-  const loch = v ? v.verlustInBilanz - v.stammkapital : 0;
-  if (!v || !lauf || loch <= 0) return [];
+  if (!v || !lauf?.minus) return [];
+  const heute = Math.max(v.verlustInBilanz - v.stammkapital, 0);
+  const { ohneProjektCent, jahr, ungedecktCent } = lauf.minus;
+  const loch = Math.max(heute, ohneProjektCent);
   const { glaeubigerCent, darlehenCent } = lauf.summe;
+  if (loch === 0 && darlehenCent === 0 && ungedecktCent === 0) return [];
   const e = v.eigenesDarlehen;
   // Dürfte die Person ihr Geld zuerst holen, wäre höchstens so viel mehr gedeckt.
   const vorab = e ? Math.min(glaeubigerCent, Math.min(e.betrag, loch) - darlehenCent) : 0;
   return [
-    `Heute fehlen ihr ${alsText(loch)}, um alle Schulden zu decken. Ein Gewinn füllt zuerst dieses Loch. Erst was darüber liegt, gehört den Gesellschaftern.`,
-    `Von den Gewinnen des Projekts kommen ${alsText(glaeubigerCent)} anderen Gläubigern zugute${e ? ` und ${alsText(darlehenCent)} deinem eigenen Darlehen` : ""}. Nur ${e ? "dein Darlehen und dein Anteil am Rest zählen" : "dein Anteil am Rest zählt"} hier als dein Geld.`,
+    ...(heute > 0 ? [`Heute fehlen ihr ${alsText(heute)}, um alle Schulden zu decken.`] : []),
+    ...(ohneProjektCent > heute ? [`Nach deinen Angaben fehlen ihr Ende ${jahr} auch ohne das Projekt ${alsText(ohneProjektCent)}, um alle Schulden zu decken. Dann kann sie überschuldet sein (§ 19 Abs. 2 InsO). Lass das früh prüfen, es gelten kurze Fristen.`] : []),
+    ...(loch > 0 ? ["Ein Gewinn füllt zuerst dieses Loch. Erst was darüber liegt, gehört den Gesellschaftern."] : []),
+    ...(darlehenCent < 0 ? [`Durch den Verlust des Projekts sind ${alsText(-darlehenCent)} von deinem Darlehen nicht mehr gedeckt. Das zählt ganz als dein Verlust${v.anteil < GANZ ? ", auch wenn dir nur ein Teil der GmbH gehört" : ""}.`] : []),
+    ...(ungedecktCent > 0 ? [`Bis zu ${alsText(ungedecktCent)} Verlust des Projekts decken weder das Kapital der GmbH${e ? " noch dein Darlehen" : ""}. ${v.anteil < GANZ ? "Davon zählt dein Anteil, als ob alle Gesellschafter nachzahlen. Nachzahlen müssen sie nur, wenn es im Gesellschaftsvertrag steht (§ 26 GmbHG). Zahlst du allein, ist dein Verlust höher." : "Das zählt als dein Verlust, als ob du es nachzahlst."}`] : []),
+    ...(glaeubigerCent === 0 && darlehenCent <= 0 ? [] : [`Von den Gewinnen des Projekts kommen ${alsText(glaeubigerCent)} anderen Gläubigern zugute${e ? ` und ${alsText(darlehenCent)} deinem eigenen Darlehen` : ""}. Nur ${e ? "dein Darlehen und dein Anteil am Rest zählen" : "dein Anteil am Rest zählt"} hier als dein Geld.`]),
     ...(e ? [e.rangruecktritt
       ? "Dein Darlehen hat einen Rangrücktritt: Es kommt nach allen anderen Schulden. Bei der Prüfung auf Überschuldung zählt es nicht mit (§ 19 Abs. 2 InsO). Zurückzahlen darf die GmbH es erst, wenn der Vertrag es erlaubt."
       : `Dein Darlehen hat keinen Rangrücktritt: Du kannst es zurückverlangen, sobald es fällig ist, auch vor anderen.${vorab > 0 ? ` Gelingt das, sind bis zu ${alsText(vorab)} mehr davon gedeckt.` : ""} Gerechnet ist die Reihenfolge der Insolvenz, dort kommt es meist zuletzt (§ 39 Abs. 1 Nr. 5 InsO), und Rückzahlungen aus dem Jahr davor können zurückgefordert werden (§ 135 InsO). Bei der Prüfung auf Überschuldung zählt es als Schuld mit.`]
@@ -257,7 +264,7 @@ function annahmen(d: Projektvergleichsdatei): string[] {
       `Vorhandene GmbH: Gerechnet ist der Unterschied zwischen der GmbH mit und ohne Projekt. Davon gehören dir ${alsProzent(v.anteil)}. Gewinne aus ihrem übrigen Geschäft bleiben in ihr.`,
       ...(v.inhaber === "meine-holding" && h && h.mehrkosten > 0 ? ["Vorhandene GmbH: Mehrkosten der Holding zählen hier nicht, weil keine neue Firma dazukommt."] : []),
       ...(v.verlustInBilanz > 0 ? [`Vorhandene GmbH: Solange der alte Verlust in der Bilanz steht, darf sie nichts ausschütten. Bei „Alles privat ausgezahlt“ ist der Teil, der nur das Stammkapital wieder auffüllt, eine Rückzahlung. ${v.inhaber === "ich" ? "Er kostet dich den Verlust, den du sonst bei einer Auflösung absetzen könntest (§ 17 Abs. 4 EStG). Gerechnet ist, dass dich deine Anteile so viel gekostet haben wie dein Teil am Stammkapital." : "Bei der Holding kostet sie keine Steuer, bei dir wird sie wie eine Ausschüttung versteuert."}`] : []),
-      ...(v.eigenesDarlehen ? ["Dein Darlehen an die GmbH: Die Rückzahlung ist kein Einkommen. Zinsen sind nicht gerechnet, und auch nicht, ob ein Ausfall dir Steuern sparen würde."] : []),
+      ...(v.eigenesDarlehen ? ["Dein Darlehen an die GmbH: Die Rückzahlung ist kein Einkommen. Zinsen sind nicht gerechnet, und auch nicht, ob ein Ausfall dir Steuern sparen würde. Ein Verlust des Projekts trifft zuerst das Kapital der GmbH, also dich nur mit deinem Anteil, danach ganz dein Darlehen."] : []),
     ] : []),
     ...(projekt.verkaufspreis !== null ? [
       `Verkauf am Ende des letzten Jahres für ${alsText(projekt.verkaufspreis)} nach Kosten. Selbst aufgebaute Werte haben keinen Buchwert, deshalb ist der ganze Preis Gewinn.`,

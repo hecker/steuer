@@ -237,16 +237,17 @@ test("Projektvergleich: Die Kippgrenze stimmt mit einem zweiten Rechenweg übere
   }
 });
 
+/** Zweiter Rechenweg für eine Firma mit 400 % Hebesatz ab 2027, `ergebnisse` nach Kosten, mit alten Verlusten */
+const firmensteuer = (kst: number, gewst: number, satz: number): number => Math.floor(kst * satz + 1e-9) * 1.055 + Math.floor(Math.floor(gewst / 100) * 3.5 + 1e-9) * 4;
+const firma = (ergebnisse: number[], kst: number, gewst: number): number => ergebnisse.reduce((summe, x, i) => {
+  const [abzugK, abzugG] = [Math.min(kst, Math.max(x, 0)), Math.min(gewst, Math.max(x, 0))];
+  kst += Math.max(-x, 0) - abzugK;
+  gewst += Math.max(-x, 0) - abzugG;
+  return summe + x - firmensteuer(Math.max(x, 0) - abzugK, Math.max(x, 0) - abzugG, [0.15, 0.14, 0.13][i]!);
+}, 0);
+
 test("Projektvergleich: Auch mit altem Verlust stimmt die Kippgrenze mit einem zweiten Rechenweg überein", () => {
   // Gewinne im Verhältnis 1 : 2 : 3, im Durchschnitt g. Alles bleibt in der Firma, 400 % Hebesatz.
-  const firmensteuer = (kst: number, gewst: number, satz: number): number => Math.floor(kst * satz + 1e-9) * 1.055 + Math.floor(Math.floor(gewst / 100) * 3.5 + 1e-9) * 4;
-  const firma = (g: number, erstesJahr: number, kosten: number, kst: number, gewst: number): number => [0.5, 1, 1.5].reduce((summe, teil, i) => {
-    const x = g * teil - kosten - (i === 0 ? erstesJahr : 0);
-    const [abzugK, abzugG] = [Math.min(kst, Math.max(x, 0)), Math.min(gewst, Math.max(x, 0))];
-    kst += Math.max(-x, 0) - abzugK;
-    gewst += Math.max(-x, 0) - abzugG;
-    return summe + x - firmensteuer(Math.max(x, 0) - abzugK, Math.max(x, 0) - abzugG, [0.15, 0.14, 0.13][i]!);
-  }, 0);
   const allein = (g: number): number => [0.5, 1, 1.5].reduce((summe, teil) => {
     const x = g * teil;
     const mess = Math.floor(Math.max(Math.floor(x / 100) * 100 - 24_500, 0) * 0.035 + 1e-9);
@@ -255,12 +256,76 @@ test("Projektvergleich: Auch mit altem Verlust stimmt die Kippgrenze mit einem z
   }, 0);
   // Erst 20.000 für andere Gläubiger, dann 30.000 eigenes Darlehen, dann 80 %.
   const gedeckt = (x: number): number => (x <= 0 ? 0.8 * x : Math.min(Math.max(x - 20_000, 0), 30_000) + 0.8 * Math.max(x - 50_000, 0));
-  const wege = (g: number): [string, number][] => [["einzelunternehmen", allein(g)], ["eigene-firma", firma(g, 2000, 4000, 0, 0)], ["vorhandene-gmbh", gedeckt(firma(g, 0, 1000, 100_000, 90_000))]];
+  const wege = (g: number): [string, number][] => [["einzelunternehmen", allein(g)], ["eigene-firma", firma([0.5 * g - 6000, g - 4000, 1.5 * g - 4000], 0, 0)], ["vorhandene-gmbh", gedeckt(firma([0.5 * g - 1000, g - 1000, 1.5 * g - 1000], 100_000, 90_000))]];
   const v = berechneProjektvergleich(lies("projektvergleich-verlust-2027.json"));
   for (const [name, wert] of wege(60_000)) assert.ok(Math.abs(weg(v, name as Projektwegname).bleibtCent / 100 - wert) < 0.1, name);
   const vorn = Array.from({ length: 5001 }, (_, k) => wege(k * 100).reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
   const wechsel = vorn.flatMap((x, k) => (k === 0 || x !== vorn[k - 1] ? [{ ab: k * 10_000, vorn: x }] : []));
   assert.deepEqual(v.kippgrenzen[0]!.abschnitte, wechsel);
+});
+
+/** Das Beispiel mit altem Verlust, aber mit Anlaufverlust: 50 % Anteil, 10.000 Loch, eigenes Darlehen 50.000 */
+function anlaufverlust(gewinne: string[], gmbh: Felder = {}): string {
+  const d = JSON.parse(lies("projektvergleich-verlust-2027.json"));
+  return JSON.stringify({ ...d, projekt: { ...d.projekt, gewinne }, person: { ...d.person, einkuenfte: "90000,00" }, vorhandeneGmbh: { ...d.vorhandeneGmbh, anteil: "50", verlustInBilanz: "35000,00", eigenesDarlehen: { betrag: "50000,00", rangruecktritt: true }, ...gmbh } });
+}
+
+test("Projektvergleich: Ein Verlust des Projekts trifft das eigene Darlehen ganz, nicht nur mit dem Anteil", () => {
+  const gmbh = (gewinne: string[], x: Felder = {}): Projektlauf => lauf(anlaufverlust(gewinne, x), "vorhandene-gmbh");
+  // −41.000 + 4.000 + 14.000 = −23.000. Kapital ist keins mehr da, vom Darlehen sind ohne das Projekt noch 40.000 gedeckt.
+  const gewinne = ["-40000,00", "5000,00", "15000,00"];
+  const v = berechneProjektvergleich(anlaufverlust(gewinne));
+  const g = weg(v, "vorhandene-gmbh");
+  assert.deepEqual([g.summe.darlehenCent, g.summe.andereCent, g.summe.inFirmaCent, g.bleibtCent, g.allesPrivatCent], [-2_300_000, 0, 0, -2_300_000, -2_300_000]);
+  // 2027 sind 41.000 mehr als 40.000 gedeckt: 1.000 zählen nach Anteil, bis spätere Gewinne sie ausgleichen.
+  assert.deepEqual(g.jahre.map((j) => [j.darlehenCent, j.andereCent]), [[-4_000_000, -50_000], [300_000, 50_000], [1_400_000, 0]]);
+  assert.match(v.ergebnis[0]!, /liegt „Selbstständig“ vorn: -13\.593,08/);
+  assert.match(v.minusInBilanz.join(" "), /sind 23\.000,00 € von deinem Darlehen nicht mehr gedeckt.*Bis zu 1\.000,00 € Verlust.*§ 26 GmbHG/);
+  // Spiegelbild: Vom Loch aus gerechnet nimmt ein Verlust genau das wieder weg, was der gleiche Gewinn gedeckt hat.
+  // Mit Gewinn 8.000 (9.000 − 1.000) deckt das Projekt 8.000 vom Darlehen, mit −7.000 sind 8.000 weniger gedeckt.
+  for (const [x, cent] of [["9000,00", 800_000], ["-7000,00", -800_000]] as const) assert.deepEqual([gmbh([x, "1000,00", "1000,00"]).summe.darlehenCent, gmbh([x, "1000,00", "1000,00"]).summe.andereCent], [cent, 0]);
+  // Ohne Loch trägt zuerst das Kapital aller: 15.000 zur Hälfte, die übrigen 8.000 das Darlehen.
+  const kapital = gmbh(gewinne, { verlustInBilanz: "10000,00" }).summe;
+  assert.deepEqual([kapital.darlehenCent, kapital.inFirmaCent, kapital.andereCent, bleibt(kapital)], [-800_000, -750_000, -750_000, -1_550_000]);
+  // Darlehen 20.000, davon ohne das Projekt 10.000 gedeckt: 10.000 ganz, 13.000 zur Hälfte.
+  const klein = gmbh(gewinne, { eigenesDarlehen: { betrag: "20000,00", rangruecktritt: true } }).summe;
+  assert.deepEqual([klein.darlehenCent, bleibt(klein)], [-1_000_000, -1_650_000]);
+});
+
+test("Projektvergleich: Schon ausgeschüttetes Geld deckt einen späteren Verlust nicht", () => {
+  // 2027: 30.000 Gewinn, alles ausgeschüttet, die Hälfte an die Person: 15.000, in der GmbH bleiben 0 und 25.000 Stammkapital. 2028: −40.000, also 25.000 Kapital (zur Hälfte) und 15.000 Darlehen.
+  const s = lauf(datei(["30000,00", "-40000,00"], { privatAnteil: "100", vorhandeneGmbh: { anteil: "50", verlustvortragKoerperschaftsteuer: "30000,00", verlustvortragGewerbesteuer: "30000,00", eigenesDarlehen: { betrag: "50000,00", rangruecktritt: true } } }), "vorhandene-gmbh").summe;
+  assert.deepEqual([s.darlehenCent, s.inFirmaCent, s.privatCent + s.privateSteuerCent], [-1_500_000, -1_250_000, 1_500_000]);
+});
+
+test("Projektvergleich: Mit Anlaufverlust, Mitgesellschafter und Darlehen stimmt die Kippgrenze mit einem zweiten Rechenweg überein", () => {
+  // Ein Jahr −40.000, dann Gewinne im Verhältnis 1 : 3, im Durchschnitt g. Ohne das Projekt: 90.000 Einkünfte, 82.000 zu versteuern.
+  const heute = mitSoli(est(82_000));
+  // Der Verlust mindert das Einkommen sofort, bei der Gewerbesteuer erst die Gewinne danach.
+  const allein = (g: number): number => [0.5, 1.5].reduce((summe, teil, i) => {
+    const x = g * teil;
+    const gewerbe = x - Math.min(x, i === 0 ? 40_000 : Math.max(40_000 - g * 0.5, 0));
+    const mess = Math.floor(Math.max(Math.floor(gewerbe / 100) * 100 - 24_500, 0) * 0.035 + 1e-9);
+    const tarif = est(82_000 + x);
+    return summe + x - mess * 4 - (mitSoli(tarif - Math.min(mess * 4, Math.ceil(tarif * x / (90_000 + x)))) - heute);
+  }, -40_000 + heute - mitSoli(est(42_000)));
+  // Gewinn: 10.000 für das Darlehen, der Rest zur Hälfte. Verlust: bis 40.000 das Darlehen, der Rest zur Hälfte.
+  const meins = (x: number): number => (x > 0 ? Math.min(x, 10_000) + Math.max(x - 10_000, 0) / 2 : Math.max(x, -40_000) + Math.min(x + 40_000, 0) / 2);
+  const wege = (g: number): [string, number][] => [["einzelunternehmen", allein(g)], ["eigene-firma", firma([-46_000, 0.5 * g - 4000, 1.5 * g - 4000], 0, 0)], ["vorhandene-gmbh", meins(firma([-41_000, 0.5 * g - 1000, 1.5 * g - 1000], 100_000, 90_000))]];
+  const v = berechneProjektvergleich(anlaufverlust(["-40000,00", "5000,00", "15000,00"]));
+  for (const [name, wert] of wege(10_000)) assert.ok(Math.abs(weg(v, name as Projektwegname).bleibtCent / 100 - wert) < 0.1, name);
+  const vorn = Array.from({ length: 5001 }, (_, k) => wege(k * 100).reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
+  const wechsel = vorn.flatMap((x, k) => (k === 0 || x !== vorn[k - 1] ? [{ ab: k * 10_000, vorn: x }] : []));
+  assert.deepEqual(v.kippgrenzen[0]!.abschnitte, wechsel);
+  assert.deepEqual(wechsel.map((w) => w.vorn), ["einzelunternehmen", "vorhandene-gmbh", "eigene-firma"]);
+});
+
+test("Projektvergleich: Ein Loch, das erst durch das übrige Geschäft entsteht, steht in der Ausgabe", () => {
+  // Dreimal −40.000 bei 25.000 Stammkapital: Ende 2029 fehlen 95.000.
+  const v = rechne(["100000,00", "0,00", "0,00"], { vorhandeneGmbh: { gewinneOhneProjekt: ["-40000,00", "-40000,00", "-40000,00"] } });
+  assert.match(v.minusInBilanz.join(" "), /fehlen ihr Ende 2029 auch ohne das Projekt 95\.000,00 €.*überschuldet.*anderen Gläubigern zugute/);
+  assert.doesNotMatch(v.minusInBilanz.join(" "), /Heute fehlen/);
+  assert.deepEqual(rechne(["50000,00"]).minusInBilanz, []);
 });
 
 test("Projektvergleich: Die Grenze beim privaten Anteil stimmt mit einzelnen Läufen überein", () => {
