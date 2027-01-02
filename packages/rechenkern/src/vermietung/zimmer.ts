@@ -102,6 +102,15 @@ export function pruefeZimmerverlust(z: Zimmer, e: ZimmerErgebnis, einnahmen: Cen
     : `${verlust} Bitte an eine Steuerberatung wenden.`);
 }
 
+/** In der Datei für mehrere Objekte trägt jede Person nur ihren Anteil ein. Ohne `anteile` gehört alles einer Person. */
+export function eintragshinweis(u: NonNullable<ZimmerErgebnis["untervermietung"]>, anteile: readonly { name: string; eintragenEuro: number | null; kennzahl: string | null }[] = []): string {
+  if (u.zeile === null) return "Die Zeile für Untervermietung in der Anlage V-Sonstige ist für dieses Jahr noch offen: Den amtlichen Vordruck haben wir nicht geprüft.";
+  const eintrag = anteile.length > 0
+    ? `${anteile.map((a) => `${a.name} ${a.eintragenEuro} € (Kennzahl ${a.kennzahl})`).join(", ")}.`
+    : `${u.eintragenEuro} €. Kennzahl ${u.kennzahlA}, bei einem Paar ${u.kennzahlB} für Person B.`;
+  return `Untervermietung gehört in die Anlage V-Sonstige, nicht in die Anlage V: Zeile ${u.zeile}, nur der Überschuss oder Verlust, ${eintrag} Heb die Aufstellung oben auf, das Finanzamt kann danach fragen.`;
+}
+
 export function zimmerHinweise(z: Zimmer, e: ZimmerErgebnis, mitGaesten: boolean, einnahmen: Cent): string[] {
   const grenze = alsText(e.kleineEinnahmen.grenzeCent);
   const ganzesJahr = z.von.endsWith("-01-01") && z.bis.endsWith("-12-31");
@@ -122,9 +131,7 @@ export function zimmerHinweise(z: Zimmer, e: ZimmerErgebnis, mitGaesten: boolean
     ...(z.moebel.some((m) => m.nutzungsdauerJahre !== null) ? ["Möbel: Die Nutzungsdauer kommt von dir. Das Programm prüft sie nicht."] : []),
     ...(z.wohnung === "eigentum" ? [`Abschreibung: Sie rechnet mit den ursprünglichen Kosten. „bisherAbgeschrieben“ enthält auch die Jahre, in denen du das Zimmer selbst genutzt hast, obwohl du dafür nichts abziehen konntest (H 7.4 EStH, „Umwidmung“).${ganzesJahr ? "" : " Abziehbar ist sie nur für die Tage der Vermietung."}`, "Verkauf: Verkaufst du innerhalb von zehn Jahren nach dem Kauf, kann der Gewinn für das vermietete Zimmer steuerpflichtig sein, auch wenn du sonst selbst dort wohnst (§ 23 EStG, BFH, IX R 20/21)."] : []),
     ...(e.untervermietung ? [
-      e.untervermietung.zeile === null
-        ? "Die Zeile für Untervermietung in der Anlage V-Sonstige ist für dieses Jahr noch offen: Den amtlichen Vordruck haben wir nicht geprüft."
-        : `Untervermietung gehört in die Anlage V-Sonstige, nicht in die Anlage V: Zeile ${e.untervermietung.zeile}, nur der Überschuss oder Verlust, ${e.untervermietung.eintragenEuro} €. Kennzahl ${e.untervermietung.kennzahlA}, bei einem Paar ${e.untervermietung.kennzahlB} für Person B. Heb die Aufstellung oben auf, das Finanzamt kann danach fragen.`,
+      eintragshinweis(e.untervermietung),
       ...(mitGaesten ? ["Ob bei einer gemieteten Wohnung für Gäste auch die Anlage V-FeWo nötig ist, haben wir nicht amtlich gefunden. Frag beim Finanzamt nach."] : []),
     ] : []),
   ];

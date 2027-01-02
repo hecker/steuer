@@ -112,7 +112,7 @@ Frag zuerst:
 2. Bleibt jemand länger, oder kommen Gäste für Tage?
 3. Von wann bis wann war das Zimmer in diesem Jahr vermietet oder wurde angeboten?
 4. Wie groß sind die ganze Wohnung, das Zimmer und die Räume, die alle nutzen?
-5. Wer wohnt dort mit dir, und an wie vielen Tagen war ein Mieter oder Gast da, an wie vielen zwei? Bei Gästen geht das aus dem Belegungskalender hervor. Gib nie Personen mal Tage an: 3 Tage mit 2 Gästen sind 3 Tage
+5. Wer wohnt dort mit dir, und an wie vielen Tagen war ein Mieter oder Gast da, an wie vielen zwei? Bei Gästen geht das aus dem Belegungskalender hervor. Gib nie Personen mal Tage an: 3 Tage mit 2 Gästen sind 3 Tage. Bei Gästen zählen die Nächte, der Abreisetag also nicht
 6. Wer steht im Mietvertrag der Wohnung, und wer vermietet das Zimmer?
 
 Dann die Ausschlussfragen als „Trifft davon etwas zu?“: `angehoerige`, `gemeinsamVermietet`, `anderes`, `geaendert`, `arbeitszimmer`, ohne Gäste auch `zwischendurch`, `hotelaehnlich` und `moebelPrivat`. Ein Ja heißt: Hier endet die Rechnung. Die Fragen aus Schritt 1 stellst du nur, soweit sie passen. Bei einer gemieteten Wohnung entfallen die zu Kauf und Gebäude.

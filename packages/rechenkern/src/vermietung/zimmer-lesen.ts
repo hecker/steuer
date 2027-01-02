@@ -13,7 +13,7 @@ export function leseZimmer(l: HoldingLeser, jahr: number, flaeche: { gesamt: num
   const a = l.abschnitt("ausschluss", "zimmer, ausschluss");
   for (const [feld, text] of Object.entries(ZIMMER_AUSSCHLUESSE)) {
     if (!a.hat(feld) && ((mitGaesten && NUR_FESTE_MIETER.has(feld)) || (paar && feld === "gemeinsamVermietet"))) continue;
-    if (a.antwort(feld)) a.melde(`„${feld}“: ${text} ${NICHT}`);
+    if (a.antwort(feld)) a.melde(`„${feld}“: ${text} ${feld === "gemeinsamVermietet" ? "Mit anderen Personen wird das nicht unterstützt. Dann bitte an eine Steuerberatung wenden." : NICHT}`);
   }
   a.unbekannteFelder();
 

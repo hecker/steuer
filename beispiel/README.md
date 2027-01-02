@@ -364,7 +364,7 @@ Der [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerbere
 - **Kosten:** Miete 12.000 × 40 % = 4.800,00 €, Strom und Internet 1.200 × 40 % = 480,00 €, Waschmaschine 90 / 2 = 45,00 €, Anzeige 25,00 €, Bett 476,00 €. Zusammen 5.826,00 €.
 - **Überschuss:** 6.240,00 − 5.826,00 = **414,00 €**, Anlage V-Sonstige Zeile 31.
 
-**Gästezimmer im eigenen Haus, 2025:** 100 m², Zimmer 15 m², gemeinsame Räume 30 m². Zwei Personen wohnen dort, An 94 Tagen war ein Gast da, an 26 Tagen zwei. 40 Tage wurde das Zimmer selbst genutzt.
+**Gästezimmer im eigenen Haus, 2025:** 100 m², Zimmer 15 m², gemeinsame Räume 30 m². Zwei Personen wohnen dort. An 94 Tagen war ein Gast da, an 26 Tagen zwei. 40 Tage wurde das Zimmer selbst genutzt.
 
 - **Anteil:** Zimmer 120 / (120 + 40) = 75 %, also 11,25 m². Gemeinsame Räume Tag für Tag: 94 × 1/3 + 26 × 2/4 = 44,33 von 365 Tagen = 12,146 %, also 3,644 m². Zusammen 14,894 von 100 m² = 14,894 %.
 - **Einnahmen:** 4.800,00 €.

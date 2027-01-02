@@ -5,6 +5,7 @@ import { type AnlageV, VERMIETUNG_NICHT_UNTERSTUETZT, berechneAnlageV } from "./
 import { fewoEintragungen } from "./ferienwohnung.ts";
 import type { Vermietung } from "./format.ts";
 import { EINNAHME_FELDER, type Objektdarlehen, VORJAHR_FELDER, type Vermietungen, type Vermietungsobjekt, type VorjahrFeld } from "./objekte-format.ts";
+import { eintragshinweis } from "./zimmer.ts";
 
 /** Ab dieser Abweichung nennt das Programm einen Wert auffällig. Eigene Schwelle, keine des Finanzamts. */
 const AUFFAELLIG = { prozent: 20, cent: 200_00, abschreibungCent: 5_00 } as const;
@@ -119,12 +120,13 @@ function rechneObjekt(o: Vermietungsobjekt, personA: string | undefined, paar: b
   const euro = unter ? unter.eintragenEuro : a.positionen.find((p) => p.schluessel === "ueberschuss")?.eintragenEuro ?? null;
   const gewichte = o.eigentuemer.map((e) => e.zaehler * (o.eigentuemer.find((x) => x !== e)?.nenner ?? 1));
   const [cent, ganze] = [teile(a.ueberschussCent, gewichte), euro === null ? null : teile(euro, gewichte)];
+  const anteile = o.eigentuemer.map((e, i) => {
+    const z = ganze && wissen.zeile(`${unter ? "untervermietung" : "zurechnung"}${e.name === personA ? "A" : "B"}`);
+    return { name: e.name, anteil: `${e.zaehler}/${e.nenner}`, ueberschussCent: cent[i] ?? 0, eintragenEuro: ganze?.[i] ?? null, zeile: z?.zeile ?? null, kennzahl: z?.kennzahl ?? null };
+  });
+  const hinweise = unter ? a.hinweise.map((h) => (h === eintragshinweis(unter) ? eintragshinweis(unter, anteile) : h)) : a.hinweise;
   return {
-    nummer: null, ...a,
-    anteile: o.eigentuemer.map((e, i) => {
-      const z = ganze && wissen.zeile(`${unter ? "untervermietung" : "zurechnung"}${e.name === personA ? "A" : "B"}`);
-      return { name: e.name, anteil: `${e.zaehler}/${e.nenner}`, ueberschussCent: cent[i] ?? 0, eintragenEuro: ganze?.[i] ?? null, zeile: z?.zeile ?? null, kennzahl: z?.kennzahl ?? null };
-    }),
+    nummer: null, ...a, anteile, hinweise,
     vorjahr: o.vorjahr && vergleiche({ art: "anlage-v", jahr, nichtUnterstuetzt: [], ...a }, o.vorjahr),
   };
 }

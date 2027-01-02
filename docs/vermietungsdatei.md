@@ -187,10 +187,15 @@ Für ein Zimmer oder mehrere in der Wohnung oder dem Haus in Deutschland, in dem
 | `wohnung` | `eigentum` oder `gemietet` |
 | `von`, `bis` | Zeit der Vermietung in diesem Jahr. Ein Leerstand, in dem du weiter jemanden suchst, gehört dazu. Läuft sie das ganze Jahr: 01.01. und 31.12. |
 | `gemeinsameFlaeche` | Küche, Bad, Flur und andere Räume, die alle nutzen, in Quadratmetern. Keine: `"0,00"` |
-| `belegung` | Liste der Tage mit Mietern oder Gästen: `tage`, `mieter` (wie viele an diesen Tagen da waren) und `bewohner` (alle anderen, die dort wohnen, du eingerechnet, auch wenn jemand verreist war). Je Zahl an Personen ein Eintrag, jeder Tag nur einmal. Tage ohne Mieter lässt du weg. Bei Gästen ergeben die `tage` zusammen `vermietet` unter `nutzung` |
+| `belegung` | Liste der Tage mit Mietern oder Gästen: `tage`, `mieter` (wie viele an diesen Tagen da waren) und `bewohner` (alle anderen, die dort wohnen, du eingerechnet, auch wenn jemand verreist war). Je Zahl an Personen ein Eintrag, jeder Tag nur einmal. Tage ohne Mieter lässt du weg. Bei Gästen ergeben die `tage` zusammen `vermietet` unter `nutzung`. Mehr dazu unter der Tabelle |
 | `voruebergehend` | `true`, wenn du nur vorübergehend vermietest und nicht auf Dauer |
 | `ausschluss` | eigene Fragen, siehe [unten](#ausschlussfragen) |
 | `moebel` | nur bei festen Mietern, Felder wie bei der [Ferienwohnung](#ferienwohnung), `umsatzsteuer` gehört zu den Kosten. Sonst `[]` |
+
+**Tage zählen:**
+
+- **Gäste:** Zähl so viele Tage wie Nächte, der Anreisetag zählt, der Abreisetag nicht. So zählt kein Tag doppelt, wenn am selben Tag der nächste Gast kommt. Eine amtliche Regel dafür haben wir nicht gefunden.
+- **Zwei feste Mieter, die sich überschneiden:** Der erste wohnt vom 01.01. bis 31.08.2025 da, der zweite vom 01.07. bis 31.12.2025. Vom 01.07. bis 31.08. sind es zwei, also 62 Tage mit `"mieter": 2` und die übrigen 303 Tage mit `"mieter": 1`.
 
 **`zuordnung`** bei Ausgaben, Fahrten, Reparaturen und Möbeln:
 
@@ -205,7 +210,7 @@ Gemeinsame Räume nach Personen zu teilen, hat der Bundesfinanzhof für feste Mi
 
 **Frühstück und Reinigung:** Beim Zimmer bricht ein `ja` bei `verpflegung` oder `service` unter `einordnung` nicht ab. Als Nebenleistung machen sie das Vermieten möblierter Zimmer nicht zum Gewerbe (H 15.7 (2) EStH).
 
-Trag Kosten der Wohnung nur für die Zeit von `von` bis `bis` ein. Das Programm kürzt eine Jahresrechnung nicht. Nur die `wohnungsmiete` mit `vonMonat` und `bisMonat` rechnet es im ersten und letzten Monat auf die Tage der Vermietung um.
+Trag Kosten der Wohnung nur für die Zeit von `von` bis `bis` ein. Das Programm kürzt eine Jahresrechnung nicht. Nur die `wohnungsmiete` mit `vonMonat` und `bisMonat` rechnet es im ersten und letzten Monat auf die Tage der Vermietung um. Eine Jahresmiete mit einem einzigen `datum` zählt ganz.
 
 **Wohnung gemietet:** `gebaeude` entfällt, `eigentumswohnung`, `erhaltung`, `weitereArbeiten` und `erhaltungFrueher` auch. In `ausschluss` fehlen die Fragen zu Kauf und Gebäude: `miteigentum`, `unentgeltlich`, `niessbrauch`, `denkmal`, `sonderabschreibung` und `andereNutzungsdauer`. Ausgaben haben die `art` `wohnungsmiete` (deine Miete mit Nebenkosten), `sonstige` und bei Gästen `umsatzsteuer-gezahlt`. Das Ergebnis ist eine einzige Zahl für die Anlage V-Sonstige, nicht für die Anlage V. Für die Untervermietung brauchst du die Erlaubnis deines Vermieters ([§ 540](https://www.gesetze-im-internet.de/bgb/__540.html) und [§ 553 BGB](https://www.gesetze-im-internet.de/bgb/__553.html)).
 

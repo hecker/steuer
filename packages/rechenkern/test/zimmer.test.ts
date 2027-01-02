@@ -301,6 +301,9 @@ test("Ehepaar: Zimmer im gemeinsamen Haus und in der gemeinsam gemieteten Wohnun
   const m = berechneAnlagenV(leseVermietungen(datei(miete())));
   assert.deepEqual(m.objekte[0]?.anteile.map((p) => [p.ueberschussCent, p.eintragenEuro, p.zeile, p.kennzahl]), [[90000, 900, 31, "866"], [90000, 900, 31, "867"]]);
   assert.deepEqual([m.objekte[0]?.nummer, m.summe.ueberschussCent], [null, 180000]);
+  const eintrag = (x: typeof m): string[] => x.objekte.flatMap((o) => o.hinweise).filter((h) => h.startsWith("Untervermietung gehört"));
+  assert.deepEqual(eintrag(m), ["Untervermietung gehört in die Anlage V-Sonstige, nicht in die Anlage V: Zeile 31, nur der Überschuss oder Verlust, Ada 900 € (Kennzahl 866), Ben 900 € (Kennzahl 867). Heb die Aufstellung oben auf, das Finanzamt kann danach fragen."]);
+  assert.match(eintrag(berechneAnlagenV(leseVermietungen(datei(miete(), ["", "1/1"])))).join(), /Verlust, Ben 1800 € \(Kennzahl 867\)\./);
   assert.match(m.hinweise.join("\n"), /§ 742 BGB/);
   assert.doesNotMatch(m.hinweise.join("\n"), /nur eine Anlage V aus/);
   const falsch = (json: string, muster: RegExp) => assert.throws(() => leseVermietungen(json), (e: unknown) => e instanceof SteuernFehler && muster.test(e.meldungen.join("\n")));
