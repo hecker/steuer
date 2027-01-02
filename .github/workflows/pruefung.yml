@@ -103,7 +103,19 @@ jobs:
           cache: true
           install: false
       - run: pnpm install --frozen-lockfile
-      - run: pnpm playwright install --with-deps ${{ matrix.browser }}
+      # Dauert sonst höchstens 45 Sekunden. Manchmal lädt apt so langsam, dass der Job in sein Zeitlimit läuft, ein neuer Versuch baut die Verbindung neu auf.
+      # Fertige Pakete bleiben liegen. apt läuft als root, deshalb beendet `timeout` es nicht mit.
+      - name: Browser installieren, höchstens drei Versuche
+        timeout-minutes: 6
+        run: |
+          for versuch in 1 2 3; do
+            timeout --kill-after=5 100 pnpm playwright install --with-deps ${{ matrix.browser }} && exit 0
+            echo "::warning::Versuch $versuch ist gescheitert oder war nach 100 Sekunden nicht fertig."
+            sudo pkill -x apt-get || true
+            sleep 3
+            sudo dpkg --configure -a || true
+          done
+          exit 1
       - run: pnpm build
       - run: pnpm test --project "${{ matrix.browser }}-*"
   # Tests unter Windows, macOS und Linux, auch mit der neuesten Node-Version. Danach ein Probelauf der Freigabe, der nur Artefakte erzeugt.
