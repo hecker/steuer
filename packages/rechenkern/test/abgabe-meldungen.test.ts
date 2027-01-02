@@ -27,6 +27,7 @@ const FAELLE: Fall[] = [
   { dateien: ["gmbh-2026.json", "gmbh-abschluss-2026.json"], rechne: ([b, a]) => [leseBuchhaltung(b!), berechneGmbh(buchungen(b!), leseAbschlussangaben(a!))] },
   { dateien: ["maklerin-2025.json", "gewerbesteuer-2025.json"], rechne: ([b, a]) => [leseBuchhaltung(b!), berechneGewerbesteuererklaerung(buchungen(b!), leseGewerbesteuerangaben(a!))] },
   { dateien: ["maklerin-einkommensteuer-2025.json", "maklerin-2025.json"], rechne: ([e, b]) => [leseBuchhaltung(b!), berechneEinkommensteuer(leseEinkommensteuer(e!), [b!], HEUTE)] },
+  { dateien: ["denkmal-einkommensteuer-2025.json", "maklerin-2025.json"], rechne: ([e, b]) => [leseBuchhaltung(b!), berechneEinkommensteuer(leseEinkommensteuer(e!), [b!], HEUTE)] },
   { dateien: ["gbr-feststellung-2025.json", "gbr-2025.json"], rechne: ([f, b]) => [leseBuchhaltung(b!), berechneFeststellung(leseFeststellung(f!), leseGrundlage(b!)!)] },
   { dateien: ["offenlegung-holding-2026.json", "holding-2026.json"], rechne: ([o, h]) => [bereiteOffenlegungVor(o!, [h!], HEUTE)] },
   { dateien: ["holding-2026.json"], rechne: ([h]) => [berechneHolding(leseHolding(h!))] },
@@ -57,6 +58,8 @@ const KEINE_MELDUNG = [
   "ausland", "anrechnungen", "anrechnung", "annahmen", "rechnungen", "zukaeufe", "bewegungen", "abgegrenzt", "darlehen", "quellen", "arten", "einzeln", "anlagen",
   // Teile davon stehen schon unter „offen“ und „hinweise“.
   "nichtZugeordnet", "gewinnhinweise",
+  // Eine Liste von Maßnahmen, ohne Denkmal leer. Ihre Hinweise stehen unter „hinweise“.
+  "denkmal",
 ];
 
 /** Unabhängig vom Sammler: jedes Feld mit einer Liste von Texten und jede „warnung“, mit dem Namen des Feldes darüber */

@@ -157,6 +157,7 @@
 - Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
 - Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
 - Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)
+- Eigenes Denkmal oder Haus im Sanierungsgebiet (§ 10f EStG): Häuser ohne Bescheinigung, Jahre mit Einzug oder Auszug, teilweise vermietete oder anders genutzte Häuser, Miteigentum mit anderen, geerbte Häuser, spätere Zuschüsse, Wechsel zwischen Vermietung und eigener Nutzung und der alte Satz von 10 % bei einem Bauantrag vor 2004
 - Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest
 - Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005
 - Beiträge an Versicherer im Ausland
@@ -201,6 +202,11 @@
 - Du willst die ausländischen Einkünfte pauschal mit 25 % versteuern (§ 34c Abs. 5 EStG) oder eine fiktive Steuer anrechnen.
 - Der andere Staat lässt die Einkünfte wegen des Abkommens frei, besteuert sie nur ermäßigt oder ordnet sie anders ein als Deutschland.
 - Jemand ist Staatsbürger der USA oder hat eine Green Card.
+- Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Das Haus oder die Wohnung gehört auch anderen Personen. Der Ehe- oder Lebenspartner zählt bei einer gemeinsamen Erklärung nicht als andere Person.
+- Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Du hast nicht das ganze Jahr dort gewohnt, z. B. weil du ein- oder ausgezogen bist. Ob dann der ganze Jahresbetrag zählt, haben wir nicht amtlich belegt gefunden.
+- Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Ein Teil ist vermietet, steht leer, wird als Arbeitszimmer oder im Betrieb genutzt oder ist eine eigene Wohnung für andere.
+- Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Das Haus oder ein Anteil daran wurde geerbt oder geschenkt. Der Abzug geht meist nicht auf Erben über (BFH vom 25.03.2026, X R 23/24).
+- Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Dieselben Kosten stehen auch an anderer Stelle: als Handwerker (§ 35a EStG), energetische Sanierung (§ 35c EStG), bei der Eigenheimzulage oder früher als Abschreibung bei einer Vermietung.
 
 </details>
 
@@ -649,6 +655,7 @@
 - Grundstück ohne Gebäude, Werbeflächen und Solaranlagen
 - Büro, Arbeitszimmer und Reisen mit Übernachtung für die Verwaltung. Ist die Wohnung deine erste Tätigkeitsstätte, weil du fast täglich dort bist, gelten auch für Fahrten andere Regeln
 - Gewinn aus dem Verkauf der Wohnung innerhalb von zehn Jahren
+- Denkmal und Sanierungsgebiet: Objekte ohne Bescheinigung, gemeinsame Vermietung mit eigener Feststellungserklärung, Gebäude im Ausland, Arbeiten vor dem Kaufvertrag und der Rest nach zwölf Jahren. Die Steuerersparnis hängt am übrigen Einkommen und steht nur in der Einkommensteuer
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
@@ -665,10 +672,10 @@
 - Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises.
 - Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen.
 - Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert.
-- Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet.
+- Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet, und „denkmal“ steht nicht in der Datei.
 - Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006.
 - Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt.
-- Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück.
+- Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück, außer Zuschüssen, die unter „denkmal“ stehen.
 - Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft.
 - Nur bei einem Paar: Ihr seid nicht verheiratet oder verpartnert, oder ihr gebt keine gemeinsame Einkommensteuererklärung ab. Gehört euch etwas gemeinsam, braucht es dann eine eigene Erklärung für die Gemeinschaft (§ 180 Abs. 1 Satz 1 Nr. 2 Buchst. a AO).
 - Nur bei einem Paar: Ein Objekt gehört auch anderen Personen oder einer Gesellschaft, auch einer GbR nur aus euch beiden.

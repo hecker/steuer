@@ -57,7 +57,7 @@ Grundlage sind [§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html) u
 | Feld | Bedeutung |
 | --- | --- |
 | `name`, `flaeche` | z. B. `"Erdgeschoss"` und `"84,50"` m². Alles Nutzbare zusammen ergibt die ganze Fläche |
-| `abschreibung` | alle Abschreibungen auf diesen Teil bis zum Verkauf, auch Sonderabschreibungen und die des Vorgängers. Steht in den Anlagen V oder N. Nach einer Entnahme nur die Abschreibungen danach, nicht die aus der Zeit im Betrieb (Rz. 38). Ohne: `"0,00"` |
+| `abschreibung` | alle Abschreibungen auf diesen Teil bis zum Verkauf, auch Sonderabschreibungen, die erhöhte für Denkmal oder Sanierungsgebiet (§§ 7h, 7i EStG) und die des Vorgängers. Der Abzug für das selbst bewohnte Denkmal (§ 10f EStG) gehört nicht dazu. Steht in den Anlagen V oder N. Nach einer Entnahme nur die Abschreibungen danach, nicht die aus der Zeit im Betrieb (Rz. 38). Ohne: `"0,00"` |
 | `nutzung` | lückenlos, jede Zeit mit ihrem ersten Tag `ab` und ihrer `art`. Die erste beginnt am Tag des Übergangs oder der Fertigstellung, je nachdem, was später ist. Auch die Nutzung durch den Vorgänger zählt (Rz. 26) |
 
 | `art` in `nutzung` | Wann | Zählt als eigene Nutzung |

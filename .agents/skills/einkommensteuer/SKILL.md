@@ -1,6 +1,6 @@
 ---
 name: einkommensteuer
-description: Einkommensteuer 2025 oder 2026 vorbereiten, allein oder als Paar mit gemeinsamer Erklärung, mit Kindern, Lohn, eigenem Betrieb, Vermietung auch im Ausland, Kapitalerträgen und Krypto. Prüfen, ob der Fall passt, Unterlagen abfragen, die Einkünfte aus ihren eigenen Dateien zusammenführen, mit dem Rechenkern Einkommensteuer und Soli rechnen, Ergebnis erklären, durch „Mein ELSTER“ führen. Verwenden bei „Einkommensteuer“, „Steuererklärung“, „Splitting“, „Kinderfreibetrag“, „Elterngeld“, „Anlage Kind“, „Anlage S“, „Anlage G“, „Anlage Vorsorgeaufwand“, „Anlage AUS“, „ausländische Steuer anrechnen“, „Was bekomme ich zurück“, „Was muss ich nachzahlen“.
+description: Einkommensteuer 2025 oder 2026 vorbereiten, allein oder als Paar mit gemeinsamer Erklärung, mit Kindern, Lohn, eigenem Betrieb, Vermietung auch im Ausland, Kapitalerträgen und Krypto. Prüfen, ob der Fall passt, Unterlagen abfragen, die Einkünfte aus ihren eigenen Dateien zusammenführen, mit dem Rechenkern Einkommensteuer und Soli rechnen, Ergebnis erklären, durch „Mein ELSTER“ führen. Verwenden bei „Einkommensteuer“, „Steuererklärung“, „Splitting“, „Kinderfreibetrag“, „Elterngeld“, „Anlage Kind“, „Anlage S“, „Anlage G“, „Anlage Vorsorgeaufwand“, „Anlage AUS“, „ausländische Steuer anrechnen“, „§ 10f“, „Denkmal selbst bewohnt“, „Was bekomme ich zurück“, „Was muss ich nachzahlen“.
 ---
 
 # Einkommensteuer
@@ -62,6 +62,17 @@ Lies `docs/auslandsdatei.md`. Dort steht, welche Staaten gehen. Alle anderen bre
 - Steuer: Frag nach Bescheid und Zahlungsbeleg aus dem Ausland. Es zählt nur die Einkommensteuer, nicht die Grundsteuer. Kann ein Teil zurückgeholt werden, zählt dieser Teil nicht.
 - Anrechnung oder Abzug entscheidet der Mensch. Rechne auf Wunsch beides mit je einer Datei und zeig beide Ergebnisse.
 - Währung: Frag nach Tag und Kurs der Europäischen Zentralbank. Rechne nicht selbst um, lass den Betrag in Euro bestätigen.
+
+### Eigenes Denkmal oder Haus im Sanierungsgebiet
+
+Wohnt der Mensch selbst in einem Denkmal oder im Sanierungsgebiet und hat dort bauen lassen, lies `denkmal` in `docs/einkommensteuerdatei.md`.
+
+- **Bescheinigung zuerst.** Ohne sie rechnet das Programm nicht. Nenn, was fehlt und wer sie ausstellt: die Denkmalbehörde oder die Gemeinde.
+- Geh die Fragen aus `EIGENHEIM_AUSSCHLUESSE` in `packages/rechenkern/src/denkmal/format.ts` einzeln durch. Einzug im selben Jahr und ein vermieteter Teil kommen oft vor und brechen ab.
+- Frag nach Zuschüssen, dem Jahr der Bewilligung und ob sie aus öffentlichen Mitteln kamen.
+- Frag, ob dieser Abzug schon einmal für ein anderes Haus genutzt wurde.
+
+Ist das Haus vermietet, gehört es in `.agents/skills/anlage-v/SKILL.md`.
 
 ## 3. Unterlagen
 

@@ -76,6 +76,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `immobilienkauf-2027.json` | Kauf einer vermieteten Wohnung in Sachsen mit Makler, Kredit und Sondertilgung |
 | `immobilienkauf-gemischt-2027.json` | Paar kauft ein Zweifamilienhaus in Hessen, eine Wohnung bewohnt es selbst, eine ist vermietet |
 | `gmbh-2025.json`, `gmbh-abschluss-2025.json` | Lampenladen ein Jahr früher, für den Vergleich mit dem Vorjahr |
+| `denkmal-vermietung-2025.json` | vermietetes Denkmal mit neuem Dach, Bescheinigung und Zuschuss, Anlage V |
+| `denkmal-einkommensteuer-2025.json` | die Maklerin wohnt in einem eigenen Denkmal, zusammen mit `maklerin-2025.json` |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
@@ -286,6 +288,22 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Übrige Kosten:** umgelegt 12 × 145 + 120 = 1.860,00 €, Verwaltung 12 × 25 = 300,00 €, Fahrten 168 km × 0,30 € = 50,40 €.
 - **Überschuss:** 11.340,00 − 10.730,90 = **609,10 €**. In ganzen Euro, zu deinen Gunsten gerundet: 11.340 − 10.732 = 608 €.
 - **15-%-Grenze:** Arbeiten seit dem Kauf netto 2.400 (Maler 2024, unter `erhaltungFrueher`) + 5.000 + 150 = 7.550 € von 24.000 €.
+
+**Vermietetes Denkmal, Anlage V 2025:** 120.000 € Baukosten, 2023 fertig, 20.000 € Zuschuss im Jahr 2024.
+
+| Jahr | Rechnung | Erhöhte Abschreibung |
+| --- | --- | --- |
+| 2023 | 9 % × 120.000 € | 10.800 € |
+| 2024 | 9 % × (120.000 − 20.000) € | 9.000 € |
+| 2025 | 9 % × 100.000 € | **9.000 €** |
+| 2026 bis 2030 | 5 × 9.000 € | 45.000 € |
+| 2031 bis 2033 | 7 % × 100.000 €, drei Jahre | 21.000 € |
+| 2034 | Rest: 100.000 − 94.800 € | 5.200 € |
+
+16.800 € Miete und Nebenkosten − 5.000 € Abschreibung des alten Gebäudes − 9.000 € − 3.600 € Zinsen − 2.400 € umgelegte Kosten = **3.200 € Verlust**.
+
+**Maklerin im eigenen Denkmal 2025:** Betrieb und Abzüge wie oben, 60.868 € ohne das Haus. 9 % × (80.000 − 5.000) € = 6.750 €, dazu 9 % × 12.000 € = 1.080 €, zusammen 7.830 €.
+Zu versteuern **53.038 €**, Steuer 11.785 €. Minus 7.168 € Gewerbesteuer = 4.617 €, minus 6.000 € Vorauszahlungen = **1.383 € Erstattung**.
 
 **Angestellte, Anlage N 2026:**
 

@@ -32,6 +32,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - EÜR: Ob bei einem privaten Gerät mit weniger als 10 % betrieblicher Nutzung doch etwas abziehbar ist. R 4.7 EStR nennt keine Grenze, das BMF-Schreiben zu gemischten Kosten schon. Das Programm zieht nichts ab.
 - Einkommensteuer: Die Zeilen in Anlage S und Anlage G. Beide gibt es nur elektronisch, geprüft haben wir nur einen Nachbau. Für 2026 sind alle Zeilen offen, weil sie sich verschoben haben.
 - Einkommensteuer: Wie das Finanzamt jeden Abzug auf volle Euro rundet. Das Programm rundet jeden Betrag zu Gunsten des Menschen, wie es die Anleitung zum Vordruck erlaubt, und weist auf Abweichungen hin.
+- Denkmal und Sanierungsgebiet: Ob im Jahr von Einzug oder Auszug der ganze Abzug für das eigene Haus zählt (§ 10f EStG) und wie ein Zuschuss wirkt, der erst nach dem Jahr der Fertigstellung bewilligt wird. Das Programm bricht in beiden Fällen ab.
+- Denkmal und Sanierungsgebiet: Ob das Finanzamt die erhöhte Abschreibung je Jahr anders auf volle Euro rundet, und alle Zeilen für 2026.
 - Einkommensteuer: Kirchensteuer wird nicht festgesetzt. Satz, Kappung und Sonderfälle stehen in Gesetzen der Länder und Beschlüssen der Kirchen.
 - Bescheid: Welche Regel gilt, wenn ein elektronischer Bescheid Ende 2025 datiert und Anfang 2026 bereitgestellt ist. Das Programm bricht ab.
 - Bescheid: Ob ein Feiertag, der nur in einzelnen Ländern gilt, am Ort des Finanzamts oder des Empfängers zählt. Das Programm verschiebt nichts und nennt den früheren, sicheren Tag.
