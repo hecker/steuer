@@ -24,7 +24,7 @@ pnpm steuern est <einkommensteuerdatei> --anlage <datei> --anlage <datei>   # --
 pnpm steuern est <einkommensteuerdatei> --anlage <datei> --json             # zur Weiterverarbeitung
 ```
 
-Jede Datei muss zu einer Person gehören und jede angekündigte Datei muss dabei sein. Sonst bricht das Programm ab. Kein Betrag wird doppelt eingetippt. Auch Widersprüche zwischen den Dateien brechen ab: Homeoffice in Lohn und Betrieb derselben Person, oder eine Behinderung, die beim Arbeitsweg andere Regeln hat.
+Jede Datei muss zu einer Person gehören und jede angekündigte Datei muss dabei sein. Sonst bricht das Programm ab. Kein Betrag wird doppelt eingetippt. Auch Widersprüche zwischen den Dateien brechen ab: Tage im Homeoffice, die in Lohn und Betrieb nicht zusammenpassen, ein Arbeitszimmer im Betrieb und Homeoffice-Tage in derselben Zeit, oder eine Behinderung, die beim Arbeitsweg andere Regeln hat.
 
 Für 2027 bricht das Programm ab. Eine Reform der Einkommensteuer für 2027 ist geplant, am 01.01.2027 war sie nicht verkündet.
 

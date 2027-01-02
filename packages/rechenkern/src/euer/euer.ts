@@ -9,6 +9,10 @@ import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/gel
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { inKurzerZeit, jahrDerUmsatzsteuer, jahrDerZahlung } from "./abfluss.ts";
 import type { Anteil } from "../umsatzsteuer/voranmeldung.ts";
+import { type Raumausgabe, istRaumausgabe } from "../arbeitszimmer/anteil.ts";
+import { type Arbeitszimmereintrag, berechneArbeitszimmer } from "../arbeitszimmer/arbeitszimmer.ts";
+import { ARBEITSZIMMER_NICHT_UNTERSTUETZT } from "../arbeitszimmer/format.ts";
+import { zimmerhinweise } from "../arbeitszimmer/pruefung.ts";
 import { type FahrzeugEintrag, berechneFahrzeuge, deckelungGegenUmsatzsteuer } from "../fahrzeug/fahrzeug.ts";
 import { FAHRZEUG_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
 import { euerHinweise } from "../fahrzeug/privatauto.ts";
@@ -90,6 +94,7 @@ export interface Euer {
   gwgVerzeichnis: GwgEintrag[];
   gemischteGeraete: GemischtEintrag[];
   fahrzeuge: FahrzeugEintrag[];
+  arbeitszimmer: Arbeitszimmereintrag | null;
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
 }
@@ -98,7 +103,7 @@ export const NICHT_UNTERSTUETZT: readonly string[] = [
   ...FAHRZEUG_NICHT_UNTERSTUETZT,
   "Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)",
   "Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird",
-  "Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)",
+  ...ARBEITSZIMMER_NICHT_UNTERSTUETZT,
   "Verpflegungspauschalen",
   "Verkauf von Anlagegütern gegen Raten oder im Tausch, nachträglicher Preisnachlass, Rücklage nach Schaden oder Diebstahl (R 6.6 EStR), Verkauf unter Wert an Angehörige",
   "Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war",
@@ -126,12 +131,12 @@ function pruefeGbr(buchungen: Buchhaltung["buchungen"]): void {
 }
 
 /** Kategorien, bei denen Zahlungen um den Jahreswechsel oft unter die 10-Tage-Regel fallen. */
-const OFT_WIEDERKEHREND = new Set(["miete", "telekommunikation", "beitraege", "mieteBeweglich", "kfzLeasing", "kfzSteuernVersicherung", "schuldzinsenAnlage", "schuldzinsenUebrige", "personal"]);
+const OFT_WIEDERKEHREND = new Set(["miete", "arbeitszimmer", "telekommunikation", "beitraege", "mieteBeweglich", "kfzLeasing", "kfzSteuernVersicherung", "schuldzinsenAnlage", "schuldzinsenUebrige", "personal"]);
 
 /** Zeilen, die zur Summe der Einnahmen zählen */
 export const EUER_EINNAHMEN: ReadonlySet<string> = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "anlagenabgang", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "privatKfz", "nutzungsentnahme"]);
 /** Zeilen, die den Gewinn nicht ändern */
-export const EUER_NACHRICHTLICH: ReadonlySet<string> = new Set(["davonNichtSteuerbar", "bewirtungNichtAbziehbar", "nichtAbziehbar", "entnahmen", "einlagen"]);
+export const EUER_NACHRICHTLICH: ReadonlySet<string> = new Set(["davonNichtSteuerbar", "bewirtungNichtAbziehbar", "arbeitszimmerNichtAbziehbar", "nichtAbziehbar", "entnahmen", "einlagen"]);
 
 export function berechneEuer(buchhaltung: Buchhaltung): Euer {
   const { jahr, firma, buchungen } = buchhaltung;
@@ -182,6 +187,7 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
   let privateKosten = 0;
   /** bezahlte Kosten privater Autos. Die Kilometersätze ersetzen sie (§ 9 Abs. 1 Satz 3 Nr. 4a Satz 2 EStG). */
   const privatauto: Ausgabe[] = [];
+  const raumkosten: { buchung: Raumausgabe; kostenCent: Cent }[] = [];
 
   /** Teilt den Aufwand eines gemischt genutzten Geräts (R 4.7 Abs. 1 EStR) und erfasst die Steuer auf die Privatnutzung. */
   const teile = (b: Anlage, aufwandCent: Cent): void => {
@@ -284,7 +290,8 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
         const vorsteuer = abziehbareVorsteuer(firma, b);
         buche("vorsteuer", vorsteuer, b.id);
         if (abzugProzent(b, jahr) < 100) privateKosten += b.netto + b.steuer - betrag - vorsteuer;
-        if (b.kategorie === "bewirtung") {
+        if (istRaumausgabe(b)) raumkosten.push({ buchung: b, kostenCent: betrag });
+        else if (b.kategorie === "bewirtung") {
           const abziehbar = prozent(betrag, wissen.wert("bewirtungAbziehbar"));
           buche("bewirtung", abziehbar, b.id);
           buche("bewirtungNichtAbziehbar", betrag - abziehbar, b.id);
@@ -391,6 +398,13 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
     hinweise.push(`Anlage AVEÜR, Zeile ${wissen.zeile("kfzElektro").zeile}: Trag „${elektrisch ? "1" : "2"}“ ein, ${elektrisch ? "ein" : "kein"} gekauftes Elektro- oder Hybridfahrzeug ist im Verzeichnis.`);
   }
 
+  const arbeitszimmer = berechneArbeitszimmer(buchhaltung, raumkosten, wissen);
+  if (arbeitszimmer) {
+    hinweise.push(...zimmerhinweise(buchhaltung));
+    for (const a of arbeitszimmer.anteile) buche("arbeitszimmer", a.betragCent, a.id);
+    if (arbeitszimmer.abzug === "jahrespauschale") for (const k of raumkosten) buche("arbeitszimmerNichtAbziehbar", k.kostenCent, k.buchung.id);
+    if (arbeitszimmer.privatCent !== 0) hinweise.push(`Arbeitszimmer: ${alsText(arbeitszimmer.privatCent)} der gebuchten Kosten gehören zum privaten Teil der Wohnung und sind nicht abgezogen. Was davon vom Geschäftskonto bezahlt wurde, gehört als „privatentnahme“ in die Datei. Was du vom Privatkonto für das Zimmer bezahlt hast, gehört als „privateinlage“ hinein.`);
+  }
   if (erinnerungswerte.length > 0) hinweise.push(erinnerungswertHinweis(erinnerungswerte));
   const homeoffice = konten.get("homeoffice");
   if (homeoffice && homeoffice.betrag > wissen.wert("homeofficeMax")) {
@@ -445,6 +459,7 @@ export function berechneEuer(buchhaltung: Buchhaltung): Euer {
     gwgVerzeichnis,
     gemischteGeraete,
     fahrzeuge,
+    arbeitszimmer,
     hinweise: [...new Set(hinweise)],
     nichtUnterstuetzt: NICHT_UNTERSTUETZT,
   };

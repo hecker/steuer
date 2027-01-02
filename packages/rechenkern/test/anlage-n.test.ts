@@ -78,6 +78,26 @@ test("Homeoffice: 6 € je Tag, höchstens 1.260 €", () => {
   assert.deepEqual([h(100), h(210), h(211), h(150, 100)], [60000, 126000, 126000, 126000]);
 });
 
+test("Homeoffice neben einer anderen Tätigkeit: ein Höchstbetrag für beides", () => {
+  const h = (tageOhneBetrieb: number, tageAndereTaetigkeit: number, tageOhneAnderenArbeitsplatz = 0) => {
+    const n = rechne({ homeoffice: { tageOhneBetrieb, tageOhneAnderenArbeitsplatz, tageAndereTaetigkeit } });
+    const tage = (s: string) => n.ausfuellhilfe.find((e) => e.schluessel === s)?.wert ?? 0;
+    return [n.werbungskostenCent, tage("homeofficeAndererPlatz"), tage("homeofficeKeinPlatz")];
+  };
+  // 210 Tage sind der Höchstbetrag. 150 zählen schon woanders, hier bleiben 60 × 6 = 360
+  assert.deepEqual(h(100, 150), [36000, 60, 0]);
+  assert.deepEqual(h(60, 150), [36000, 60, 0]);
+  assert.deepEqual(h(59, 150), [35400, 59, 0]);
+  assert.deepEqual(h(40, 150, 60), [36000, 40, 20]);
+  assert.deepEqual(h(1, 209), [600, 1, 0]);
+  assert.deepEqual([h(50, 210), h(50, 300)], [[0, 0, 0], [0, 0, 0]]);
+  bricht(() => h(166, 200), /mehr, als das Jahr hat/);
+  const mitZeit = (tage: number, von: string, bis: string) => () => rechne({ homeoffice: { tageOhneBetrieb: tage, tageOhneAnderenArbeitsplatz: 0, zeitraum: { von, bis } } });
+  assert.doesNotThrow(mitZeit(31, "2026-01-01", "2026-01-31"));
+  bricht(mitZeit(32, "2026-01-01", "2026-01-31"), /passen nicht in „zeitraum“/);
+  bricht(mitZeit(5, "2025-12-01", "2026-01-31"), /muss in 2026 liegen/);
+});
+
 test("Homeoffice: derselbe Tag nicht im Betrieb, außer ohne anderen Arbeitsplatz", () => {
   const arbeitswege = [weg({ tage: 200 })];
   bricht(() => rechne({ arbeitswege, homeoffice: { tageOhneBetrieb: 166, tageOhneAnderenArbeitsplatz: 0 } }), /mehr, als das Jahr hat/);

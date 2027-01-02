@@ -101,9 +101,11 @@ function homeoffice(h: AnlageNAngaben["homeoffice"], w: Wissen): Werbungskostenp
   const tage = h.tageOhneBetrieb + h.tageOhneAnderenArbeitsplatz;
   const [satz, hoechstens] = [w.wert("homeofficeProTag"), w.wert("homeofficeMax")];
   const voll = tage * satz;
+  const woanders = Math.min(h.tageAndereTaetigkeit * satz, hoechstens);
+  const rest = hoechstens - woanders;
   return {
-    text: "Homeoffice (Tagespauschale)", betragCent: Math.min(voll, hoechstens),
-    rechenweg: tage === 0 ? [] : [`${tage} Tage × ${euro(satz)} = ${euro(voll)}${voll > hoechstens ? `, höchstens ${euro(hoechstens)}` : ""}`],
+    text: "Homeoffice (Tagespauschale)", betragCent: Math.min(voll, rest),
+    rechenweg: tage === 0 ? [] : [`${tage} Tage × ${euro(satz)} = ${euro(voll)}${voll > rest ? `, höchstens ${euro(rest)}` : ""}${woanders > 0 ? ` (Höchstbetrag ${euro(hoechstens)}, davon ${euro(woanders)} schon bei einer anderen Tätigkeit)` : ""}`],
   };
 }
 
@@ -212,8 +214,13 @@ export function berechneAnlageN(a: AnlageNAngaben): AnlageN {
   const betragVon = (text: string): Cent => posten.find((p) => p.text === text)?.betragCent ?? 0;
   eintrag("berufsverbaende", "Beiträge zu Berufsverbänden, auch Gewerkschaft", betragVon("Berufsverbände") + a.gewerkschaft);
   eintrag("arbeitsmittel", "Arbeitsmittel, Summe", betragVon("Arbeitsmittel"));
-  eintrag("homeofficeAndererPlatz", "Homeoffice: überwiegend zu Hause, nicht im Betrieb", a.homeoffice.tageOhneBetrieb, "Tage");
-  eintrag("homeofficeKeinPlatz", "Homeoffice: dauerhaft kein anderer Arbeitsplatz", a.homeoffice.tageOhneAnderenArbeitsplatz, "Tage");
+  // Das Finanzamt rechnet aus den Tagen selbst und kennt die Tage der anderen Tätigkeit nur aus deren Formular. Gezeigt werden deshalb nur Tage, die hier noch zählen.
+  const frei = a.homeoffice.tageAndereTaetigkeit === 0 ? Infinity : Math.max(0, w.wert("homeofficeMax") / w.wert("homeofficeProTag") - a.homeoffice.tageAndereTaetigkeit);
+  const ohneBetrieb = Math.min(a.homeoffice.tageOhneBetrieb, frei);
+  const ohnePlatz = Math.min(a.homeoffice.tageOhneAnderenArbeitsplatz, frei - ohneBetrieb);
+  eintrag("homeofficeAndererPlatz", "Homeoffice: überwiegend zu Hause, nicht im Betrieb", ohneBetrieb, "Tage");
+  eintrag("homeofficeKeinPlatz", "Homeoffice: dauerhaft kein anderer Arbeitsplatz", ohnePlatz, "Tage");
+  if (ohneBetrieb + ohnePlatz < a.homeoffice.tageOhneBetrieb + a.homeoffice.tageOhneAnderenArbeitsplatz) hinweise.push(`Der Höchstbetrag der Tagespauschale gilt für alle Tätigkeiten zusammen. ${a.homeoffice.tageAndereTaetigkeit} Tage zählen schon bei der anderen Tätigkeit. Hier bleiben ${ohneBetrieb + ohnePlatz} Tage, nur die gehören in das Formular.`);
   eintrag("fortbildung", "Fortbildungskosten", betragVon("Fortbildung"));
   eintrag("weitere", "Weitere Werbungskosten, auch Telefon, Summe", betragVon("Weitere Werbungskosten") + telefon);
   const tageArt = (art: string): number => a.reisen.flatMap((r) => r.tage).filter((t) => t.art === art).length;

@@ -72,8 +72,10 @@ Je Arbeitsstätte ein Eintrag. Fährst du einen Teil des Jahres anders, z. B. er
 | --- | --- |
 | `tageOhneBetrieb` | Tage, an denen du überwiegend zu Hause gearbeitet hast und **nicht** im Betrieb warst |
 | `tageOhneAnderenArbeitsplatz` | nur, wenn dir für diese Arbeit **dauerhaft** kein anderer Platz zur Verfügung steht, z. B. Lehrkräfte. Dann zählen auch Tage, an denen du im Betrieb warst. Ein geteilter Schreibtisch reicht nicht |
+| `tageAndereTaetigkeit` | freiwillig: **andere** Tage, die du schon bei einer anderen Tätigkeit abziehst, z. B. im eigenen Betrieb. Fehlt es, gilt `0` |
+| `zeitraum` | nur nötig, wenn du im Betrieb für einen Teil des Jahres ein Arbeitszimmer abziehst: `{"von": "2026-01-01", "bis": "2026-03-31"}`. In dieser Zeit liegen alle Tage aus den ersten beiden Feldern |
 
-Jeder Tag steht nur in einem der beiden Felder. 6 € je Tag, höchstens 1.260 € im Jahr.
+Jeder Tag steht nur in einem der Felder. 6 € je Tag, höchstens 1.260 € im Jahr, für alle Tätigkeiten zusammen. Das Programm zieht die Tage der anderen Tätigkeit zuerst ab. Beispiel: 150 Tage im Betrieb und 100 andere Tage für die Anstellung. Im Betrieb sind das 900 €, hier bleiben 360 €, also 60 Tage. `est` prüft, ob die Zahl zur Buchungsdatei passt.
 
 ## `arbeitsmittel`
 
@@ -131,8 +133,8 @@ Für `weitere` gibt es keine Pauschalen: Manche Programme setzen z. B. 16 € f�
 | `ausland` | Arbeit im Ausland mit steuerfreiem Lohn, Grenzgänger oder Wohnsitz im Ausland. |
 | `behinderung` | Grad der Behinderung von mindestens 70, oder mindestens 50 mit Merkzeichen „G“. Statt der Entfernungspauschale sind dann die tatsächlichen Kosten möglich. |
 | `doppelteHaushaltsfuehrung` | Zweite Wohnung am Arbeitsort (doppelte Haushaltsführung). |
-| `arbeitszimmer` | Häusliches Arbeitszimmer als Mittelpunkt der gesamten Arbeit, abgezogen mit den tatsächlichen Kosten oder der Jahrespauschale. |
-| `homeofficeAndereTaetigkeit` | Die Homeoffice-Tagespauschale wird auch bei einer anderen Tätigkeit abgezogen, z. B. bei einer Selbständigkeit. Der Höchstbetrag gilt für alles zusammen. |
+| `arbeitszimmer` | Häusliches Arbeitszimmer als Mittelpunkt der gesamten Arbeit, bei der Anstellung abgezogen mit den tatsächlichen Kosten oder der Jahrespauschale. |
+| `homeofficeAndereTaetigkeit` | Dieselben Kalendertage aus „homeoffice“ werden auch bei einer anderen Tätigkeit abgezogen, z. B. bei einer Selbständigkeit. Jeder Tag zählt nur einmal. Stehen dort andere Tage, trag hier false ein und ihre Zahl unter „homeoffice“ bei „tageAndereTaetigkeit“. |
 | `einzelneWege` | An manchen Tagen wurde nur der Hinweg oder nur der Rückweg gefahren. Dann zählt nur die halbe Pauschale. |
 | `mehrereStaettenOhneRueckkehr` | An einem Tag mehrere erste Tätigkeitsstätten, ohne dazwischen nach Hause zu fahren. |
 | `faehreFlugSammelbefoerderung` | Arbeitsweg mit Fähre oder Flugzeug oder kostenlos mit dem Sammeltransport des Arbeitgebers. |

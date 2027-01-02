@@ -1,5 +1,6 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Arbeitszimmer, Raumkosten, Zeitspanne as Tagesspanne } from "../arbeitszimmer/format.ts";
 import type { Fahrzeug, Privatkosten } from "../fahrzeug/format.ts";
 
 export const FORMAT = "steuern-buchungen/1";
@@ -65,7 +66,7 @@ export const KATEGORIEN = [
   "waren", "fremdleistungen", "personal", "miete", "grundstueck", "telekommunikation", "reise", "fortbildung",
   "beratung", "mieteBeweglich", "reparatur", "beitraege", "edv", "arbeitsmittel", "entsorgung",
   "verpackungTransport", "werbung", "schuldzinsenAnlage", "schuldzinsenUebrige", "geschenke", "bewirtung",
-  "kfzLeasing", "kfzSteuernVersicherung", "fahrtkosten", "nichtAbziehbar", "uebrige",
+  "kfzLeasing", "kfzSteuernVersicherung", "fahrtkosten", "arbeitszimmer", "nichtAbziehbar", "uebrige",
 ] as const;
 export type Kategorie = (typeof KATEGORIEN)[number];
 
@@ -78,7 +79,7 @@ export type Abschreibung = (typeof ABSCHREIBUNGEN)[number];
 /** Was gemischt genutzt wird. Fahrzeuge und Räume haben eigene Regeln und werden mit einer Erklärung abgelehnt. */
 export const NICHT_TEILBAR = {
   fahrzeug: "Fahrzeuge werden nicht unterstützt, auch kein Fahrrad oder E-Bike, wenn sie hier stehen. Für die private Nutzung gelten eigene Regeln (1-%-Regel oder Fahrtenbuch). Ein Auto gehört in den Abschnitt „fahrzeuge“ der Datei, für Fahrräder gibt es keinen.",
-  arbeitszimmer: "Arbeitszimmer und andere Räume werden nicht unterstützt. Für die Arbeit zu Hause gibt es die Tagespauschale (Art „homeoffice“).",
+  arbeitszimmer: "Räume werden hier nicht unterstützt. Für ein Arbeitszimmer gibt es den Abschnitt „arbeitszimmer“ der Datei und die Kategorie „arbeitszimmer“, für einen Platz in einem anderen Raum nur die Tagespauschale (Art „homeoffice“).",
 } as const;
 export const GEMISCHT_GEGENSTAENDE = ["geraet", "vertrag"] as const;
 export type GemischtGegenstand = (typeof GEMISCHT_GEGENSTAENDE)[number];
@@ -169,7 +170,9 @@ export interface Ausgabe extends Eingang {
   fahrzeug?: string | null;
   /** Nur bei einem privaten Auto: Daran hängt, wie viel Vorsteuer abziehbar ist. In der EÜR zählen diese Kosten nicht. */
   privatauto?: Privatkosten | null;
-  /** Beim Lesen aus „privatauto“ und den Kilometern bestimmt: abziehbarer Teil der Vorsteuer */
+  /** nur bei der Kategorie „arbeitszimmer“ */
+  arbeitszimmer?: Raumkosten | null;
+  /** Beim Lesen bestimmt: abziehbarer Teil der Vorsteuer, bei „privatauto“ nach Kilometern, beim Arbeitszimmer nach Fläche und Tagen. Dort gilt er auch für die Kosten. */
   vorsteuerAnteil?: { zaehler: number; nenner: number } | null;
 }
 
@@ -247,6 +250,8 @@ export interface Privat extends Basis {
 export interface Homeoffice extends Basis {
   art: "homeoffice";
   tage: number;
+  /** nötig neben einem Arbeitszimmer */
+  zeitraum?: Tagesspanne | null;
 }
 
 export interface Kilometer extends Basis {
@@ -366,4 +371,5 @@ export interface Buchhaltung {
   umsatzsteuerjahr?: Umsatzsteuerjahrangaben | null;
   /** Autos im Betrieb und private Autos mit Wegen zum Betrieb */
   fahrzeuge?: readonly Fahrzeug[];
+  arbeitszimmer?: Arbeitszimmer | null;
 }

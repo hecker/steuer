@@ -16,6 +16,7 @@ export { type Fristzeile, type Voranmeldungspflicht, bestimmeVoranmeldungspflich
 export * from "./umsatzsteuer/jahreserklaerung.ts";
 export { type Sondervorauszahlung, type SondervorauszahlungPosition, berechneSondervorauszahlung } from "./umsatzsteuer/sondervorauszahlung.ts";
 export { type AbgangEintrag, type Anlagegut, type Euer, type EuerPosition, type GemischtEintrag, type GwgEintrag, berechneEuer } from "./euer/euer.ts";
+export { type Arbeitszimmereintrag } from "./arbeitszimmer/arbeitszimmer.ts";
 export { type FahrzeugEintrag } from "./fahrzeug/fahrzeug.ts";
 export { type FirmenwagenEintrag, type FirmenwagenMonat, type Firmenwagenrechnung, berechneFirmenwagen } from "./fahrzeug/firmenwagen.ts";
 export { type Fahrzeug } from "./fahrzeug/format.ts";

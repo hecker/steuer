@@ -447,6 +447,8 @@ export function geraetGrund(b: Buchung | undefined, stelle: string): string | nu
 export function beitragstitel(d: Betrieb, id: string, stelle: string): Html {
   const auto = d.nachId.has(id) ? undefined : d.buchhaltung.fahrzeuge?.find((f) => f.id === id);
   if (auto) return html`<span data-fremd>${auto.text}</span><span class="klein">${AUTO_GRUND[stelle] ?? "Private Fahrten"}, gerechnet aus „fahrzeuge“</span>`;
+  const raum = d.nachId.has(id) ? undefined : d.buchhaltung.arbeitszimmer?.raeume.find((r) => r.id === id);
+  if (raum) return html`<span data-fremd>${raum.text}</span><span class="klein">${d.buchhaltung.arbeitszimmer?.abzug === "jahrespauschale" ? "Jahrespauschale" : "Abschreibung"}, gerechnet aus „arbeitszimmer“</span>`;
   const b = d.nachId.get(id);
   return html`<a href="${buchungsadresse(d, id)}" data-fremd>${b?.text ?? id}</a>${b && html`<span class="klein">${geraetGrund(b, stelle) ?? wannUndBeleg(d, b)}</span>`}`;
 }
@@ -601,6 +603,7 @@ ${e.fahrzeuge.length > 0 && abschnitt("Autos", html`<ul class="zeilen">${e.fahrz
 <div><dt>Entfernungspauschale</dt><dd>${geld(f.pauschaleCent, `auto.${f.id}.pauschaleCent`)}</dd></div>
 <div><dt>Umsatzsteuer darauf</dt><dd>${geld(f.umsatzsteuerCent, `auto.${f.id}.umsatzsteuerCent`)}</dd></div></dl>
 ${f.rechenweg.length > 0 && html`<details><summary>So ist gerechnet</summary><div data-fremd>${punkte(f.rechenweg)}</div></details>`}</li>`)}</ul>`)}
+${e.arbeitszimmer && abschnitt("Häusliches Arbeitszimmer", html`<p>Abgezogen: ${geld(e.arbeitszimmer.abziehbarCent, "arbeitszimmer.abziehbarCent")}</p><details><summary>So ist gerechnet</summary><div data-fremd>${punkte(e.arbeitszimmer.rechenweg)}</div></details>`)}
 ${e.aveuer.length > 0 && abschnitt("Anlage AVEÜR", html`<details><summary>Zeilen für das Anlageverzeichnis in ELSTER</summary>${euerliste(d, e.aveuer)}</details>`)}
 ${hinweise(d, e.hinweise)}
 ${nichtEnthalten(e.nichtUnterstuetzt)}`);

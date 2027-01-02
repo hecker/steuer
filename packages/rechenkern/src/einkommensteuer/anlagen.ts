@@ -36,10 +36,11 @@ import { leseVermietungen } from "../vermietung/objekte-lesen.ts";
 import { berechneAnlagenV } from "../vermietung/objekte.ts";
 import { type Cent, alsText } from "../gemeinsam/geld.ts";
 import type { Einkommensteuerangaben, EstPerson } from "./format.ts";
+import { pruefeHomeoffice } from "./homeoffice.ts";
 import { pruefeRuhestand } from "./ruhestand.ts";
 
 /** Mit Angaben, die das Ergebnis der Anlage N nicht nennt */
-export type Lohnanlage = AnlageN & { steuerklassen: number[]; homeofficeTage: number; /** Jede Bescheinigung enthält nur Pension oder Betriebsrente */ nurVersorgung: boolean; versorgungBeginntImJahr: boolean };
+export type Lohnanlage = AnlageN & { steuerklassen: number[]; homeofficeTage: number; homeofficeAndere: number; homeofficeZeitraum: { von: Tag; bis: Tag } | null; /** Jede Bescheinigung enthält nur Pension oder Betriebsrente */ nurVersorgung: boolean; versorgungBeginntImJahr: boolean };
 
 /** Ein Objekt oder der Anteil einer Person daran */
 export interface Mietobjekt {
@@ -108,7 +109,7 @@ function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
     } else if (format === GEWST_FORMAT) g.gewerbesteuer.push(leseGewerbesteuerangaben(text));
     else if (format === ANLAGE_N_FORMAT) {
       const n = leseAnlageN(text);
-      g.lohn.push({ ...berechneAnlageN(n), steuerklassen: n.lohnsteuerbescheinigungen.map((b) => b.steuerklasse), homeofficeTage: n.homeoffice.tageOhneBetrieb + n.homeoffice.tageOhneAnderenArbeitsplatz, nurVersorgung: n.lohnsteuerbescheinigungen.length > 0 && n.lohnsteuerbescheinigungen.every((b) => b.versorgung?.betrag === b.bruttoarbeitslohn), versorgungBeginntImJahr: n.lohnsteuerbescheinigungen.some((b) => b.versorgung?.jahr === n.jahr) });
+      g.lohn.push({ ...berechneAnlageN(n), steuerklassen: n.lohnsteuerbescheinigungen.map((b) => b.steuerklasse), homeofficeTage: n.homeoffice.tageOhneBetrieb + n.homeoffice.tageOhneAnderenArbeitsplatz, homeofficeAndere: n.homeoffice.tageAndereTaetigkeit, homeofficeZeitraum: n.homeoffice.zeitraum, nurVersorgung: n.lohnsteuerbescheinigungen.length > 0 && n.lohnsteuerbescheinigungen.every((b) => b.versorgung?.betrag === b.bruttoarbeitslohn), versorgungBeginntImJahr: n.lohnsteuerbescheinigungen.some((b) => b.versorgung?.jahr === n.jahr) });
     } else if (format === ANLAGE_R_FORMAT) g.rente.push(berechneAnlageR(leseAnlageR(text)));
     else if (format === ANLAGE_KAP_FORMAT) {
       const angaben = leseAnlageKap(text);
@@ -203,9 +204,7 @@ function pruefeZusammen({ person: p, betrieb, lohn, kapital, krypto, immobilienv
   if (kapital?.kirchensteuer && p.kirche && kapital.kirchensteuer.land !== p.kirche.land) fehler.push(`${p.name}: In der Datei zur Anlage KAP steht als Bundesland ${kapital.kirchensteuer.land}, in der Einkommensteuerdatei unter „kirche“ ${p.kirche.land}. Was stimmt?`);
   if (kapital?.kirchensteuer && p.kirche && kapital.kirchensteuer.badWimpfen !== p.kirche.badWimpfen) fehler.push(`${p.name}: „badWimpfenKatholisch“ ist in der Datei zur Anlage KAP ${kapital.kirchensteuer.badWimpfen}, in der Einkommensteuerdatei unter „kirche“ ${p.kirche.badWimpfen}. Was stimmt?`);
   if (kapital && !p.kirchensteuerpflichtig && (lohn?.kirchensteuerCent ?? 0) > 0) fehler.push(`${p.name}: Vom Lohn wurde Kirchensteuer einbehalten, „kirchensteuerpflichtig“ ist aber false. Für Kapitalerträge gilt mit Kirchensteuer ein anderer Steuersatz (§ 32d Abs. 1 Satz 3 bis 5 EStG). Warst du das ganze Jahr in der Kirche, trag true ein. Ein- und Austritt im Jahr werden zusammen mit Kapitalerträgen nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
-  if (lohn && lohn.homeofficeTage > 0 && betrieb?.buchhaltung.buchungen.some((b) => b.art === "homeoffice")) fehler.push(`${p.name}: Tage im Homeoffice stehen in der Datei zur Anlage N und in der Buchungsdatei. Die Tagespauschale und ihr Höchstbetrag gelten für alle Tätigkeiten zusammen (§ 4 Abs. 5 Satz 1 Nr. 6c, § 9 Abs. 5 EStG). Die Aufteilung wird nicht unterstützt. Welche Tage gehören wohin? Bitte mit einer Steuerberatung klären.`);
-  const homeoffice = [...(lohn && lohn.homeofficeTage > 0 ? ["Datei zur Anlage N"] : []), ...(betrieb?.buchhaltung.buchungen.some((b) => b.art === "homeoffice") ? ["Buchungsdatei"] : []), ...beteiligungen.filter((b) => b.anteil.homeofficeTage > 0).map((b) => `Feststellungsdatei „${b.feststellung.name}“`)];
-  if (beteiligungen.length > 0 && homeoffice.length > 1) fehler.push(`${p.name}: Tage im Homeoffice stehen in mehreren Dateien (${homeoffice.join(", ")}). Die Tagespauschale und ihr Höchstbetrag gelten für alle Tätigkeiten zusammen (§ 4 Abs. 5 Satz 1 Nr. 6c EStG). Die Aufteilung wird nicht unterstützt. Welche Tage gehören wohin? Bitte mit einer Steuerberatung klären.`);
+  pruefeHomeoffice({ name: p.name, lohn, betrieb, beteiligungen }, fehler);
   const b = p.behinderung;
   if (lohn && b && (b.grad >= 70 || (b.grad >= 50 && b.merkzeichen !== "nein"))) fehler.push(`${p.name}: In der Einkommensteuerdatei steht ein Grad der Behinderung von ${b.grad}, in der Datei zur Anlage N ist „behinderung“ false. Für den Arbeitsweg sind dann die tatsächlichen Kosten möglich (§ 9 Abs. 2 Satz 3 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
 }

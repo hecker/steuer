@@ -7,6 +7,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `atelier-2025.json` | Designatelier, Freiberufler, Ist-Versteuerung, Voranmeldung je Quartal, ganzes Jahr |
 | `atelier-2026.json` | dasselbe Atelier, erstes Quartal 2026 |
 | `gemischt-2026.json` | Texterin mit Laptop, Handy und Handyvertrag, die auch privat genutzt werden |
+| `arbeitszimmer-2026.json` | Übersetzungsbüro mit eigenem Arbeitszimmer ab April in der Mietwohnung, vorher Homeoffice am Esstisch |
 | `auto-2026.json` | Hochzeitsplanerin kauft im April ein Elektroauto, auch für private Fahrten und den Weg zum Betrieb, mit 1-%-Regel |
 | `abgang-2026.json` | Filmemacher verkauft die Kamera, nimmt den Laptop privat und verschrottet einen Kamerakran |
 | `kleinunternehmer-2026.json` | Yogalehrerin als Kleinunternehmerin mit einem Software-Abo aus Irland |
@@ -142,6 +143,8 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - 1. Quartal: 2.000 € × 19 % = 380,00 €, 800 € × 7 % = 56,00 €, § 13b 240 € × 19 % = 45,60 €. Zusammen 481,60 €. Vorsteuer 114,00 + 399,00 + 45,60 = 558,60 €. Erstattung: **77,00 €**.
 - 2. Quartal: 4.700 € × 19 % = 893,00 €. Vorsteuer 114,00 + 4,90 + 60,80 = 179,70 €. Zu zahlen: **713,30 €**.
 - 3. Quartal: 3.500 € × 19 % = 665,00 €. Vorsteuer 114,00 + 17,08 + 11,40 + 45,60 = 188,08 €. Zu zahlen: **476,92 €**.
+
+**Arbeitszimmer, EÜR 2026:** Das Zimmer hat 16 von 80 m² = 20 %. Miete 3 × 2.700 × 20 % = 1.620,00. Strom 730,00 × 20 % × 275/365 Tage (April bis Dezember) = 110,00, darin 17,56 Vorsteuer. Maler nur für das Zimmer 476,00, darin 76,00 Vorsteuer. Kennzahl 172: 1.620,00 + 92,44 + 400,00 = 2.112,44 €. Vorsteuer: 93,56 €. Dazu 50 Tage Homeoffice × 6 = 300,00. Gewinn: 24.000,00 + 4.560,00 - 2.112,44 - 93,56 - 300,00 = **26.054,00 €**.
 
 **Fotostudio, EÜR 2026 bis September:** Einnahmen 11.000,00 netto + 1.994,00 Umsatzsteuer + 77,00 Erstattung = 13.071,00 €. Ausgaben: Miete 1.800,00, EDV 240,00, Bahn 70,00, Druckerei 320,00, Speicherkarten 89,90, Bewirtung 70 % von 60 = 42,00, Kamera 2.100 / 7 × 10/12 = 250,00, Stativ (GWG) 240,00, Vorsteuer 880,78, Umsatzsteuer 713,30, Homeoffice 40 × 6 = 240,00, zusammen 4.885,98 €. Gewinn: **8.185,02 €**
 

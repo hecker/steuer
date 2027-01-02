@@ -215,11 +215,12 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 | Wert | Inhalt |
 | --- | --- |
 | `waren`, `fremdleistungen`, `personal` | Waren und Material; Leistungen von Subunternehmern; [Löhne](#löhne-buchen) |
-| `miete`, `grundstueck` | Miete für Räume außerhalb der Wohnung, kein häusliches Arbeitszimmer; sonstige Kosten für betriebliche Räume, z. B. Strom |
+| `miete`, `grundstueck` | Miete für Räume außerhalb der Wohnung, kein [häusliches Arbeitszimmer](#häusliches-arbeitszimmer-arbeitszimmer); sonstige Kosten für betriebliche Räume, z. B. Strom |
 | `mieteBeweglich`, `reparatur` | Miete und Leasing von Geräten (nicht Autos); Reparaturen |
 | `telekommunikation`, `edv`, `arbeitsmittel` | Telefon und Internet; Software-Abos und Hosting; Bürobedarf und Fachbücher |
 | `reise`, `fahrtkosten` | Hotel und Nebenkosten; Bahn, Taxi, Flug, mit `fahrzeug` auch Tanken, Strom und Werkstatt |
 | `kfzLeasing`, `kfzSteuernVersicherung` | nur mit `fahrzeug`: Leasing; Kfz-Steuer, Versicherung und Maut, siehe [Auto im Betrieb](#auto-im-betrieb-fahrzeuge) |
+| `arbeitszimmer` | Kosten der Wohnung für ein [häusliches Arbeitszimmer](#häusliches-arbeitszimmer-arbeitszimmer), voller Betrag |
 | `fortbildung`, `beratung` | Kurse; Steuerberatung, Anwalt, Buchführung |
 | `beitraege` | Versicherungen, Kammer, Gebühren |
 | `werbung`, `verpackungTransport`, `entsorgung` | Werbung; Porto und Versand; Abfall |
@@ -384,7 +385,7 @@ Was das Programm daraus macht:
 
 `digital-1-jahr` gilt für Computer, auch für Notebooks und Tablets ab 9 Zoll. Handys nennt das [BMF-Schreiben](https://esth.bundesfinanzministerium.de/esth/2022/C-Anhaenge/Anhang-01/V/anhang-1-V.html) nicht. Für sie passt `linear`, oder `gwg` bis 800 € netto, wenn sie zum Betrieb gehören.
 
-**Nicht unterstützt** und mit klarer Meldung abgelehnt: `fahrzeug` (für Autos gibt es [`fahrzeuge`](#auto-im-betrieb-fahrzeuge), Fahrrad und E-Bike gehen nicht), `arbeitszimmer`, Rechnungen mit § 13b-Steuer oder aus dem EU-Ausland, UG und GmbH, Software mit `ganz`. Das Programm sieht nur, was du einträgst: Ein Fahrrad als `geraet` erkennt es nicht, das Ergebnis wäre falsch.
+**Nicht unterstützt** und mit klarer Meldung abgelehnt: `fahrzeug` (für Autos gibt es [`fahrzeuge`](#auto-im-betrieb-fahrzeuge), Fahrrad und E-Bike gehen nicht), `arbeitszimmer` (dafür gibt es einen [eigenen Abschnitt](#häusliches-arbeitszimmer-arbeitszimmer)), Rechnungen mit § 13b-Steuer oder aus dem EU-Ausland, UG und GmbH, Software mit `ganz`. Das Programm sieht nur, was du einträgst: Ein Fahrrad als `geraet` erkennt es nicht, das Ergebnis wäre falsch.
 
 ## Auto im Betrieb: `fahrzeuge`
 
@@ -532,13 +533,74 @@ Was das Programm daraus macht:
 
 **Nicht gerechnet:** Kostendeckelung (sind die echten Kosten kleiner, ist der Lohn hier zu hoch), Pauschalsteuer von 15 %, Lohnsteuer und Beiträge. Alles andere, was nicht geht, zeigt `pnpm steuern umfang --thema firmenwagen`.
 
+## Häusliches Arbeitszimmer: `arbeitszimmer`
+
+Für einen eigenen Raum in deiner Wohnung, der fast nur der Arbeit dient und der Mittelpunkt deiner **gesamten** Arbeit ist, auch neben einer Anstellung. Der Abschnitt steht neben `firma`. Beispiel: [`arbeitszimmer-2026.json`](../beispiel/arbeitszimmer-2026.json). Geht für Einzelunternehmen und freie Berufe, in der EÜR für 2025 und 2026, die Vorsteuer auch für 2027.
+
+| Dein Fall | Weg |
+| --- | --- |
+| Platz in einem anderen Raum, oder die Arbeit spielt sich im Kern woanders ab | Tagespauschale: Buchung `homeoffice`, 6 € am Tag, höchstens 1.260 € |
+| eigenes Zimmer, Mittelpunkt der ganzen Arbeit | du wählst: `"abzug": "jahrespauschale"` (1.260 €, ohne Belege) oder `"abzug": "kosten"` |
+
+```json
+"arbeitszimmer": {
+  "abzug": "kosten",
+  "raeume": [{"id": "zimmer", "text": "Arbeitszimmer", "von": "2026-04-01", "bis": null, "wohnen": "miete", "flaeche": "16,00", "wohnflaeche": "80,00", "allein": true}],
+  "auchAndereTaetigkeit": false,
+  "ausschluss": {"auchPrivat": false}
+}
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `abzug` | gilt für das ganze Jahr und alle Räume |
+| `raeume` | einer, nach einem Umzug zwei. Zwei Räume zugleich gehen nicht |
+| `von`, `bis` | Zeit, in der das Zimmer der Mittelpunkt war, nicht die Zeit der Miete. `von` darf in einem früheren Jahr liegen. `bis` ist `null`, wenn es so weitergeht |
+| `wohnen` | `miete` oder `eigentum` |
+| `flaeche`, `wohnflaeche` | Zimmer und ganze Wohnung mit dem Zimmer, in m² nach Mietvertrag oder Grundriss. Nötig bei `kosten`, bei `eigentum` die `flaeche` immer |
+| `allein` | `true`, wenn nur du im Mietvertrag stehst oder die Wohnung und der Kredit nur deine sind. Nötig für Miete, Zinsen, Hauskosten und Reparaturen |
+| `auchAndereTaetigkeit` | Du arbeitest dort auch für etwas anderes, z. B. eine Anstellung. Das Programm zieht dann alles hier ab, bei der anderen Tätigkeit nichts |
+| `vorjahrMitKosten` | freiwillig: `true`, wenn du auch im Vorjahr die tatsächlichen Kosten abgezogen hast. Nur dann zählt z. B. die Nachzahlung für das Vorjahr |
+| `ausschluss` | Fragen, jede mit `true` oder `false`. Bei `true` bricht das Programm ab. Alle stehen unten bei den [Ausschlussfragen](#ausschlussfragen), das Beispiel zeigt nur eine |
+
+**Nur bei `eigentum`:**
+
+| Feld | Bedeutung |
+| --- | --- |
+| `nieBetriebsvermoegen` | `true`, wenn das Zimmer nie im Anlageverzeichnis stand |
+| `wert` | nur über 30 m²: Wert des Zimmers mit Anteil am Grundstück. Bis 40.000 € darf es privat bleiben ([§ 8 EStDV](https://www.gesetze-im-internet.de/estdv_1955/__8.html)), darüber bricht das Programm ab |
+| `gebaeude` | nur 2025 mit `kosten`: `{"kosten": "240000,00", "fertigstellungsjahr": 1995, "uebergang": "2015-05-01"}`, Kaufpreis ohne Boden. Daraus kommt die Abschreibung |
+
+**Die Kosten** buchst du mit dem vollen Betrag, das Programm teilt:
+
+```json
+{"id": "a1", "art": "ausgabe", "text": "Miete April", "kategorie": "arbeitszimmer", "arbeitszimmer": {"raum": "zimmer", "kosten": "miete", "zeitraum": {"von": "2026-04-01", "bis": "2026-04-30"}}, "steuerfall": "ohne-umsatzsteuer", "netto": "900,00", "rechnungsdatum": "2026-04-01", "leistungsdatum": "2026-04-30", "zahlungsdatum": "2026-04-01"}
+```
+
+| `kosten` | Was | Geteilt |
+| --- | --- | --- |
+| `miete` | Miete, auch mit Nebenkosten | Fläche und Tage |
+| `energie`, `reinigung` | Strom, Heizung, Wasser; Putzen | Fläche und Tage |
+| `hauskosten`, `reparatur` | Grundsteuer, Versicherung, Müll; Reparatur am ganzen Haus | Fläche und Tage |
+| `zinsen` | nur Eigentum: Zinsen für Kauf oder Bau, nicht die Tilgung | Fläche und Tage |
+| `renovierung` | nur für dieses Zimmer, z. B. Maler | gar nicht, ohne `zeitraum` |
+| `ausstattung` | Tapete, Teppich, Lampe, Vorhang, bis 800 € netto | gar nicht, ohne `zeitraum` |
+
+- **Schreibtisch, Stuhl, Regal, Computer** sind Arbeitsmittel. Sie gehören als `anlage` in die Datei und zählen auch neben einer Pauschale. Telefon und Internet bleiben bei `telekommunikation`.
+- **Nur ein Teil des Jahres:** Die Jahrespauschale sinkt um 105 € für jeden vollen Monat ohne Mittelpunkt. Für diese Monate geht die Tagespauschale, mit `zeitraum`.
+- **Eigenes Haus ab 2026:** Bleibt das Zimmer privat, zählen nur noch `energie` und `reinigung`. Zinsen, Grundsteuer, Reparaturen und Abschreibung nicht mehr (§ 8 Satz 2 EStDV). Ob die Jahrespauschale dann noch geht, ist offen. Das Programm zieht sie ab und weist darauf hin.
+- **Umsatzsteuer:** Die Vorsteuer hängt nicht am Weg in der Einkommensteuer. Auch neben der Jahrespauschale rechnen `ustva` und `ust-jahr` sie aus den Buchungen, nach Fläche und Tagen. Die Miete einer Wohnung hat meist keine.
+- **Gemeinsame Wohnung:** Steht noch jemand im Mietvertrag oder gehört das Haus zweien, rechnet das Programm nur `energie` und `reinigung` oder die Jahrespauschale. Die gilt je Person.
+
+Die Regeln stehen in [§ 4 Abs. 5 Satz 1 Nr. 6b und 6c EStG](https://www.gesetze-im-internet.de/estg/__4.html) und im [BMF-Schreiben vom 15.08.2023](https://lsth.bundesfinanzministerium.de/lsth/2025/B-Anhaenge/Anhang-19/I/inhalt.html).
+
 ## Weitere Arten
 
 | `art` | Felder |
 | --- | --- |
 | `umsatzsteuer` | Zahlung an das Finanzamt oder zurück: `richtung` (`gezahlt`, `erstattet`), `betrag`, `zahlungsdatum`, `fuer` (`2026-03`, `2026-Q1`, `2026-jahr`, `2026-sondervorauszahlung`), `lastschrift` (`true` bei Einzug durch das Finanzamt) |
 | `privatentnahme`, `privateinlage` | `betrag`, `zahlungsdatum` |
-| `homeoffice` | `tage`: Zahl der Tage im Jahr |
+| `homeoffice` | `tage`: Zahl der Tage im Jahr. `zeitraum` (`von`, `bis`): nur neben einem [Arbeitszimmer](#häusliches-arbeitszimmer-arbeitszimmer) nötig |
 | `kilometer` | `kilometer`: betriebliche Fahrten mit dem privaten Auto im Jahr, ohne Wege zwischen Wohnung und Betrieb |
 
 Einkommensteuer, Krankenkasse und andere private Zahlungen vom Geschäftskonto sind `privatentnahme`.
@@ -581,5 +643,22 @@ Je Firmenwagen unter `ueberlassung`, im Abschnitt `ausschluss`:
 | `fahrer` | Die Firma stellt auch einen Fahrer. |
 | `ausland` | Die Person wohnt oder arbeitet im Ausland. |
 | `minijob` | Die Person ist in einem Minijob angestellt. |
+
+Unter `arbeitszimmer`, im Abschnitt `ausschluss`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `auchPrivat` | Nutzt du den Raum auch privat, zu 10 % oder mehr, oder ist es nur ein Platz in einem anderen Raum? Beispiele: Schreibtisch im Schlafzimmer, Arbeitsecke im Wohnzimmer, Raum mit Gästebett, Flur. Das ist kein Arbeitszimmer. Dafür gibt es nur die Tagespauschale (Art „homeoffice“) |
+| `mittelpunktWoanders` | Machst du das, was deine Arbeit im Kern ausmacht, in der eingetragenen Zeit vor allem woanders, z. B. beim Kunden oder im Außendienst? Es zählt deine ganze Arbeit, auch eine Anstellung. Dann ist das Zimmer nicht der Mittelpunkt, und es gibt nur die Tagespauschale |
+| `keinBuero` | Ist es Praxis mit Publikumsverkehr, Laden, Werkstatt, Studio oder Lager, oder liegt es nicht in deiner Wohnung oder deinem Haus? Für solche Räume gelten die Grenzen des Arbeitszimmers nicht. Gemietete Räume außerhalb der Wohnung gehören in die Kategorie „miete“ |
+| `zweitwohnung` | Liegt das Zimmer in einer zweiten Wohnung am Arbeitsort, deren Kosten du schon als doppelte Haushaltsführung abziehst? |
+| `ersatz` | Bekommst du für das Zimmer Geld, z. B. Miete oder einen Zuschuss von Auftraggeber, Arbeitgeber oder eigener GmbH, oder hast du es untervermietet? |
+
+Dazu unter `arbeitszimmer` bei `kosten`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `weitereNutzer` | Arbeitet noch jemand in dem Zimmer, z. B. dein Partner? Dann zählt nur dein Anteil an Nutzung und Kosten. Die Jahrespauschale kann dagegen jede Person für sich abziehen, die dort ihren Mittelpunkt hat |
+| `nebenraum` | Liegt das Zimmer im Keller oder unter dem Dach außerhalb der Wohnfläche, oder sind es mehrere Räume zugleich? Dann passt die Teilung nach Wohnfläche nicht |
 
 <!-- fragen:ende -->

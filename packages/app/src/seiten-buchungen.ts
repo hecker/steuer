@@ -1,5 +1,5 @@
 /** Buchungen: Liste mit Filter, einzelne Buchung mit ihrem Beleg, alle Buchungen hinter einer Zahl */
-import { type Anteil, type Buchung, type Tag } from "@steuern/rechenkern";
+import { type Anteil, type Buchung, type Tag, tagAlsText } from "@steuern/rechenkern";
 import { type Beleg, liesBeleg } from "./beleg.ts";
 import { blaettere, blaetterleiste } from "./blaettern.ts";
 import { fuehrtBuecher, standAus } from "./buecher.ts";
@@ -124,7 +124,9 @@ export function buchung(r: Rahmen, d: Betrieb, b: Buchung): Html {
     ["Tage", b.art === "homeoffice" ? String(b.tage) : null],
     ["Kilometer", b.art === "kilometer" ? String(b.kilometer) : null],
     ["Nutzung", "gemischteNutzung" in b && b.gemischteNutzung ? `${b.gemischteNutzung.betrieblichProzent} % betrieblich, ${100 - b.gemischteNutzung.betrieblichProzent} % privat` : null],
-    ["Privates Auto", b.art === "ausgabe" && b.vorsteuerAnteil ? `${b.vorsteuerAnteil.zaehler === 0 ? "keine Vorsteuer" : b.vorsteuerAnteil.zaehler === b.vorsteuerAnteil.nenner ? "ganze Vorsteuer" : `Vorsteuer für ${b.vorsteuerAnteil.zaehler} von ${b.vorsteuerAnteil.nenner} km`}, in der EÜR keine Ausgabe` : null],
+    ["Privates Auto", b.art === "ausgabe" && b.privatauto && b.vorsteuerAnteil ? `${b.vorsteuerAnteil.zaehler === 0 ? "keine Vorsteuer" : b.vorsteuerAnteil.zaehler === b.vorsteuerAnteil.nenner ? "ganze Vorsteuer" : `Vorsteuer für ${b.vorsteuerAnteil.zaehler} von ${b.vorsteuerAnteil.nenner} km`}, in der EÜR keine Ausgabe` : null],
+    ["Arbeitszimmer", b.art === "ausgabe" && b.arbeitszimmer ? `${b.arbeitszimmer.kosten}${b.arbeitszimmer.zeitraum ? ` für ${tagAlsText(b.arbeitszimmer.zeitraum.von)} bis ${tagAlsText(b.arbeitszimmer.zeitraum.bis)}, nach Fläche und Tagen geteilt` : ", nur für das Zimmer"}` : null],
+    ["Zeitraum", b.art === "homeoffice" && b.zeitraum ? `${tagAlsText(b.zeitraum.von)} bis ${tagAlsText(b.zeitraum.bis)}` : null],
     ["Vorsteuer", "kaufAlsKleinunternehmer" in b && b.kaufAlsKleinunternehmer ? "nicht abgezogen, beim Kauf Kleinunternehmer" : "vorsteuerabzug" in b && !b.vorsteuerabzug && b.steuerfall !== "ohne-umsatzsteuer" ? "wird nicht abgezogen" : null],
     ["Leistung", "leistungsdatum" in b ? datum(b.leistungsdatum) : null],
     ["Rechnung", "rechnungsdatum" in b ? datum(b.rechnungsdatum) : null],

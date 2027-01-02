@@ -52,6 +52,8 @@ export const AUFWANDSKONTO: Readonly<Record<Kategorie, string>> = {
   waren: "5000", fremdleistungen: "5090", personal: "6000", miete: "6310", grundstueck: "6315", telekommunikation: "6320", reise: "6330", fortbildung: "6335",
   beratung: "6340", mieteBeweglich: "6345", reparatur: "6350", beitraege: "6355", edv: "6360", arbeitsmittel: "6365", entsorgung: "6370",
   verpackungTransport: "6375", werbung: "6380", schuldzinsenAnlage: "7000", schuldzinsenUebrige: "7000", geschenke: "6385", bewirtung: "6390",
+  // Bei UG und GmbH abgelehnt, steht hier nur, damit keine Kategorie fehlt
+  arbeitszimmer: "6310",
   // Fahrtkosten mit „fahrzeug“, z. B. Tanken, gehören auch zu den Autokosten, siehe `kostenart`.
   kfzLeasing: "6396", kfzSteuernVersicherung: "6397", fahrtkosten: "6395", nichtAbziehbar: "6490", uebrige: "6400",
 };
