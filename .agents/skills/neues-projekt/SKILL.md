@@ -37,9 +37,12 @@ Lies `docs/projektvergleichsdatei.md`. Frag in kleinen Gruppen:
 
 - Was ist das Projekt? Mit welchem Gewinn oder Verlust rechnet der Mensch je Jahr? Hat er keine Zahl, lass ihn eine vorsichtige und eine gute Annahme nennen. Erfinde keine.
 - Gibt es einen Job daneben? Gesamtbetrag der Einkünfte und zu versteuerndes Einkommen stehen im letzten Steuerbescheid. Wie ist er krankenversichert?
+- Ist er freiwillig gesetzlich versichert? Dann frag nach Beitragssatz für Kranken- und Pflegeversicherung, Krankengeld und was heute für den Beitrag zählt, am besten aus dem Bescheid der Kasse. Ob Ausschüttungen zählen, soll er die Kasse fragen. Hat er die Zahlen nicht, trag `null` ein.
+- Hat er schon ein Gewerbe oder einen freien Beruf? Wie viel Gewinn im Jahr? Ist beides Gewerbe, frag nach: Ist es eine ähnliche Arbeit, gibt es dieselben Kunden, Räume, Konten oder eine gemeinsame Buchführung? Das spricht für einen einzigen Betrieb mit einem Freibetrag. Entscheide es nicht selbst. Ist es unklar, rechne beides und notier es als offen.
 - Braucht er das Geld privat, oder kann es in der Firma bleiben? Ungefähr welcher Teil?
 - Gibt es schon eine Holding oder eine GmbH? Wem gehört sie, zu wie viel Prozent?
 - Hat diese GmbH alte Verluste? Lass dir die Bescheide über den verbleibenden Verlust für Körperschaftsteuer und Gewerbesteuer zeigen, und die letzte Bilanz. Haben Anteile den Besitzer gewechselt, oder ist das geplant, zuerst `.agents/skills/beteiligungswechsel/SKILL.md`.
+- Ist der Verlust in der Bilanz höher als das Stammkapital? Frag, ob der Mensch der GmbH selbst Geld geliehen hat, wie viel, und ob im Vertrag ein Rangrücktritt steht (er bekommt sein Geld erst nach allen anderen). Lass dir den Vertrag zeigen. Frag auch, ob jemand geprüft hat, dass die GmbH die nächsten zwölf Monate weitermachen kann. Ohne diese Prüfung hör auf und erklär, dass dafür kurze Fristen gelten.
 - Was kosten Gründung, Buchhaltung und Abschluss? Ein Angebot ist besser als ein Vorschlag.
 - Ist ein Verkauf geplant? Sonst `null`.
 
@@ -52,12 +55,12 @@ pnpm steuern projektvergleich ~/Steuerunterlagen/2027/projekt.json
 ```
 
 1. Sag zuerst: dasselbe Projekt auf jedem Weg, eigene Annahmen, keine Empfehlung.
-2. Zeig die Tabelle. Erklär A und B: In A liegt noch Geld in der Firma, auf das später Steuer kommt. In B ist alles privat.
+2. Nenn die zwei Sätze ganz oben: was gilt, wenn das Geld in der Firma bleibt, und was, wenn er alles privat braucht. Steht darunter „Achtung“, sag das sofort dazu. Zeig dann die Tabelle. Erklär A und B: In A liegt noch Geld in der Firma, auf das später Steuer kommt. In B ist alles privat.
 3. Sag, wo mehr übrig bleibt, und lies den Satz mit dem Warum dazu vor.
 4. Nenn die Grenzen unter „Ab wann kippt es?“ und dass sie nur mit den übrigen Angaben gelten.
 5. Bei einem Verlust am Anfang: Selbstständig mindert er die Steuer auf das Gehalt, in der Firma bleibt er liegen. Nenn den Hinweis zur Gewinnabsicht.
-6. Bei altem Verlust: Was er spart, was davon verbraucht ist, und was übrig bleibt, wenn er wegfällt.
-7. Dann Haftung, Aufwand, Mitgesellschafter, Arbeitgeber und was offen ist, vor allem die Krankenkasse. Ist der Mensch freiwillig oder über die Familie versichert, ist das Ergebnis ohne diese Beiträge nur ein Zwischenstand.
+6. Bei einem Minus in der Bilanz: wie viel vom Gewinn anderen Gläubigern hilft und wie viel dem eigenen Darlehen. Bei altem Verlust: Was er spart, was davon verbraucht ist, und was übrig bleibt, wenn er wegfällt.
+7. Dann Haftung, Aufwand, Mitgesellschafter, Arbeitgeber und was offen ist, vor allem die Krankenkasse. Ist der Mensch freiwillig oder über die Familie versichert und sind die Beiträge nicht geschätzt, ist das Ergebnis nur ein Zwischenstand.
 8. Biete weitere Läufe an, z. B. mit weniger Gewinn oder mehr privatem Bedarf. Leg je Lauf eine Datei an.
 
 Abzugeben gibt es dafür nichts.

@@ -18,6 +18,8 @@
     "teileinkuenfte": false,
     "krankenversicherung": "privat"
   },
+  "krankenkasse": null,
+  "vorhandenerBetrieb": null,
   "einzelunternehmen": {
     "laufendeKosten": "0,00"
   },
@@ -45,12 +47,19 @@
     "verlustvortragKoerperschaftsteuer": "100000,00",
     "verlustvortragGewerbesteuer": "90000,00",
     "verlustInBilanz": "75000,00",
+    "eigenesDarlehen": {
+      "betrag": "30000,00",
+      "rangruecktritt": true
+    },
+    "fortfuehrungGeprueft": true,
     "mehrkosten": "1000,00",
     "ausschluss": {
       "gesellschafterwechsel": false,
       "fortfuehrungsverlust": false,
       "nichtNachAnteilen": false,
-      "zahlungsprobleme": false
+      "zahlungsprobleme": false,
+      "darlehenDerHolding": false,
+      "verzichtMitBesserung": false
     }
   },
   "ausschluss": {

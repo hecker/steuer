@@ -8,7 +8,7 @@ export const PROJEKTVERGLEICH_FORMAT = "steuern-projektvergleich/1";
 export const PROJEKT_AUSSCHLUESSE = {
   kirchensteuer: "Du oder dein Ehepartner zahlen Kirchensteuer.",
   kindSonderfall: "Für ein Kind gibt es nicht das ganze Jahr Kindergeld, es lebt im Ausland, oder Freibeträge für Kinder wurden zwischen den Eltern übertragen.",
-  andererBetrieb: "Du oder dein Ehepartner haben schon einen Betrieb, einen freien Beruf oder einen Anteil an einer GbR oder KG.",
+  andererBetrieb: "Dein Ehepartner hat einen Betrieb oder freien Beruf, du hast davon schon mehr als einen, oder jemand von euch hat einen Anteil an einer GbR oder KG. Genau ein eigener Betrieb geht, er steht unter „vorhandenerBetrieb“.",
   negativeEinkuenfte: "Ohne das Projekt gibt es bei dir oder deinem Ehepartner eine Einkunftsart mit Verlust, z. B. aus Vermietung, oder einen Verlust aus früheren Jahren.",
   andereKapitalertraege: "Es gibt andere Zinsen, Dividenden oder Gewinne aus Geldanlagen über dem Sparer-Pauschbetrag, oder dafür gilt schon ein Antrag auf den persönlichen Steuersatz.",
   lohnersatz: "Es gibt Elterngeld, Arbeitslosengeld, Krankengeld, eine Abfindung oder andere Einkünfte mit besonderem Steuersatz.",
@@ -28,23 +28,26 @@ export const VORHANDENE_AUSSCHLUESSE = {
   fortfuehrungsverlust: "Für den alten Verlust wurde ein Antrag nach § 8d KStG gestellt. Ein zusätzlicher Geschäftsbetrieb lässt ihn dann untergehen.",
   nichtNachAnteilen: "Die Gesellschafter bekommen den Gewinn nicht genau nach ihren Anteilen, oder die GmbH hält eigene Anteile.",
   zahlungsprobleme: "Die GmbH kann vielleicht nicht alles bezahlen, ist vielleicht überschuldet, oder ihr Vermögen deckt das Stammkapital nicht und sie soll trotzdem ausschütten.",
+  darlehenDerHolding: "Die GmbH hat mehr Verlust als Stammkapital, und deine Holding hat ihr Geld geliehen.",
+  verzichtMitBesserung: "Ein Darlehen an die GmbH wird nur aus künftigen Gewinnen zurückgezahlt, oder jemand hat darauf verzichtet, bis es ihr besser geht (§ 5 Abs. 2a EStG). Die Rückzahlung oder das Wiederaufleben kann dann Steuern auslösen.",
 } as const;
 export type VorhandeneAusschluss = keyof typeof VORHANDENE_AUSSCHLUESSE;
 
 export const PROJEKT_NICHT_UNTERSTUETZT: readonly string[] = [
   "Welcher Weg der richtige ist. Das Programm zeigt, was mit deinen Annahmen übrig bleibt, und empfiehlt nichts",
-  "Kranken-, Pflege- und Rentenversicherung auf den Verdienst aus dem Projekt. Wo Beiträge dazukommen können, steht es als offener Punkt beim Ergebnis",
+  "Kranken- und Pflegeversicherung genau. Für freiwillig gesetzlich Versicherte schätzt das Programm sie mit deinen Angaben, sonst steht beim Ergebnis, was fehlt",
+  "Rentenversicherung auf den Verdienst aus dem Projekt",
   "Ein Gehalt als Geschäftsführer, auf das Sozialversicherung anfällt",
   "Ob ein Gehalt oder eine Rechnung an die eigene Firma angemessen ist. Das entscheidet das Finanzamt im Einzelfall",
   "Ob ein freier Beruf oder ein Gewerbe vorliegt und ob das Finanzamt Anlaufverluste anerkennt",
-  "Verlustrücktrag in frühere Jahre. Gerechnet ist, dass du darauf verzichtest und der Verlust in spätere Jahre geht",
+  "Verlustrücktrag in frühere Jahre. Gerechnet ist, dass du und die Firma darauf verzichten und der Verlust in spätere Jahre geht",
   "Altersentlastungsbetrag, der durch den Verdienst aus dem Projekt dazukommt",
   "Umsatzsteuer. Alle Beträge sind ohne Umsatzsteuer",
   "Zinsen oder Gewinne auf Geld, das in der Firma bleibt",
   "Steuerermäßigungen, z. B. für Handwerker, Hilfe im Haushalt oder Parteispenden, und der Härteausgleich bei kleinen Nebeneinkünften neben Lohn",
   "Begünstigter Steuersatz für Gewinne, die in einem Einzelunternehmen bleiben (§ 34a EStG)",
   "Verkauf des Projekts ab 55 Jahren oder bei dauernder Berufsunfähigkeit (§ 16 Abs. 4 und § 34 Abs. 3 EStG)",
-  "Wert eines Verlusts aus dem Verkauf oder dem Ende der eigenen Firma",
+  "Steuern, die ein Verlust erst nach den gerechneten Jahren spart",
   "Der spätere Wechsel vom Einzelunternehmen in eine GmbH und das Einbringen von Anteilen in eine Holding",
   "GbR, KG und andere Personengesellschaften",
 ];
@@ -82,8 +85,32 @@ export interface VorhandeneGmbh extends Firmenangaben {
   verlustvortragGewerbesteuer: Cent;
   /** Verlustvortrag in der Handelsbilanz nach Abzug von Rücklagen, die ihn ausgleichen können */
   verlustInBilanz: Cent;
+  /** Geld, das die Person selbst der GmbH geliehen hat und noch bekommt. null: keins */
+  eigenesDarlehen: { betrag: Cent; rangruecktritt: boolean } | null;
   /** je Jahr, durch das Projekt */
   mehrkosten: Cent;
+}
+
+/** Nur freiwillig gesetzlich Versicherte. Alle Werte kommen vom Menschen. */
+export interface Krankenkasse {
+  beitragssatzKranken: Prozent;
+  /** Mit Anspruch auf Krankengeld ist ein Teil des Beitrags nicht abziehbar. */
+  mitKrankengeld: boolean;
+  beitragssatzPflege: Prozent;
+  /** Bis zu diesem Einkommen im Jahr kostet es Beitrag */
+  grenze: Cent;
+  ausschuettungenZaehlen: boolean;
+  /** Was schon ohne das Projekt für den Beitrag zählt, je Jahr */
+  einnahmenOhneProjekt: Cent;
+}
+
+/** Ein eigener Betrieb, den es neben dem Projekt schon gibt. Sein Gewinn steckt in `person.einkuenfte`. */
+export interface VorhandenerBetrieb {
+  art: (typeof PROJEKTARTEN)[number];
+  hebesatz: number | null;
+  gewinn: Cent;
+  /** Projekt und Betrieb sind für die Gewerbesteuer ein einziger Betrieb: ein Freibetrag für beide */
+  mitProjektEinBetrieb: boolean;
 }
 
 export interface Projektvergleichsdatei {
@@ -111,6 +138,8 @@ export interface Projektvergleichsdatei {
     teileinkuenfte: boolean;
     krankenversicherung: (typeof VERSICHERUNGEN)[number];
   };
+  krankenkasse: Krankenkasse | null;
+  vorhandenerBetrieb: VorhandenerBetrieb | null;
   einzelunternehmen: { laufendeKosten: Cent };
   /** So viel vom Jahresüberschuss schütten die Firmen jedes Jahr aus. Die Holding gibt ihren Teil nach Kosten und Steuern weiter. */
   privatAnteil: Prozent;

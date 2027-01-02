@@ -67,13 +67,20 @@ test("Projektvergleich: Text und JSON nennen dieselben Werte, mit Grenze, Warum 
   assert.equal(v.wege[0].jahre[0].privateSteuerCent, -632_900);
   assert.match(stdout, /A\. Privat und in den Firmen zusammen +110\.728,85 € +124\.017,49 € +118\.650,69 €/);
   assert.deepEqual(v.wege.map((w: { bleibtCent: number }) => w.bleibtCent), [11_072_885, 12_401_749, 11_865_069]);
+  assert.match(stdout, /^Neues Projekt.*\n\nSchüttet die Firma 30 % aus und bleibt der Rest dort, liegt „Eigene UG“ vorn: 124\.017,49 €.*\nBrauchst du am Ende alles privat, liegt „Selbstständig“ vorn: 110\.728,85 €/);
+  // Einzelne Jahre und Quellen nur in --json
+  assert.doesNotMatch(stdout, /https:\/\/www\.gesetze|^2028 /m);
+  assert.ok(v.quellen.length > 30);
+  assert.equal(stdout.split("Für Schulden der Firma haftet").length, 2);
   assert.match(stdout, /Ab wann kippt es\?/);
   assert.match(stdout, /unter 27\.000,00 €: Selbstständig/);
   assert.match(stdout, /Warum: /);
   assert.match(stdout, /Offen, nicht gerechnet:\n- Krankenkasse/);
   const verlust = cli("projektvergleich", beispiel("projektvergleich-verlust-2027.json")).stdout;
   assert.match(verlust, /Alter Verlust der vorhandenen GmbH:\n- Die alten Verluste sparen .* 27\.549,35 €/);
-  assert.match(verlust, /Teil der anderen Gesellschafter +0,00 € +0,00 € +-30\.851,89 €/);
+  assert.match(verlust, /Teil der anderen Gesellschafter +0,00 € +0,00 € +-20\.851,89 €/);
+  assert.match(verlust, /für andere Gläubiger +0,00 € +0,00 € +-20\.000,00 €/);
+  assert.match(verlust, /Minus in der Bilanz der vorhandenen GmbH:\n- Heute fehlen ihr 50\.000,00 €/);
 });
 
 test("Vergleich mit ETF, ausländischen Aktien und Bitcoin: Entwurf und dritter Weg stehen getrennt", () => {

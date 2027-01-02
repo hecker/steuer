@@ -31,7 +31,9 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"20000,00"`, `"30"`. A
 | `person.kinder` | je Kind mit Kindergeld für das ganze Jahr `{ "freibetraege": "voll" }` oder `"halb"`, das älteste zuerst, sonst `[]` | |
 | `person.freierPauschbetrag` | Teil des Sparer-Pauschbetrags, den nichts anderes verbraucht | `"0,00"` |
 | `person.teileinkuenfte` | Ausschüttungen auf Antrag zu 60 % mit deinem Steuersatz statt mit 25 % | `false` |
-| `person.krankenversicherung` | `"pflichtversichert"`, `"freiwillig"`, `"familienversichert"` oder `"privat"`. Beiträge rechnet das Programm nicht, es sagt nur, was offen ist | |
+| `person.krankenversicherung` | `"pflichtversichert"`, `"freiwillig"`, `"familienversichert"` oder `"privat"`. Beiträge schätzt das Programm nur bei `"freiwillig"` und mit dem Abschnitt `krankenkasse` | |
+| `krankenkasse` | `null`, oder die Felder [unten](#krankenkasse). Nur bei `"freiwillig"` | |
+| `vorhandenerBetrieb` | `null`, oder dein eigener Betrieb, den es neben dem Projekt schon gibt, siehe [unten](#betrieb-den-es-schon-gibt) | |
 | `einzelunternehmen.laufendeKosten` | Buchhaltung und Ähnliches je Jahr, wenn du selbstständig bist | `"500,00"` |
 | `privatAnteil` | So viel Prozent ihres Gewinns nach Steuern schütten die Firmen jedes Jahr aus, `"0"` bis `"100"` | `"0"` |
 | `gehalt.jeJahr` | dein Gehalt aus der Firma, je Jahr ein Betrag, auf allen Wegen mit Firma gleich | `"0,00"` |
@@ -42,7 +44,35 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"20000,00"`, `"30"`. A
 | `vorhandeneGmbh` | `null`, oder die Felder unten | |
 | `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Fragen stehen [unten](#ausschlussfragen) | |
 
-**Vorhandene GmbH oder UG:**
+### Krankenkasse
+
+Für freiwillig gesetzlich Versicherte. Alle Zahlen kommen von dir, am besten aus dem letzten Bescheid deiner Kasse. Ohne diesen Abschnitt steht direkt beim Ergebnis, dass die Beiträge fehlen und die Reihenfolge drehen können.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `beitragssatzKranken` | Beitragssatz der Krankenversicherung mit Zusatzbeitrag, in Prozent, z. B. `"16,90"` |
+| `mitKrankengeld` | Dein Beitrag enthält einen Anspruch auf Krankengeld. Dann sind nur 96 % des Krankenbeitrags abziehbar ([§ 10 Abs. 1 Nr. 3 EStG](https://www.gesetze-im-internet.de/estg/__10.html)) |
+| `beitragssatzPflege` | Beitragssatz der Pflegeversicherung, mit Zuschlag ohne Kinder oder Abschlag für mehrere Kinder |
+| `grenzeImJahr` | Bis zu diesem Einkommen im Jahr kostet es Beitrag. 2027 sind es 76.500 € ([§ 223 Abs. 4 SGB V](https://www.gesetze-im-internet.de/sgb_5/__223.html)) |
+| `ausschuettungenZaehlen` | Zählen Ausschüttungen für deinen Beitrag? Nach dem [Katalog des GKV-Spitzenverbands](https://www.gkv-spitzenverband.de/media/dokumente/krankenversicherung/grundprinzipien/finanzierung/beitragsbemessung/2026-05-26-katalog-einnahmen-beitragsrechtliche-bewertung-240-sgb-v-bf.pdf) ja, Stichwort Dividenden. Frag deine Kasse |
+| `einnahmenOhneProjekt` | was heute schon für den Beitrag zählt, je Jahr: z. B. Bruttolohn, Gewinn aus einem anderen Betrieb, Miete. Sonst `"0,00"` |
+| `ehepartnerPrivatVersichert` | nur bei `zusammenveranlagung` `true`: Dein Ehepartner ist nicht gesetzlich versichert. Dann kann sein Einkommen mitzählen, und das Programm bricht ab |
+
+Gerechnet wird der Mehrbeitrag durch das Projekt ([§ 240 SGB V](https://www.gesetze-im-internet.de/sgb_5/__240.html)): auf Gewinn, Gehalt aus der Firma, Gewinn aus einem Verkauf und, wenn du es angibst, Ausschüttungen minus 51 € im Jahr. Unter 16.520 € Einkommen im Jahr verlangt die Kasse 2027 den Mindestbeitrag, auch ohne Projekt. Er ist deshalb nicht dabei. Der Mehrbeitrag senkt dein zu versteuerndes Einkommen.
+
+### Betrieb, den es schon gibt
+
+Genau ein eigener Betrieb oder freier Beruf neben dem Projekt. Sein Gewinn steckt schon in `person.einkuenfte`.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `art`, `hebesatz` | wie beim Projekt |
+| `gewinn` | je Jahr, auf allen Wegen gleich. Kein Verlust |
+| `mitProjektEinBetrieb` | Wären Projekt und Betrieb für die Gewerbesteuer ein einziger Betrieb, wenn du das Projekt selbstständig machst? |
+
+Den Freibetrag von 24.500 € gibt es je Betrieb (R 11.1 GewStR), bei einem einzigen Betrieb also nur einmal. Ähnliche Tätigkeiten, dieselben Kunden, Räume, Konten oder Buchführung sprechen für einen einzigen Betrieb, sehr verschiedene Tätigkeiten für zwei ([R 2.4 GewStR](https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/I-Allgemeines/Paragraf-2/inhalt.html)). Bist du unsicher, rechne beides und frag das Finanzamt.
+
+### Vorhandene GmbH oder UG
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -52,6 +82,8 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"20000,00"`, `"30"`. A
 | `gewinneOhneProjekt` | je Jahr der Gewinn vor Steuern, den sie ohne das Projekt macht. Verlust mit Minus |
 | `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer` | alte Verluste aus den letzten beiden Bescheiden über den verbleibenden Verlust |
 | `verlustInBilanz` | Verlustvortrag in der Bilanz nach Abzug freier Rücklagen, sonst `"0,00"`. So lange darf sie nichts ausschütten |
+| `eigenesDarlehen` | `null`, oder `betrag` und `rangruecktritt`: Geld, das du selbst der GmbH geliehen hast und noch bekommst. `rangruecktritt` ist `true`, wenn im Vertrag steht, dass du erst nach allen anderen dran bist |
+| `fortfuehrungGeprueft` | nur nötig, wenn `verlustInBilanz` höher ist als `stammkapital` und ein Darlehen mit Rangrücktritt die Lücke nicht deckt. `true`: Es ist geprüft und überwiegend wahrscheinlich, dass die GmbH die nächsten zwölf Monate weitermacht ([§ 19 Abs. 2 InsO](https://www.gesetze-im-internet.de/inso/__19.html)). Sonst bricht das Programm ab |
 | `mehrkosten` | was das Projekt dort je Jahr zusätzlich kostet, z. B. Buchhaltung |
 | `ausschluss` | eigene Fragen, siehe unten |
 
@@ -66,7 +98,9 @@ Gezeigt ist nur, was durch das Projekt dazukommt. In jeder Spalte ergeben Kosten
 | Firma unter der Holding | Dieselbe Firma. Von der Ausschüttung an die Holding zählen 5 % ([§ 8b KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html)), danach kommt deine Steuer. |
 | Vorhandene GmbH | Unterschied zwischen der GmbH mit und ohne Projekt, davon dein Anteil. Alte Verluste senken die Steuer auf das Projekt. |
 
-**Zwei Ergebnisse.** A zählt zusammen, was privat angekommen ist und was noch in Firma und Holding liegt. Auf diesen zweiten Teil kommt später noch Steuer. B rechnet, dass am Ende alles bei dir ankommt. Wer Geld in der Firma lässt, schaut eher auf A. Wer alles privat braucht, auf B.
+**Mehr Verlust als Stammkapital.** Dann fehlt der GmbH Geld für ihre Schulden. Ein Gewinn füllt zuerst dieses Loch: erst für andere Gläubiger, dann für dein eigenes Darlehen. Erst was darüber liegt, zählt mit deinem Anteil. Ohne Rangrücktritt darfst du dein Darlehen auch vorher zurückverlangen. Die Ausgabe nennt, wie viel mehr davon dann gedeckt wäre. In der Insolvenz kommt es trotzdem meist zuletzt ([§ 39 InsO](https://www.gesetze-im-internet.de/inso/__39.html)).
+
+**Zwei Ergebnisse.** A zählt zusammen, was privat angekommen ist und was noch in Firma und Holding liegt. Auf diesen zweiten Teil kommt später noch Steuer. B rechnet, dass am Ende alles bei dir ankommt. Wer Geld in der Firma lässt, schaut eher auf A. Wer alles privat braucht, auf B. Ist am Ende eingezahltes Geld verloren, zählen in B 60 % davon mit deinem Steuersatz als Verlust ([§ 17 Abs. 4](https://www.gesetze-im-internet.de/estg/__17.html) und [§ 3c Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__3c.html)). Bei einem Verkauf mit Verlust gilt das auch in A.
 
 **Ab wann kippt es?** Das Programm rechnet alle Wege mit anderem Gewinn neu, von 0 bis 500.000 € im Jahr, auf 100 € genau. Die Gewinnjahre ändern sich dabei im gleichen Verhältnis, Verlustjahre bleiben. Dasselbe macht es mit dem Teil, den die Firma ausschüttet, von 0 bis 100 %. Liegt ein Weg nur auf einem Stück unter 1.000 € zwischen zwei gleichen vorn, zählt das nicht.
 
@@ -76,7 +110,7 @@ Gezeigt ist nur, was durch das Projekt dazukommt. In jeder Spalte ergeben Kosten
 
 ## Nicht gerechnet
 
-Kranken- und Rentenversicherung, Umsatzsteuer, Verlustrücktrag, der spätere Wechsel in eine GmbH und alles, was `pnpm steuern umfang --thema projektvergleich` nennt. Haftung, Aufwand, Mitgesellschafter und Arbeitgeber stehen als kurze Hinweise neben den Zahlen.
+Rentenversicherung, Krankenversicherung ohne den Abschnitt `krankenkasse`, Umsatzsteuer, Verlustrücktrag (gerechnet ist, dass du und die Firma darauf verzichten), der spätere Wechsel in eine GmbH und alles, was `pnpm steuern umfang --thema projektvergleich` nennt. Haftung, Aufwand, Mitgesellschafter und Arbeitgeber stehen als kurze Hinweise neben den Zahlen.
 
 <!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
 
@@ -86,7 +120,7 @@ Kranken- und Rentenversicherung, Umsatzsteuer, Verlustrücktrag, der spätere We
 | --- | --- |
 | `kirchensteuer` | Du oder dein Ehepartner zahlen Kirchensteuer. |
 | `kindSonderfall` | Für ein Kind gibt es nicht das ganze Jahr Kindergeld, es lebt im Ausland, oder Freibeträge für Kinder wurden zwischen den Eltern übertragen. |
-| `andererBetrieb` | Du oder dein Ehepartner haben schon einen Betrieb, einen freien Beruf oder einen Anteil an einer GbR oder KG. |
+| `andererBetrieb` | Dein Ehepartner hat einen Betrieb oder freien Beruf, du hast davon schon mehr als einen, oder jemand von euch hat einen Anteil an einer GbR oder KG. Genau ein eigener Betrieb geht, er steht unter „vorhandenerBetrieb“. |
 | `negativeEinkuenfte` | Ohne das Projekt gibt es bei dir oder deinem Ehepartner eine Einkunftsart mit Verlust, z. B. aus Vermietung, oder einen Verlust aus früheren Jahren. |
 | `andereKapitalertraege` | Es gibt andere Zinsen, Dividenden oder Gewinne aus Geldanlagen über dem Sparer-Pauschbetrag, oder dafür gilt schon ein Antrag auf den persönlichen Steuersatz. |
 | `lohnersatz` | Es gibt Elterngeld, Arbeitslosengeld, Krankengeld, eine Abfindung oder andere Einkünfte mit besonderem Steuersatz. |
@@ -106,5 +140,7 @@ Dazu unter `vorhandeneGmbh`:
 | `fortfuehrungsverlust` | Für den alten Verlust wurde ein Antrag nach § 8d KStG gestellt. Ein zusätzlicher Geschäftsbetrieb lässt ihn dann untergehen. |
 | `nichtNachAnteilen` | Die Gesellschafter bekommen den Gewinn nicht genau nach ihren Anteilen, oder die GmbH hält eigene Anteile. |
 | `zahlungsprobleme` | Die GmbH kann vielleicht nicht alles bezahlen, ist vielleicht überschuldet, oder ihr Vermögen deckt das Stammkapital nicht und sie soll trotzdem ausschütten. |
+| `darlehenDerHolding` | Die GmbH hat mehr Verlust als Stammkapital, und deine Holding hat ihr Geld geliehen. |
+| `verzichtMitBesserung` | Ein Darlehen an die GmbH wird nur aus künftigen Gewinnen zurückgezahlt, oder jemand hat darauf verzichtet, bis es ihr besser geht (§ 5 Abs. 2a EStG). Die Rückzahlung oder das Wiederaufleben kann dann Steuern auslösen. |
 
 <!-- fragen:ende -->

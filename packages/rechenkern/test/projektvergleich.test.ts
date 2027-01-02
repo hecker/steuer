@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { leseProjektvergleich } from "../src/projektvergleich/lesen.ts";
+import { Person } from "../src/projektvergleich/person.ts";
+import { type Projektlauf, bleibt, laufe } from "../src/projektvergleich/wege.ts";
 import { PROJEKT_AUSSCHLUESSE, type Projektvergleich, type Projektweg, type Projektwegname, VORHANDENE_AUSSCHLUESSE, berechneProjektvergleich } from "../src/index.ts";
 
 type Felder = Record<string, unknown>;
@@ -19,17 +22,22 @@ function datei(gewinne: string[], t: Teile = {}): string {
   return JSON.stringify({
     format: "steuern-projektvergleich/1", name: "Test", startjahr: 2027,
     projekt: { art: "gewerbe", hebesatz: 410, gewinne, verkauf: null, ...projekt },
-    person: { zusammenveranlagung: false, einkuenfte: "60000,00", abzuege: "10000,00", eigenerLohn: true, kinder: [], freierPauschbetrag: "1000,00", teileinkuenfte: false, krankenversicherung: "pflichtversichert", ...person },
+    person: { zusammenveranlagung: false, einkuenfte: "60000,00", abzuege: "10000,00", eigenerLohn: true, kinder: [], freierPauschbetrag: "1000,00", teileinkuenfte: false, krankenversicherung: "pflichtversichert", ...person }, krankenkasse: null, vorhandenerBetrieb: null,
     einzelunternehmen: { laufendeKosten: "0,00" }, privatAnteil: "0", gehalt: { jeJahr: nullen(gewinne.length), ohneSozialversicherung: true },
     eigeneFirma: oderNull(FIRMA, eigeneFirma), tochter: oderNull(FIRMA, tochter), holding: oderNull(HOLDING, holding),
     vorhandeneGmbh: oderNull({
-      ...GMBH, anteil: "100", inhaber: "ich", gewinneOhneProjekt: nullen(gewinne.length), verlustvortragKoerperschaftsteuer: "0,00", verlustvortragGewerbesteuer: "0,00", verlustInBilanz: "0,00", mehrkosten: "0,00", ausschluss: nein(VORHANDENE_AUSSCHLUESSE),
+      ...GMBH, anteil: "100", inhaber: "ich", gewinneOhneProjekt: nullen(gewinne.length), verlustvortragKoerperschaftsteuer: "0,00", verlustvortragGewerbesteuer: "0,00", verlustInBilanz: "0,00", eigenesDarlehen: null, mehrkosten: "0,00", ausschluss: nein(VORHANDENE_AUSSCHLUESSE),
     }, vorhandeneGmbh),
     ausschluss: nein(PROJEKT_AUSSCHLUESSE), ...oben,
   });
 }
 const rechne = (gewinne: string[], t: Teile = {}): Projektvergleich => berechneProjektvergleich(datei(gewinne, t));
 const weg = (v: Projektvergleich, name: Projektwegname): Projektweg => v.wege.find((w) => w.weg === name)!;
+/** Nur ein Weg, ohne die Suche nach Kippgrenzen */
+function lauf(inhalt: string, name: Projektwegname, allesPrivat = false): Projektlauf {
+  const d = leseProjektvergleich(inhalt);
+  return laufe(d, name, new Person(d), { allesPrivat })!;
+}
 const bricht = (inhalt: string, muster: RegExp): void => assert.throws(() => berechneProjektvergleich(inhalt), (f: Error) => muster.test(f.message) || assert.fail(f.message));
 
 test("Projektvergleich: Anlaufverlust neben dem Gehalt", () => {
@@ -135,19 +143,22 @@ test("Projektvergleich: Beispiel mit altem Verlust, Mitgesellschafter und wegfal
   const g = weg(v, "vorhandene-gmbh");
   // 2029: 89.000. Körperschaftsteuer nach 12.000 Restverlust: 77.000 × 13 % = 10.010 + 550,55. Gewerbesteuer nach 2.000: 3.045 × 400 % = 12.180.
   assert.deepEqual(g.jahre.map((j) => j.betriebssteuernCent), [0, 0, 2_274_055]);
-  // Meins: 80 % von 29.000 + 59.000 + 66.259,45 = 123.407,56. Der Rest gehört den anderen.
-  assert.deepEqual([g.summe.inFirmaCent, g.summe.andereCent], [12_340_756, 3_085_189]);
+  // 29.000 + 59.000 + 66.259,45 = 154.259,45. Das Loch ist 75.000 − 25.000 = 50.000: 20.000 für andere Gläubiger, 30.000 für das eigene Darlehen. Vom Rest 80 % = 83.407,56.
+  assert.deepEqual([g.summe.glaeubigerCent, g.summe.darlehenCent, g.summe.inFirmaCent, g.summe.andereCent, g.bleibtCent], [2_000_000, 3_000_000, 8_340_756, 2_085_189, 11_340_756]);
+  // B: 79.259,45 Gewinn × 80 % = 63.407,56, darauf 15.851,89 + 871,85. Das Stammkapital ist wieder da, 20.000 × 60 % Verlust fehlen: 4.787 − 1.570 = 3.217.
+  assert.deepEqual([g.spaetereSteuerCent, g.allesPrivatCent], [1_994_074, 9_346_682]);
   // Ohne alten Verlust: 2027 4.350 + 239,25 + 1.015 × 4 = 8.649,25. 2028 8.260 + 454,30 + 2.065 × 4 = 16.974,30. 2029 11.570 + 636,35 + 3.115 × 4 = 24.666,35. Zusammen 50.289,90.
   assert.equal(v.alterVerlust!.ersparnisCent, 5_028_990 - 2_274_055);
-  // (177.000 − 50.289,90) × 80 %
-  assert.equal(v.alterVerlust!.ohneVerlust.bleibtCent, 10_136_808);
+  // 30.000 + (177.000 − 50.289,90 − 50.000) × 80 %
+  assert.equal(v.alterVerlust!.ohneVerlust.bleibtCent, 9_136_808);
   assert.deepEqual(g.ohneProjekt, { verlustEinkommenCent: 10_000_000, verlustGewerbesteuerCent: 9_000_000 });
   assert.equal(weg(v, "eigene-firma").bleibtCent, 11_889_590);
 });
 
 test("Projektvergleich: Verlust in der Bilanz sperrt die Ausschüttung, fremde Gewinne zählen nicht als eigene", () => {
-  const v = weg(rechne(["50000,00"], { privatAnteil: "100", vorhandeneGmbh: { verlustInBilanz: "40000,00" } }), "vorhandene-gmbh");
-  assert.deepEqual([v.summe.privatCent, v.summe.inFirmaCent], [0, 3_491_250]);
+  const v = weg(rechne(["50000,00"], { privatAnteil: "100", vorhandeneGmbh: { verlustInBilanz: "40000,00", fortfuehrungGeprueft: true } }), "vorhandene-gmbh");
+  // 40.000 − 25.000 = 15.000 füllen erst das Loch bei den Gläubigern.
+  assert.deepEqual([v.summe.privatCent, v.summe.glaeubigerCent, v.summe.inFirmaCent], [0, 1_500_000, 1_991_250]);
   // Mit 20.000 Verlust sind 14.912,50 frei.
   assert.equal(weg(rechne(["50000,00"], { privatAnteil: "100", vorhandeneGmbh: { verlustInBilanz: "20000,00" } }), "vorhandene-gmbh").summe.inFirmaCent, 2_000_000);
   // Verdient die GmbH ohnehin 100.000, ist nur der Unterschied gezeigt: wieder 15.087,50 Steuern.
@@ -164,7 +175,7 @@ test("Projektvergleich: Jeder Euro ist auf jedem Weg und in jedem Jahr verteilt"
     }),
   ];
   for (const f of faelle) for (const w of berechneProjektvergleich(f).wege) for (const x of [...w.jahre, w.summe]) {
-    assert.equal(x.kostenCent + x.betriebssteuernCent + x.privateSteuerCent + x.andereCent + x.privatCent + x.inFirmaCent + x.inHoldingCent, x.projektCent, w.weg);
+    assert.equal(x.kostenCent + x.betriebssteuernCent + x.privateSteuerCent + x.krankenkasseCent + x.glaeubigerCent + x.andereCent + x.privatCent + x.darlehenCent + x.inFirmaCent + x.inHoldingCent, x.projektCent, w.weg);
   }
 });
 
@@ -242,7 +253,9 @@ test("Projektvergleich: Auch mit altem Verlust stimmt die Kippgrenze mit einem z
     const tarif = est(32_000 + x);
     return summe + x - mess * 4 - (mitSoli(tarif - Math.min(mess * 4, Math.ceil(tarif * x / (40_000 + x)))) - est(32_000));
   }, 0);
-  const wege = (g: number): [string, number][] => [["einzelunternehmen", allein(g)], ["eigene-firma", firma(g, 2000, 4000, 0, 0)], ["vorhandene-gmbh", firma(g, 0, 1000, 100_000, 90_000) * 0.8]];
+  // Erst 20.000 für andere Gläubiger, dann 30.000 eigenes Darlehen, dann 80 %.
+  const gedeckt = (x: number): number => (x <= 0 ? 0.8 * x : Math.min(Math.max(x - 20_000, 0), 30_000) + 0.8 * Math.max(x - 50_000, 0));
+  const wege = (g: number): [string, number][] => [["einzelunternehmen", allein(g)], ["eigene-firma", firma(g, 2000, 4000, 0, 0)], ["vorhandene-gmbh", gedeckt(firma(g, 0, 1000, 100_000, 90_000))]];
   const v = berechneProjektvergleich(lies("projektvergleich-verlust-2027.json"));
   for (const [name, wert] of wege(60_000)) assert.ok(Math.abs(weg(v, name as Projektwegname).bleibtCent / 100 - wert) < 0.1, name);
   const vorn = Array.from({ length: 5001 }, (_, k) => wege(k * 100).reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
@@ -277,4 +290,124 @@ test("Projektvergleich: Unsichere Fälle brechen ab", () => {
   bricht(datei(["1000,00"], { person: { teileinkuenfte: true }, vorhandeneGmbh: { anteil: "24,99" } }), /unter 25 %/);
   bricht(datei(["1000,00"], { person: { abzuege: "60000,01" } }), /höher als „einkuenfte“/);
   bricht(datei(["1000,00"], { eigeneFirma: { stammkapital: "24999,99" } }), /mindestens 25\.000/);
+});
+
+test("Projektvergleich: Ein Minus in der Bilanz füllt der Gewinn zuerst, das eigene Darlehen zählt extra", () => {
+  // Verlust 60.000, Stammkapital 25.000: Loch 35.000. Der Gewinn nach Steuern ist 34.912,50, alles hilft den Gläubigern.
+  const gmbh = (x: Felder): string => datei(["50000,00"], { vorhandeneGmbh: { verlustInBilanz: "60000,00", fortfuehrungGeprueft: true, ...x } });
+  const fremd = lauf(gmbh({}), "vorhandene-gmbh");
+  assert.deepEqual([fremd.summe.glaeubigerCent, bleibt(fremd.summe), bleibt(lauf(gmbh({}), "vorhandene-gmbh", true).summe)], [3_491_250, 0, 0]);
+  // 10.000 davon hat die Person geliehen: 25.000 für andere, dann 9.912,50 für sie. Das gehört ihr ganz, auch bei 50 % Anteil.
+  const darlehen = (rangruecktritt: boolean): Felder => ({ anteil: "50", eigenesDarlehen: { betrag: "10000,00", rangruecktritt } });
+  for (const r of [true, false]) assert.deepEqual([lauf(gmbh(darlehen(r)), "vorhandene-gmbh").summe.glaeubigerCent, bleibt(lauf(gmbh(darlehen(r)), "vorhandene-gmbh").summe)], [2_500_000, 991_250]);
+  // Ohne Rangrücktritt kann sie das Geld vorher holen: 10.000 − 9.912,50 = 87,50 mehr.
+  const text = (r: boolean): string => berechneProjektvergleich(gmbh(darlehen(r))).minusInBilanz.join(" ");
+  assert.match(text(false), /keinen Rangrücktritt.*bis zu 87,50 €.*zählt es als Schuld mit/);
+  assert.match(text(true), /nach allen anderen Schulden.*zählt es nicht mit/);
+  // Füllt die GmbH das Loch auch ohne das Projekt (40.000 − 12.070), sind nur noch 7.070 offen.
+  // Mit 90.000 Gewinn: 13.500 + 742,50 + 3.150 × 4,1 = 27.157,50, allein 40.000: 6.000 + 330 + 1.400 × 4,1 = 12.070. Dazu 34.912,50.
+  const eigen = lauf(gmbh({ gewinneOhneProjekt: ["40000,00"] }), "vorhandene-gmbh").summe;
+  assert.deepEqual([eigen.glaeubigerCent, bleibt(eigen)], [707_000, 2_784_250]);
+  // Ein Verlust des Projekts zählt ganz.
+  assert.equal(bleibt(lauf(datei(["-10000,00"], { vorhandeneGmbh: { verlustInBilanz: "60000,00", fortfuehrungGeprueft: true } }), "vorhandene-gmbh").summe), -1_000_000);
+  bricht(gmbh({ fortfuehrungGeprueft: false }), /35\.000,00 €.*überschuldet/);
+  bricht(datei(["50000,00"], { vorhandeneGmbh: { verlustInBilanz: "60000,00" } }), /fortfuehrungGeprueft/);
+  // Nur ein Darlehen mit Rangrücktritt deckt die Lücke bei der Überschuldung.
+  const ganz = (rangruecktritt: boolean): string => datei(["50000,00"], { vorhandeneGmbh: { verlustInBilanz: "60000,00", eigenesDarlehen: { betrag: "35000,00", rangruecktritt } } });
+  assert.equal(bleibt(lauf(ganz(true), "vorhandene-gmbh").summe), 3_491_250);
+  bricht(ganz(false), /fortfuehrungGeprueft/);
+});
+
+test("Projektvergleich: Verlust der Anteile spart bei der Auflösung Steuern", () => {
+  // 20.000 × 60 % = 12.000. ESt auf 38.000: z = 2,0201 → 6.583,4. Gespart 10.548 − 6.583 = 3.965.
+  const inhalt = datei(["-20000,00"]);
+  for (const name of ["eigene-firma", "tochter", "vorhandene-gmbh"] as const) {
+    const b = lauf(inhalt, name, true);
+    assert.deepEqual([bleibt(lauf(inhalt, name).summe), bleibt(b.summe), b.anteilsverlust], [-2_000_000, -1_603_500, { verlustCent: 2_000_000, gespartCent: 396_500 }], name);
+  }
+  // Verkauf für 5.000: 15.000 Verlust × 60 % = 9.000. ESt auf 41.000: z = 2,3201 → 7.527,9. Gespart 3.021, schon in A.
+  assert.equal(bleibt(lauf(datei(["-20000,00"], { projekt: { verkauf: { preis: "5000,00", ab55OderBerufsunfaehig: false } } }), "eigene-firma").summe), -1_197_900);
+});
+
+test("Projektvergleich: Betrieb neben dem Projekt, ein Freibetrag oder zwei", () => {
+  const betrieb = (gewinn: string, mitProjektEinBetrieb: boolean): Felder => ({ vorhandenerBetrieb: { art: "gewerbe", hebesatz: 410, gewinn, mitProjektEinBetrieb } });
+  const summe = (projekt: string, b: Teile): number[] => { const s = lauf(datei([projekt], b), "einzelunternehmen").summe; return [s.betriebssteuernCent, s.privateSteuerCent]; };
+  // Zweimal 20.000, zwei Betriebe: keine Gewerbesteuer. ESt auf 70.000: 18.264 − 10.548 = 7.716.
+  assert.deepEqual(summe("20000,00", betrieb("20000,00", false)), [0, 771_600]);
+  // Ein Betrieb: 15.500 × 3,5 % = 542 × 410 % = 2.222,20. Angerechnet 4 × 542 = 2.168: 16.096 − 10.548 = 5.548.
+  assert.deepEqual(summe("20000,00", betrieb("20000,00", true)), [222_220, 554_800]);
+  // Der Betrieb macht 40.000, das Projekt 20.000 Verlust. Heute: 2.222,20 Gewerbesteuer und 10.548 − 2.168 = 8.380 ESt.
+  // Ein Betrieb: keine Gewerbesteuer mehr, ESt auf 30.000 = 4.217, also 4.163 weniger.
+  assert.deepEqual(summe("-20000,00", betrieb("40000,00", true)), [-222_220, -416_300]);
+  // Zwei Betriebe: Gewerbesteuer bleibt. Angerechnet höchstens 4.217 × 20.000 / 40.000 = 2.109: 2.108 statt 8.380.
+  assert.deepEqual(summe("-20000,00", betrieb("40000,00", false)), [0, -627_200]);
+  // In der Firma ändert der andere Betrieb nichts.
+  assert.equal(lauf(datei(["50000,00"], betrieb("20000,00", true)), "eigene-firma").summe.betriebssteuernCent, 1_508_750);
+  bricht(datei(["1,00"], betrieb("60000,01", false)), /höher als „einkuenfte“/);
+  bricht(datei(["1,00"], { ...betrieb("1,00", true), projekt: { hebesatz: 400 } }), /verschiedenem Hebesatz/);
+  bricht(datei(["1,00"], { ...betrieb("1,00", true), projekt: { art: "freier-beruf", hebesatz: null } }), /freier Beruf und Gewerbe/);
+  bricht(datei(["1,00"], { ...betrieb("1,00", true), projekt: { verkauf: { preis: "5000,00", ab55OderBerufsunfaehig: false } } }), /Teilbetrieb/);
+});
+
+const KASSE = { beitragssatzKranken: "17,00", mitKrankengeld: false, beitragssatzPflege: "4,00", grenzeImJahr: "76500,00", ausschuettungenZaehlen: true, einnahmenOhneProjekt: "60000,00" };
+const FREI = { projekt: { art: "freier-beruf", hebesatz: null }, person: { krankenversicherung: "freiwillig" } };
+
+test("Projektvergleich: Krankenkasse für freiwillig Versicherte, mit Grenze und Abzug", () => {
+  // Bis zur Grenze fehlen 16.500: × 21 % = 3.465. ESt auf 96.535: 29.409, Soli 9.059 × 11,9 % = 1.078,02. Minus 10.548 = 19.939,02.
+  const s = lauf(datei(["50000,00"], { ...FREI, krankenkasse: KASSE }), "einzelunternehmen").summe;
+  assert.deepEqual([s.krankenkasseCent, s.privateSteuerCent, s.privatCent], [346_500, 1_993_902, 2_659_598]);
+  // Bleibt das Geld in der Firma, kostet es keinen Beitrag.
+  assert.equal(lauf(datei(["50000,00"], { ...FREI, krankenkasse: KASSE }), "eigene-firma").summe.krankenkasseCent, 0);
+  // Ohne anderes Einkommen zählt der Mindestbetrag von 16.520 schon heute, auch bei Verlust.
+  const ohne = (g: string): number => lauf(datei([g], { ...FREI, krankenkasse: { ...KASSE, einnahmenOhneProjekt: "0,00" } }), "einzelunternehmen").summe.krankenkasseCent;
+  assert.deepEqual([ohne("-5000,00"), ohne("16520,00"), ohne("26520,00")], [0, 0, 210_000]);
+  const mit = rechne(["50000,00"], { ...FREI, krankenkasse: KASSE });
+  assert.match(mit.ergebnis[2]!, /geschätzt und eingerechnet/);
+  assert.ok(mit.annahmen.some((a) => a.startsWith("Mindestbeitrag") && a.includes("16.520,00 €")));
+  for (const krankenversicherung of ["freiwillig", "familienversichert"]) assert.match(rechne(["50000,00"], { person: { krankenversicherung } }).ergebnis[2]!, /können die Reihenfolge drehen/);
+  assert.equal(rechne(["50000,00"]).ergebnis.length, 2);
+  bricht(datei(["1,00"], { krankenkasse: KASSE }), /nur für freiwillig/);
+  bricht(datei(["1,00"], { ...FREI, krankenkasse: { ...KASSE, grenzeImJahr: "6375,00" } }), /ein ganzes Jahr/);
+  bricht(datei(["1,00"], { ...FREI, person: { ...FREI.person, zusammenveranlagung: true }, krankenkasse: { ...KASSE, ehepartnerPrivatVersichert: true } }), /auch sein Einkommen/);
+});
+
+test("Projektvergleich: Die Krankenkasse stimmt mit einem zweiten Rechenweg überein", () => {
+  // In Euro und ohne den Rechenkern. Ein Jahr, freier Beruf, Einkünfte und Einnahmen für die Kasse gleich, Abzüge 0.
+  const beitrag = (x: number): [number, number] => { const y = Math.min(Math.max(x, 16_520), 76_500); return [y * 0.17, y * 0.04]; };
+  const mehr = (vorher: number, dazu: number, krankengeld: boolean): { beitrag: number; abzug: number } => {
+    const [[k1, p1], [k0, p0]] = [beitrag(vorher + dazu), beitrag(vorher)];
+    return { beitrag: k1 + p1 - k0 - p0, abzug: (k1 - k0) * (krankengeld ? 0.96 : 1) + p1 - p0 };
+  };
+  let faelle = 0;
+  for (const basis of [0, 10_000, 30_000, 60_000, 80_000]) for (const gewinn of [-8_000, 5_000, 20_000, 45_000, 90_000, 200_000]) for (const krankengeld of [true, false]) for (const zaehlt of [true, false]) {
+    const inhalt = datei([`${gewinn},00`], {
+      ...FREI, privatAnteil: "100", person: { ...FREI.person, einkuenfte: `${basis},00`, abzuege: "0,00" },
+      krankenkasse: { ...KASSE, mitKrankengeld: krankengeld, ausschuettungenZaehlen: zaehlt, einnahmenOhneProjekt: `${basis},00` },
+    });
+    const heute = mitSoli(est(basis));
+    const a = mehr(basis, Math.max(gewinn, 0), krankengeld);
+    const allein = gewinn - a.beitrag - (mitSoli(est(Math.max(basis + gewinn - a.abzug, 0))) - heute);
+    assert.ok(Math.abs(bleibt(lauf(inhalt, "einzelunternehmen").summe) / 100 - allein) < 1, `allein ${basis} ${gewinn}`);
+    if (gewinn > 0) {
+      // Ausschüttung: 25 % mit Soli nach 1.000 Pauschbetrag, oder mit dem eigenen Satz, wenn es weniger ist.
+      const aus = gewinn - Math.floor(gewinn * 0.15 + 1e-9) * 1.055 - Math.floor(Math.floor(gewinn / 100) * 3.5 + 1e-9) * 4.1;
+      const b = mehr(basis, zaehlt ? Math.max(aus - 51, 0) : 0, krankengeld);
+      const fest = mitSoli(est(Math.max(basis - b.abzug, 0))) + Math.max(aus - 1000, 0) * 0.26375;
+      const tarif = mitSoli(est(Math.max(basis + Math.floor(Math.max(aus - 1000, 0)) - b.abzug, 0)));
+      assert.ok(Math.abs(bleibt(lauf(inhalt, "eigene-firma").summe) / 100 - (aus - b.beitrag - (Math.min(fest, tarif) - heute))) < 1, `firma ${basis} ${gewinn}`);
+    }
+    faelle++;
+  }
+  assert.equal(faelle, 120);
+});
+
+test("Projektvergleich: Mit Krankenkasse kann ein anderer Weg vorn liegen, auch bei der Kippgrenze", () => {
+  // Kein anderer Job, fünf Jahre je 60.000, nichts ausgeschüttet
+  const t = { person: { einkuenfte: "0,00", abzuege: "0,00", eigenerLohn: false, krankenversicherung: "freiwillig" }, eigeneFirma: { rechtsform: "ug", stammkapital: "1000,00" }, tochter: null, holding: null, vorhandeneGmbh: null };
+  const gewinne = Array.from({ length: 5 }, () => "60000,00");
+  const [ohne, mit] = [rechne(gewinne, t), rechne(gewinne, { ...t, krankenkasse: { ...KASSE, einnahmenOhneProjekt: "0,00" } })];
+  assert.deepEqual([ohne.raenge[0]!.vorn, mit.raenge[0]!.vorn], ["einzelunternehmen", "eigene-firma"]);
+  // (60.000 − 16.520) × 21 % = 9.130,80 je Jahr
+  assert.equal(weg(mit, "einzelunternehmen").summe.krankenkasseCent, 5 * 913_080);
+  assert.ok(mit.kippgrenzen[0]!.abschnitte[1]!.ab < ohne.kippgrenzen[0]!.abschnitte[1]!.ab);
 });

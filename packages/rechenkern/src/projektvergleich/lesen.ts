@@ -40,8 +40,8 @@ function leseFirma(l: HoldingLeser, jahr: number): Firmenangaben {
 }
 
 /** null muss ausdrücklich dastehen. Ein vergessener Weg fiele sonst nicht auf. */
-function oderNull<T>(l: HoldingLeser, feld: string, lies: (a: HoldingLeser) => T): T | null {
-  if (!l.hat(feld)) l.melde(`„${feld}“ fehlt. Soll dieser Weg nicht gerechnet werden, null eintragen.`);
+function oderNull<T>(l: HoldingLeser, feld: string, lies: (a: HoldingLeser) => T, sonst = "Soll dieser Weg nicht gerechnet werden, null eintragen."): T | null {
+  if (!l.hat(feld)) l.melde(`„${feld}“ fehlt. ${sonst}`);
   if ((l.roh(feld) ?? null) === null) return null;
   const a = l.abschnitt(feld);
   const wert = lies(a);
@@ -55,7 +55,12 @@ function leseVorhandene(a: HoldingLeser, jahr: number, jahre: number): Vorhanden
   const g = {
     ...leseFirma(a, jahr), anteil: a.prozent("anteil", 100), inhaber: a.auswahl("inhaber", GMBH_INHABER), gewinneOhneProjekt: jahresbetraege(a, "gewinneOhneProjekt", jahre, true),
     verlustvortragKoerperschaftsteuer: a.positiv("verlustvortragKoerperschaftsteuer"), verlustvortragGewerbesteuer: a.positiv("verlustvortragGewerbesteuer"), verlustInBilanz: a.positiv("verlustInBilanz"), mehrkosten: a.positiv("mehrkosten"),
+    eigenesDarlehen: oderNull(a, "eigenesDarlehen", (e) => ({ betrag: e.groesserNull("betrag"), rangruecktritt: e.antwort("rangruecktritt") }), "Hast du der GmbH kein Geld geliehen, null eintragen."),
   };
+  // Ein Darlehen mit Rangrücktritt zählt bei der Überschuldung nicht mit (§ 19 Abs. 2 Satz 2 InsO).
+  const ungedeckt = g.verlustInBilanz - g.stammkapital - (g.eigenesDarlehen?.rangruecktritt ? g.eigenesDarlehen.betrag : 0);
+  if (ungedeckt > 0) a.nur("fortfuehrungGeprueft", true, `Nicht unterstützt: In der Bilanz fehlen der GmbH ${alsText(ungedeckt)}, um ihre Schulden zu decken. Dann ist sie überschuldet, außer es ist überwiegend wahrscheinlich, dass sie die nächsten zwölf Monate weitermacht (§ 19 Abs. 2 InsO). Lass das zuerst prüfen, es gelten kurze Fristen.`);
+  else a.roh("fortfuehrungGeprueft");
   if (g.anteil < EIN_PROZENT) a.melde("„anteil“ muss mindestens 1 % sein. Darunter gelten für dich andere Regeln, das wird nicht unterstützt.");
   const x = a.abschnitt("ausschluss", "vorhandeneGmbh, ausschluss");
   for (const [frage, text] of Object.entries(VORHANDENE_AUSSCHLUESSE)) {
@@ -64,6 +69,18 @@ function leseVorhandene(a: HoldingLeser, jahr: number, jahre: number): Vorhanden
   }
   x.unbekannteFelder();
   return g;
+}
+
+/** Nur ein Gewerbe hat einen Hebesatz. */
+function leseHebesatz(l: HoldingLeser, jahr: number): number | null {
+  const frei = l.roh("art") === "freier-beruf";
+  if (!l.hat("hebesatz")) l.melde("„hebesatz“ fehlt. Bei einem freien Beruf null eintragen.");
+  if ((l.roh("hebesatz") ?? null) === null) {
+    if (!frei) l.melde("Ein Gewerbe braucht den „hebesatz“ der Gemeinde.");
+    return null;
+  }
+  if (frei) l.melde("Ein freier Beruf zahlt keine Gewerbesteuer. Dann gehört unter „hebesatz“ null.");
+  return l.ganzeZahl("hebesatz", ladeWissen("gewerbesteuer", jahr).wert("mindesthebesatz"), 1000);
 }
 
 export function leseProjektvergleich(inhalt: string): Projektvergleichsdatei {
@@ -83,12 +100,7 @@ export function leseProjektvergleich(inhalt: string): Projektvergleichsdatei {
 
   const p = l.abschnitt("projekt");
   const art = p.auswahl("art", PROJEKTARTEN);
-  if (!p.hat("hebesatz")) p.melde("„hebesatz“ fehlt. Bei einem freien Beruf null eintragen.");
-  let hebesatz: number | null = null;
-  if ((p.roh("hebesatz") ?? null) !== null) {
-    hebesatz = p.ganzeZahl("hebesatz", ladeWissen("gewerbesteuer", startjahr).wert("mindesthebesatz"), 1000);
-    if (art === "freier-beruf") p.melde("Ein freier Beruf zahlt keine Gewerbesteuer. Dann gehört unter „hebesatz“ null.");
-  } else if (art === "gewerbe") p.melde("Ein Gewerbe braucht den „hebesatz“ der Gemeinde.");
+  const hebesatz = leseHebesatz(p, startjahr);
   const gewinne = jahresbetraege(p, "gewinne", null, true);
   if (!p.hat("verkauf")) p.melde("„verkauf“ fehlt. Ist keiner geplant, null eintragen.");
   let verkaufspreis: Cent | null = null;
@@ -113,6 +125,27 @@ export function leseProjektvergleich(inhalt: string): Projektvergleichsdatei {
   if (person.einkuenfte > HOECHSTENS) m.melde(`„einkuenfte“ darf höchstens ${alsText(HOECHSTENS)} sein.`);
   if (person.abzuege > person.einkuenfte) m.melde("„abzuege“ ist höher als „einkuenfte“. Trag höchstens so viel ein, wie heute wirklich abgezogen wird.");
 
+  const krankenkasse = oderNull(l, "krankenkasse", (k) => {
+    if (person.zusammenveranlagung) k.nur("ehepartnerPrivatVersichert", false, "Nicht unterstützt: Dein Ehepartner ist nicht gesetzlich versichert. Dann kann auch sein Einkommen für deinen Beitrag zählen (§ 240 Abs. 5 SGB V). Trag bei „krankenkasse“ null ein, dann steht nur beim Ergebnis, dass die Beiträge fehlen.");
+    return {
+      beitragssatzKranken: k.prozent("beitragssatzKranken", 30), mitKrankengeld: k.antwort("mitKrankengeld"), beitragssatzPflege: k.prozent("beitragssatzPflege", 10), grenze: k.groesserNull("grenzeImJahr"),
+      ausschuettungenZaehlen: k.antwort("ausschuettungenZaehlen"), einnahmenOhneProjekt: k.positiv("einnahmenOhneProjekt"),
+    };
+  }, "Ohne Schätzung der Beiträge null eintragen.");
+  if (krankenkasse && person.krankenversicherung !== "freiwillig") l.melde("„krankenkasse“ gilt nur für freiwillig gesetzlich Versicherte. Sonst null eintragen.");
+  if (krankenkasse && krankenkasse.grenze < ladeWissen("projektvergleich", startjahr).wert("beitragMindestens")) l.melde("„krankenkasse“: „grenzeImJahr“ ist niedriger als das Einkommen, das die Kasse mindestens ansetzt. Nötig ist der Betrag für ein ganzes Jahr.");
+
+  const vorhandenerBetrieb = oderNull(l, "vorhandenerBetrieb", (b) => {
+    const x = { art: b.auswahl("art", PROJEKTARTEN), hebesatz: leseHebesatz(b, startjahr), gewinn: b.positiv("gewinn"), mitProjektEinBetrieb: b.antwort("mitProjektEinBetrieb") };
+    if (x.gewinn > person.einkuenfte) b.melde("„gewinn“ ist höher als „einkuenfte“ bei der Person. Der Gewinn muss dort enthalten sein.");
+    if (!x.mitProjektEinBetrieb) return x;
+    if (x.art !== "gewerbe" || art !== "gewerbe") b.melde("Nicht unterstützt: freier Beruf und Gewerbe als ein einziger Betrieb. Dann kann alles Gewerbe sein (§ 15 Abs. 3 EStG). Das klärt das Finanzamt.");
+    else if (x.hebesatz !== hebesatz) b.melde("Nicht unterstützt: ein einziger Betrieb in Gemeinden mit verschiedenem Hebesatz. Die Gewerbesteuer wird dann aufgeteilt (§ 28 GewStG).");
+    if (verkaufspreis !== null) b.melde("Nicht unterstützt: Verkauf des Projekts, wenn es mit deinem anderen Gewerbe ein einziger Betrieb ist. Ob es dafür die günstigere Steuer gibt, hängt davon ab, ob das Projekt ein Teilbetrieb ist (§ 16 Abs. 1 Nr. 1 EStG).");
+    return x;
+  }, "Hast du neben dem Projekt keinen eigenen Betrieb, null eintragen.");
+  if (krankenkasse && vorhandenerBetrieb && krankenkasse.einnahmenOhneProjekt < vorhandenerBetrieb.gewinn) l.melde("„krankenkasse“: In „einnahmenOhneProjekt“ gehört auch der Gewinn aus „vorhandenerBetrieb“.");
+
   const e = l.abschnitt("einzelunternehmen");
   const einzelunternehmen = { laufendeKosten: e.positiv("laufendeKosten") };
   e.unbekannteFelder();
@@ -136,5 +169,5 @@ export function leseProjektvergleich(inhalt: string): Projektvergleichsdatei {
   if (holding && !tochter && vorhandeneGmbh?.inhaber !== "meine-holding") l.melde("„holding“ wird für keinen Weg gebraucht. Trag dort null ein, oder füll „tochter“ aus.");
   l.unbekannteFelder();
   if (fehler.length > 0) throw new SteuernFehler(fehler);
-  return { name, startjahr, projekt: { art, hebesatz, gewinne, verkaufspreis }, person, einzelunternehmen, privatAnteil, gehaelter, eigeneFirma, tochter, holding, vorhandeneGmbh };
+  return { name, startjahr, projekt: { art, hebesatz, gewinne, verkaufspreis }, person, krankenkasse, vorhandenerBetrieb, einzelunternehmen, privatAnteil, gehaelter, eigeneFirma, tochter, holding, vorhandeneGmbh };
 }

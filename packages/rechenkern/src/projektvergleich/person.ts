@@ -3,6 +3,7 @@ import { familienausgleich, kinderfreibetrag, kindergeld } from "../einkommenste
 import { freibetragAnteile } from "../einkommensteuer/freibetrag.ts";
 import { ab, auf, einkunft } from "../einkommensteuer/runden.ts";
 import { solidaritaetszuschlag, tariflicheEinkommensteuer } from "../einkommensteuer/tarif.ts";
+import { EIN_PROZENT } from "../holding/format.ts";
 import { type Cent, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet, gewerbesteuer, verlustabzug, verrechneVerlust, vomHundert } from "../holding/steuern.ts";
@@ -21,23 +22,40 @@ export interface Privatjahr {
   betriebsverkauf: Cent;
   gehalt: Cent;
   ausschuettung: Cent;
-  /** Gewinn aus dem Verkauf von 100 % der Anteile (§ 17 EStG), vor dem Teileinkünfteverfahren */
+  /** Gewinn aus dem Verkauf von 100 % der Anteile (§ 17 EStG), vor dem Teileinkünfteverfahren. Negativ: Verlust beim Verkauf oder bei der Auflösung (§ 17 Abs. 4 EStG) */
   anteilsverkauf: Cent;
   /** Verlustvortrag vom Ende des Vorjahres (§ 10d Abs. 4 EStG) */
   verlustvortrag: Cent;
-  gewerbe: { messbetrag: Cent; gewerbesteuer: Cent };
+  /** So viel Gewerbesteuer ist höchstens anrechenbar, für alle Betriebe zusammen. null: nur die aus dem Betrieb, den es schon gibt */
+  anrechenbar: Cent | null;
 }
-export const NICHTS: Privatjahr = { betrieb: 0, betriebsverkauf: 0, gehalt: 0, ausschuettung: 0, anteilsverkauf: 0, verlustvortrag: 0, gewerbe: { messbetrag: 0, gewerbesteuer: 0 } };
+export const NICHTS: Privatjahr = { betrieb: 0, betriebsverkauf: 0, gehalt: 0, ausschuettung: 0, anteilsverkauf: 0, verlustvortrag: 0, anrechenbar: null };
 
 export interface Privatsteuer {
   steuerCent: Cent;
+  /** Beiträge zur Kranken- und Pflegeversicherung, die dazukommen, geschätzt */
+  krankenkasseCent: Cent;
   verlustvortrag: Cent;
+}
+
+/** § 35 Abs. 1 EStG: Vielfaches des Messbetrags, höchstens die Gewerbesteuer, für jeden Betrieb einzeln (BMF zu § 35 EStG, Rn. 9) */
+export function anrechenbar(g: { messbetrag: Cent; gewerbesteuer: Cent }, startjahr: number): Cent {
+  const faktor = ladeWissen("einkommensteuer", ladeWissen("vorauszahlungen", startjahr).wert("tarifjahr")).wert("gewerbesteuerFaktor");
+  return Math.min(auf(g.messbetrag * faktor), auf(g.gewerbesteuer));
+}
+
+const KEINE = { messbetrag: 0, gewerbesteuer: 0, vortrag: 0 };
+/** Gewerbesteuer des Betriebs, den es schon gibt, ohne das Projekt */
+export function gewerbesteuerVorhanden(d: Projektvergleichsdatei): typeof KEINE {
+  const b = d.vorhandenerBetrieb;
+  return b && b.hebesatz !== null ? gewerbesteuerPerson(b.gewinn, 0, b.hebesatz, d.startjahr) : KEINE;
 }
 
 export class Person {
   private readonly d: Projektvergleichsdatei;
   private readonly tarifjahr: number;
   private readonly kinder: { freibetragCent: Cent; kindergeldCent: Cent }[];
+  private readonly anrechenbarVorhanden: Cent;
   private readonly ohneProjekt: Cent;
 
   constructor(d: Projektvergleichsdatei) {
@@ -45,6 +63,7 @@ export class Person {
     this.tarifjahr = ladeWissen("vorauszahlungen", d.startjahr).wert("tarifjahr");
     const w = ladeWissen("einkommensteuer", this.tarifjahr);
     this.kinder = d.person.kinder.map((k) => ({ freibetragCent: kinderfreibetrag({ ...k, monate: 12 }, w), kindergeldCent: kindergeld({ ...k, monate: 12 }, w) }));
+    this.anrechenbarVorhanden = anrechenbar(gewerbesteuerVorhanden(d), d.startjahr);
     this.ohneProjekt = this.rechne(NICHTS, d.startjahr).steuerCent;
   }
 
@@ -52,6 +71,23 @@ export class Person {
   mehrsteuer(x: Privatjahr, jahr: number): Privatsteuer {
     const s = this.rechne(x, jahr);
     return { ...s, steuerCent: s.steuerCent - this.ohneProjekt };
+  }
+
+  /** Was das Projekt an Beiträgen dazubringt (§ 240 SGB V, § 3 der Grundsätze für Selbstzahler). Bis zum Mindestbetrag und über der Grenze ändert sich nichts. */
+  private beitraege(x: Privatjahr): { dazuCent: Cent; abziehbarCent: Cent } {
+    const { krankenkasse: k, startjahr } = this.d;
+    if (!k) return { dazuCent: 0, abziehbarCent: 0 };
+    const w = ladeWissen("projektvergleich", startjahr);
+    // Ein Verlust mindert nur anderes Einkommen aus selbstständiger Arbeit, nicht z. B. Lohn.
+    const vorher = this.d.vorhandenerBetrieb?.gewinn ?? 0;
+    const selbststaendig = Math.max(vorher + x.betrieb + x.betriebsverkauf, 0) - vorher;
+    const kapital = k.ausschuettungenZaehlen ? Math.max(x.ausschuettung - w.wert("beitragKapitalKosten"), 0) : 0;
+    const zaehlt = (cent: Cent): Cent => Math.min(Math.max(cent, w.wert("beitragMindestens")), k.grenze);
+    const [mit, ohne] = [zaehlt(k.einnahmenOhneProjekt + selbststaendig + x.gehalt + kapital + Math.max(x.anteilsverkauf, 0)), zaehlt(k.einnahmenOhneProjekt)];
+    const [kranken, pflege] = [k.beitragssatzKranken, k.beitragssatzPflege].map((satz) => anteil(mit, satz, 100 * EIN_PROZENT) - anteil(ohne, satz, 100 * EIN_PROZENT)) as [Cent, Cent];
+    // Mit Krankengeld zählt ein Teil nicht als Sonderausgabe, der Rest ganz (§ 10 Abs. 1 Nr. 3 und Abs. 4 Satz 4 EStG).
+    const ohneKrankengeld = k.mitKrankengeld ? kranken - anteil(kranken, ladeWissen("auszahlungsvergleich", startjahr).wert("krankengeldKuerzung"), 100) : kranken;
+    return { dazuCent: kranken + pflege, abziehbarCent: ohneKrankengeld + pflege };
   }
 
   private rechne(x: Privatjahr, jahr: number): Privatsteuer {
@@ -69,20 +105,20 @@ export class Person {
 
   private tarif(x: Privatjahr, kapital: Cent, jahr: number): Privatsteuer {
     const { person: p, startjahr } = this.d;
-    const w = ladeWissen("einkommensteuer", this.tarifjahr);
     const wp = ladeWissen("projektvergleich", startjahr);
+    const beitraege = this.beitraege(x);
     const splitting = p.zusammenveranlagung;
     const betrieb = einkunft(x.betrieb);
     const betriebsverkauf = einkunft(x.betriebsverkauf);
     const lohn = einkunft(Math.max(x.gehalt - (p.eigenerLohn ? 0 : ladeWissen("auszahlungsvergleich", startjahr).wert("arbeitnehmerPauschbetrag")), 0));
     const teil = vomHundert(Math.max(x.anteilsverkauf, 0), ladeWissen("firmenverkauf", startjahr).wert("steuerpflichtigerTeil"));
-    const anteilsverkauf = einkunft(teil - freibetragAnteile(teil, { teil: 1, ganzes: 1 }, startjahr).bleibt);
+    const anteilsverkauf = x.anteilsverkauf < 0 ? einkunft(0 - vomHundert(-x.anteilsverkauf, wp.wert("anteilsverlustTeil"))) : einkunft(teil - freibetragAnteile(teil, { teil: 1, ganzes: 1 }, startjahr).bleibt);
     const einkuenfte = [p.einkuenfte, betrieb, betriebsverkauf, lohn, ab(kapital), anteilsverkauf];
 
     // Erst gleicht sich alles im Jahr aus, der Rest geht in die nächsten Jahre (§ 2 Abs. 3, § 10d Abs. 2 EStG).
     const gesamt = summe(einkuenfte);
     const verlust = verrechneVerlust(gesamt, x.verlustvortrag, wp.wert(splitting ? "verlustSockelZusammen" : "verlustSockel"), mindestbesteuerung(jahr, startjahr));
-    const einkommen = Math.max(gesamt, 0) - verlust.abzug - p.abzuege;
+    const einkommen = Math.max(gesamt, 0) - verlust.abzug - p.abzuege - beitraege.abziehbarCent;
 
     // Fünftelregelung (§ 34 Abs. 1 EStG). Was Verluste und Abzüge mindern, trifft zuerst die laufenden Einkünfte.
     const nachTarif = (cent: Cent): Cent => tariflicheEinkommensteuer(ab(Math.max(cent, 0)), this.tarifjahr, splitting);
@@ -94,16 +130,19 @@ export class Person {
       if (rest < 0) return teiler * nachTarif(Math.floor(zuVersteuern / teiler));
       return nachTarif(rest) + teiler * (nachTarif(rest + Math.floor(betriebsverkauf / teiler)) - nachTarif(rest));
     };
-    // § 35 EStG: Vielfaches des Messbetrags, höchstens die Gewerbesteuer und der Teil der Steuer, der auf den laufenden Betrieb fällt.
-    const positive = summe(einkuenfte.filter((e) => e > 0));
-    const nachAnrechnung = (tariflich: Cent): Cent => (x.gewerbe.gewerbesteuer === 0 || betrieb <= 0 ? tariflich
-      : tariflich - Math.min(auf(x.gewerbe.messbetrag * w.wert("gewerbesteuerFaktor")), auf(x.gewerbe.gewerbesteuer), auf(anteil(tariflich, betrieb, positive)), tariflich));
+    // § 35 EStG: höchstens der Teil der Steuer, der auf laufende Gewerbe fällt. Gewinn und Verlust mehrerer Gewerbe gleichen sich dafür aus (BMF zu § 35 EStG, Rn. 16).
+    const vorhandenesGewerbe = this.d.vorhandenerBetrieb?.art === "gewerbe" ? ab(this.d.vorhandenerBetrieb.gewinn) : 0;
+    const projektIstGewerbe = this.d.projekt.art === "gewerbe";
+    const gewerblich = Math.max(vorhandenesGewerbe + (projektIstGewerbe ? betrieb : 0), 0);
+    const positive = summe([p.einkuenfte - vorhandenesGewerbe, gewerblich, projektIstGewerbe ? 0 : betrieb, betriebsverkauf, lohn, ab(kapital), anteilsverkauf].filter((e) => e > 0));
+    const angerechnet = x.anrechenbar ?? this.anrechenbarVorhanden;
+    const nachAnrechnung = (tariflich: Cent): Cent => (angerechnet === 0 || gewerblich === 0 ? tariflich : tariflich - Math.min(angerechnet, auf(anteil(tariflich, gewerblich, positive)), tariflich));
 
     const a = familienausgleich(this.kinder, einkommen, steuer);
     const zurueck = summe(a.kinder.map((k) => (k.freibetragBesser ? k.kindergeldCent : 0)));
     // Für den Soli zählen die Freibeträge immer (§ 3 Abs. 2 SolzG).
     const fuerSoli = nachAnrechnung(steuer(einkommen - summe(this.kinder.map((k) => k.freibetragCent))));
-    return { steuerCent: nachAnrechnung(steuer(a.rest)) + zurueck + solidaritaetszuschlag(fuerSoli, this.tarifjahr, splitting), verlustvortrag: verlust.rest };
+    return { steuerCent: nachAnrechnung(steuer(a.rest)) + zurueck + solidaritaetszuschlag(fuerSoli, this.tarifjahr, splitting), krankenkasseCent: beitraege.dazuCent, verlustvortrag: verlust.rest };
   }
 }
 

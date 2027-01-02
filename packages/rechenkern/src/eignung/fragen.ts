@@ -172,7 +172,7 @@ export const NUR_HINWEIS: Deckt = {
   auszahlungsvergleich: ["Welcher Weg", "Ob ein Gehalt", "Umlagen für", "Eigene Kosten", "Miete oder Lizenzen", "Der Verkauf von", "Zahlungen in anderen"],
   immobilienverkauf: ["Die Einkommensteuer selbst", "Möbel, Einbauküche", "Grunderwerbsteuer,"],
   aktienvergleich: ["Teileinkünfteverfahren", "Verkäufe vor dem letzten Jahr", "Gebühren", "Besonderheiten der UG", "Andere Gründe", "Abzug statt", "Wechselkurse", "Steuerliche Abschreibungen"],
-  projektvergleich: ["Welcher Weg", "Kranken-, Pflege", "Ob ein Gehalt", "Ob ein freier", "Verlustrücktrag in", "Altersentlastungsbetrag", "Umsatzsteuer.", "Zinsen oder Gewinne", "Steuerermäßigungen,", "Begünstigter Steuersatz", "Wert eines", "Der spätere Wechsel"],
+  projektvergleich: ["Welcher Weg", "Kranken- und Pflegeversicherung genau", "Ob ein Gehalt", "Ob ein freier", "Verlustrücktrag in", "Altersentlastungsbetrag", "Umsatzsteuer.", "Zinsen oder Gewinne", "Steuerermäßigungen,", "Begünstigter Steuersatz", "Rentenversicherung auf", "Steuern, die ein", "Der spätere Wechsel"],
   immobilienvergleich: ["Kauf im Lauf", "Verkauf der GmbH", "Ausschüttungen, Gehalt", "Ausschüttung voll", "Gewinn aus dem Verkauf", "Zinsen auf", "Arbeiten an der", "Kosten für das", "Erbschaft- und"],
   altersvorsorgedepot: ["Vorabpauschale", "Abschlusskosten", "Kranken- und Pflegeversicherung", "Günstigerprüfung", "Beiträge über", "Lebenslange Rente", "Wechselnde Beiträge"],
   "anlage-n": ["Wie viel Einkommensteuer"],
@@ -616,7 +616,7 @@ export const BLOECKE: readonly Block[] = [
     p("Kind ohne Kindergeld für das ganze Jahr, im Ausland oder mit übertragenem Freibetrag", { auszahlungsvergleich: ["Für ein Kind"], projektvergleich: ["Für ein Kind"] }),
     p("Andere Zinsen, Dividenden oder Gewinne über dem Sparer-Pauschbetrag", { auszahlungsvergleich: ["Es gibt noch"], projektvergleich: ["Es gibt andere"] }),
     p("Elterngeld, Arbeitslosengeld, Krankengeld, Abfindung oder anderes mit besonderem Steuersatz", { auszahlungsvergleich: ["Es gibt Elterngeld"], projektvergleich: ["Es gibt Elterngeld"] }),
-    p("Du oder dein Ehepartner haben schon einen Betrieb, freien Beruf oder Anteil an einer GbR oder KG", { projektvergleich: ["Du oder dein Ehepartner haben", "GbR, KG"] }),
+    p("Dein Ehepartner hat einen Betrieb oder freien Beruf, du hast davon schon mehr als einen, oder jemand von euch hat einen Anteil an einer GbR oder KG", { projektvergleich: ["Dein Ehepartner hat", "GbR, KG"] }),
     p("Ohne das Projekt gibt es schon einen Verlust, z. B. aus Vermietung oder früheren Jahren", { projektvergleich: ["Ohne das Projekt"] }),
   ] },
   nur("auszahlungsvergleich", "Geld aus der Firma", [
@@ -637,6 +637,7 @@ export const BLOECKE: readonly Block[] = [
     ["Vorhandene GmbH: Seit dem ältesten Verlust haben mehr als 50 % der Anteile oder Stimmen gewechselt, oder das ist geplant", "Nur bei einer vorhandenen GmbH oder UG: Seit dem"],
     ["Vorhandene GmbH: Für den alten Verlust gibt es einen Antrag nach § 8d KStG", "Nur bei einer vorhandenen GmbH oder UG: Für den"],
     ["Vorhandene GmbH: Sie kann vielleicht nicht alles bezahlen oder ist vielleicht überschuldet", "Nur bei einer vorhandenen GmbH oder UG: Die GmbH kann"],
+    ["Vorhandene GmbH: Sie hat mehr Verlust als Stammkapital und deine Holding hat ihr Geld geliehen, oder ein Darlehen an sie wird nur aus künftigen Gewinnen zurückgezahlt, oder jemand hat vorerst darauf verzichtet", "Nur bei einer vorhandenen GmbH oder UG: Die GmbH hat", "Nur bei einer vorhandenen GmbH oder UG: Ein Darlehen"],
   ]),
   nur("liquidation", "Die Auflösung", [
     ["Das Stammkapital ist nicht voll eingezahlt", "Das Stammkapital"],

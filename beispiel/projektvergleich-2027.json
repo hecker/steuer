@@ -18,6 +18,8 @@
     "teileinkuenfte": false,
     "krankenversicherung": "pflichtversichert"
   },
+  "krankenkasse": null,
+  "vorhandenerBetrieb": null,
   "einzelunternehmen": {
     "laufendeKosten": "500,00"
   },

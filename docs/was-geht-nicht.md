@@ -945,18 +945,19 @@
 **Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder vorhandene GmbH im Vergleich, mit Annahmen**
 
 - Welcher Weg der richtige ist. Das Programm zeigt, was mit deinen Annahmen übrig bleibt, und empfiehlt nichts
-- Kranken-, Pflege- und Rentenversicherung auf den Verdienst aus dem Projekt. Wo Beiträge dazukommen können, steht es als offener Punkt beim Ergebnis
+- Kranken- und Pflegeversicherung genau. Für freiwillig gesetzlich Versicherte schätzt das Programm sie mit deinen Angaben, sonst steht beim Ergebnis, was fehlt
+- Rentenversicherung auf den Verdienst aus dem Projekt
 - Ein Gehalt als Geschäftsführer, auf das Sozialversicherung anfällt
 - Ob ein Gehalt oder eine Rechnung an die eigene Firma angemessen ist. Das entscheidet das Finanzamt im Einzelfall
 - Ob ein freier Beruf oder ein Gewerbe vorliegt und ob das Finanzamt Anlaufverluste anerkennt
-- Verlustrücktrag in frühere Jahre. Gerechnet ist, dass du darauf verzichtest und der Verlust in spätere Jahre geht
+- Verlustrücktrag in frühere Jahre. Gerechnet ist, dass du und die Firma darauf verzichten und der Verlust in spätere Jahre geht
 - Altersentlastungsbetrag, der durch den Verdienst aus dem Projekt dazukommt
 - Umsatzsteuer. Alle Beträge sind ohne Umsatzsteuer
 - Zinsen oder Gewinne auf Geld, das in der Firma bleibt
 - Steuerermäßigungen, z. B. für Handwerker, Hilfe im Haushalt oder Parteispenden, und der Härteausgleich bei kleinen Nebeneinkünften neben Lohn
 - Begünstigter Steuersatz für Gewinne, die in einem Einzelunternehmen bleiben (§ 34a EStG)
 - Verkauf des Projekts ab 55 Jahren oder bei dauernder Berufsunfähigkeit (§ 16 Abs. 4 und § 34 Abs. 3 EStG)
-- Wert eines Verlusts aus dem Verkauf oder dem Ende der eigenen Firma
+- Steuern, die ein Verlust erst nach den gerechneten Jahren spart
 - Der spätere Wechsel vom Einzelunternehmen in eine GmbH und das Einbringen von Anteilen in eine Holding
 - GbR, KG und andere Personengesellschaften
 
@@ -964,7 +965,7 @@
 
 - Du oder dein Ehepartner zahlen Kirchensteuer.
 - Für ein Kind gibt es nicht das ganze Jahr Kindergeld, es lebt im Ausland, oder Freibeträge für Kinder wurden zwischen den Eltern übertragen.
-- Du oder dein Ehepartner haben schon einen Betrieb, einen freien Beruf oder einen Anteil an einer GbR oder KG.
+- Dein Ehepartner hat einen Betrieb oder freien Beruf, du hast davon schon mehr als einen, oder jemand von euch hat einen Anteil an einer GbR oder KG. Genau ein eigener Betrieb geht, er steht unter „vorhandenerBetrieb“.
 - Ohne das Projekt gibt es bei dir oder deinem Ehepartner eine Einkunftsart mit Verlust, z. B. aus Vermietung, oder einen Verlust aus früheren Jahren.
 - Es gibt andere Zinsen, Dividenden oder Gewinne aus Geldanlagen über dem Sparer-Pauschbetrag, oder dafür gilt schon ein Antrag auf den persönlichen Steuersatz.
 - Es gibt Elterngeld, Arbeitslosengeld, Krankengeld, eine Abfindung oder andere Einkünfte mit besonderem Steuersatz.
@@ -979,6 +980,8 @@
 - Nur bei einer vorhandenen GmbH oder UG: Für den alten Verlust wurde ein Antrag nach § 8d KStG gestellt. Ein zusätzlicher Geschäftsbetrieb lässt ihn dann untergehen.
 - Nur bei einer vorhandenen GmbH oder UG: Die Gesellschafter bekommen den Gewinn nicht genau nach ihren Anteilen, oder die GmbH hält eigene Anteile.
 - Nur bei einer vorhandenen GmbH oder UG: Die GmbH kann vielleicht nicht alles bezahlen, ist vielleicht überschuldet, oder ihr Vermögen deckt das Stammkapital nicht und sie soll trotzdem ausschütten.
+- Nur bei einer vorhandenen GmbH oder UG: Die GmbH hat mehr Verlust als Stammkapital, und deine Holding hat ihr Geld geliehen.
+- Nur bei einer vorhandenen GmbH oder UG: Ein Darlehen an die GmbH wird nur aus künftigen Gewinnen zurückgezahlt, oder jemand hat darauf verzichtet, bis es ihr besser geht (§ 5 Abs. 2a EStG). Die Rückzahlung oder das Wiederaufleben kann dann Steuern auslösen.
 
 </details>
 

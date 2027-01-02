@@ -19,6 +19,8 @@ export interface Projektweg extends Projektlauf {
   bleibtCent: Cent;
   /** Steuer, wenn am Ende alles aus Firma und Holding bei der Person ankommt */
   spaetereSteuerCent: Cent;
+  /** Beiträge zur Krankenkasse, die diese Auszahlung am Ende kostet */
+  spaetereKrankenkasseCent: Cent;
   /** Maß 2: alles privat */
   allesPrivatCent: Cent;
   nichtInEuro: string[];
@@ -30,6 +32,7 @@ export interface Projektrang {
   mass: Projektmass;
   titel: string;
   vorn: Projektwegname;
+  /** Warum bei den anderen Wegen weniger bleibt */
   saetze: string[];
 }
 
@@ -58,12 +61,16 @@ export interface Projektvergleich {
   startjahr: number;
   jahre: number;
   privatAnteil: Prozent;
+  /** Zwei Sätze mit der Antwort, und was sie noch drehen kann */
+  ergebnis: string[];
   wege: Projektweg[];
   raenge: Projektrang[];
   kippgrenzen: Projektkippgrenze[];
   /** Warum eine Grenze nicht gerechnet ist */
   kippgrenzeFehlt: string | null;
   alterVerlust: AlterVerlust | null;
+  /** Die vorhandene GmbH hat mehr Verlust als Stammkapital: wem der Gewinn hilft */
+  minusInBilanz: string[];
   annahmen: string[];
   offen: string[];
   hinweise: string[];
@@ -78,12 +85,12 @@ const GANZ = 100 * EIN_PROZENT;
 const NAMEN = Object.keys(PROJEKTWEGE) as Projektwegname[];
 const alsProzent = (p: Prozent): string => `${alsEingabe(anteil(p, 100, EIN_PROZENT)).replace(/,00$/, "")} %`;
 
-type Werte = { weg: Projektwegname; lauf: Projektlauf; bleibtCent: Cent; allesPrivatCent: Cent };
+type Werte = { weg: Projektwegname; lauf: Projektlauf; alles: Projektlauf; bleibtCent: Cent; allesPrivatCent: Cent };
 function rechneWege(d: Projektvergleichsdatei, person: Person): Werte[] {
   return NAMEN.flatMap((weg) => {
     const lauf = laufe(d, weg, person, { allesPrivat: false });
     const alles = laufe(d, weg, person, { allesPrivat: true });
-    return lauf && alles ? [{ weg, lauf, bleibtCent: bleibt(lauf.summe), allesPrivatCent: bleibt(alles.summe) }] : [];
+    return lauf && alles ? [{ weg, lauf, alles, bleibtCent: bleibt(lauf.summe), allesPrivatCent: bleibt(alles.summe) }] : [];
   });
 }
 
@@ -127,21 +134,57 @@ function raenge(wege: readonly Projektweg[]): Projektrang[] {
     const erster = sortiert[0]!;
     const posten: [string, (w: Projektweg) => Cent][] = [
       ["Kosten", (w) => w.summe.kostenCent], ["Steuern von Betrieb, Firma und Holding", (w) => w.summe.betriebssteuernCent],
-      ["deine Steuer", (w) => w.summe.privateSteuerCent], ...(mass === "allesPrivatCent" ? [["Steuer auf die Auszahlung am Ende", (w: Projektweg) => w.spaetereSteuerCent] as [string, (w: Projektweg) => Cent]] : []),
-      ["Teil der anderen Gesellschafter", (w) => w.summe.andereCent],
+      ["deine Steuer", (w) => w.summe.privateSteuerCent], ["Krankenkasse", (w) => w.summe.krankenkasseCent + (mass === "allesPrivatCent" ? w.spaetereKrankenkasseCent : 0)], ...(mass === "allesPrivatCent" ? [["Steuer auf die Auszahlung am Ende", (w: Projektweg) => w.spaetereSteuerCent] as [string, (w: Projektweg) => Cent]] : []),
+      ["Teil der Gläubiger", (w) => w.summe.glaeubigerCent], ["Teil der anderen Gesellschafter", (w) => w.summe.andereCent],
     ];
     return {
       mass, titel: MASSE[mass], vorn: erster.weg,
       saetze: [
-        `${erster.titel}: ${alsText(erster[mass])}. Mit diesen Annahmen bleibt hier am meisten.`,
         ...sortiert.slice(1).map((w) => {
           const weniger = erster[mass] - w[mass];
           const unterschiede = posten.map(([name, wert]) => [name, wert(w) - wert(erster)] as const).filter(([, x]) => x !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-          return `${w.titel}: ${alsText(w[mass])}, ${weniger === 0 ? "genauso viel" : `${alsText(weniger)} weniger`}.${unterschiede.length === 0 ? "" : ` Warum: ${unterschiede.map(([name, x]) => `${name} ${alsText(Math.abs(x))} ${x > 0 ? "höher" : "niedriger"}`).join(", ")}.`}`;
+          return `${w.titel}: ${weniger === 0 ? "genauso viel" : `${alsText(weniger)} weniger`} als ${erster.titel}.${unterschiede.length === 0 ? "" : ` Warum: ${unterschiede.map(([name, x]) => `${name} ${alsText(Math.abs(x))} ${x > 0 ? "höher" : "niedriger"}`).join(", ")}.`}`;
         }),
       ],
     };
   });
+}
+
+/** Die Antwort in zwei Sätzen */
+function ergebnis(d: Projektvergleichsdatei, wege: readonly Projektweg[]): string[] {
+  const satz = (wenn: string, mass: Projektmass): string => {
+    const [erster, zweiter] = [...wege].sort((a, b) => b[mass] - a[mass]) as [Projektweg, Projektweg];
+    const mehr = erster[mass] - zweiter[mass];
+    return mehr === 0 ? `${wenn}, bleibt bei „${erster.titel}“ und „${zweiter.titel}“ gleich viel: ${alsText(erster[mass])}.`
+      : `${wenn}, liegt „${erster.titel}“ vorn: ${alsText(erster[mass])}, ${alsText(mehr)} mehr als „${zweiter.titel}“.`;
+  };
+  const versicherung = d.person.krankenversicherung;
+  return [
+    satz(d.privatAnteil === 0 ? "Bleibt das Geld in der Firma" : d.privatAnteil === GANZ ? "Schüttet die Firma jedes Jahr alles aus, was sie darf" : `Schüttet die Firma ${alsProzent(d.privatAnteil)} aus und bleibt der Rest dort`, "bleibtCent"),
+    satz("Brauchst du am Ende alles privat", "allesPrivatCent"),
+    ...(d.krankenkasse ? ["Die Beiträge zur Krankenkasse sind mit deinen Angaben geschätzt und eingerechnet."] : []),
+    ...(!d.krankenkasse && (versicherung === "freiwillig" || versicherung === "familienversichert") ? [`Achtung: Ohne Krankenkasse gerechnet. Die Beiträge können die Reihenfolge drehen.${versicherung === "freiwillig" ? " Mit dem Abschnitt „krankenkasse“ in der Datei schätzt das Programm sie." : ""}`] : []),
+  ];
+}
+
+/** Nur wenn mehr verloren ist als das Stammkapital */
+function minusInBilanz(d: Projektvergleichsdatei, lauf: Projektlauf | undefined): string[] {
+  const v = d.vorhandeneGmbh;
+  const loch = v ? v.verlustInBilanz - v.stammkapital : 0;
+  if (!v || !lauf || loch <= 0) return [];
+  const { glaeubigerCent, darlehenCent } = lauf.summe;
+  const e = v.eigenesDarlehen;
+  // Dürfte die Person ihr Geld zuerst holen, wäre höchstens so viel mehr gedeckt.
+  const vorab = e ? Math.min(glaeubigerCent, Math.min(e.betrag, loch) - darlehenCent) : 0;
+  return [
+    `Heute fehlen ihr ${alsText(loch)}, um alle Schulden zu decken. Ein Gewinn füllt zuerst dieses Loch. Erst was darüber liegt, gehört den Gesellschaftern.`,
+    `Von den Gewinnen des Projekts kommen ${alsText(glaeubigerCent)} anderen Gläubigern zugute${e ? ` und ${alsText(darlehenCent)} deinem eigenen Darlehen` : ""}. Nur ${e ? "dein Darlehen und dein Anteil am Rest zählen" : "dein Anteil am Rest zählt"} hier als dein Geld.`,
+    ...(e ? [e.rangruecktritt
+      ? "Dein Darlehen hat einen Rangrücktritt: Es kommt nach allen anderen Schulden. Bei der Prüfung auf Überschuldung zählt es nicht mit (§ 19 Abs. 2 InsO). Zurückzahlen darf die GmbH es erst, wenn der Vertrag es erlaubt."
+      : `Dein Darlehen hat keinen Rangrücktritt: Du kannst es zurückverlangen, sobald es fällig ist, auch vor anderen.${vorab > 0 ? ` Gelingt das, sind bis zu ${alsText(vorab)} mehr davon gedeckt.` : ""} Gerechnet ist die Reihenfolge der Insolvenz, dort kommt es meist zuletzt (§ 39 Abs. 1 Nr. 5 InsO), und Rückzahlungen aus dem Jahr davor können zurückgefordert werden (§ 135 InsO). Bei der Prüfung auf Überschuldung zählt es als Schuld mit.`]
+      : []),
+    "Geld, das andere Gesellschafter geliehen haben, zählt wie das anderer Gläubiger.",
+  ];
 }
 
 function alterVerlust(d: Projektvergleichsdatei, person: Person, mit: Werte | undefined): AlterVerlust | null {
@@ -167,7 +210,7 @@ function nichtInEuro(d: Projektvergleichsdatei, weg: Projektwegname): string[] {
   switch (weg) {
     case "einzelunternehmen": return ["Haftung: Du haftest mit deinem ganzen Vermögen, auch mit dem privaten.", "Aufwand: meist am kleinsten. Für kleine Betriebe reicht oft eine Einnahmenüberschussrechnung.", "Später in eine GmbH zu wechseln geht, braucht aber eigene Schritte. Das ist hier nicht gerechnet."];
     case "eigene-firma": return [firma, papier];
-    case "tochter": return [firma, `${papier} Das alles für ${d.holding?.gibtEsSchon ? "eine weitere Firma neben der Holding" : "zwei Firmen"}.`, "Geht das Projekt schief, sind andere Firmen unter der Holding davon grundsätzlich getrennt."];
+    case "tochter": return [firma, papier, `Dieser Aufwand kommt ${d.holding?.gibtEsSchon ? "zur Holding dazu" : "doppelt, für Firma und Holding"}.`, "Geht das Projekt schief, sind andere Firmen unter der Holding davon grundsätzlich getrennt."];
     case "vorhandene-gmbh": return [
       "Haftung: Läuft das Projekt schlecht, haftet das ganze Vermögen dieser GmbH, auch für ihr bisheriges Geschäft.",
       "Aufwand: Es gibt schon Bücher und Abschluss. Passt das Projekt nicht zum Gegenstand im Gesellschaftsvertrag, muss er vorher beim Notariat geändert werden.",
@@ -179,7 +222,7 @@ function nichtInEuro(d: Projektvergleichsdatei, weg: Projektwegname): string[] {
 
 const KRANKENKASSE: Record<Projektvergleichsdatei["person"]["krankenversicherung"], string> = {
   pflichtversichert: "Krankenkasse: Bist du über deinen Job pflichtversichert, kostet ein Gewinn nebenher in der Regel keinen Beitrag (§ 226 Abs. 1 SGB V). Wird die Selbstständigkeit zur Hauptsache, endet die Pflichtversicherung (§ 5 Abs. 5 SGB V), und der Beitrag richtet sich auch nach dem Gewinn. Das entscheidet die Krankenkasse.",
-  freiwillig: "Krankenkasse: Bist du freiwillig gesetzlich versichert, zählt dein ganzes Einkommen bis zur Beitragsbemessungsgrenze (§ 240 SGB V), also Gewinn, Gehalt und Ausschüttung. Liegt dein Gehalt schon darüber, kommt nichts dazu. Liegt es darunter, fehlen in diesem Vergleich Beiträge, auf jedem Weg andere. Das kann das Ergebnis ändern.",
+  freiwillig: "Krankenkasse: Bist du freiwillig gesetzlich versichert, zählt dein ganzes Einkommen bis zur Beitragsbemessungsgrenze (§ 240 SGB V), also Gewinn, Gehalt und Ausschüttung. Liegt dein Gehalt schon darüber, kommt nichts dazu. Liegt es darunter, fehlen in diesem Vergleich Beiträge, auf jedem Weg andere.",
   familienversichert: "Krankenkasse: Die kostenlose Familienversicherung endet, wenn dein Einkommen über einer Grenze liegt oder du hauptberuflich selbstständig bist (§ 10 Abs. 1 SGB V). Dann kommen eigene Beiträge dazu. Sie fehlen hier, und das kann das Ergebnis ändern.",
   privat: "Krankenkasse: Bei einer privaten Versicherung hängt der Beitrag nicht vom Einkommen ab. Gerechnet ist, dass sich durch das Projekt nichts ändert.",
 };
@@ -192,20 +235,29 @@ function annahmen(d: Projektvergleichsdatei): string[] {
     "Alle Wege beginnen mit demselben Ergebnis des Projekts. Gezeigt ist nur, was durch das Projekt dazukommt oder wegfällt. Eingezahltes Stammkapital zählt nicht als Gewinn.",
     `Dein Einkommen ohne das Projekt bleibt jedes Jahr gleich: ${alsText(p.einkuenfte)} Einkünfte, ${alsText(p.abzuege)} Abzüge${p.zusammenveranlagung ? ", von euch beiden zusammen" : ""}.`,
     `Steuertarif von ${ladeWissen("vorauszahlungen", d.startjahr).wert("tarifjahr")} für alle Jahre. Die Körperschaftsteuer sinkt ab 2028 jedes Jahr um einen Punkt bis auf 10 % im Jahr 2032 (§ 23 Abs. 1 KStG). Sonst gilt das Recht von ${d.startjahr} weiter.`,
-    "Selbstständig: Ein Verlust mindert zuerst andere Einkünfte im selben Jahr, z. B. dein Gehalt (§ 2 Abs. 3 EStG). Der Rest geht in die nächsten Jahre (§ 10d EStG). In frühere Jahre geht nichts zurück, das ist nur auf Antrag so.",
-    "Firma: Ein Verlust bleibt in der Firma und mindert nur ihre späteren Gewinne. Eine neue Firma gibt es ab Anfang des ersten Jahres.",
+    "Selbstständig: Ein Verlust mindert zuerst andere Einkünfte im selben Jahr, z. B. dein Gehalt (§ 2 Abs. 3 EStG). Der Rest geht in die nächsten Jahre (§ 10d EStG).",
+    "Firma: Ein Verlust bleibt in der Firma und mindert ihre Gewinne späterer Jahre. Eine neue Firma gibt es ab Anfang des ersten Jahres.",
+    "Ohne Antrag geht ein Verlust zuerst in die zwei Jahre davor zurück, bei dir und bei der Körperschaftsteuer der Firma (§ 10d Abs. 1 EStG, § 8 Abs. 1 KStG). Gerechnet ist, dass ihr darauf verzichtet. Bei der Gewerbesteuer gibt es das nicht.",
     `Alte Verluste mindern Gewinne bis ${alsText(w.wert("verlustSockel"))} im Jahr ganz. Darüber sind es ${ladeWissen("koerperschaftsteuer", d.startjahr).wert("verlustvortragDarueber")} %, ab ${w.wert("verlustGrenzeWiederAb")} wieder ${w.wert("verlustDarueberSpaeter")} %, bei der Gewerbesteuer immer ${ladeWissen("gewerbesteuer", d.startjahr).wert("verlustDarueber")} %.`,
     `Jede Firma schüttet jedes Jahr ${alsProzent(d.privatAnteil)} ihres Gewinns nach Steuern aus, höchstens was sie darf.${d.tochter || v?.inhaber === "meine-holding" ? " Die Holding gibt es nach ihren Kosten und Steuern gleich an dich weiter." : ""} Die Ausschüttung steht beim Jahr des Gewinns. Das Geld kommt meist erst im nächsten Jahr.`,
     p.teileinkuenfte ? "Ausschüttungen sind nach dem Teileinkünfteverfahren versteuert: 60 % zum persönlichen Steuersatz, ohne Sparer-Pauschbetrag. Der Antrag gilt für fünf Jahre, wenn du ihn nicht widerrufst (§ 32d Abs. 2 Nr. 3 EStG)." : "Ausschüttungen kosten 25 % und Soli, oder deinen persönlichen Steuersatz, wenn er weniger kostet (§ 32d EStG).",
-    "„Alles privat ausgezahlt“: Am Ende des letzten Jahres kommt alles, was noch in Firma und Holding liegt, auf einmal zu dir, als ob sie dann aufgelöst wird. Kosten und Sperrjahr einer Auflösung fehlen. Verteilst du es auf mehrere Jahre, kann die Steuer niedriger sein.",
+    "„Alles privat ausgezahlt“: Am Ende des letzten Jahres kommt alles, was noch in Firma und Holding liegt, auf einmal zu dir, als ob sie dann aufgelöst wird. Kosten und Sperrjahr einer Auflösung fehlen. Ist eingezahltes Geld verloren, zählen 60 % davon mit deinem Steuersatz als Verlust (§ 17 Abs. 4 und § 3c Abs. 2 EStG), in der Regel erst nach der Abwicklung. Verteilst du es auf mehrere Jahre, kann die Steuer niedriger sein.",
     ...(ug ? ["Eine UG unter 25.000 € Stammkapital legt jedes Jahr ein Viertel ihres Gewinns zurück (§ 5a Abs. 3 GmbHG). Gerechnet ist, dass sie das Stammkapital nicht erhöht."] : []),
     ...(projekt.art === "freier-beruf" ? ["Selbstständig im freien Beruf fällt keine Gewerbesteuer an. Eine GmbH oder UG zahlt sie immer (§ 2 Abs. 2 GewStG)."] : []),
+    ...(d.vorhandenerBetrieb ? [`Dein anderer Betrieb macht jedes Jahr ${alsText(d.vorhandenerBetrieb.gewinn)} Gewinn, auf allen Wegen gleich. ${d.vorhandenerBetrieb.mitProjektEinBetrieb
+      ? "Machst du das Projekt selbstständig, ist beides ein einziger Betrieb, mit einem Freibetrag bei der Gewerbesteuer für alles zusammen."
+      : d.vorhandenerBetrieb.art === "gewerbe" && projekt.art === "gewerbe" ? "Gerechnet ist, dass das Projekt ein eigener Betrieb ist und einen eigenen Freibetrag bei der Gewerbesteuer hat (R 11.1 GewStR). Sind die Tätigkeiten ähnlich oder hängen sie zusammen, ist es meist ein einziger Betrieb (R 2.4 GewStR). Dann gibt es den Freibetrag nur einmal." : "Projekt und Betrieb sind getrennt gerechnet."}`] : []),
+    ...(d.krankenkasse ? [
+      `Krankenkasse, geschätzt: ${alsProzent(d.krankenkasse.beitragssatzKranken + d.krankenkasse.beitragssatzPflege)} auf Gewinn, Gehalt aus der Firma, Gewinn aus einem Verkauf${d.krankenkasse.ausschuettungenZaehlen ? " und Ausschüttungen" : ""}, bis ${alsText(d.krankenkasse.grenze)} Einkommen im Jahr (§ 240 SGB V). Ein Verlust mindert nur anderes Einkommen aus selbstständiger Arbeit. ${d.krankenkasse.ausschuettungenZaehlen ? "" : "Ausschüttungen zählen laut deiner Angabe nicht. Nach dem Katalog des GKV-Spitzenverbands zählen Dividenden. Frag deine Krankenkasse. "}Der Mehrbeitrag senkt dein zu versteuerndes Einkommen${d.krankenkasse.mitKrankengeld ? ", beim Krankenbeitrag mit Krankengeld nur zu 96 %" : ""} (§ 10 Abs. 1 Nr. 3 EStG).`,
+      `Mindestbeitrag: Die Kasse rechnet immer mit mindestens ${alsText(w.wert("beitragMindestens"))} Einkommen im Jahr, auch bei Verlust (§ 240 Abs. 4 SGB V). Das zahlst du auch ohne das Projekt, deshalb steht es nicht in der Tabelle.`,
+    ] : []),
     ...(d.gehaelter.some((g) => g > 0) ? ["Das Gehalt aus der Firma ist auf allen Wegen mit Firma gleich und laut deiner Angabe frei von Sozialversicherung."] : ["Du arbeitest in der Firma ohne Gehalt."]),
     ...(d.tochter && h ? [h.gibtEsSchon ? "Firma unter der Holding: Von der Holding zählt nur, was durch das Projekt dazukommt. Gerechnet ist, dass sie sonst weder Gewinn noch alten Verlust hat." : "Firma unter der Holding: Gründung und laufende Kosten der neuen Holding sind eingerechnet."] : []),
     ...(v ? [
       `Vorhandene GmbH: Gerechnet ist der Unterschied zwischen der GmbH mit und ohne Projekt. Davon gehören dir ${alsProzent(v.anteil)}. Gewinne aus ihrem übrigen Geschäft bleiben in ihr.`,
       ...(v.inhaber === "meine-holding" && h && h.mehrkosten > 0 ? ["Vorhandene GmbH: Mehrkosten der Holding zählen hier nicht, weil keine neue Firma dazukommt."] : []),
-      ...(v.verlustInBilanz > 0 ? ["Vorhandene GmbH: Solange der alte Verlust in der Bilanz steht, darf sie nichts ausschütten. Bei „Alles privat ausgezahlt“ ist auch der Teil, der diesen Verlust ausgleicht, als Ausschüttung versteuert. Kommt er als Rückzahlung von Einlagen zu dir, kann die Steuer niedriger sein."] : []),
+      ...(v.verlustInBilanz > 0 ? [`Vorhandene GmbH: Solange der alte Verlust in der Bilanz steht, darf sie nichts ausschütten. Bei „Alles privat ausgezahlt“ ist der Teil, der nur das Stammkapital wieder auffüllt, eine Rückzahlung. ${v.inhaber === "ich" ? "Er kostet dich den Verlust, den du sonst bei einer Auflösung absetzen könntest (§ 17 Abs. 4 EStG). Gerechnet ist, dass dich deine Anteile so viel gekostet haben wie dein Teil am Stammkapital." : "Bei der Holding kostet sie keine Steuer, bei dir wird sie wie eine Ausschüttung versteuert."}`] : []),
+      ...(v.eigenesDarlehen ? ["Dein Darlehen an die GmbH: Die Rückzahlung ist kein Einkommen. Zinsen sind nicht gerechnet, und auch nicht, ob ein Ausfall dir Steuern sparen würde."] : []),
     ] : []),
     ...(projekt.verkaufspreis !== null ? [
       `Verkauf am Ende des letzten Jahres für ${alsText(projekt.verkaufspreis)} nach Kosten. Selbst aufgebaute Werte haben keinen Buchwert, deshalb ist der ganze Preis Gewinn.`,
@@ -220,6 +272,7 @@ function hinweise(d: Projektvergleichsdatei, wege: readonly Projektweg[]): strin
   return [
     "Die Zahlen sagen, was mit deinen Annahmen mehr übrig lässt. Was du tun sollst, sagen sie nicht. Rechne auch mit weniger Gewinn.",
     ...(verlust ? ["Verluste am Anfang zählen nur, wenn du auf Dauer einen Gewinn anstrebst. War die Tätigkeit von Anfang an erkennbar dafür ungeeignet, streicht das Finanzamt sie, auch rückwirkend (H 15.3 EStH)."] : []),
+    ...wege.filter((w) => w.anteilsverlust.verlustCent > 0).map((w) => `${w.titel}: Am Ende sind ${alsText(w.anteilsverlust.verlustCent)} eingezahltes Geld verloren. Das spart ${alsText(w.anteilsverlust.gespartCent)} deiner Steuer (§ 17 EStG) und ist ${d.projekt.verkaufspreis === null ? "in B" : "in A und B"} eingerechnet.`),
     ...wege.filter((w) => w.zuschussCent > 0).map((w) => `${w.titel}: Der Verlust am Anfang ist ${alsText(w.zuschussCent)} höher als das Stammkapital. Die Firma braucht dafür mindestens so viel zusätzliches Geld, z. B. von dir. Kann sie Rechnungen nicht mehr bezahlen oder ist sie überschuldet, gelten strenge Pflichten.`),
     ...wege.filter((w) => w.weg !== "vorhandene-gmbh" && (w.verlustEinkommenCent > 0 || w.verlustGewerbesteuerCent > 0)).map((w) => `${w.titel}: Am Ende sind noch Verluste übrig, ${alsText(w.verlustEinkommenCent)} bei der ${w.weg === "einzelunternehmen" ? "Einkommensteuer" : "Körperschaftsteuer"} und ${alsText(w.verlustGewerbesteuerCent)} bei der Gewerbesteuer. Ihr Wert für spätere Jahre ist nicht gerechnet.`),
     "Arbeitest du für deine eigene Firma oder stellst ihr Rechnungen: Preis und Vertrag müssen so sein wie unter Fremden, klar und vorher vereinbart. Sonst kann das Finanzamt eine verdeckte Gewinnausschüttung annehmen (§ 8 Abs. 3 Satz 2 KStG, H 8.5 KStH).",
@@ -239,15 +292,17 @@ export function berechneProjektvergleich(inhalt: string): Projektvergleich {
     return f ? `${weg === "eigene-firma" ? "Eigene " : ""}${f.rechtsform === "ug" ? "UG" : "GmbH"}${weg === "tochter" ? " unter der Holding" : ""}` : weg === "vorhandene-gmbh" && d.vorhandeneGmbh?.rechtsform === "ug" ? "Vorhandene UG" : PROJEKTWEGE[weg];
   };
   const wege = werte.map((x): Projektweg => ({
-    weg: x.weg, titel: titel(x.weg), ...x.lauf, bleibtCent: x.bleibtCent, spaetereSteuerCent: x.bleibtCent - x.allesPrivatCent, allesPrivatCent: x.allesPrivatCent, nichtInEuro: nichtInEuro(d, x.weg),
+    weg: x.weg, titel: titel(x.weg), ...x.lauf, anteilsverlust: x.alles.anteilsverlust, bleibtCent: x.bleibtCent, spaetereKrankenkasseCent: x.alles.summe.krankenkasseCent - x.lauf.summe.krankenkasseCent,
+    spaetereSteuerCent: x.bleibtCent - x.allesPrivatCent - (x.alles.summe.krankenkasseCent - x.lauf.summe.krankenkasseCent), allesPrivatCent: x.allesPrivatCent, nichtInEuro: nichtInEuro(d, x.weg),
   }));
   return {
     art: "projektvergleich", name: d.name, startjahr: d.startjahr, jahre: d.projekt.gewinne.length, privatAnteil: d.privatAnteil,
-    wege, raenge: raenge(wege), kippgrenzen: kippgrenzen(d, person),
+    ergebnis: ergebnis(d, wege), wege, raenge: raenge(wege), kippgrenzen: kippgrenzen(d, person),
     kippgrenzeFehlt: gewinnjahre(d).length > 0 ? null : "In keinem Jahr gibt es einen Gewinn. Eine Grenze beim Gewinn lässt sich so nicht suchen.",
     alterVerlust: alterVerlust(d, person, werte.find((x) => x.weg === "vorhandene-gmbh")),
+    minusInBilanz: minusInBilanz(d, werte.find((x) => x.weg === "vorhandene-gmbh")?.lauf),
     annahmen: [...annahmen(d), ...(d.person.krankenversicherung === "privat" ? [KRANKENKASSE.privat] : [])],
-    offen: d.person.krankenversicherung === "privat" ? [] : [KRANKENKASSE[d.person.krankenversicherung]],
+    offen: d.krankenkasse || d.person.krankenversicherung === "privat" ? [] : [KRANKENKASSE[d.person.krankenversicherung]],
     hinweise: hinweise(d, wege),
     quellen: Object.values(w.datei.quellen), nichtUnterstuetzt: PROJEKT_NICHT_UNTERSTUETZT,
   };
