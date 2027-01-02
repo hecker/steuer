@@ -440,12 +440,21 @@ export function geraetGrund(b: Buchung | undefined, stelle: string): string | nu
   return null;
 }
 
+/** Ein Beitrag aus einer Buchung oder aus dem Abschnitt „fahrzeuge“. Ein Auto hat keine eigene Seite. */
+export function beitragstitel(d: Betrieb, id: string, stelle: string): Html {
+  const auto = d.nachId.has(id) ? undefined : d.buchhaltung.fahrzeuge?.find((f) => f.id === id);
+  if (auto) return html`<span data-fremd>${auto.text}</span><span class="klein">${AUTO_GRUND[stelle] ?? "Private Fahrten"}, gerechnet aus „fahrzeuge“</span>`;
+  const b = d.nachId.get(id);
+  return html`<a href="${buchungsadresse(d, id)}" data-fremd>${b?.text ?? id}</a>${b && html`<span class="klein">${geraetGrund(b, stelle) ?? wannUndBeleg(d, b)}</span>`}`;
+}
+
+const AUTO_GRUND: Readonly<Record<string, string>> = {
+  kfzWege: "Wege zum Betrieb", entfernungspauschale: "Entfernungspauschale", einlagen: "Entfernungspauschale", vereinnahmteUmsatzsteuer: "Umsatzsteuer auf private Fahrten", entnahmen: "Private Fahrten, mit Umsatzsteuer",
+};
+
 function herkunft(d: Betrieb, stelle: string, anteile: readonly Anteil[], summeCent: Cent, gemeldetCent: Cent, feld: string, abweichung: string): Html {
   return html`<table><thead><tr><th scope="col">Buchung</th><th scope="col" class="zahl">Beitrag</th></tr></thead>
-<tbody>${anteile.slice(0, KURZ).map((a) => {
-    const b = d.nachId.get(a.id);
-    return html`<tr><th scope="row"><a href="${buchungsadresse(d, a.id)}" data-fremd>${b?.text ?? a.id}</a>${b && html`<span class="klein">${geraetGrund(b, stelle) ?? wannUndBeleg(d, b)}</span>`}</th><td class="zahl">${geld(a.betragCent, `${feld}.anteil.${a.id}`)}</td></tr>`;
-  })}${anteile.length > KURZ && html`<tr><th scope="row" colspan="2"><a href="${adresse("/herkunft", { datei: d.pfad, stelle: feld })}">Alle ${anteile.length} Buchungen ansehen</a></th></tr>`}</tbody>
+<tbody>${anteile.slice(0, KURZ).map((a) => html`<tr><th scope="row">${beitragstitel(d, a.id, stelle)}</th><td class="zahl">${geld(a.betragCent, `${feld}.anteil.${a.id}`)}</td></tr>`)}${anteile.length > KURZ && html`<tr><th scope="row" colspan="2"><a href="${adresse("/herkunft", { datei: d.pfad, stelle: feld })}">Alle ${anteile.length} Buchungen ansehen</a></th></tr>`}</tbody>
 <tfoot><tr><th scope="row">Zusammen${summeCent !== gemeldetCent && html`<span class="klein">${abweichung}</span>`}</th><td class="zahl">${geld(summeCent, `${feld}.summeAnteileCent`)}</td></tr></tfoot></table>`;
 }
 
@@ -583,6 +592,12 @@ ${e.gemischteGeraete.length > 0 && abschnitt("Auch privat genutzte Geräte", htm
 <div><dt>Kosten ${d.jahr}</dt><dd>${geld(g.aufwandCent, `gemischt.${g.id}.aufwandCent`)}</dd></div>
 <div><dt>Davon privat</dt><dd>${geld(g.privatCent, `gemischt.${g.id}.privatCent`)}</dd></div>
 <div><dt>Umsatzsteuer darauf</dt><dd>${geld(g.umsatzsteuerPrivatCent, `gemischt.${g.id}.umsatzsteuerPrivatCent`)}</dd></div></dl></li>`)}</ul>`)}
+${e.fahrzeuge.length > 0 && abschnitt("Autos", html`<ul class="zeilen">${e.fahrzeuge.map((f) => html`<li><span data-fremd>${f.text}</span>
+<dl class="paare"><div><dt>Private Fahrten</dt><dd>${geld(f.privatCent, `auto.${f.id}.privatCent`)}</dd></div>
+<div><dt>Wege zum Betrieb</dt><dd>${geld(f.wegeCent, `auto.${f.id}.wegeCent`)}</dd></div>
+<div><dt>Entfernungspauschale</dt><dd>${geld(f.pauschaleCent, `auto.${f.id}.pauschaleCent`)}</dd></div>
+<div><dt>Umsatzsteuer darauf</dt><dd>${geld(f.umsatzsteuerCent, `auto.${f.id}.umsatzsteuerCent`)}</dd></div></dl>
+${f.rechenweg.length > 0 && html`<details><summary>So ist gerechnet</summary><div data-fremd>${punkte(f.rechenweg)}</div></details>`}</li>`)}</ul>`)}
 ${e.aveuer.length > 0 && abschnitt("Anlage AVEÜR", html`<details><summary>Zeilen für das Anlageverzeichnis in ELSTER</summary>${euerliste(d, e.aveuer)}</details>`)}
 ${hinweise(d, e.hinweise)}
 ${nichtEnthalten(e.nichtUnterstuetzt)}`);

@@ -75,7 +75,7 @@ test("Zuerst höchstens zehn Fragen, und jedes Thema ist darüber erreichbar", (
 test("Wenige Fragen je Lage, und jeder Punkt nur einmal", () => {
   const lagen: [string[], number][] = [
     [["anlage-n", "est"], 10], [["euer", "ustva", "ust-jahr", "est"], 11], [["euer", "ustva", "ust-jahr", "est", "gewerbesteuer"], 12],
-    [["gmbh", "offenlegung", "ustva", "ust-jahr"], 7], [["holding", "offenlegung"], 6], [["anlage-v", "est"], 10], [["feststellung", "euer", "ustva", "ust-jahr", "est"], 13],
+    [["gmbh", "offenlegung", "ustva", "ust-jahr"], 8], [["holding", "offenlegung"], 6], [["anlage-v", "est"], 10], [["feststellung", "euer", "ustva", "ust-jahr", "est"], 13],
     ...IDS.map((id): [string[], number] => [[id], 7]),
   ];
   for (const [ids, hoechstens] of lagen) {
@@ -245,6 +245,13 @@ test("Kurze Fragen behalten die Bedingung des vollen Satzes", () => {
     ["verspaetet", "Die selbstständige", /Umsatzsteuer eines Jahres/], ["firmenverkauf", "Die Holding ist", /zum schnellen Verkauf/],
     ["darlehen", "Begrenzter Zinsabzug", /^Zinsschranke/], ["gmbh", "Ausschüttungen mit nicht", /kleiner als dieser Teil/],
   ] as const) assert.match(punkte(id, fall), muster, `${id}: ${fall}`);
+});
+
+test("Auto im Betrieb: Gefragt wird nur noch nach dem, was nicht geht", () => {
+  const texte = fragenZu(["euer", "ustva", "ust-jahr", "gewerbesteuer"]).flatMap((f) => f.punkte.map((p) => p.text));
+  assert.deepEqual(texte.filter((t) => /Firmenfahrzeug privat|^Fahrzeug oder Fahrrad im Betrieb/.test(t)), []);
+  for (const muster of [/GbR, UG oder GmbH/, /Lastwagen.*Fahrrad/, /gekauft vor 2019/, /^Privates Auto in den Betrieb/, /^1-%-Regel/, /Wege zum Betrieb ohne Auto/]) assert.equal(texte.filter((t) => muster.test(t)).length, 1, String(muster));
+  assert.deepEqual(stufen(2026, ["euer"], { ja: [/^Lastwagen/] }), ["pruefen"]);
 });
 
 test("Wer Zahlen aus einem anderen Thema rechnet, steht in BAUT_AUF", () => {

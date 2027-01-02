@@ -7,6 +7,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `atelier-2025.json` | Designatelier, Freiberufler, Ist-Versteuerung, Voranmeldung je Quartal, ganzes Jahr |
 | `atelier-2026.json` | dasselbe Atelier, erstes Quartal 2026 |
 | `gemischt-2026.json` | Texterin mit Laptop, Handy und Handyvertrag, die auch privat genutzt werden |
+| `auto-2026.json` | Hochzeitsplanerin kauft im April ein Elektroauto, auch für private Fahrten und den Weg zum Betrieb, mit 1-%-Regel |
 | `abgang-2026.json` | Filmemacher verkauft die Kamera, nimmt den Laptop privat und verschrottet einen Kamerakran |
 | `kleinunternehmer-2026.json` | Yogalehrerin als Kleinunternehmerin mit einem Software-Abo aus Irland |
 | `eu-kunden-2026.json` | Keramikwerkstatt mit Firmenkunden in Wien und Lyon, Zusammenfassende Meldung |

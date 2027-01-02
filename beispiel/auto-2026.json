@@ -1,0 +1,15 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {"name": "Hochzeitsplanung Beispiel (erfunden)", "rechtsform": "einzelunternehmen", "umsatzsteuer": "ist", "voranmeldung": "quartal"},
+  "fahrzeuge": [
+    {"id": "auto", "text": "Elektro-Kombi", "zuordnung": "betrieb", "antrieb": "elektro", "listenpreis": "48560,00", "privatnutzung": "pauschal",
+      "kilometer": {"gesamt": 16000, "privat": 4000}, "wege": {"entfernung": 15, "tage": 90}, "umsatzsteuer": "ganz", "umsatzsteuerWert": "pauschal"}
+  ],
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Planung einer Hochzeit", "steuerfall": "regel-19", "netto": "30000,00", "steuer": "5700,00", "rechnungsdatum": "2026-06-20", "leistungsdatum": "2026-06-13", "zahlungsdatum": "2026-06-29"},
+    {"id": "k01", "art": "anlage", "text": "Elektro-Kombi, neu", "gruppe": "kfz", "fahrzeug": "auto", "abschreibung": "linear", "nutzungsdauerJahre": 6, "steuerfall": "inland-19", "netto": "36000,00", "steuer": "6840,00", "rechnungsdatum": "2026-04-10", "leistungsdatum": "2026-04-10", "zahlungsdatum": "2026-04-10"},
+    {"id": "a01", "art": "ausgabe", "text": "Versicherung fürs Auto", "kategorie": "kfzSteuernVersicherung", "fahrzeug": "auto", "steuerfall": "ohne-umsatzsteuer", "netto": "900,00", "rechnungsdatum": "2026-04-10", "leistungsdatum": "2026-04-10", "zahlungsdatum": "2026-04-15"},
+    {"id": "a02", "art": "ausgabe", "text": "Strom an Ladesäulen", "kategorie": "fahrtkosten", "fahrzeug": "auto", "steuerfall": "inland-19", "netto": "600,00", "steuer": "114,00", "rechnungsdatum": "2026-09-30", "leistungsdatum": "2026-09-30", "zahlungsdatum": "2026-09-30"}
+  ]
+}

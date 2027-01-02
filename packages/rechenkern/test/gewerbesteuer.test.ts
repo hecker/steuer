@@ -112,7 +112,7 @@ test("Hinzurechnung: offene Rundung steht in der Ausgabe", () => {
 test("Mietwagen: kein Abbruch, solange er im Freibetrag nichts ändern kann", () => {
   const mit = (mietfahrzeuge: string, lizenzen = "0,00") => rechne("100000,00", { finanzierung: { ...FINANZIERUNG, lizenzen, mietfahrzeuge } });
   const wagen = mit("90,00");
-  assert.match(wagen.hinweise.join(), /Miete für Fahrzeuge \(90,00 €\) ändert die Steuer nicht/);
+  assert.match(wagen.hinweise.join(), /Miete und Leasing für Fahrzeuge \(90,00 €\) ändert die Steuer nicht/);
   const { hinweise: _a, ...mitWagen } = wagen;
   const { hinweise: _b, ...ohneWagen } = mit("0,00");
   assert.deepEqual(mitWagen, ohneWagen);

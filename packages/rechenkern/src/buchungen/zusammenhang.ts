@@ -6,6 +6,7 @@ import { pruefeAbgang } from "./abgang.ts";
 import type { Anlage, Ausgabe, Buchhaltung, Buchung, Firma } from "./format.ts";
 import { alsKlaeren, pruefeMeldeangaben } from "../umsatzsteuer/meldeangaben.ts";
 import { wechselhinweise } from "../umsatzsteuer/wechsel.ts";
+import { pruefeFahrzeuge } from "../fahrzeug/pruefung.ts";
 import { abziehbareVorsteuer, abzugProzent, pruefeGemischt } from "./gemischt.ts";
 import { kauftag, kleinBeimKauf, pruefeKaufstatus } from "./kaufstatus.ts";
 import { frageNachSonderfaellen } from "./nachfragen.ts";
@@ -177,6 +178,7 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
   if (fehler.length === 0) hinweise.push(...wechselhinweise(buchhaltung));
   pruefeGeschenke({ jahr, firma, buchungen }, fehler);
   pruefeGemischt({ jahr, firma, buchungen }, fehler, hinweise);
+  pruefeFahrzeuge(buchhaltung, fehler, hinweise);
 
   const melden = pruefeMeldeangaben(buchhaltung);
   fehler.push(...melden.fehler);

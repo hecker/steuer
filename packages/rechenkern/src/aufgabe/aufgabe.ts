@@ -136,6 +136,7 @@ function pruefe(a: Aufgabedatei, b: Buchhaltung): string[] {
   if (firma.rechtsform === "gbr") return ["Das Ende einer GbR wird nicht unterstützt: Gewinn und Freibetrag gehören jedem Beteiligten einzeln. Bitte an eine Steuerberatung wenden."];
   if (a.jahr !== jahr) return [`Die Buchungsdatei gilt für ${jahr}, die Aufgabedatei für ${a.jahr}.`];
   if (firma.ende && firma.ende < a.aufgabe) fehler.push(`„ende“ in der Buchungsdatei (${tagAlsText(firma.ende)}) liegt vor der Aufgabe am ${wann}. Es ist der Tag, an dem auch die letzte Rechnung bezahlt ist, nie ein früherer.`);
+  if (b.fahrzeuge?.some((f) => f.zuordnung === "betrieb")) fehler.push("Zum Betrieb gehört ein Auto. Die Aufgabe mit Auto wird nicht unterstützt: Gewinn aus dem Auto, private Nutzung und Umsatzsteuer gehören teils zum laufenden Gewinn, teils zur Aufgabe. Bitte an eine Steuerberatung wenden.");
   const danach = firma.ende && firma.ende >= a.aufgabe ? nachEnde(b, firma.ende) : [];
   // Liegt eine Zahlung im nächsten Jahr, gehört „ende“ noch gar nicht in diese Datei.
   const imNaechstenJahr = b.buchungen.some((x) => danach.includes(x.id) && zahlungen(x).some((t) => t !== null && jahrVon(t) > jahr));

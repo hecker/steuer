@@ -13,6 +13,10 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR, zur privaten Geldanlage
 - [Welche Kennzahlen hat die Umsatzsteuer-Voranmeldung 2027?](umsatzsteuer-voranmeldung-kennzahlen-2027.md): Die wichtigsten Zeilen und Kennzahlen der Umsatzsteuer-Voranmeldung 2027 einfach erklärt, von Kennzahl 81 bis 83.
 - [Umsatzsteuer-Voranmeldung 2027 monatlich oder vierteljährlich?](umsatzsteuer-voranmeldung-monatlich-oder-vierteljaehrlich-2027.md): Ab welcher Steuer die Umsatzsteuer-Voranmeldung 2027 monatlich abzugeben ist und wann das Finanzamt davon befreien kann.
 
+## Auto im Betrieb 2027
+
+- [Auto im Betrieb auch privat fahren: Was zählt 2027 in der EÜR?](auto-im-betrieb-privat-fahren-2027.md): 1-%-Regel, Fahrtenbuch, Wege zum Betrieb, Elektroauto und Umsatzsteuer auf private Fahrten bei Selbstständigen 2027.
+
 ## Aktien privat oder in der Holding 2027
 
 - [Aktien privat oder in der Holding: Welche Steuern fallen 2027 an?](aktien-privat-oder-holding-2027.md): Dividenden und Verkaufsgewinne aus kleinen Aktienpaketen, dazu Fonds und Bitcoin, privat und in einer Holding-GmbH, mit den Steuersätzen 2027.
@@ -49,6 +53,10 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR, zur privaten Geldanlage
 - [Laptop oder Handy auch privat genutzt: Was kann ich 2026 absetzen?](laptop-handy-privat-und-geschaeftlich-2026.md): Gemischt genutzte Geräte und Handyvertrag bei Selbstständigen 2026. Grenzen von 10 % und 50 %, Privatanteil in der EÜR und beide Wege bei der Umsatzsteuer.
 - [Was ist die 10-Tage-Regel in der EÜR 2026?](zehn-tage-regel-euer-2026.md): Welche Zahlungen rund um den Jahreswechsel in der EÜR 2026 zum anderen Jahr zählen, mit Beispiel zur Umsatzsteuer.
 
+## Auto im Betrieb 2026
+
+- [Auto im Betrieb auch privat fahren: Was zählt 2026 in der EÜR?](auto-im-betrieb-privat-fahren-2026.md): 1-%-Regel, Fahrtenbuch, Wege zum Betrieb, Elektroauto und Umsatzsteuer auf private Fahrten bei Selbstständigen 2026.
+
 ## Krypto im Privatvermögen 2026
 
 - [Wann sind Gewinne mit Krypto 2026 steuerfrei?](krypto-haltefrist-freigrenze-2026.md): Haltefrist, Freigrenzen für Verkäufe und Staking und was als Verkauf zählt, für Kryptowerte im Privatvermögen 2026.
@@ -76,6 +84,10 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR, zur privaten Geldanlage
 - [Wie hoch ist die Homeoffice-Pauschale 2025 für Selbstständige?](homeoffice-pauschale-selbststaendige-2025.md): Tagespauschale für Arbeit zu Hause 2025, Höchstbetrag, Bedingungen und Zeile in der EÜR.
 - [Laptop oder Handy auch privat genutzt: Was kann ich 2025 absetzen?](laptop-handy-privat-und-geschaeftlich-2025.md): Gemischt genutzte Geräte und Handyvertrag bei Selbstständigen 2025. Grenzen von 10 % und 50 %, Privatanteil in der EÜR und beide Wege bei der Umsatzsteuer.
 - [Was ist die 10-Tage-Regel in der EÜR 2025?](zehn-tage-regel-euer-2025.md): Welche Zahlungen rund um den Jahreswechsel in der EÜR 2025 zum anderen Jahr zählen, mit Beispiel zur Umsatzsteuer.
+
+## Auto im Betrieb 2025
+
+- [Auto im Betrieb auch privat fahren: Was zählt 2025 in der EÜR?](auto-im-betrieb-privat-fahren-2025.md): 1-%-Regel, Fahrtenbuch, Wege zum Betrieb, Elektroauto und Umsatzsteuer auf private Fahrten bei Selbstständigen 2025.
 
 ## Krypto im Privatvermögen 2025
 

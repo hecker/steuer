@@ -186,3 +186,12 @@ test("Befehle, Rechenkern und Versionsanzeige rufen nichts aus dem Netz ab", () 
     }
   }
 });
+
+/** Von Hand gerechnet: 48.560 € geviertelt und abgerundet 12.100 €, 9 Monate ab April */
+test("Auto im Betrieb: Beispiel mit Rechenweg, EÜR und Voranmeldung", () => {
+  const { stdout } = cli("euer", beispiel("auto-2026.json"));
+  assert.match(stdout, /Gewinn: 24\.475,53 €/);
+  assert.match(stdout, /Auto „Elektro-Kombi“ \(gehört zum Betrieb\)[\s\S]*= 1\.089,00 €[\s\S]*= 490,05 €[\s\S]*= 513,00 €[\s\S]*= 663,48 €/);
+  // 30.000 € + 3 × 388 € = 31.164 €, Steuer 5.921,16 €, Vorsteuer 6.840 €
+  assert.match(cli("ustva", beispiel("auto-2026.json"), "--zeitraum", "2026-Q2").stdout, /Erstattung von 918,84 €/);
+});
