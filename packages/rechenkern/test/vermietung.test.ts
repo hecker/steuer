@@ -232,6 +232,13 @@ test("Verbilligte Vermietung: 66 %, 50 % und darunter", () => {
   fehler((d) => { miete("490,00")(d); d.wohnungen.push({ name: "Zweite", vereinbarteWarmmiete: "900,00", ortsueblicheWarmmiete: "900,00", angehoerige: false }); }, /mehreren Wohnungen/);
 });
 
+test("Zinsen: Das Programm erinnert daran, wer den Kredit aufgenommen hat", () => {
+  const KREDIT = /^Kredit: .*nur auf jemand anderen als den Eigentümer.*H 21\.2 EStH/;
+  const zahl = (a: AnlageV) => a.hinweise.filter((h) => KREDIT.test(h)).length;
+  for (const art of ["schuldzinsen", "finanzierung"]) assert.equal(zahl(mit((d) => { d.ausgaben = [{ text: "Bank", art, betrag: "100,00", datum: "2025-05-05" }]; })), 1, art);
+  assert.equal(zahl(mit(() => {})), 0);
+});
+
 test("10-Tage-Regel für Miete und Kosten", () => {
   const zahlung = (datum: string, gehoertZuJahr: number, faelligkeit: string) => (d: Roh) => { d.einnahmen = [{ text: "Miete", art: "miete", betrag: "1000,00", datum, gehoertZuJahr, faelligkeit }]; };
   assert.equal(mit(zahlung("2026-01-08", 2025, "2025-12-31")).einnahmenCent, 100000); // zurück nach 2025

@@ -111,8 +111,8 @@ function vergleiche(a: AnlageV, v: NonNullable<Vermietungsobjekt["vorjahr"]>): V
   return { zeilen, hinweise };
 }
 
-function rechneObjekt(o: Vermietungsobjekt, personA: string | undefined): AnlagenVObjekt {
-  const { art: _art, jahr, nichtUnterstuetzt: _nicht, ...a } = berechneAnlageV(o.angaben);
+function rechneObjekt(o: Vermietungsobjekt, personA: string | undefined, paar: boolean): AnlagenVObjekt {
+  const { art: _art, jahr, nichtUnterstuetzt: _nicht, ...a } = berechneAnlageV(o.angaben, paar);
   const wissen = ladeWissen("vermietung", jahr);
   const euro = a.positionen.find((p) => p.schluessel === "ueberschuss")?.eintragenEuro ?? null;
   const gewichte = o.eigentuemer.map((e) => e.zaehler * (o.eigentuemer.find((x) => x !== e)?.nenner ?? 1));
@@ -134,7 +134,7 @@ export function berechneAnlagenV(v: Vermietungen): AnlagenV {
   const fehler: string[] = [];
   const gerechnet = objekte.flatMap((o) => {
     try {
-      return [rechneObjekt(o, v.personen[0])];
+      return [rechneObjekt(o, v.personen[0], v.personen.length > 1)];
     } catch (e) {
       if (!(e instanceof SteuernFehler)) throw e;
       fehler.push(...e.meldungen.map((m) => `„${o.angaben.objekt}“: ${m}`));

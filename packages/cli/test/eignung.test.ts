@@ -4,7 +4,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, test } from "node:test";
-import { erstelleFragebogen, umfang } from "@steuern/rechenkern";
+import { eignungsfragen, umfang } from "@steuern/rechenkern";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
 const cli = (...args: string[]) => spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args], { encoding: "utf8", cwd: wurzel, env: { ...process.env, INIT_CWD: wurzel } });
@@ -13,11 +13,11 @@ const ordner = mkdtempSync(join(tmpdir(), "steuern-eignung-"));
 after(() => rmSync(ordner, { recursive: true, force: true }));
 
 type Datei = { jahr: number; themen: { thema: string; rechnung?: object }[]; antworten: object };
-const keine = (...themen: string[]) => Object.fromEntries(erstelleFragebogen(themen).fragen.map((f) => [f.id, []]));
+const keine = (...themen: string[]) => Object.fromEntries(eignungsfragen(themen).map((f) => [f.id, f.jaWenn === null ? [] : "nein"]));
 /** Kein Sonderfall trifft zu. Die Datei liegt im Testordner. */
 const einThema = (thema: string, jahr: number, rechnung: object) => ohneSonderfall(jahr, [{ thema, rechnung }]);
 function ohneSonderfall(jahr: number, themen: { thema: string; rechnung: object }[]) {
-  writeFileSync(join(ordner, "thema.json"), JSON.stringify({ format: "steuern-eignung/1", jahr, themen, antworten: keine(...themen.map((t) => t.thema)), anderes: [] }));
+  writeFileSync(join(ordner, "thema.json"), JSON.stringify({ format: "steuern-eignung/2", jahr, themen, antworten: keine(...themen.map((t) => t.thema)), anderes: [] }));
   const { stdout, stderr } = cli("eignung", join(ordner, "thema.json"), "--json");
   return { stderr, ...(stdout ? JSON.parse(stdout) as { paket: string; themen: { thema: string; stufe: string; rechenweg: string | null; gruende: string[] }[] } : { paket: "", themen: [] }) };
 }
@@ -35,7 +35,11 @@ function mitRechnung(rechnung: object, buchungen?: (text: string) => string) {
 test("Eignung: Themen, Fragen und Ergebnis des Beispiels", () => {
   const auswahl = cli("eignung").stdout;
   for (const u of umfang()) assert.equal(new RegExp(`--thema ${u.id}(\\s|$)`, "m").test(auswahl), u.id !== "eignung", u.id);
-  assert.match(cli("eignung", "--thema", "euer", "--thema", "ustva").stdout, /ustva: Umsatz[\s\S]*euer: EÜR[\s\S]*1\. [\s\S]*a\. [\s\S]*"antworten": \{\n\s+"[a-z]+-[0-9a-f]{4}": null/);
+  assert.match(cli("eignung", "--thema", "euer", "--thema", "ustva").stdout, /ustva: Umsatz[\s\S]*euer: EÜR[\s\S]*1\. [^\n]*\[[a-z-]+-[0-9a-f]{4}\]\n   Ja, wenn[\s\S]*"antworten": \{\n\s+"[a-z-]+-[0-9a-f]{4}": null/);
+  const auto = eignungsfragen(["euer"]).find((f) => f.id.startsWith("fahrzeug-"))!;
+  const einzeln = cli("eignung", "--thema", "euer", "--ja", auto.id).stdout;
+  for (const p of auto.punkte) assert.ok(einzeln.includes(`   ${p.buchstabe}. ${p.text}`), p.text);
+  assert.doesNotMatch(einzeln, /Ja, wenn|"antworten"/);
 
   assert.match(cli("eignung", "--thema", "bescheid", "--thema", "pruefung").stdout, /bescheid: [^\n]*nicht das Steuerjahr\.\n[^]*pruefung: [^\n]*Das Jahr ist hier egal/);
 
@@ -88,8 +92,8 @@ test("Eignung: Eine Auskunft, für die es zu spät ist, geht nicht mit Vorsicht 
 test("Eignung: Das Arbeitszimmer in der EÜR sperrt auch den letzten Gewinn in „aufgabe“", () => {
   const b = (datei: string) => join(wurzel, "beispiel", datei);
   const themen = [{ thema: "euer", rechnung: { datei: b("fotostudio-2026.json") } }, { thema: "aufgabe", rechnung: { datei: b("fotostudio-2026.json"), angaben: b("aufgabe-2026.json") } }];
-  const antworten = Object.fromEntries(erstelleFragebogen(["euer", "aufgabe"]).fragen.map((f) => [f.id, f.punkte.filter((p) => p.text.startsWith("Arbeitszimmer mit echten Kosten")).map((p) => p.buchstabe)]));
-  writeFileSync(join(ordner, "aufgabe.json"), JSON.stringify({ format: "steuern-eignung/1", jahr: 2026, themen, antworten, anderes: [] }));
+  const antworten = Object.fromEntries(eignungsfragen(["euer", "aufgabe"]).map((f) => [f.id, f.punkte.filter((p) => p.text.startsWith("Arbeitszimmer mit echten Kosten")).map((p) => p.buchstabe)]));
+  writeFileSync(join(ordner, "aufgabe.json"), JSON.stringify({ format: "steuern-eignung/2", jahr: 2026, themen, antworten, anderes: [] }));
   const ergebnis = JSON.parse(cli("eignung", join(ordner, "aufgabe.json"), "--json").stdout) as { themen: { stufe: string; rechenweg: string | null }[] };
   assert.deepEqual(ergebnis.themen.map((t) => [t.stufe, t.rechenweg]), [["pruefen", null], ["pruefen", null]]);
 });
@@ -197,7 +201,9 @@ test("Eignung: falsche Aufrufe", () => {
   assert.match(mitRechnung({ datei: "fehlt.json" }).stderr, /fehlt\.json“ zu „euer 2025“ lässt sich nicht lesen/);
   assert.match(mitRechnung({ datei: "atelier-2025.json", zeitraum: "2025-Q1" }).stderr, /„rechnung“ bei „euer 2025“: --zeitraum/);
   assert.match(mitRechnung({ datei: "atelier-2025.json" }, (t) => t.replace('"jahr": 2025', '"jahr": 2026')).stdout, /abgebrochen|gehört zu 2026/);
-  for (const args of [["--paket"], [BEISPIEL, "--thema", "euer"], [BEISPIEL, "--json", "--paket"], [BEISPIEL, "--xml"]]) assert.equal(cli("eignung", ...args).status, 2, args.join(" "));
+  for (const args of [["--paket"], [BEISPIEL, "--thema", "euer"], [BEISPIEL, "--ja", "fahrzeug-0000"], [BEISPIEL, "--json", "--paket"], [BEISPIEL, "--xml"]]) assert.equal(cli("eignung", ...args).status, 2, args.join(" "));
   assert.equal(cli("euer", "beispiel/atelier-2025.json", "--paket").status, 2);
+  assert.equal(cli("euer", "beispiel/atelier-2025.json", "--ja", "fahrzeug-0000").status, 2);
   assert.equal(cli("eignung", "--thema", "pacht").status, 1);
+  assert.match(cli("eignung", "--ja", "fahrzeug-0000").stderr, /gehören dieselben Themen/);
 });

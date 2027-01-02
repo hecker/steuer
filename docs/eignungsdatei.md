@@ -6,9 +6,9 @@ Die Antworten auf die Frage „Kann ich das selbst machen?“. `pnpm steuern eig
 | --- | --- |
 | **Geht hier** | Kein Sonderfall trifft zu, und es kommt weder ein Steuerbetrag noch eine Erklärung heraus. Das sind zurzeit nur Abgabefristen, E-Rechnung, Kontoabgleich, Abruf und Belegablage |
 | **Geht mit Vorsicht** | Kein Sonderfall trifft zu, aber noch keine Steuerberatung hat die Rechnung gegengelesen, oder das Ergebnis hängt an Annahmen |
-| **Lass es prüfen** | Ein Sonderfall trifft zu, du bist bei einem unsicher, das Jahr fehlt, der Befehl bricht ab oder warnt, oder ein Thema, das Zahlen dafür liefert, geht nicht |
+| **Lass es prüfen** | Ein Sonderfall trifft zu, du weißt eine Antwort nicht, das Jahr fehlt, der Befehl bricht ab oder warnt, oder ein Thema, das Zahlen dafür liefert, geht nicht |
 
-Die Fälle stehen in [Was geht nicht](was-geht-nicht.md). Verwandte Fälle sind zu kurzen Listen zusammengefasst. Für Fälle ohne kurze Frage zeigt das Programm den Satz von dort. Nach bloßen Hinweisen, bei denen das Ergebnis trotzdem stimmt, fragt es nicht, z. B. nach der Höhe der Kirchensteuer auf dein übriges Einkommen. Sie stehen in der Ausgabe von `pnpm steuern umfang`.
+Die Fälle stehen in [Was geht nicht](was-geht-nicht.md). Zuerst kommen wenige einfache Fragen, jede mit dem, was sie abdeckt. Erst nach einem Ja zeigt das Programm die einzelnen Fälle dahinter. Themen für einen einzelnen Zweck, z. B. eine Schenkung, fragen gleich nach ihren Fällen. Für Fälle ohne kurze Frage zeigt das Programm den Satz von dort. Nach bloßen Hinweisen, bei denen das Ergebnis trotzdem stimmt, fragt es nicht, z. B. nach der Höhe der Kirchensteuer auf dein übriges Einkommen. Sie stehen in der Ausgabe von `pnpm steuern umfang`.
 
 Zinsen, Dividenden und Kursgewinne, von denen die Bank Steuer und bei Mitgliedern einer Kirche auch Kirchensteuer abgezogen hat, gehören in der Regel nicht in die Erklärung (§ 43 Abs. 5, § 51a Abs. 3 EStG). Dafür brauchst du `anlage-kap` nicht. Anders ist es ohne Abzug (§ 32d Abs. 3, § 51a Abs. 2d und 2e EStG) oder wenn du zu viel abgezogene Steuer zurückwillst (§ 32d Abs. 4 EStG). Dann rechnet `anlage-kap` auch die Kirchensteuer und Fonds oder ETFs im Depot im Ausland. Für Beiträge zu Riester oder Altersvorsorgedepot nimm `anlage-av` zusammen mit `est`.
 
@@ -17,9 +17,12 @@ Für gesetzliche Rente, Versorgungswerk und Basisrente nimm `anlage-r` zusammen 
 ## Vorlage holen
 
 ```sh
-pnpm steuern eignung                              # Schritt 1: wenige Fragen, welche Themen du brauchst
-pnpm steuern eignung --thema euer --thema est     # Schritt 2: Trifft davon etwas zu? Mit Datei zum Ausfüllen
+pnpm steuern eignung                              # Schritt 1: Worum geht es? Zeigt, welche Themen du brauchst
+pnpm steuern eignung --thema euer --thema est     # Schritt 2: wenige einfache Fragen, mit Datei zum Ausfüllen
+pnpm steuern eignung --thema euer --thema est --ja <Kennung>   # Schritt 3: nur nach einem Ja, die Einzelheiten dazu, --ja auch mehrmals
 ```
+
+Wer keine Besonderheiten hat, ist nach Schritt 2 fertig. Angestellte beantworten dafür nach der Auswahl der Themen zehn einfache Fragen und nennen das Jahr.
 
 Ein vollständiges Beispiel mit erfundenen Angaben: [`beispiel/eignung-2025.json`](../beispiel/eignung-2025.json). Die Kennungen der Fragen hängen von den gewählten Themen ab. Nimm deshalb immer die Vorlage aus der Ausgabe.
 
@@ -29,10 +32,22 @@ Ein vollständiges Beispiel mit erfundenen Angaben: [`beispiel/eignung-2025.json
 | --- | --- |
 | `jahr` | Steuerjahr für alle Themen in der Datei. Bei `bescheid` das Jahr aus dem Datum des Bescheids, nicht das Steuerjahr. Bei `pruefung` ist es egal, gerechnet wird ab heute. Bei `auskunft` das Jahr, in dem der Antrag ankommt, beim Erbfall das Todesjahr, beim Hauskauf das Jahr des Kaufvertrags, bei `vorjahr` und `vorjahr-vergleich` das neue Jahr. Schritt 2 zeigt es je Thema. Für ein anderes Jahr nimm eine eigene Datei |
 | `themen` | je Thema ein Eintrag |
-| `antworten` | je Frage eine Liste der Buchstaben, die zutreffen: `["a"]`, unsicher `["a?"]`, nichts davon `[]`. `null` heißt: noch nicht gefragt. Dann bricht das Programm ab |
+| `antworten` | je Frage eine Antwort, siehe unten |
 | `anderes` | was du sonst brauchst und in keiner Liste findest, als kurze Texte. Es gilt immer: Lass es prüfen |
 
-Ändert sich mit einer neuen Version eine Liste, ändert sich ihre Kennung. Nur diese Frage ist dann neu zu beantworten.
+Antworten:
+
+| Wert | Bedeutung |
+| --- | --- |
+| `"nein"` | nichts davon trifft zu. Nur bei einfachen Fragen mit „Ja, wenn“ |
+| `"weiß nicht"` | offen. Alle Themen, zu denen die Frage gehört, bekommen: Lass es prüfen |
+| `["a", "c?"]` | nach einem Ja oder bei einer Liste: die Buchstaben, die zutreffen, mit Fragezeichen bei Unsicherheit. `[]` heißt: Keiner davon passt |
+| `"ja"` | die Einzelheiten fehlen noch. Das Programm bricht ab und nennt den Aufruf, der sie zeigt |
+| `null` | noch nicht gefragt. Das Programm bricht ab |
+
+Ändert sich mit einer neuen Version eine Frage oder ein Fall dahinter, ändert sich die Kennung. Nur diese Frage ist dann neu zu beantworten.
+
+**Ältere Dateien** mit `"format": "steuern-eignung/1"` haben andere Fragen. Das Programm erkennt sie, rechnet nicht damit und nennt den Aufruf für die neuen Fragen. Setz `format` auf `steuern-eignung/2` und ersetz alles unter `antworten`. Jahr, Themen, `rechnung`, `fragen` und `belege` können bleiben.
 
 Je Thema:
 

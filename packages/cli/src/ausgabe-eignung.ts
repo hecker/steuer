@@ -6,21 +6,31 @@ const tag = (a: Abgabetag): string => `${tagAlsText(a.bis)}${a.vorbei ? " (schon
 const fristText = (t: Themenergebnis): string => (t.frist ? `Abgabe ohne Steuerberatung bis ${tag(t.frist.ohneBeratung)}, mit Auftrag zur Erstellung bis ${tag(t.frist.mitBeratung)}` : t.ohneFristWeil ?? "");
 
 export function fragebogenText(f: Fragebogen): string {
-  if (f.vorlage === null) {
+  const buchstabe = (i: number): string => String.fromCharCode(97 + i);
+  if (f.schritt === 1) {
     const wahl = (themen: readonly string[]): string => themen.map((t) => `--thema ${t}`).join(" ");
     return [
       "Kann ich das selbst machen? Schritt 1: Was brauchst du?",
-      ...f.einstieg.flatMap((e, i) => ["", `${i + 1}. ${e.frage}`, ...e.auswahl.map((a) => (e.auswahl.length === 1 ? `   ${a.text}: ${wahl(a.themen)}` : `   - ${a.text}: ${wahl(a.themen)}`))]),
-      "", `${f.einstieg.length + 1}. Brauchst du etwas davon? Dafür gibt es hier keinen Befehl. Es gehört später unter „anderes“:`, ...f.ohneBefehl.map((x) => `   - ${x}`),
+      "", "Worum geht es, bei dir und bei einer gemeinsamen Erklärung auch bei deinem Partner? Nenn alles, was passt:", ...f.einstieg.map((e, i) => `   ${buchstabe(i)}. ${e.bereich}`), `   ${buchstabe(f.einstieg.length)}. Etwas anderes`,
+      "", "Nur zu dem, was passt, geht es weiter:",
+      ...f.einstieg.flatMap((e, i) => ["", `${buchstabe(i)}. ${e.frage}`, ...e.auswahl.map((a) => `   - ${a.text}: ${wahl(a.themen)}`)]),
+      "", `${buchstabe(f.einstieg.length)}. Brauchst du etwas davon? Dafür gibt es hier keinen Befehl. Es gehört später unter „anderes“:`, ...f.ohneBefehl.map((x) => `   - ${x}`),
       "", "Schritt 2: Häng die passenden Themen an, jedes einmal, z. B. „pnpm steuern eignung --thema anlage-n --thema est“.", "",
     ].join("\n");
   }
-  const fehlt = f.themen.filter((t) => t.brauchtAuch.length > 0).map((t) => `${t.thema} nutzt auch Zahlen aus: ${t.brauchtAuch.join(", ")}. Brauchst du davon etwas, nimm es dazu.`);
+  const fragen = f.fragen.flatMap((q, i) => ["", `${i + 1}. ${q.titel} [${q.id}]`, ...(q.punkte === null ? ["   Ja, wenn eines davon stimmt:", ...(q.jaWenn ?? []).map((t) => `   - ${t}`)] : q.punkte.map((p) => `   ${p.buchstabe}. ${p.text}`))]);
+  if (f.schritt === 3) {
+    return [
+      "Kann ich das selbst machen? Schritt 3: Was genau trifft zu?", ...fragen,
+      "", "Ersetz in deiner Datei hinter der Kennung das \"ja\" durch die Buchstaben, die zutreffen, z. B. [\"a\"], bei Unsicherheit mit Fragezeichen, z. B. [\"a?\"]. Passt nichts, schreib [].", "",
+    ].join("\n");
+  }
+  const fehlt = f.themen.filter((t) => t.brauchtAuch.length > 0).map((t) => `${t.thema} nutzt auch Zahlen aus: ${t.brauchtAuch.join(", ")}. Hast du in Schritt 1 davon etwas genannt, nimm es dazu.`);
   return [
     "Kann ich das selbst machen? Schritt 2: Trifft davon etwas zu?",
     "", ...f.themen.map((t) => `${t.thema}: ${t.titel}, ${t.jahre.join(", ")}${t.jahrGemeint === null ? "" : `. ${t.jahrGemeint}`}`), ...(fehlt.length > 0 ? ["", ...fehlt] : []),
-    ...f.fragen.flatMap((q, i) => ["", `${i + 1}. ${q.titel} [${q.id}]`, ...q.punkte.map((p) => `   ${p.buchstabe}. ${p.text}`)]),
-    "", "Datei zum Ausfüllen. Nenn je Frage die Buchstaben, die zutreffen, z. B. [\"a\"], bei Unsicherheit mit Fragezeichen, z. B. [\"a?\"]. Passt nichts, schreib []:", "", JSON.stringify(f.vorlage, null, 2), "",
+    ...fragen,
+    "", "Datei zum Ausfüllen. Auf Fragen mit „Ja, wenn“ antworte \"nein\", \"ja\" oder \"weiß nicht\". Zu jedem Ja zeigt derselbe Aufruf mit „--ja <Kennung>“ die Einzelheiten. Bei Listen mit Buchstaben nenn die, die zutreffen, z. B. [\"a\"], bei Unsicherheit [\"a?\"], sonst []:", "", JSON.stringify(f.vorlage, null, 2), "",
   ].join("\n");
 }
 

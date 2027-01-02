@@ -103,6 +103,14 @@ test("Darlehen: nach Verwendung, ohne verlorenen Cent", () => {
   assert.ok(c.hinweise.some((h) => h.includes("Grundschuld")));
 });
 
+test("Wer den Kredit aufgenommen hat: bei zwei Personen gefragt, bei einer ein Hinweis", () => {
+  const hinweise = (d: Roh) => { const a = rechne(d); return [...a.hinweise, ...a.objekte.flatMap((o) => o.hinweise)].filter((h) => h.startsWith("Kredit:")).length; };
+  const kredit = { darlehen: [darlehen([{ objekt: "A", betrag: "1000,00", zuordnung: "vermietet" }])] };
+  assert.equal(hinweise(allein([haus("A", ADA)], kredit)), 1);
+  assert.equal(hinweise(datei([haus("A", ADA)], kredit)), 0);
+  bricht(datei([haus("A", ADA)], { ...kredit, paar: { ...nein(PAAR_AUSSCHLUESSE), fremdesDarlehen: true } }), /nicht selbst mit aufgenommen/);
+});
+
 test("Darlehen für ein teilweise vermietetes Haus", () => {
   const halb = haus("B", ADA, { wohnflaeche: { gesamt: "100,00", vermietet: "50,00" } });
   const mit = (w: Roh) => allein([haus("A", ADA), halb], { darlehen: [darlehen([{ objekt: "A", betrag: "50000,00" }, { objekt: "B", betrag: "50000,00", ...w }])] });

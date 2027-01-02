@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NIE_ENTHALTEN, alsText, erstelleFragebogen, tagAlsText, umfang } from "@steuern/rechenkern";
+import { NIE_ENTHALTEN, alsText, eignungsfragen, tagAlsText, umfang } from "@steuern/rechenkern";
 import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../packages/rechenkern/src/gemeinsam/wissen.ts";
 import { ADRESSE, NAME } from "../web/src/adresse.ts";
 import { agenten } from "../web/src/lib/agenten.ts";
@@ -202,9 +202,11 @@ function zwischenMarken(wurzel: string, pfad: string, inhalte: Readonly<Record<s
 
 /** Ändern sich Fragen, passen die Kennungen im Beispiel nicht mehr. Dort trifft nur zu, dass die Wohnung geerbt ist. */
 function eignungsbeispiel(wurzel: string): string {
-  const daten = JSON.parse(readFileSync(join(wurzel, EIGNUNG_BEISPIEL), "utf8")) as { themen: { thema: string }[]; antworten: Record<string, string[]> };
-  const { fragen } = erstelleFragebogen(daten.themen.map((t) => t.thema));
-  daten.antworten = Object.fromEntries(fragen.map((f) => [f.id, f.punkte.filter((p) => p.text.startsWith("Geerbt")).map((p) => p.buchstabe)]));
+  const daten = JSON.parse(readFileSync(join(wurzel, EIGNUNG_BEISPIEL), "utf8")) as { themen: { thema: string }[]; antworten: Record<string, string | string[]> };
+  daten.antworten = Object.fromEntries(eignungsfragen(daten.themen.map((t) => t.thema)).map((f) => {
+    const geerbt = f.punkte.filter((p) => p.text.startsWith("Geerbt")).map((p) => p.buchstabe);
+    return [f.id, f.jaWenn !== null && geerbt.length === 0 ? "nein" : geerbt];
+  }));
   return `${JSON.stringify(daten, null, 2)}\n`;
 }
 

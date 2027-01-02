@@ -8,6 +8,8 @@ import { ladeWissen } from "../src/gemeinsam/wissen.ts";
 import { erklaerungsfrist } from "../src/eignung/eignung.ts";
 import { faelle, fragenZu, pruefzeichen, themen } from "../src/eignung/fragebogen.ts";
 import { BAUT_AUF, BLOECKE, EINSTIEG, JAHRESFRIST, JAHR_EGAL, JAHR_GEMEINT, NUR_HINWEIS, STOERT_NICHT } from "../src/eignung/fragen.ts";
+import { VORFRAGEN } from "../src/eignung/vorfragen.ts";
+import { STICHWORTE } from "./eignung-stichworte.ts";
 import { bricht } from "./hilfe.ts";
 
 const HEUTE = "2027-01-04";
@@ -23,7 +25,7 @@ interface Angaben { ja?: RegExp[]; unsicher?: RegExp[]; rechne?: Parameters<type
 const nieRechnen = (): Rechenergebnis => assert.fail("Hier darf nicht gerechnet werden");
 function datei(jahr: number, eintraege: readonly Eintrag[], { ja, unsicher, mehr }: Angaben = {}): string {
   const liste = eintraege.map((e) => (typeof e === "string" ? { thema: e } : e));
-  return JSON.stringify({ format: "steuern-eignung/1", jahr, themen: liste, antworten: antworten(liste.map((t) => t.thema), ja, unsicher), anderes: [], ...mehr });
+  return JSON.stringify({ format: "steuern-eignung/2", jahr, themen: liste, antworten: antworten(liste.map((t) => t.thema), ja, unsicher), anderes: [], ...mehr });
 }
 const pruefe = (jahr: number, eintraege: readonly Eintrag[], a: Angaben = {}) => pruefeEignung(leseEignung(datei(jahr, eintraege, a)), HEUTE, a.rechne ?? nieRechnen);
 const stufen = (...a: Parameters<typeof pruefe>) => pruefe(...a).themen.map((t) => t.stufe);
@@ -63,6 +65,99 @@ test("Kurze Fragen und Hinweise passen zu den Sätzen in „umfang“", () => {
   for (const id of [...JAHRESFRIST, ...JAHR_EGAL, ...Object.keys(JAHR_GEMEINT), ...Object.keys(STOERT_NICHT), ...Object.keys(BAUT_AUF), ...Object.values(BAUT_AUF).flat()]) assert.ok(IDS.includes(id), id);
 });
 
+test("Jede einfache Frage nennt, was hinter ihr steht, und „weiß nicht“ zählt überall dort als offen", () => {
+  const punkte = BLOECKE.flatMap((b) => b.punkte.map((p) => p.text));
+  for (const v of VORFRAGEN) for (const [text, ...anfaenge] of v.teile) {
+    assert.ok(anfaenge.length > 0, `${v.id}: ${text}`);
+    for (const a of anfaenge) assert.ok(punkte.some((p) => p.startsWith(a)), `${v.id}: „${a}“ gibt es nicht`);
+  }
+  const lagen = [...IDS.map((id) => [id]), ["anlage-n", "est"], ["anlage-r", "est"], ["anlage-n", "anlage-r", "anlage-kap", "est"], ["euer", "ustva", "ust-jahr", "est", "gewerbesteuer"], ["holding", "offenlegung"], ["holding", "est"], IDS];
+  for (const ids of lagen) {
+    const leer = antworten(ids);
+    const jahr = themen().find((u) => u.id === ids[0])!.jahre[0]!;
+    for (const f of fragenZu(ids).filter((x) => x.jaWenn !== null)) {
+      const teile = VORFRAGEN.find((v) => v.frage === f.titel)!.teile;
+      for (const p of f.punkte) {
+        const passend = teile.filter(([, ...a]) => a.some((x) => p.text.startsWith(x)));
+        assert.ok(passend.some(([text]) => f.jaWenn!.includes(text)), `${f.id}: ${p.text}`);
+      }
+      assert.ok(f.jaWenn!.length > 0);
+      const { themen: ergebnis } = pruefe(jahr, ids, { mehr: { antworten: { ...leer, [f.id]: "weiß nicht" } } });
+      for (const id of new Set(f.punkte.flatMap((p) => p.themen))) {
+        const t = ergebnis[ids.indexOf(id)]!;
+        assert.equal(t.stufe, "pruefen", `${f.id}: ${id}`);
+        assert.ok(t.unklar.includes(f.titel), `${f.id}: ${id}`);
+      }
+    }
+  }
+});
+
+test("Die einfache Frage nennt jeden Punkt dahinter mit seinen Stichworten", () => {
+  assert.deepEqual(Object.keys(STICHWORTE), VORFRAGEN.map((v) => v.id));
+  for (const v of VORFRAGEN) {
+    const worte = STICHWORTE[v.id]!;
+    assert.deepEqual(Object.keys(worte).sort(), [...new Set(v.teile.flatMap(([, ...a]) => a))].sort(), v.id);
+    for (const [anfang, liste] of Object.entries(worte)) {
+      const text = [v.frage, ...v.teile.filter(([, ...a]) => a.includes(anfang)).map(([t]) => t)].join("\n").toLowerCase();
+      assert.deepEqual(liste.filter((w) => !text.includes(w.toLowerCase())), [], `${v.id}: „${anfang}“`);
+    }
+  }
+});
+
+test("Ein ehrliches Nein gibt nichts frei, wo das Programm abbricht oder die Zinsen nicht prüft", () => {
+  for (const [id, punkt] of [
+    ["anlage-n", /^Arbeit, Lohn oder Rente aus dem Ausland, auch Arbeit dort für einen deutschen Arbeitgeber/], ["anlage-v", /^Den Kredit für ein Objekt/],
+    ["est", /^Mehr als 20 % eurer Einkünfte gespendet/], ["est", /^Mehr Kirchensteuer, Kranken-/], ["anlage-v", /^Die Miete lag zwischen 50 und 66 %/],
+  ] as const) assert.deepEqual(stufen(2025, [id], { ja: [punkt] }), ["pruefen"], String(punkt));
+});
+
+test("Nein, ja und weiß nicht", () => {
+  const ids = ["euer", "est"];
+  const alle = (wert: unknown) => Object.fromEntries(fragenZu(ids).map((f) => [f.id, f.jaWenn === null ? [] : wert]));
+  assert.deepEqual(stufen(2025, ids, { mehr: { antworten: alle("nein") } }), ["vorsicht", "vorsicht"]);
+  // Ein Ja, bei dem kein einzelner Punkt passt
+  assert.deepEqual(stufen(2025, ids, { mehr: { antworten: alle([]) } }), ["vorsicht", "vorsicht"]);
+  assert.deepEqual(stufen(2025, ids, { mehr: { antworten: alle("weiß nicht") } }), ["pruefen", "pruefen"]);
+  // Nach einem Ja fehlen die Einzelheiten. Die Meldung nennt den Aufruf, der sie zeigt.
+  const auto = fragenZu(ids).find((f) => f.id.startsWith("fahrzeug-"))!;
+  bricht(() => pruefe(2025, ids, { mehr: { antworten: { ...alle("nein"), [auto.id]: "ja" } } }), new RegExp(`--thema euer --thema est --ja ${auto.id}\\.`));
+  // Listen ohne einfache Frage kennen nur Buchstaben.
+  const liste = fragenZu(ids).find((f) => f.jaWenn === null)!;
+  for (const wert of ["nein", "ja", "weiß nicht"]) bricht(() => pruefe(2025, ids, { mehr: { antworten: { ...alle("nein"), [liste.id]: wert } } }), /nicht beantwortet/);
+
+  const zwei = erstelleFragebogen(ids), drei = erstelleFragebogen(ids, [auto.id]);
+  assert.deepEqual([zwei.schritt, drei.schritt, drei.vorlage], [2, 3, null]);
+  assert.ok(zwei.fragen.every((f) => (f.jaWenn === null) !== (f.punkte === null)));
+  assert.deepEqual(drei.fragen, [auto]);
+  bricht(() => erstelleFragebogen(ids, ["fahrzeug-0000"]), /gibt es zu diesen Themen nicht/);
+  bricht(() => erstelleFragebogen([], [auto.id]), /gehören dieselben Themen/);
+});
+
+test("„Weiß nicht“ nimmt auch die längere Frist, wenn sie daran hängt", () => {
+  const mit = (anfang: string) => {
+    const f = fragenZu(["ust-jahr", "est"]).find((x) => x.id.startsWith(anfang))!;
+    return pruefe(2026, ["ust-jahr", "est"], { mehr: { antworten: { ...antworten(["ust-jahr", "est"]), [f.id]: "weiß nicht" } } }).themen.map((t) => t.frist !== null);
+  };
+  assert.deepEqual(mit("einkuenfte-"), [false, false]); // Land- und Forstwirtschaft
+  assert.deepEqual(mit("betrieb-"), [false, true]); // Ende der Tätigkeit
+  assert.deepEqual(mit("familie-"), [true, true]);
+});
+
+test("Alte Dateien bekommen eine klare Meldung mit dem passenden Aufruf", () => {
+  const alt = { format: "steuern-eignung/1", jahr: 2025, themen: [{ thema: "euer" }, { thema: "est" }, { thema: "pacht" }], antworten: { "betrieb-1234": [] }, anderes: [] };
+  bricht(() => leseEignung(JSON.stringify(alt)), /älteren Version[^]*pnpm steuern eignung --thema euer --thema est\. [^]*steuern-eignung\/2/);
+  bricht(() => leseEignung(JSON.stringify({ format: "steuern-eignung/1" })), /älteren Version/);
+  bricht(() => leseEignung(JSON.stringify({ ...alt, format: "steuern-eignung/3" })), /„format“ muss/);
+});
+
+test("Ohne Besonderheiten reichen wenige Fragen", () => {
+  // Gezählt wird ab „Worum geht es?“. Bei Listen ohne einfache Frage zählt jeder Punkt.
+  const zahl = (...ids: string[]) => 1 + fragenZu(ids).reduce((n, f) => n + (f.jaWenn === null ? f.punkte.length : 1), 0);
+  assert.deepEqual([
+    zahl("anlage-n", "est"), zahl("anlage-n", "anlage-kap", "est"), zahl("anlage-r", "est"), zahl("euer", "ustva", "ust-jahr", "est"), zahl("holding", "offenlegung"),
+  ], [11, 14, 10, 15, 10]);
+});
+
 test("Zuerst höchstens zehn Fragen, und jedes Thema ist darüber erreichbar", () => {
   const { einstieg, ohneBefehl, fragen, vorlage } = erstelleFragebogen([]);
   assert.ok(einstieg.length + 1 <= 10); // dazu die Frage nach Fällen ohne Befehl
@@ -74,9 +169,9 @@ test("Zuerst höchstens zehn Fragen, und jedes Thema ist darüber erreichbar", (
 
 test("Wenige Fragen je Lage, und jeder Punkt nur einmal", () => {
   const lagen: [string[], number][] = [
-    [["anlage-n", "est"], 10], [["euer", "ustva", "ust-jahr", "est"], 11], [["euer", "ustva", "ust-jahr", "est", "gewerbesteuer"], 12],
-    [["gmbh", "offenlegung", "ustva", "ust-jahr"], 8], [["holding", "offenlegung"], 6], [["anlage-v", "est"], 10], [["feststellung", "euer", "ustva", "ust-jahr", "est"], 13],
-    ...IDS.map((id): [string[], number] => [[id], 7]),
+    [["anlage-n", "est"], 10], [["euer", "ustva", "ust-jahr", "est"], 14], [["euer", "ustva", "ust-jahr", "est", "gewerbesteuer"], 15],
+    [["gmbh", "offenlegung", "ustva", "ust-jahr"], 15], [["holding", "offenlegung"], 9], [["anlage-v", "est"], 11], [["feststellung", "euer", "ustva", "ust-jahr", "est"], 17],
+    ...IDS.map((id): [string[], number] => [[id], 9]),
   ];
   for (const [ids, hoechstens] of lagen) {
     const fragen = fragenZu(ids);
@@ -94,7 +189,7 @@ test("Wer in der Kirche ist, kann die Einkommensteuer selbst machen", () => {
   const est = umfang().find((u) => u.id === "est")!;
   assert.ok(est.nichtUnterstuetzt.some((t) => t.startsWith("Höhe der Kirchensteuer")));
   // Nur bei Paaren mit einem Kirchenmitglied und Anlage KAP kann die Günstigerprüfung offen bleiben.
-  const kirche = fragenZu(["est"]).flatMap((f) => f.punkte).filter((p) => /Kirche/.test(p.text)).map((p) => p.text);
+  const kirche = fragenZu(["est"]).flatMap((f) => f.punkte).filter((p) => /in einer Kirche/.test(p.text)).map((p) => p.text);
   assert.equal(kirche.length, 5);
   for (const text of kirche.slice(0, 4)) assert.match(text, /^Nur einer von euch ist in einer Kirche, die Kirchensteuer erhebt, du machst eine Anlage KAP, und /);
   assert.match(kirche[4]!, /^Ihr seid beide in einer Kirche, aber mit verschiedenen Kirchensteuersätzen/);
@@ -208,7 +303,9 @@ test("Nicht gefragt ist nicht nein: Vorlage, Lücken und alte Antworten brechen 
 test("Kleine Listen kommen zusammen, ohne einen Punkt zu verlieren", () => {
   for (const ids of [["gmbh", "offenlegung"], ["anlage-n"], ["rechnung"]]) {
     const fragen = fragenZu(ids);
-    assert.ok(fragen.length === 1 || fragen.filter((f) => f.punkte.length <= 2).length <= 1, `${ids}`);
+    assert.ok(fragen.length === 1 || fragen.filter((f) => f.jaWenn === null && f.punkte.length <= 2).length <= 1, `${ids}`);
+    // Steht nur ein Punkt dahinter, wäre die einfache Frage eine Frage zu viel.
+    assert.ok(fragen.every((f) => f.jaWenn === null || f.punkte.length > 1), `${ids}`);
   }
   assert.ok(fragenZu(["gmbh", "ust-jahr"]).some((f) => f.titel === "Außerdem"));
 });

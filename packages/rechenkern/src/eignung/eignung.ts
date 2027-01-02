@@ -88,9 +88,12 @@ const titelVon = (s: Stand): string => `${s.umfang.titel}${s.eingabe.name === nu
 export function pruefeEignung(datei: Eignungsdatei, heute: Tag, rechne: (thema: string, jahr: number, auftrag: Rechenauftrag) => Rechenergebnis): Eignung {
   const alle = themen();
   const { jahr } = datei;
-  const punkte = fragenZu(datei.themen.map((t) => t.thema)).flatMap((f) => f.punkte.map((p) => ({ ...p, zu: datei.antworten.get(f.id)?.trifftZu.includes(p.buchstabe), unsicher: datei.antworten.get(f.id)?.unsicher.includes(p.buchstabe) })));
+  const fragen = fragenZu(datei.themen.map((t) => t.thema));
+  const punkte = fragen.flatMap((f) => f.punkte.map((p) => ({ ...p, zu: datei.antworten.get(f.id)?.trifftZu.includes(p.buchstabe), unsicher: datei.antworten.get(f.id)?.unsicher.includes(p.buchstabe) })));
+  // Bei „weiß nicht“ kann jeder Punkt dahinter zutreffen.
+  const offen = fragen.filter((f) => datei.antworten.get(f.id)?.offen);
   // Auch bei Unsicherheit nennt das Programm keinen Tag, der zu spät sein könnte.
-  const fristpunkte = new Set(punkte.flatMap((p) => (p.frist && (p.zu || p.unsicher) ? [p.frist] : [])));
+  const fristpunkte = new Set([...punkte.filter((p) => p.zu || p.unsicher), ...offen.flatMap((f) => f.punkte)].flatMap((p) => p.frist ?? []));
   const staende = datei.themen.map((eingabe): Stand => {
     const u = alle.find((x) => x.id === eingabe.thema) as Umfang;
     const meine = punkte.filter((p) => p.themen.includes(u.id));
@@ -98,7 +101,7 @@ export function pruefeEignung(datei: Eignungsdatei, heute: Tag, rechne: (thema: 
     return {
       eingabe, umfang: u, davon: { jahr: falschesJahr.length, ende: meine.filter((p) => p.frist === "taetigkeitBeendet" && (p.zu || p.unsicher)).length },
       gruende: [...falschesJahr, ...meine.filter((p) => p.zu).map((p) => `Das kann das Programm nicht: ${p.text}`)],
-      unklar: meine.filter((p) => p.unsicher).map((p) => p.text),
+      unklar: [...offen.filter((f) => f.punkte.some((p) => p.themen.includes(u.id))).map((f) => f.titel), ...meine.filter((p) => p.unsicher).map((p) => p.text)],
     };
   });
   const bautAuf = (s: Stand): readonly string[] => BAUT_AUF[s.umfang.id] ?? [];

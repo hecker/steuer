@@ -1,5 +1,5 @@
 {
-  "format": "steuern-eignung/1",
+  "format": "steuern-eignung/2",
   "jahr": 2025,
   "themen": [
     {
@@ -55,22 +55,25 @@
     }
   ],
   "antworten": {
-    "ausland-a793": [],
-    "einkuenfte-916c": [],
-    "familie-ad65": [],
-    "vorsorge-a349": [],
-    "absetzen-ae2f": [],
-    "betrieb-4cca": [],
-    "unterwegs-47a2": [],
-    "privat-da5c": [],
-    "anschaffungen-db34": [],
-    "umsatzsteuer-553b": [],
-    "wohnung-593f": [
+    "ausland-94f6": "nein",
+    "einkuenfte-bb3b": "nein",
+    "familie-b900": "nein",
+    "beruf-b123": "nein",
+    "bezahlt-0bd3": "nein",
+    "eigenes-haus-0fd9": "nein",
+    "betrieb-1d51": "nein",
+    "fahrzeug-c378": "nein",
+    "wege-f25b": "nein",
+    "privat-2f46": "nein",
+    "kaeufe-faca": "nein",
+    "umsatz-b7ae": "nein",
+    "steuerwechsel-d1eb": "nein",
+    "wohnung-1cf7": [
       "c"
     ],
-    "vermietung-7117": [],
-    "paar-und-kredit-afac": [],
-    "frist-3230": []
+    "vermietung-16b2": "nein",
+    "paar-und-kredit-32b3": "nein",
+    "liste-frist-3230": []
   },
   "anderes": []
 }
