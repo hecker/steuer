@@ -540,6 +540,11 @@ test("Kirchensteuer rechnet immer mit Kinderfreibetrag (§ 51a Abs. 2 EStG)", ()
   // Freibeträge 9.756. Ohne: 20.000 - 9.756 = 10.244, keine Steuer. Mit: 24.090 - 9.756 = 14.334, Steuer 314. 9 % = 28,26
   const e = kirchlich("20036,00", kapital("Ada", KIRCHE), {}, { kinder: [kind()] });
   assert.deepEqual([e.kinder[0]?.freibetragCent, e.kinder[0]?.freibetragBesser, e.kapital?.besteuerung, e.kirchensteuerKapital?.betragCent], [975600, false, "tarif", 2826]);
+  // Mit 100 € ausländischer Steuer: 314 - 100 = 214, 9 % = 19,26
+  const ertraege = JSON.parse(kapital("Ada")).auslandsdepots;
+  ertraege[0].ertraege[0].quellensteuer = "100,00";
+  const ausland = kirchlich("20036,00", kapital("Ada", { ...KIRCHE, auslandsdepots: ertraege }), {}, { kinder: [kind()] });
+  assert.deepEqual([ausland.kapital?.besteuerung, ausland.auslaendischeSteuerCent, ausland.kirchensteuerKapital?.betragCent], ["tarif", 10000, 1926]);
 });
 
 test("Paare: beide in der Kirche, eine Person oder keine", () => {

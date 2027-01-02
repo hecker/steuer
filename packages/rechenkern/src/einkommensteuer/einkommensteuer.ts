@@ -90,6 +90,8 @@ interface Lauf {
   anrechnungenSoli: Anrechnung[];
   /** § 51a Abs. 2 EStG: mit allen Kinderfreibeträgen, ohne § 35 EStG */
   kirchensteuerBasisCent: Cent;
+  /** Tarifliche Steuer, wenn alle Kinderfreibeträge zählen, für Soli und Kirchensteuer */
+  tariflichMitFreibetraegenCent: Cent;
 }
 
 export interface EstKapitalkirchensteuer {
@@ -101,7 +103,7 @@ export interface EstKapitalkirchensteuer {
   restCent: Cent | null;
 }
 
-export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent" | "anrechnungenSoli" | "kirchensteuerBasisCent">, Omit<EstVorsorge, "gekuerztCent"> {
+export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent" | "anrechnungenSoli" | "kirchensteuerBasisCent" | "tariflichMitFreibetraegenCent">, Omit<EstVorsorge, "gekuerztCent"> {
   art: "einkommensteuer";
   jahr: number;
   /** Alle Personen, mit „und“ verbunden */
@@ -286,9 +288,9 @@ function rechne({ a, personen, steuern, v, w }: Eingang, kapital: { einkuenfteCe
   const anrechenbar = summe(steuern.filter((s) => personen.some((p) => p.name === s.name && gewerblicheEinkuenfte(p) > 0)).map((s) => Math.min(Math.floor(s.messbetragCent * w.wert("gewerbesteuerFaktor")), auf(s.zuZahlenCent))));
   const haushalt = haushaltsnah(a.haushalt, w);
   const staaten = personen.flatMap((p) => p.ausland);
-  const ermaessigt = (cent: Cent, ohneKapitalSteuer: Anrechnung[] | undefined): { tariflich: Cent; satz: string | null; ausland: Cent; je: Anrechnung[]; gewerbe: Cent; haushalt: Cent; rest: Cent; fuerKirche: Cent } => {
+  const ermaessigt = (cent: Cent, ohneKapitalSteuer: Anrechnung[] | undefined, tariflichOhneKapital: Cent): { tariflich: Cent; satz: string | null; ausland: Cent; je: Anrechnung[]; gewerbe: Cent; haushalt: Cent; rest: Cent; fuerKirche: Cent } => {
     const { steuerCent: tariflich, satz } = tarif(cent);
-    const aufKapital = kapital ? Math.min(ab(kapital.auslandCent), Math.max(0, tariflich - kapital.ohne.tariflicheSteuerCent)) : 0;
+    const aufKapital = kapital ? Math.min(ab(kapital.auslandCent), Math.max(0, tariflich - tariflichOhneKapital)) : 0;
     // Kapitalerträge zählen auch im normalen Tarif nicht für den Höchstbetrag (§ 34c Abs. 1 Satz 3 EStG). Er kommt deshalb aus der Rechnung ohne sie.
     const je = ohneKapitalSteuer ?? rechneAn(staaten, tariflich, ab(Math.max(cent, 0)));
     const ausland = aufKapital + summe(je.map((s) => s.angerechnetCent));
@@ -300,12 +302,12 @@ function rechne({ a, personen, steuern, v, w }: Eingang, kapital: { einkuenfteCe
   };
 
   const zuVersteuernCent = ab(Math.max(rest, 0));
-  const e = ermaessigt(rest, kapital?.ohne.anrechnungen);
+  const e = ermaessigt(rest, kapital?.ohne.anrechnungen, kapital?.ohne.tariflicheSteuerCent ?? 0);
   const kindergeldCent = summe(kinder.map((k) => (k.freibetragBesser ? k.kindergeldCent : 0)));
   // Für den Soli zählen die Freibeträge immer, auch wenn das Kindergeld besser war (§ 3 Abs. 2 SolzG).
-  const soli = ermaessigt(vorKindern - summe(kinder.map((k) => k.freibetragCent)), kapital?.ohne.anrechnungenSoli);
+  const soli = ermaessigt(vorKindern - summe(kinder.map((k) => k.freibetragCent)), kapital?.ohne.anrechnungenSoli, kapital?.ohne.tariflichMitFreibetraegenCent ?? 0);
   return {
-    summeEinkuenfteCent, alleinerziehendCent, gesamtbetragCent, kirchensteuerBasisCent: soli.fuerKirche,
+    summeEinkuenfteCent, alleinerziehendCent, gesamtbetragCent, kirchensteuerBasisCent: soli.fuerKirche, tariflichMitFreibetraegenCent: soli.tariflich,
     uebrigeSonderausgaben: { spendenCent, kirchensteuerCent, betreuungCent, schulgeldCent, pauschbetrag: gezahlt <= pausch, abziehbarCent: uebrige },
     belastungen: b, einkommenCent, haerteausgleichCent, kinder, zuVersteuernCent,
     progression: e.satz === null ? null : { lohnersatzCent: ersatz, auslandCent: frei, satz: e.satz },
@@ -380,7 +382,7 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
   })));
   const nichtZugeordnet = ausFeststellung(anlagen, (f) => f.nichtZugeordnet);
   const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0), ...(imTarif && !genau ? { ersparnisMindestens: true as const } : {}) };
-  const { solidaritaetszuschlagCent: _, anrechnungenSoli: _soli, kirchensteuerBasisCent: _basis, ...werte } = lauf;
+  const { solidaritaetszuschlagCent: _, anrechnungenSoli: _soli, kirchensteuerBasisCent: _basis, tariflichMitFreibetraegenCent: _tariflich, ...werte } = lauf;
   const ergebnis: Omit<Einkommensteuer, "rechenweg" | "hinweise"> = {
     art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen, a.verschiedeneWohnungen), ...geplanteVerkaeufe(anlagen), ...nichtZugeordnet], offen: [...nichtZugeordnet, ...offenePunkte(anlagen, steuern)], personen,
     ...werte, altersvorsorge: v.altersvorsorge, sonstigeVorsorge: v.sonstigeVorsorge,
