@@ -33,7 +33,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Auto im Betrieb: Ob eine Sonderzahlung beim Leasing für die Deckelung nach Monaten oder Tagen verteilt wird. Das Programm verteilt nach Monaten und weist darauf hin.
 - EÜR: In welche Zeile die anteilige Abschreibung eines privaten Geräts gehört. Das Programm nimmt die übrigen Betriebsausgaben.
 - EÜR: Ob bei einem privaten Gerät mit weniger als 10 % betrieblicher Nutzung doch etwas abziehbar ist. R 4.7 EStR nennt keine Grenze, das BMF-Schreiben zu gemischten Kosten schon. Das Programm zieht nichts ab.
-- Einkommensteuer: Die Zeilen in Anlage S und Anlage G für 2025 stammen aus den amtlichen Vordrucken, gelesen in der Sammlung eines Verlags. Für 2026 sind die Zeilen aller Anlagen offen, weil sie sich verschoben haben.
+- Einkommensteuer: Die Zeilen für 2025 stammen aus den amtlichen Vordrucken. Viele davon sind in Abdrucken von Verlagen und Softwarefirmen gelesen, das steht jeweils bei der Quelle. Für 2026 sind nur die Zeilen der Anlagen EÜR und AVEÜR belegt, alle anderen Anlagen der Einkommensteuererklärung sind offen.
 - Einkommensteuer: Wie das Finanzamt jeden Abzug auf volle Euro rundet. Das Programm rundet jeden Betrag zu Gunsten des Menschen, wie es die Anleitung zum Vordruck erlaubt, und weist auf Abweichungen hin.
 - Denkmal und Sanierungsgebiet: Ob für das eigene Haus im Jahr des Einzugs der ganze Abzug zählt (§ 10f EStG). Werden die Arbeiten im selben Jahr fertig, rechnet das Programm ihn ganz und weist darauf hin, sonst bricht es ab.
 - Denkmal und Sanierungsgebiet: Ob für das eigene Haus im Jahr des Auszugs der ganze Abzug zählt und wie ein Zuschuss wirkt, der erst nach dem Jahr der Fertigstellung bewilligt wird. Das Programm bricht in beiden Fällen ab.

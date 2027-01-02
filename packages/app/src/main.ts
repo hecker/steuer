@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -24,9 +24,13 @@ const BEISPIEL = join(PROGRAMM, "beispiel/steuerordner");
 const BEISPIELTAG = "2026-10-05";
 
 /** Früher hieß der Ordner „Steuern“. Auf Mac und Windows kann das auch der Ordner des Programms sein, dann zählt er nicht. */
-function standardordner(): string {
+function standardordner(): { pfad: string; hinweis: string | null } {
   const [neu, frueher] = [join(homedir(), "Steuerunterlagen"), join(homedir(), "Steuern")];
-  return !existsSync(neu) && existsSync(frueher) && !enthaelt(PROGRAMM, frueher) ? frueher : neu;
+  if (!existsSync(frueher) || enthaelt(PROGRAMM, frueher)) return { pfad: neu, hinweis: null };
+  if (!existsSync(neu)) return { pfad: frueher, hinweis: null };
+  // Kein zweiter Ordner mit Unterlagen: Verweis auf den neuen, eine Datei oder eine andere Kopie des Programms
+  if (enthaelt(neu, frueher) || !statSync(frueher).isDirectory() || existsSync(join(frueher, "packages/app/src/main.ts"))) return { pfad: neu, hinweis: null };
+  return { pfad: neu, hinweis: "In deinem Benutzerordner gibt es auch den Ordner Steuern. Die App zeigt hier nur Steuerunterlagen. Den anderen zeigt: pnpm app ~/Steuern" };
 }
 
 function heute(): string {
@@ -69,7 +73,7 @@ if (args.hilfe) {
   process.stdout.write(`${HILFE}\n${standText(stand)}\n`);
   process.exit(0);
 }
-const pfad = args.beispiel ? BEISPIEL : args.ordner !== undefined ? eingabepfad(args.ordner) : standardordner();
+const { pfad, hinweis } = args.beispiel ? { pfad: BEISPIEL, hinweis: null } : args.ordner !== undefined ? { pfad: eingabepfad(args.ordner), hinweis: null } : standardordner();
 if (!existsSync(pfad)) beende(`Den Ordner „${pfad}“ gibt es nicht.\n\n${HILFE}`, 1);
 
 let wurzel: string;
@@ -79,8 +83,8 @@ try {
   beende(`„${pfad}“ ist kein Ordner oder lässt sich nicht öffnen.`, 1);
 }
 try {
-  const { adresse, einmaladresse } = await starteServer({ wurzel, heute: args.beispiel ? () => BEISPIELTAG : heute, beispiel: args.beispiel, stand, port: Number(args.port) });
-  process.stdout.write(`steuern zeigt „${wurzel}“. Nur lesen, nur auf diesem Rechner.\n\n  ${adresse}\n\nDie Adresse nicht weitergeben. Beenden mit Strg+C.\n${standText(stand)}\n${stand.fehlerhaft ? `ACHTUNG: ${fehlerhaftText(stand.fehlerhaft)}\n` : ""}`);
+  const { adresse, einmaladresse } = await starteServer({ wurzel, heute: args.beispiel ? () => BEISPIELTAG : heute, beispiel: args.beispiel, hinweis, stand, port: Number(args.port) });
+  process.stdout.write(`steuern zeigt „${wurzel}“. Nur lesen, nur auf diesem Rechner.\n${hinweis ? `${hinweis}\n` : ""}\n  ${adresse}\n\nDie Adresse nicht weitergeben. Beenden mit Strg+C.\n${standText(stand)}\n${stand.fehlerhaft ? `ACHTUNG: ${fehlerhaftText(stand.fehlerhaft)}\n` : ""}`);
   if (!args["ohne-browser"]) oeffneBrowser(einmaladresse);
 } catch (fehler) {
   beende((fehler as NodeJS.ErrnoException).code === "EADDRINUSE" ? `Port ${args.port} ist schon belegt. Ohne --port wird ein freier genommen.` : "Die App konnte nicht starten.", 1);

@@ -255,6 +255,8 @@ das der Feststellungsdatei in docs/feststellungsdatei.md,
 das der Anmeldungsdatei in docs/anmeldungsdatei.md,
 das der Aufgabedatei in docs/aufgabedatei.md,
 das der Eignungsdatei in docs/eignungsdatei.md.
+
+Deine Belege und Dateien gehören in einen Ordner außerhalb dieses Programms, z. B. ~/Steuerunterlagen/2026.
 `;
 
 const stand = ermittleStand();

@@ -232,6 +232,45 @@ test("Start ohne Ordner: Steuerunterlagen, sonst der frühere Ordner Steuern, ni
   assert.ok(meldung().startsWith(`„${neu}“ ist kein Ordner`));
 });
 
+test("Start ohne Ordner: Gibt es beide, nennen Terminal und Seite den anderen", async (t) => {
+  const nutzer = mkdtempSync(join(tmpdir(), "steuern-nutzer-"));
+  t.after(() => rmSync(nutzer, { recursive: true, force: true }));
+  for (const name of ["Steuerunterlagen", "Steuern"]) mkdirSync(join(nutzer, name));
+  const hinweis = /auch den Ordner Steuern\. Die App zeigt hier nur Steuerunterlagen\. Den anderen zeigt: pnpm app ~\/Steuern/;
+  const starteApp = async (...args: string[]): Promise<{ ausgabe: string; seite: string }> => {
+    const kind = spawn(process.execPath, [join(wurzel, "packages/app/src/main.ts"), "--ohne-browser", ...args], { env: { ...process.env, HOME: nutzer, USERPROFILE: nutzer } });
+    t.after(() => kind.kill());
+    let ausgabe = "";
+    await new Promise<void>((gut, schlecht) => {
+      kind.stdout.on("data", (teil: Buffer) => { ausgabe += teil.toString("utf8"); if (ausgabe.includes("Version ")) gut(); });
+      kind.on("exit", (code) => schlecht(new Error(`Beendet mit ${code}: ${ausgabe}`)));
+    });
+    const adresse = new URL(/http:\S+/.exec(ausgabe)?.[0] ?? "");
+    const anmeldung = await hole(Number(adresse.port), adresse.pathname + adresse.search);
+    return { ausgabe, seite: (await hole(Number(adresse.port), String(anmeldung.kopf.location), { cookie: String(anmeldung.kopf["set-cookie"]).split(";")[0] ?? "" })).text };
+  };
+  const ohne = await starteApp();
+  assert.match(ohne.ausgabe, hinweis);
+  assert.match(ohne.seite, hinweis);
+  const mit = await starteApp(join(nutzer, "Steuerunterlagen"));
+  assert.doesNotMatch(mit.ausgabe + mit.seite, hinweis);
+  // Eine zweite Kopie des Programms, ein Verweis auf denselben Ordner und eine Datei sind kein zweiter Ordner mit Unterlagen.
+  const frueher = join(nutzer, "Steuern");
+  const ohneHinweis = async (): Promise<void> => {
+    const app = await starteApp();
+    assert.doesNotMatch(app.ausgabe + app.seite, hinweis);
+  };
+  mkdirSync(join(frueher, "packages/app/src"), { recursive: true });
+  writeFileSync(join(frueher, "packages/app/src/main.ts"), "");
+  await ohneHinweis();
+  rmSync(frueher, { recursive: true });
+  symlinkSync(join(nutzer, "Steuerunterlagen"), frueher, process.platform === "win32" ? "junction" : "dir");
+  await ohneHinweis();
+  unlinkSync(frueher);
+  writeFileSync(frueher, "");
+  await ohneHinweis();
+});
+
 test("Dunkler Modus: Text hebt sich in beiden Modi mindestens 4,5:1 vom Grund ab, gedruckt wird hell", () => {
   const css = readFileSync(join(wurzel, "packages/app/src/stil.css"), "utf8");
   const [hell, dunkel] = [...css.matchAll(/:root \{([^}]*)\}/g)].map((m) => new Map([...(m[1] ?? "").matchAll(/--([a-z]+): #([0-9a-f]{6});/g)].map((x) => [x[1] ?? "", x[2] ?? ""])));

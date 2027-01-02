@@ -13,6 +13,8 @@ import { ABGANG, STAND } from "./worte.ts";
 export interface Rahmen {
   bestand: Bestand;
   beispiel: boolean;
+  /** Steht oben auf jeder Seite */
+  hinweis?: string | null;
   /** null nur vor der Anmeldung */
   stand: Stand | null;
 }
@@ -124,6 +126,7 @@ ${datei && wege.length > 0 && html`<nav aria-label="Bereiche">${wege.map(([weg, 
 </header>
 ${r.stand?.fehlerhaft && html`<p class="band warnung" data-fremd><strong>Achtung:</strong> ${fehlerhaftText(r.stand.fehlerhaft)}</p>`}
 ${r.beispiel && html`<p class="band">Beispiel mit erfundenen Zahlen, gerechnet für den ${datum(r.bestand.heute)}.</p>`}
+${r.hinweis && html`<p class="band">${r.hinweis}</p>`}
 ${datei && datei.art !== "kaputt" && datei.schaetzungen.length > 0 && html`<p class="band warnung"><strong>Vorläufig:</strong> In dieser Datei ${datei.schaetzungen.length === 1 ? "ist 1 Angabe" : `sind ${datei.schaetzungen.length} Angaben`} geschätzt. Zahlen daraus noch nicht abgeben. <a href="${datei.art === "betrieb" ? adresse("/offen", { datei: datei.pfad }) : ""}#schaetzungen">Was geschätzt ist</a></p>`}
 <main id="inhalt" tabindex="-1">
 ${datei && html`<p class="ort">${r.bestand.dateien.length > 1 && html`<a href="./">Alle Dateien</a><span aria-hidden="true"> / </span>`}<span data-fremd>${dateiname(r.bestand.dateien, datei)}</span></p>`}

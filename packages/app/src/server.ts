@@ -45,6 +45,8 @@ export interface Einstellungen {
   wurzel: string;
   heute: () => Tag;
   beispiel: boolean;
+  /** Steht oben auf jeder Seite */
+  hinweis?: string | null;
   stand: Stand;
   /** 0: ein freier Port */
   port: number;
@@ -70,7 +72,7 @@ interface Antwort {
 }
 
 function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams): Antwort {
-  const r: Rahmen = { bestand: ladeBestand(einstellungen.wurzel, einstellungen.heute()), beispiel: einstellungen.beispiel, stand: einstellungen.stand };
+  const r: Rahmen = { bestand: ladeBestand(einstellungen.wurzel, einstellungen.heute()), beispiel: einstellungen.beispiel, hinweis: einstellungen.hinweis ?? null, stand: einstellungen.stand };
   const gut = (inhalt: Html): Antwort => ({ status: 200, inhalt });
   const fehlt = (text: string): Antwort => ({ status: 404, inhalt: meldung(r, "Nicht gefunden", text) });
   if (weg === "/grenzen") return gut(grenzen(r));
