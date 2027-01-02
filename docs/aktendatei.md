@@ -127,6 +127,7 @@ Wer 2026 oder 2027 begonnen hat, meldet 2027 die Umsatzsteuer jeden Monat ([§ 1
 - Jede Zahlung steht in **beiden** Akten: beim Zahler mit `an`, beim Empfänger mit `von`. `am` ist der Tag auf dem eigenen Kontoauszug, `betrag` das, was dort wirklich steht.
 - `partner` ist der `name` der anderen Akte.
 - `art`: `ausschuettung`, `darlehen`, `darlehen-rueckzahlung`, `zinsen`, `gehalt`, `miete`, `rechnung`, `einlage`, `entnahme` oder `sonstiges`.
+- Zwischen dir und deinem Einzelbetrieb oder zwei eigenen Betrieben gibt es kein Gehalt, keine Miete und kein Darlehen. Geld aus dem Betrieb ist `entnahme`, Geld hinein `einlage`.
 
 Gleich heißt: derselbe Betrag und dieselbe Art, höchstens sieben Tage auseinander. Diese sieben Tage sind eine Festlegung des Programms, keine Steuerregel. Alles andere zeigt es als Abweichung. Ob eine Zahlung zwischen den Firmen steuerlich in Ordnung ist, prüft es nicht.
 

@@ -345,3 +345,58 @@ test("Andere Jahre, kleine Beteiligung, Organschaft mit Kleinunternehmer", () =>
   assert.match(g.beruehrungen.find((b) => b.thema === "organschaft")?.text ?? "", /direkt oder über andere Firmen die Mehrheit an Probe GmbH/);
   assert.ok(!g.nichtUnterstuetzt.some((t) => /^(Gesonderte Feststellungen|Kapitalertragsteuer)/.test(t)));
 });
+
+test("Darlehen mit Zinsen an die eigene Firma: Anlage KAP und Frage nach der Pflicht", () => {
+  const akten = (einkuenfte: string[], zinsen: boolean, von = ICH): Objekt[] => [
+    person({ einkuenfte, betriebe: von === BUERO ? [frei] : [], firmen: [firmen[1]!], beteiligungen: [{ von: ICH, an: GMBH, anteil: "100" }], darlehen: [{ von, an: GMBH, zinsen }] }, { einkommensteuerPflicht: false }),
+    ...(von === BUERO ? [buero()] : []), akte("gesellschaft", GMBH),
+  ];
+  const fehlt = klaeren(akten(["lohn"], true));
+  assert.match(fehlt, /Darlehen an Probe GmbH.*fehlt „kapital“.*Anlage KAP.*§ 32d Abs\. 2 Nr\. 1 Buchst\. b und Abs\. 3/);
+  assert.match(fehlt, /über 410,00 €/);
+  const da = klaeren(akten(["lohn", "kapital"], true));
+  assert.deepEqual([/fehlt „kapital“/.test(da), /über 410,00 €/.test(da)], [false, true]);
+  assert.doesNotMatch(klaeren(akten(["lohn"], false)), /kapital|410,00/);
+  // Gehört das Darlehen zum Betrieb, sind die Zinsen dessen Gewinn.
+  assert.doesNotMatch(klaeren(akten(["lohn"], true, BUERO)), /fehlt „kapital“/);
+});
+
+test("Geld zwischen der Person und ihren Betrieben ist Entnahme oder Einlage", () => {
+  const fluss = (art: string, von: string, an: string, seiten = [von, an]): string => {
+    const z = (name: string): Objekt => ({ zahlungen: [...(name === von && seiten.includes(von) ? [{ am: "2026-06-30", richtung: "an", partner: an, art, betrag: "900,00" }] : []), ...(name === an && seiten.includes(an) ? [{ am: "2026-06-30", richtung: "von", partner: von, art, betrag: "900,00" }] : [])] });
+    return klaeren([person({ betriebe: [frei, gewerbe] }, {}, z(ICH)), buero({}, z(BUERO)), akte("betrieb", LADEN, ohneUst, z(LADEN))]);
+  };
+  for (const [art, anlage] of [["gehalt", "keine Lohnsteuer, keine Anlage N"], ["miete", "keine Anlage V"], ["zinsen", "keine Anlage KAP"], ["darlehen", "kein Darlehen"]] as const) {
+    for (const [von, an] of [[LADEN, ICH], [LADEN, BUERO]] as const) for (const seiten of [[von, an], [von], [an]]) {
+      const text = fluss(art, von, an, seiten);
+      assert.match(text, new RegExp(`Laden: 2026 floss Geld an ${an}.*eine Entnahme.*${anlage}`));
+      assert.equal(text.split("dieselbe Person").length, 2);
+      assert.doesNotMatch(text, /§ 41a|fehlt „|unter „darlehen“/);
+    }
+  }
+  assert.match(fluss("darlehen", ICH, LADEN), /eine Einlage.*„einlage“/);
+  assert.doesNotMatch(fluss("entnahme", LADEN, ICH), /dieselbe Person/);
+  // Gehalt an eine andere Person bleibt eine Frage, der Hinweis auf § 41a EStG steht nur bei Firmen.
+  const zweite = klaeren([person({ betriebe: [frei] }), buero({}, { zahlungen: [gehalt("an", "Ole Probe")] }), akte("person", "Ole Probe")]);
+  assert.match(zweite, /Büro: 2026 floss Gehalt an Ole Probe.*Ist das eine Anstellung/);
+  assert.doesNotMatch(zweite, /§ 41a|dieselbe Person/);
+});
+
+test("Zahlung nur auf einer Seite, Vermietung an die eigene Firma, Umsatzsteuer beim späteren Betrieb", () => {
+  const z = (art: string, richtung: string, partner: string): Objekt => ({ zahlungen: [{ am: "2026-11-12", richtung, partner, art, betrag: "800,00" }] });
+  const akten = (ich: Objekt, firma: Objekt, einkuenfte: string[] = [], anteil = "100"): Objekt[] => [person({ einkuenfte, firmen: [firmen[1]!], beteiligungen: [{ von: ICH, an: GMBH, anteil }] }, {}, ich), akte("gesellschaft", GMBH, {}, firma)];
+  for (const [art, einkunft] of [["gehalt", "lohn"], ["miete", "vermietung"], ["zinsen", "kapital"]] as const) assert.match(klaeren(akten({}, z(art, "an", ICH))), new RegExp(`fehlt „${einkunft}“`));
+  // Ausschüttung nur beim Empfänger
+  const g = rechne(akten(z("ausschuettung", "von", GMBH), {}));
+  vollstaendig(g);
+  assert.deepEqual([eine(g, "Kapitalertragsteuer").akte, eine(g, "Kapitalertragsteuer").bis], [GMBH, "2026-11-12"]);
+  assert.match(eine(g, "Kapitalertragsteuer").stand, /Tag laut Empfänger/);
+  // Auf beiden Seiten, an der Bank zwei Tage auseinander: Es zählt nur der Tag der Firma.
+  const beide = rechne(akten({ zahlungen: [{ ...z("ausschuettung", "von", GMBH)["zahlungen"][0], am: "2026-11-14" }] }, z("ausschuettung", "an", ICH)));
+  assert.deepEqual(alle(beide).filter((p) => p.was.startsWith("Kapitalertragsteuer")).map((p) => p.bis), ["2026-11-12"]);
+  const organschaft = (firma: Objekt, anteil: string): boolean => themen(rechne(akten({}, firma, ["vermietung"], anteil))).includes("organschaft");
+  assert.deepEqual([organschaft(z("miete", "an", ICH), "50,01"), organschaft(z("miete", "an", ICH), "50"), organschaft({}, "100")], [true, false, false]);
+  const spaeter = (grund: string): string => klaeren([person({ betriebe: [frei, gewerbe] }), buero({ meldungen: keine, stand: { umsatzsteuer: nicht(grund) } }), akte("betrieb", LADEN, { jahr: 2027 }, { seit: "2027-02-01" })]);
+  assert.match(spaeter("Steht bei Laden"), /Büro: Die Umsatzsteuer 2026 soll bei „Laden“ stehen/);
+  assert.doesNotMatch(spaeter("Kleinunternehmer"), /soll bei/);
+});

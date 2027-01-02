@@ -8,7 +8,7 @@ import { EIN_PROZENT } from "../holding/format.ts";
 import { berechneSchenkung } from "../schenkung/schenkung.ts";
 import { ohneSchaetzungen } from "./beilagen.ts";
 import { type Akte, type Gesamtbildangaben, ZAHLUNGSARTEN, type Zahlungsart } from "./format.ts";
-import type { Lageplan } from "./pflichten.ts";
+import { type Lageplan, zahlungenIn } from "./pflichten.ts";
 import type { Sammlung } from "./uebersicht.ts";
 
 export interface Beruehrung {
@@ -133,7 +133,9 @@ function darlehen({ bild, person, sammlung }: Lageplan, w: Wissen): Beruehrung[]
 function organschaft(plan: Lageplan, w: Wissen): Beruehrung[] {
   const { bild, person } = plan;
   const mitUmsatz = bild.firmen.filter((f) => f.art === "laufend" || mitUmsatzsteuer(plan, f.akte)).map((f) => f.akte);
-  const unternehmer = [...(bild.betriebe.length > 0 ? [person.name] : []), ...mitUmsatz];
+  // Auch wer nur an die eigene Firma vermietet, hat eigene Umsätze.
+  const vermietet = zahlungenIn(plan.sammlung, plan.jahr).some((z) => z.art === "miete" && z.an === person.name && bild.firmen.some((f) => f.akte === z.von));
+  const unternehmer = [...(bild.betriebe.length > 0 || vermietet ? [person.name] : []), ...mitUmsatz];
   const paare = unternehmer.map((wer) => ({ wer, firmen: [...bestimmt(wer, bild, w)].filter((f) => mitUmsatz.includes(f)) })).filter((x) => x.firmen.length > 0);
   // Steckt eine Gruppe schon in einer größeren, reicht ein Hinweis.
   return paare.filter((p) => !paare.some((q) => q.firmen.includes(p.wer))).map(({ wer, firmen }) => ({

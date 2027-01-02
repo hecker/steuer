@@ -31,9 +31,9 @@ export interface Pflicht {
   gehtNicht: string | null;
 }
 
-/** Hat diese Akte in dem Jahr so etwas an eine andere gezahlt? Es reicht, wenn es auf einer Seite steht. */
-export const hatGezahlt = ({ akten }: Sammlung, wer: string, art: Zahlungsart, jahr: number): boolean =>
-  akten.some((a) => a.zahlungen.some((z) => z.art === art && jahrVon(z.am) === jahr && (a.name === wer ? z.richtung === "an" : z.richtung === "von" && z.partner === wer)));
+/** Alle Zahlungen des Jahres aus Sicht des Zahlers. Stehen sie in beiden Akten, kommen sie zweimal. */
+export const zahlungenIn = ({ akten }: Sammlung, jahr: number): { von: string; an: string; art: Zahlungsart }[] =>
+  akten.flatMap((a) => a.zahlungen.filter((z) => jahrVon(z.am) === jahr).map(({ art, richtung, partner }) => (richtung === "an" ? { von: a.name, an: partner, art } : { von: partner, an: a.name, art })));
 
 /** Was eine Akte für die Einordnung bedeutet. null: Sie steht nicht im Gesamtbild. */
 export type Rolle = "person" | "betrieb" | Firmenart | null;
@@ -86,7 +86,7 @@ function abschlussGehtNicht({ sammlung, jahr, bild, tauschImJahr }: Lageplan, ak
     ...(bild.darlehen.some((d) => d.von === akte.name) ? ["sie hat Geld verliehen"] : []),
   ] : [
     ...(bild.beteiligungen.some((b) => b.an === akte.name && gesellschaft(b.von)) ? ["eine andere Gesellschaft hält Anteile an ihr"] : []),
-    ...(akte.jahre.some((j) => j.jahr === jahr && j.meldungen?.lohnsteuer !== "keine") || hatGezahlt(sammlung, akte.name, "gehalt", jahr) ? ["sie zahlt Lohn oder Gehalt"] : []),
+    ...(akte.jahre.some((j) => j.jahr === jahr && j.meldungen?.lohnsteuer !== "keine") || zahlungenIn(sammlung, jahr).some((z) => z.von === akte.name && z.art === "gehalt") ? ["sie zahlt Lohn oder Gehalt"] : []),
     ...(tauschImJahr.includes(akte.name) ? [`${jahr} kamen Anteile durch einen Anteilstausch dazu`] : []),
     ...(bild.darlehen.some((d) => d.von === akte.name && !d.zinsen && !gesellschaft(d.an)) ? ["sie hat ihrem Gesellschafter zinslos Geld geliehen"] : []),
   ];
@@ -226,11 +226,17 @@ function zurEinkommensteuer(plan: Lageplan, est: Pflicht | undefined): Pflicht[]
 }
 
 /** Zu jeder Ausschüttung gehört eine Anmeldung der Kapitalertragsteuer. Der Tag ist der auf dem Kontoauszug der Firma, zwei am selben Tag sind eine Anmeldung. */
-const ausschuettungen = (plan: Lageplan, akte: Akte): Pflicht[] => akte.art !== "gesellschaft" ? [] :
-  [...new Set(akte.zahlungen.filter((z) => z.art === "ausschuettung" && z.richtung === "an" && jahrVon(z.am) === plan.jahr).map((z) => z.am))].map((am) =>
+function ausschuettungen(plan: Lageplan, akte: Akte): Pflicht[] {
+  if (akte.art !== "gesellschaft") return [];
+  const tage = new Map<Tag, string>();
+  // Hat nur der Empfänger sie eingetragen, gilt vorläufig sein Tag.
+  for (const { von, was, bekommen } of plan.sammlung.uebersicht.zahlungen.abweichungen) if (von === akte.name && was === "fehlt" && bekommen?.art === "ausschuettung") tage.set(bekommen.am, `${KEIN_STAND}, Tag laut Empfänger`);
+  for (const z of akte.zahlungen) if (z.art === "ausschuettung" && z.richtung === "an") tage.set(z.am, KEIN_STAND);
+  return [...tage].filter(([am]) => jahrVon(am) === plan.jahr).map(([am, offen]) =>
     pflicht(plan, akte, { skill: "gewinnausschuettung", befehl: "ausschuettung", dateien: ["ausschuettung"] }, {
-      ...mitHaken(akte, `kapitalertragsteuer-${am}`, null), was: `Kapitalertragsteuer zur Ausschüttung vom ${tagAlsText(am)} anmelden und zahlen`, bis: am, grundlage: "§ 44 Abs. 1 Satz 5 und Abs. 2, § 45a Abs. 1 EStG",
+      ...mitHaken(akte, `kapitalertragsteuer-${am}`, null, offen), was: `Kapitalertragsteuer zur Ausschüttung vom ${tagAlsText(am)} anmelden und zahlen`, bis: am, grundlage: "§ 44 Abs. 1 Satz 5 und Abs. 2, § 45a Abs. 1 EStG",
     }));
+}
 
 /** Was es nach den Angaben geben kann, wofür aber keine Akte und damit keine Frist da ist */
 export interface Ungeprueft { was: string; skills: string[] }

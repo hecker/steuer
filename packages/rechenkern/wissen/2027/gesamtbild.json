@@ -6,6 +6,7 @@
     "ustg19": {"titel": "§ 19 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__19.html", "geprueft": "2027-01-02", "hinweis": "Die Grenzen für Kleinunternehmer stellen auf den Gesamtumsatz des Unternehmers ab."},
     "gewstg2": {"titel": "§ 2 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__2.html", "geprueft": "2027-01-02", "hinweis": "Abs. 1: Gewerbesteuer fällt auf jeden stehenden Gewerbebetrieb an, also je Betrieb."},
     "estg2": {"titel": "§ 2 EStG", "url": "https://www.gesetze-im-internet.de/estg/__2.html", "geprueft": "2027-01-02", "hinweis": "Die Einkünfte werden zusammengezählt, bevor die Steuer berechnet wird."},
+    "estg4": {"titel": "§ 4 EStG", "url": "https://www.gesetze-im-internet.de/estg/__4.html", "geprueft": "2027-01-02", "hinweis": "Abs. 1: Entnahmen und Einlagen ändern den Gewinn nicht."},
     "estg18": {"titel": "§ 18 EStG", "url": "https://www.gesetze-im-internet.de/estg/__18.html", "geprueft": "2027-01-02", "hinweis": "Selbständige Arbeit, auch die freien Berufe. Sie ist kein Gewerbe."},
     "estg32a": {"titel": "§ 32a EStG", "url": "https://www.gesetze-im-internet.de/estg/__32a.html", "geprueft": "2027-01-02", "hinweis": "Der Tarif steigt mit dem Einkommen."},
     "estg32d": {"titel": "§ 32d EStG", "url": "https://www.gesetze-im-internet.de/estg/__32d.html", "geprueft": "2027-01-02", "hinweis": "Abs. 3: Kapitalerträge ohne Kapitalertragsteuer gehören in die Erklärung."},
