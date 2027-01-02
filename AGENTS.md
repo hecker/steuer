@@ -201,7 +201,8 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `packages/app` | lokale App zum Ansehen, rechnet nicht selbst und ändert keine Datei |
 | `packages/mcp` | MCP-Server, liest nur und rechnet nur über `packages/cli` |
 | `.agents/skills` | Anleitungen für Agenten, hier werden sie gepflegt |
-| `.claude/skills` | erzeugte Verweise für Claude Code, nicht von Hand ändern |
+| `.claude/skills`, `plugin/skills` | erzeugte Verweise für Claude Code und das Plugin, nicht von Hand ändern |
+| `.claude-plugin`, `plugin` | Plugin für Claude: Angaben und Einstieg ohne installierte Pakete, siehe `docs/plugin.md` |
 | `beispiel` | erfundene Firmen |
 | `holding` | Regeln für Holdings mit Quellen, Musterlösung, Bauplan |
 | `docs` | Formate der Eingabedateien, Kontoabgleich, Belegablage, Steuerordner, MCP-Server, Konzepte |

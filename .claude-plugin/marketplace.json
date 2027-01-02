@@ -1,0 +1,6 @@
+{
+  "name": "steuer-so",
+  "owner": { "name": "Jan Hecker", "email": "kontakt@steuer.so" },
+  "description": "steuern: deutsche Steuermeldungen selbst vorbereiten",
+  "plugins": [{ "name": "steuern", "source": "./" }]
+}

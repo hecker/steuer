@@ -73,6 +73,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Abruf](https://github.com/hecker/steuer/blob/main/docs/abruf.md): Umsätze und Belege aus Qonto und Stripe holen
 - [E-Rechnung](https://github.com/hecker/steuer/blob/main/docs/e-rechnung.md): XRechnung und ZUGFeRD lesen und prüfen
 - [MCP-Server](https://github.com/hecker/steuer/blob/main/docs/mcp.md): KI-Programm ohne Terminal verbinden
+- [Plugin für Claude](https://github.com/hecker/steuer/blob/main/docs/plugin.md): einrichten, Ordner wählen, aktualisieren
 
 ## Umsatzsteuer 2027
 

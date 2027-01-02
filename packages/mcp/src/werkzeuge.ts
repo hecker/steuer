@@ -5,7 +5,7 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { NUR_ORDNER, durchsuche } from "@steuern/umgebung";
+import { NUR_ORDNER, durchsuche, enthaelt } from "@steuern/umgebung";
 import { ANLEITUNGEN, anleitung } from "./anleitungen.ts";
 
 interface Feld { type: "string" | "array"; description: string; pflicht?: true | undefined; muster?: string; werte?: readonly string[] }
@@ -202,6 +202,7 @@ function pruefe(felder: Record<string, Feld>, werte: Record<string, unknown>): s
   return fehler;
 }
 
+const BEISPIELE = resolve(import.meta.dirname, "../../../beispiel");
 // Im npm-Paket sind die Dateien schon JavaScript.
 const PROGRAMM = ["ts", "js"].map((endung) => resolve(import.meta.dirname, `../../cli/src/main.${endung}`)).find((p) => existsSync(p)) ?? "";
 
@@ -231,6 +232,7 @@ function rechne(wurzel: string, werkzeug: Werkzeug, werte: Record<string, unknow
 function dateien(wurzel: string): string {
   const inhalt = durchsuche(wurzel);
   return JSON.stringify({
+    ...(enthaelt(BEISPIELE, wurzel) ? { hinweis: "Das sind nur die erfundenen Beispiele von steuern, nicht die Unterlagen des Menschen. Für eigene Zahlen muss er einen Ordner freigeben." } : {}),
     dateien: inhalt.dateien.slice(0, MAX_LISTE),
     vollstaendig: inhalt.vollstaendig && inhalt.dateien.length <= MAX_LISTE,
     uebergangeneLinks: inhalt.links,
