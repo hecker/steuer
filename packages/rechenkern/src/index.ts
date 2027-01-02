@@ -52,6 +52,8 @@ export * from "./gmbh/format.ts";
 export { leseAbschlussangaben } from "./gmbh/lesen.ts";
 export { type Gmbhabschluss, berechneGmbh } from "./gmbh/abschluss.ts";
 export { VERMIETUNG_AUSSCHLUESSE, VERMIETUNG_FORMAT, type Vermietung } from "./vermietung/format.ts";
+export * from "./denkmal/format.ts";
+export type { Denkmalabzug, Eigenheimabzug, Mietdenkmaljahr } from "./denkmal/rechnen.ts";
 export { leseVermietung } from "./vermietung/lesen.ts";
 export { DARLEHEN_AUSSCHLUESSE, PAAR_AUSSCHLUESSE, VERMIETUNGEN_FORMAT, type Vermietungen } from "./vermietung/objekte-format.ts";
 export { istVermietungen, leseVermietungen } from "./vermietung/objekte-lesen.ts";

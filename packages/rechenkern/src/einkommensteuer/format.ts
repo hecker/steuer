@@ -1,4 +1,5 @@
 import type { Tag } from "../gemeinsam/datum.ts";
+import type { Eigenheim } from "../denkmal/format.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 
 export const EST_FORMAT = "steuern-einkommensteuer/1";
@@ -135,4 +136,6 @@ export interface Einkommensteuerangaben {
   /** Nur Arbeitskosten, mit Rechnung und überwiesen */
   haushalt: { minijob: Cent; dienste: Cent; handwerker: Cent };
   vorauszahlungen: { einkommensteuer: Cent; solidaritaetszuschlag: Cent };
+  /** Selbst bewohntes Denkmal oder Haus im Sanierungsgebiet (§ 10f EStG). Der Abschnitt darf fehlen. */
+  denkmal: Eigenheim[];
 }

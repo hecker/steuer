@@ -32,6 +32,7 @@ export const VORJAHR_FELDER = {
   nachzahlung: "Mieten für frühere Jahre, verrechnete Kaution",
   garage: "Garage oder Stellplatz",
   abschreibung: "Abschreibung des Gebäudes",
+  erhoeht: "Erhöhte Abschreibung, Denkmal oder Sanierungsgebiet",
   schuldzinsen: "Schuldzinsen",
   geldbeschaffung: "Kosten der Finanzierung",
   erhaltungSofort: "Reparaturen, sofort abgezogen",

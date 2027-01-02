@@ -1,4 +1,5 @@
 import { type Tag, jahrVon, monatVon, tagAlsText } from "../gemeinsam/datum.ts";
+import { DENKMAL_NICHT_UNTERSTUETZT, MIETDENKMAL_HINWEISE, type Mietdenkmaljahr, erhoehteAbschreibung, mietdenkmalRechenweg } from "../denkmal/rechnen.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
@@ -16,6 +17,7 @@ export const VERMIETUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Grundstück ohne Gebäude, Werbeflächen und Solaranlagen",
   "Büro, Arbeitszimmer und Reisen mit Übernachtung für die Verwaltung. Ist die Wohnung deine erste Tätigkeitsstätte, weil du fast täglich dort bist, gelten auch für Fahrten andere Regeln",
   "Gewinn aus dem Verkauf der Wohnung innerhalb von zehn Jahren",
+  DENKMAL_NICHT_UNTERSTUETZT.vermietung,
 ];
 
 export interface VermietungPosition {
@@ -44,6 +46,8 @@ export interface AnlageV {
   ueberschussCent: Cent;
   positionen: VermietungPosition[];
   abschreibung: { methode: "linear" | "degressiv"; satzProzent: number; monate: number; bemessungCent: Cent; gebaeudeCent: Cent; abziehbarCent: Cent; restwertEndeCent: Cent };
+  /** Erhöhte Abschreibung je Maßnahme, nur für den vermieteten Teil (§§ 7h, 7i EStG) */
+  denkmal: Mietdenkmaljahr[];
   /** Verteilte Reparaturen, auch aus Vorjahren: was danach noch bleibt (§ 82b EStDV) */
   verteilung: { ausJahr: number; betragCent: Cent; jahre: number; diesesJahrCent: Cent; restCent: Cent; letztesJahr: number }[];
   /** null nach eigenem Bau oder wenn die drei Jahre vor diesem Jahr endeten */
@@ -111,12 +115,15 @@ function pruefeKaufnah(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent,
   const sofort = [...v.erhaltung.filter((e) => e.art === "instandsetzung"), ...v.weitereArbeiten].filter(imZeitraum);
   // Auch eine wesentliche Verbesserung zählt zur Grenze, obwohl sie schon für sich über die Abschreibung läuft (BMF vom 26.01.2026, Rn. 55).
   const verbessert = g.nachtraeglich.flatMap((n) => (!n.kaufnah && n.arbeiten && imZeitraum(n.arbeiten) ? [n.arbeiten] : []));
+  // Auch begünstigte Arbeiten am Denkmal zählen (Rn. 66). Sie gehören nur zum vermieteten Teil.
+  const denkmal = v.denkmal.flatMap((m): Kaufnah[] => (m.kaufnahNetto === null ? [] : [{ text: m.text, leistung: m.beginn, netto: m.kaufnahNetto, zuordnung: "vermietet" }]));
   // Ihr „netto“ gilt schon nur für den vermieteten Teil.
   const frueher = v.erhaltungFrueher.filter((e) => e.netto > 0);
   const netto = (liste: readonly Kaufnah[]): Cent => summe(liste.map((k) => aufVermietet(k.netto, k.zuordnung)));
-  const gebaeude = aufVermietet(g.gebaeudekosten, "gemeinsam");
+  // Beim Bauträger gehört auch der begünstigte Teil des Kaufpreises zu den Anschaffungskosten.
+  const gebaeude = aufVermietet(g.gebaeudekosten, "gemeinsam") + summe(v.denkmal.filter((m) => m.kostenart === "kauf").map((m) => m.kosten - summe(m.zuschuesse.map((z) => z.betrag))));
   const grenze = anteil(gebaeude, satz, 100);
-  const bisher = netto([...sofort, ...verschoben, ...verbessert]) + summe(frueher.map((e) => e.netto));
+  const bisher = netto([...sofort, ...verschoben, ...verbessert, ...denkmal]) + summe(frueher.map((e) => e.netto));
   const darueber = bisher * 100 > gebaeude * satz;
   if (darueber && sofort.length + frueher.length > 0) {
     throw new SteuernFehler([
@@ -129,6 +136,7 @@ function pruefeKaufnah(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent,
     throw new SteuernFehler(`Die Arbeiten in den drei Jahren nach dem Kauf kosten netto ${alsText(bisher)} und damit nicht mehr als ${satz} % des Gebäudes (${alsText(grenze)}). Dann ist „kaufnah“ falsch, und Reparaturen gehören unter „erhaltung“. Fehlen noch Arbeiten, trag sie unter „weitereArbeiten“ ein.`);
   }
   if (!darueber && verbessert.length > 0) hinweise.push(`${verbessert.map((k) => `„${k.text}“`).join(", ")}: Das läuft hier über die Abschreibung. Liegen alle Arbeiten in den drei Jahren nach dem Kauf nicht über ${satz} % des Gebäudes, prüft das Finanzamt aber in der Regel nicht, ob die Wohnung besser wurde. Dann gehören sie meist unter „erhaltung“. Ausnahmen sind eine Sanierung in Raten und ein Haus mit mehreren Wohnungen, von denen nur einzelne besser werden (BMF-Schreiben vom 26.01.2026, Rn. 77).`);
+  if (!darueber && denkmal.length > 0) hinweise.push(`${denkmal.map((k) => `„${k.text}“`).join(", ")}: Alle Arbeiten in den drei Jahren nach dem Kauf liegen nicht über ${satz} % des Gebäudes. Das Finanzamt kann sie dann als Reparaturen behandeln. Dafür gibt es keine erhöhte Abschreibung, aber du kannst sie sofort abziehen oder auf 2 bis 5 Jahre verteilen (§§ 11a und 11b EStG, BMF-Schreiben vom 26.01.2026, Rn. 77). Kläre das vor der Abgabe.`);
   if (jahrVon(bis) < v.jahr) return null;
   if (!darueber) hinweise.push(`Bis ${tagAlsText(bis)} zählen alle Arbeiten an der Wohnung für die ${satz}-%-Grenze: netto ${alsText(bisher)} von ${alsText(grenze)}. Mitgezählt ist nur, was in der Datei steht, auch aus früheren Jahren. Wird sie überschritten, ändern sich auch frühere Jahre, und Reparaturen sind nur noch über die Abschreibung abziehbar.`);
   return { bis, grenzeCent: grenze, bisherCent: bisher };
@@ -175,6 +183,13 @@ export function berechneAnlageV(v: Vermietung): AnlageV {
   const verhaeltnis = pruefeMieten(v, wissen);
   const kaufnah = pruefeKaufnah(v, wissen, aufVermietet, hinweise);
   const abschreibung = schreibeAb(v, wissen, aufVermietet, rechenweg, hinweise);
+
+  const denkmal = v.denkmal.map((m) => {
+    const d = erhoehteAbschreibung(m, v.jahr, hinweise);
+    rechenweg.push(mietdenkmalRechenweg(m, d));
+    return d;
+  });
+  if (denkmal.length > 0) hinweise.push(...MIETDENKMAL_HINWEISE);
 
   const regel = v.staat === null ? null : regelFuer(v.staat, v.jahr);
   const ausland = v.staat === null || regel === null ? null : { staat: v.staat, folge: steuerfolge(regel) };
@@ -230,6 +245,7 @@ export function berechneAnlageV(v: Vermietung): AnlageV {
 
   const werbungskosten = [
     ["abschreibung", `Abschreibung des Gebäudes, ${abschreibung.methode}`, abschreibung.abziehbarCent] as const,
+    ["erhoeht", "Erhöhte Abschreibung, Denkmal oder Sanierungsgebiet", summe(denkmal.map((d) => d.betragCent))] as const,
     ["schuldzinsen", "Schuldzinsen, ohne Tilgung", kosten("schuldzinsen")] as const,
     ["geldbeschaffung", "Kosten der Finanzierung", kosten("finanzierung")] as const,
     ["erhaltungDirekt", "Reparaturen, sofort abgezogen", sofort("vermietet")] as const,
@@ -274,7 +290,7 @@ export function berechneAnlageV(v: Vermietung): AnlageV {
 
   return {
     art: "anlage-v", jahr: v.jahr, objekt: v.objekt, ausland, einnahmenCent, werbungskostenCent, kuerzungCent,
-    ueberschussCent, positionen, abschreibung, verteilung: verteilung.sort((x, y) => x.ausJahr - y.ausJahr), kaufnah,
+    ueberschussCent, positionen, abschreibung, denkmal, verteilung: verteilung.sort((x, y) => x.ausJahr - y.ausJahr), kaufnah,
     mieten: v.wohnungen.map((w) => ({ name: w.name, prozent: alsProzent(w.vereinbart, w.ortsueblich) })),
     rechenweg, hinweise, nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
   };

@@ -1,0 +1,112 @@
+{
+  "format": "steuern-vermietung/1",
+  "jahr": 2025,
+  "objekt": "Altes Torhaus, Beispielstadt (erfunden)",
+  "eigentumswohnung": false,
+  "ausschluss": {
+    "ferienwohnung": false,
+    "befristet": false,
+    "keineVermietungsabsicht": false,
+    "umsatzsteuer": false,
+    "keinWohnraum": false,
+    "zimmer": false,
+    "ausland": false,
+    "miteigentum": false,
+    "betriebsvermoegen": false,
+    "unentgeltlich": false,
+    "niessbrauch": false,
+    "selbstGenutzt": false,
+    "endeImJahr": false,
+    "denkmal": false,
+    "sonderabschreibung": false,
+    "andereNutzungsdauer": false,
+    "zuschuesse": false,
+    "einrichtung": false
+  },
+  "wohnflaeche": {
+    "gesamt": "96,00",
+    "vermietet": "96,00"
+  },
+  "gebaeude": {
+    "erwerb": "kauf",
+    "fertigstellungsjahr": 1905,
+    "uebergang": "2022-03-01",
+    "gebaeudekosten": "200000,00",
+    "bodenkosten": "50000,00",
+    "abschreibung": "linear",
+    "bisherAbgeschrieben": "14166,67",
+    "nachtraeglicheKosten": []
+  },
+  "wohnungen": [
+    {
+      "name": "Torhaus",
+      "vereinbarteWarmmiete": "1400,00",
+      "ortsueblicheWarmmiete": "1450,00",
+      "angehoerige": false
+    }
+  ],
+  "einnahmen": [
+    {
+      "text": "Miete",
+      "art": "miete",
+      "betrag": "1200,00",
+      "vonMonat": 1,
+      "bisMonat": 12
+    },
+    {
+      "text": "Nebenkosten",
+      "art": "nebenkosten",
+      "betrag": "200,00",
+      "vonMonat": 1,
+      "bisMonat": 12
+    }
+  ],
+  "ausgaben": [
+    {
+      "text": "Zinsen Darlehen",
+      "art": "schuldzinsen",
+      "betrag": "300,00",
+      "vonMonat": 1,
+      "bisMonat": 12
+    },
+    {
+      "text": "Heizung, Wasser, Versicherung",
+      "art": "umgelegt",
+      "betrag": "200,00",
+      "vonMonat": 1,
+      "bisMonat": 12
+    }
+  ],
+  "fahrten": [],
+  "erhaltung": [],
+  "weitereArbeiten": [],
+  "erhaltungFrueher": [],
+  "denkmal": [
+    {
+      "text": "Dach, Fassade und Fenster",
+      "art": "denkmal",
+      "kostenart": "herstellung",
+      "schutzBesteht": true,
+      "abstimmung": "2022-06-15",
+      "beginn": "2022-09-01",
+      "abgeschlossen": "2023-11-30",
+      "kosten": "120000,00",
+      "bescheinigung": {
+        "behoerde": "Denkmalamt Beispielstadt (erfunden)",
+        "datum": "2024-02-20",
+        "betrag": "120000,00",
+        "nurDiesesObjekt": true
+      },
+      "zuschuesse": [
+        {
+          "jahr": 2024,
+          "betrag": "20000,00"
+        }
+      ],
+      "kostenNurHier": true,
+      "erweiterung": false,
+      "netto": "84033,61",
+      "bisherAbgezogen": "19800,00"
+    }
+  ]
+}

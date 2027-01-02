@@ -1,0 +1,150 @@
+{
+  "format": "steuern-einkommensteuer/1",
+  "jahr": 2025,
+  "ausschluss": {
+    "partnerGestorben": false,
+    "ehepaarGetrenntVeranlagt": false,
+    "ausland": false,
+    "rente": false,
+    "kapitalOhneDatei": false,
+    "weitereEinkuenfte": false,
+    "weitererBetrieb": false,
+    "betriebsende": false,
+    "verluste": false,
+    "alter": false,
+    "ohneRentenversicherung": false,
+    "parteispenden": false,
+    "riester": false,
+    "kuenstlersozialkasse": false,
+    "vorausgezahlt": false,
+    "weitereSonderausgaben": false,
+    "unterhalt": false,
+    "besondereKinder": false,
+    "energetisch": false,
+    "steuerabzug": false,
+    "sonderregeln": false
+  },
+  "veranlagung": "einzeln",
+  "personen": [
+    {
+      "name": "Ada Beispiel (erfunden)",
+      "kirchensteuerpflichtig": false,
+      "anlagen": {
+        "betrieb": "Versicherungsmaklerei Beispiel (erfunden)",
+        "lohn": false,
+        "kapital": false,
+        "krypto": false,
+        "vermietung": []
+      },
+      "lohnersatz": "0,00",
+      "altersvorsorge": {
+        "arbeitnehmeranteil": "0,00",
+        "arbeitgeberanteil": "0,00",
+        "gesetzlicheRente": "0,00",
+        "versorgungswerk": "0,00",
+        "basisrente": "4800,00"
+      },
+      "krankenversicherung": {
+        "art": "gesetzlich",
+        "beitraege": "8400,00",
+        "erstattet": "0,00",
+        "zuschuss": "0,00",
+        "krankengeld": true,
+        "wahlleistungen": "0,00"
+      },
+      "pflegeversicherung": {
+        "beitraege": "1680,00",
+        "erstattet": "0,00",
+        "zuschuss": "0,00"
+      },
+      "krankheitskostenAnspruch": false,
+      "weitereVorsorge": {
+        "arbeitslosigkeit": "0,00",
+        "erwerbsunfaehigkeit": "900,00",
+        "unfallHaftpflichtRisikoleben": "95,00"
+      },
+      "behinderung": null,
+      "hinterbliebenenPauschbetrag": false,
+      "gewerbesteuer": {
+        "hebesatz": 410,
+        "hinzurechnungenOderKuerzungen": false
+      }
+    }
+  ],
+  "kinder": [],
+  "spenden": "300,00",
+  "kirchensteuer": {
+    "gezahlt": "0,00",
+    "erstattet": "0,00"
+  },
+  "belastungen": [],
+  "pflege": [],
+  "haushalt": {
+    "minijob": "0,00",
+    "dienste": "0,00",
+    "handwerker": "0,00"
+  },
+  "vorauszahlungen": {
+    "einkommensteuer": "6000,00",
+    "solidaritaetszuschlag": "0,00"
+  },
+  "denkmal": {
+    "andereGebaeude": 0,
+    "gebaeude": [
+      {
+        "objekt": "Haus am Markt (erfunden)",
+        "uebergang": "2019-05-01",
+        "ausschluss": {
+          "weitereEigentuemer": false,
+          "nichtGanzJahrBewohnt": false,
+          "andersGenutzt": false,
+          "unentgeltlich": false,
+          "andereFoerderung": false
+        },
+        "massnahmen": [
+          {
+            "text": "Ausbau und neue Heizung",
+            "art": "denkmal",
+            "kostenart": "herstellung",
+            "schutzBesteht": true,
+            "abstimmung": "2022-11-10",
+            "beginn": "2023-01-16",
+            "abgeschlossen": "2023-10-20",
+            "kosten": "80000,00",
+            "bescheinigung": {
+              "behoerde": "Stadt Beispielstadt (erfunden)",
+              "datum": "2024-01-15",
+              "betrag": "80000,00",
+              "nurDiesesObjekt": true
+            },
+            "zuschuesse": [
+              {
+                "jahr": 2023,
+                "betrag": "5000,00"
+              }
+            ],
+            "kostenNurHier": true
+          },
+          {
+            "text": "Alte Fenster aufgearbeitet",
+            "art": "denkmal",
+            "kostenart": "erhaltung",
+            "schutzBesteht": true,
+            "abstimmung": "2025-02-03",
+            "beginn": "2025-04-07",
+            "abgeschlossen": "2025-06-13",
+            "kosten": "12000,00",
+            "bescheinigung": {
+              "behoerde": "Stadt Beispielstadt (erfunden)",
+              "datum": "2025-09-01",
+              "betrag": "12000,00",
+              "nurDiesesObjekt": true
+            },
+            "zuschuesse": [],
+            "kostenNurHier": true
+          }
+        ]
+      }
+    ]
+  }
+}

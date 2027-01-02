@@ -32,6 +32,7 @@ export function einkommensteuerText(e: Einkommensteuer): string {
       ["Altersvorsorge", -e.altersvorsorge.abziehbarCent],
       ["Kranken- und Pflegeversicherung und andere Versicherungen", -e.sonstigeVorsorge.abziehbarCent],
       [e.uebrigeSonderausgaben.pauschbetrag ? "Pauschbetrag für Sonderausgaben" : "Weitere Sonderausgaben", -e.uebrigeSonderausgaben.abziehbarCent],
+      ["Eigenes Denkmal oder Haus im Sanierungsgebiet", -e.denkmal.reduce((s, d) => s + d.abzugCent, 0)],
       ["Außergewöhnliche Belastungen", -e.belastungen.abziehbarCent],
       ["Pauschbeträge für Behinderung, Pflege und Ausbildung", -e.belastungen.pauschbetraegeCent],
       ["Kleine Nebeneinkünfte", -e.haerteausgleichCent],

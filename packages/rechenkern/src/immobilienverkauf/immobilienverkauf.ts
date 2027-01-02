@@ -151,7 +151,7 @@ export function berechneImmobilienverkauf(inhalt: string, heute: Tag): Immobilie
     "Für die zehn Jahre zählen die Tage der Kaufverträge beim Notar, nicht Übergabe, Zahlung oder Grundbuch. Der Tag des Kaufs zählt nicht mit.",
     ...(pflichtig.length > 0 ? [
       "Die Freigrenze ist kein Freibetrag. Wird sie erreicht, ist der ganze Gewinn zu versteuern. Sie gilt für alle privaten Verkäufe des Jahres zusammen, und für jede Person einzeln.",
-      "Die Abschreibung erhöht den Gewinn. Nimm alles, was du bei Vermietung oder Arbeit schon abgezogen hast, auch Sonderabschreibungen.",
+      "Die Abschreibung erhöht den Gewinn. Nimm alles, was du bei Vermietung oder Arbeit schon abgezogen hast, auch Sonderabschreibungen und die erhöhte für ein Denkmal oder im Sanierungsgebiet. Ein Abzug nach § 10f EStG für die eigene Wohnung gehört nicht dazu (§ 23 Abs. 3 Satz 4 EStG).",
     ] : []),
     ...(veraeusserungen.verlustCent > 0 ? ["Der Verlust mindert nur Gewinne aus privaten Verkäufen, im selben Jahr, im Vorjahr oder in späteren Jahren. Gib ihn in der Steuererklärung an, damit das Finanzamt ihn feststellt."] : []),
     ...(teilweise ? ["Ein Teil ist frei, ein Teil nicht. Preis, Kaufkosten und Verkaufskosten sind nach der Fläche geteilt, auch für den Boden."] : []),
