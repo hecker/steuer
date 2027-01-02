@@ -485,3 +485,17 @@ test("Ferienwohnung geschenkt mit Kredit: Der Hinweis nennt die Gegenleistung, b
   assert.doesNotMatch(text("erbschaft"), satz);
   assert.doesNotMatch(text("schenkung", ohneKredit), satz);
 });
+
+test("Ferienwohnung: Liegt ein dritter Weg vor dem, der mehr als privat übrig lässt, steht das da und stimmt", () => {
+  const inhalt = JSON.parse(readFileSync(new URL("../../../beispiel/ferienwohnungsvergleich-2027.json", import.meta.url), "utf8"));
+  const v = berechneFerienwohnungsvergleich(JSON.stringify(inhalt));
+  assert.deepEqual(v.kippgrenzenDritte, ["Wo GbR mehr übrig lässt als privat, lässt zum Teil UG oder GmbH noch mehr übrig.", "Wo GmbH mehr übrig lässt als privat, lässt überall, wo geprüft, UG noch mehr übrig."]);
+  // Mit einem Jahr Laufzeit einzeln nachgerechnet: UG vor GmbH vor GbR vor privat
+  inhalt.jahre = 1;
+  inhalt.verkauf.vertrag = `${inhalt.startjahr}${inhalt.verkauf.vertrag.slice(4)}`;
+  const ein = berechneFerienwohnungsvergleich(JSON.stringify(inhalt));
+  const plus = (name: Fewovergleichsweg["weg"]): number => zahlen(ein, name).plusCent;
+  assert.ok(plus("ug") > plus("gmbh") && plus("gmbh") > plus("gbr") && plus("gbr") > plus("privat"));
+  // Ohne Vorsprung vor privat gibt es nichts zu sagen.
+  assert.deepEqual(berechneFerienwohnungsvergleich(readFileSync(new URL("../../../beispiel/ferienwohnungsvergleich-bestand-2027.json", import.meta.url), "utf8")).kippgrenzenDritte, []);
+});

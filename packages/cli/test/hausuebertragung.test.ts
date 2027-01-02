@@ -20,6 +20,7 @@ test("Haus der Eltern: Die Antwort steht zuerst, dann was es an anderer Stelle k
   assert.match(stdout, /Einkommensteuer, mindestens +0,00 € +0,00 € +96\.096,00 € +160\.160,00 € +176\.176,00 €/);
   assert.match(stdout, /Ist es die Firma selbst, ist das nicht enthalten und kann mehr sein, siehe „Offen“/);
   assert.match(stdout, /Steuerklasse III: 231\.000,00 € ohne Preis und 96\.000,00 € mit Preis\..* Körperschaftsteuer mit Soli, 158\.250,00 € ohne Preis und 79\.125,00 € mit Preis, und Gewerbesteuer, bis zu 157\.500,00 € ohne Preis und 78\.750,00 € mit Preis/);
+  assert.match(stdout, /\nDie Spanne bei der Schenkungsteuer kommt daher, dass erst das Finanzamt festlegt, wie viel mehr die Firma wert ist\.\n/);
   assert.match(stdout, /Offen:\n- Weg 4/);
   assert.match(stdout, /- 16\.08\.2027: Weg in die Firma/);
   const punkte = zeilen.filter((z) => z.startsWith("- "));
