@@ -1567,12 +1567,14 @@
 - Prüfen, ob eine Betriebsaufspaltung vorliegt, z. B. weil du deiner GmbH Räume oder Rechte überlässt, oder eine Organschaft
 - Alles, was niemand eingetragen hat, z. B. weitere Betriebe, Anteile, Darlehen oder Schenkungen
 - Prüfen, ob die genannten Dateien vollständig sind. Das Programm sieht nur, ob es sie gibt
+- Entscheiden, ob deine Einkommensteuererklärung Pflicht ist. Das steht in der Akte, das Programm fragt nur nach, wenn andere Einkünfte dagegen sprechen
+- Weitere Anlagen zur Einkommensteuer, z. B. für Kinder, Vorsorge oder Riester. Danach fragt der Skill „einkommensteuer“
+- Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“
+- Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen
 - Jahre vor 2025 und nach 2027. Alte Fristen lassen sich unter „weitere“ selbst eintragen
 - Was in keiner Akte steht. Ob sie vollständig ist, kann das Programm nicht wissen
 - Sozialversicherung, Minijob-Zentrale, Berufsgenossenschaft, Lohnsteuerbescheinigungen, Lohnsteuer-Jahresausgleich
-- Kapitalertragsteuer bei Ausschüttungen. Das Programm weist nur darauf hin, wenn eine in der Akte steht
 - Grundsteuer, Kammerbeiträge, Transparenzregister
-- Gesonderte Feststellungen, Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen
 - Meldungen von Kleinunternehmern für einzelne Zeiträume, z. B. nach § 13b UStG. Trag sie unter „weitere“ ein
 - Einspruch gegen Bescheide der Gemeinde, z. B. über Gewerbesteuer, und deren Nachzahlung. Trag die Tage unter „weitere“ ein
 - Fristen, die nur in einem Brief stehen, wenn du sie nicht einträgst, z. B. nachträgliche Vorauszahlungen

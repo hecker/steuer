@@ -194,7 +194,16 @@ export const GESAMTBILD_NICHT_UNTERSTUETZT: readonly string[] = [
   "Prüfen, ob eine Betriebsaufspaltung vorliegt, z. B. weil du deiner GmbH Räume oder Rechte überlässt, oder eine Organschaft",
   "Alles, was niemand eingetragen hat, z. B. weitere Betriebe, Anteile, Darlehen oder Schenkungen",
   "Prüfen, ob die genannten Dateien vollständig sind. Das Programm sieht nur, ob es sie gibt",
+  "Entscheiden, ob deine Einkommensteuererklärung Pflicht ist. Das steht in der Akte, das Programm fragt nur nach, wenn andere Einkünfte dagegen sprechen",
+  "Weitere Anlagen zur Einkommensteuer, z. B. für Kinder, Vorsorge oder Riester. Danach fragt der Skill „einkommensteuer“",
+  "Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“",
+  "Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen",
+  // Kapitalertragsteuer und gesonderte Feststellungen kennt das Gesamtbild, anders als die Übersicht.
+  ...AKTE_NICHT_UNTERSTUETZT.filter((t) => !/^(Kapitalertragsteuer|Gesonderte Feststellungen)/.test(t)),
 ];
+
+/** Pflichten, die nur das Gesamtbild kennt. Abgehakt werden sie wie alle anderen unter „erledigt“. */
+export const GESAMTBILD_KENNUNG = /^(?:kapitalertragsteuer-(\d{4})-\d\d-\d\d|(?:gesonderte|gbr)-feststellung-(\d{4}))$/;
 
 export interface Akte {
   /** Pfad der Datei ab dem durchsuchten Ordner */

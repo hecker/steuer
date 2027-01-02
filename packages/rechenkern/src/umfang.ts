@@ -532,7 +532,7 @@ export const umfang = (): readonly Umfang[] => [
     titel: "Gesamtbild eines Jahres: alle Pflichten von Person, Betrieben und Firmen mit Frist und Anleitung, und wo sich zwei Dinge berühren",
     fuerWen: "Alle, bei denen mehreres zusammenkommt, z. B. Job, eigener Betrieb, Holding und weitere GmbHs oder UGs",
     jahre: unterstuetzteJahre("gesamtbild"),
-    nichtUnterstuetzt: [...GESAMTBILD_NICHT_UNTERSTUETZT, ...AKTE_NICHT_UNTERSTUETZT],
+    nichtUnterstuetzt: GESAMTBILD_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AKTE_AUSSCHLUESSE),
   },
   {

@@ -1,9 +1,10 @@
 /** Ein Jahr auf einen Blick: Person, Betriebe und Firmen mit allen Pflichten je Steuerpflichtigem und Hinweisen, wo sich zwei Dinge berühren. Die Fristen kommen aus der Übersicht. */
 import type { Dateischaetzung, Ordnerdatei } from "./beilagen.ts";
 import { type Beruehrung, anteilstausche, beruehrungen } from "./beruehrung.ts";
-import { AKTE_NICHT_UNTERSTUETZT, type Akte, type Akteart, GESAMTBILD_NICHT_UNTERSTUETZT, type Gesamtbildangaben, type Uebersichtsfrist, ZAHLUNGSARTEN } from "./format.ts";
-import { type Lageplan, type Pflicht, type Rolle, pflichtenVon, steuerjahr } from "./pflichten.ts";
-import { type Sammlung, type Uebersicht, sammleUebersicht } from "./uebersicht.ts";
+import { type Akte, type Akteart, EINKUNFTSARTEN, GESAMTBILD_KENNUNG, GESAMTBILD_NICHT_UNTERSTUETZT, type Gesamtbildangaben, type Uebersichtsfrist, ZAHLUNGSARTEN } from "./format.ts";
+import { type Lageplan, type Pflicht, type Rolle, type Ungeprueft, hatGezahlt, pflichtenVon, steuerjahr, ungeprueft } from "./pflichten.ts";
+import { type Uebersicht, sammleUebersicht } from "./uebersicht.ts";
+import { abweichungText } from "./zahlungen.ts";
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
@@ -31,11 +32,23 @@ export interface Gesamtbild {
   klaeren: Uebersicht["klaeren"];
   schaetzungen: Dateischaetzung[];
   steuerpflichtige: Steuerpflichtiger[];
+  /** Kann es nach den Angaben geben, hat hier aber keine Frist */
+  ungeprueft: Ungeprueft[];
   beteiligungen: { von: string; an: string; anteil: Prozent }[];
   darlehen: Gesamtbildangaben["darlehen"];
   beruehrungen: Beruehrung[];
   quellen: Quelle[];
   nichtUnterstuetzt: readonly string[];
+}
+
+/** Was erst nach dem Jahr begann, hat in diesem Jahr keine Pflichten und berührt nichts. */
+function bildImJahr(bild: Gesamtbildangaben, akten: readonly Akte[], jahr: number): Gesamtbildangaben {
+  const spaeter = new Set(akten.filter((a) => a.seit !== null && jahrVon(a.seit) > jahr).map((a) => a.name));
+  const da = (...namen: string[]): boolean => !namen.some((n) => spaeter.has(n));
+  return {
+    ...bild, betriebe: bild.betriebe.filter((b) => da(b.akte)), firmen: bild.firmen.filter((f) => da(f.akte)),
+    beteiligungen: bild.beteiligungen.filter((b) => da(b.von, b.an)), darlehen: bild.darlehen.filter((d) => da(d.von, d.an)),
+  };
 }
 
 const doppelte = (werte: readonly string[]): string[] => [...new Set(werte.filter((w, i) => werte.indexOf(w) !== i))];
@@ -47,7 +60,7 @@ function pruefe(person: Akte, bild: Gesamtbildangaben, akten: readonly Akte[], j
   const artVon = (name: string): Akteart | null => akten.find((a) => a.name === name)?.art ?? null;
   const fehlt = (name: string, wo: string): boolean => {
     if (artVon(name) !== null) return false;
-    melde(`Für „${name}“ unter „${wo}“ gibt es keine Akte. Vorhanden: ${akten.map((a) => a.name).join(", ")}.`);
+    melde(`Für „${name}“ unter „${wo}“ gibt es keine Akte. Vorhanden: ${akten.map((a) => a.name).join(", ")}.${wo === "beteiligungen" ? " Ist es nur eine kleine Beteiligung und machst du die Steuern dieser Firma nicht, lass sie hier weg. Gehört sie dir selbst, kommen Dividenden daraus unter „einkuenfte“ als „kapital“." : ""}`);
     return true;
   };
   for (const [wo, art, was, namen] of [["betriebe", "betrieb", "ein Betrieb", bild.betriebe.map((b) => b.akte)], ["firmen", "gesellschaft", "eine GmbH oder UG", bild.firmen.map((f) => f.akte)]] as const) {
@@ -75,11 +88,17 @@ function pruefe(person: Akte, bild: Gesamtbildangaben, akten: readonly Akte[], j
     else if (von === an) melde(`Ein Darlehen von „${von}“ an sich selbst gibt es nicht.`);
   }
   const imJahr = (name: string) => akten.find((a) => a.name === name)?.jahre.find((j) => j.jahr === jahr);
-  const mitUmsatzsteuer = bild.betriebe.map((b) => b.akte).filter((name) => {
+  const betriebe = bildImJahr(bild, akten, jahr).betriebe.map((b) => b.akte);
+  const mitUmsatzsteuer = betriebe.filter((name) => {
     const j = imJahr(name);
     return j !== undefined && (j.punkte.some((p) => p.schluessel === "umsatzsteuer" && p.stand !== "nicht-noetig") || j.meldungen?.voranmeldung !== "keine" || j.meldungen.zusammenfassendeMeldung !== "keine");
   });
-  if (mitUmsatzsteuer.length > 1) melde(`${mitUmsatzsteuer.map((n) => `„${n}“`).join(" und ")} haben ${jahr} jeweils eine eigene Umsatzsteuer. Eine Person hat aber nur ein Unternehmen und gibt eine Umsatzsteuererklärung und eine Voranmeldung für alle Betriebe ab (§ 2 Abs. 1 Satz 2 UStG). Lass die Umsatzsteuer in einer Akte stehen. In den anderen gehört dazu: „umsatzsteuer“ mit "stand": "nicht-noetig" und dem Grund "Steht in der Umsatzsteuer von …", dazu „voranmeldung“ und „zusammenfassendeMeldung“ auf "keine".`);
+  // null: vor 2025. Nur wenn die Umsatzsteuer beim ältesten Betrieb steht, sind alle Zeiträume da, und neue Betriebe machen daraus keine Gründung.
+  const seit = (name: string): Tag => akten.find((a) => a.name === name)?.seit ?? "";
+  const aeltester = betriebe.reduce((a, b) => (seit(b) < seit(a) ? b : a), betriebe[0] ?? "");
+  const weg = `Trag sie in der Akte von „${aeltester}“ ein, dem Betrieb, der zuerst begann. In den anderen gehört dazu: „umsatzsteuer“ mit "stand": "nicht-noetig" und dem Grund "Steht in der Umsatzsteuer von ${aeltester}", dazu „voranmeldung“ und „zusammenfassendeMeldung“ auf "keine".`;
+  if (mitUmsatzsteuer.length > 1) melde(`${mitUmsatzsteuer.map((n) => `„${n}“`).join(" und ")} haben ${jahr} jeweils eine eigene Umsatzsteuer. Eine Person hat aber nur ein Unternehmen und gibt eine Umsatzsteuererklärung und eine Voranmeldung für alle Betriebe ab (§ 2 Abs. 1 Satz 2 UStG). ${weg}`);
+  else if (mitUmsatzsteuer[0] !== undefined && seit(mitUmsatzsteuer[0]) > seit(aeltester)) melde(`Die Umsatzsteuer ${jahr} steht bei „${mitUmsatzsteuer[0]}“, „${aeltester}“ begann aber früher. So fehlen Voranmeldungen, oder es gelten falsche Regeln für Gründer. ${weg}`);
   for (const b of bild.betriebe.filter((x) => x.taetigkeit === "freier-beruf")) {
     const j = imJahr(b.akte);
     if (j && (j.punkte.some((p) => p.schluessel === "gewerbesteuer" && p.stand !== "nicht-noetig") || j.vorauszahlungen.some((v) => v.quartale.length > 0))) melde(`„${b.akte}“ steht als freier Beruf da, in der Akte gibt es ${jahr} aber Gewerbesteuer. Ein freier Beruf zahlt keine. Eine der beiden Angaben ist falsch.`);
@@ -88,33 +107,58 @@ function pruefe(person: Akte, bild: Gesamtbildangaben, akten: readonly Akte[], j
 }
 
 /** Lücken, mit denen die Liste unvollständig sein kann */
-function luecken(person: Akte, bild: Gesamtbildangaben, { akten, uebersicht }: Sammlung, jahr: number, w: Wissen): Uebersicht["klaeren"] {
-  const eingeordnet = new Set([person.name, ...bild.betriebe.map((b) => b.akte), ...bild.firmen.map((f) => f.akte)]);
+function luecken({ person, bild, sammlung, jahr }: Lageplan, angaben: Gesamtbildangaben, w: Wissen): Uebersicht["klaeren"] {
+  const { akten, uebersicht } = sammlung;
+  const eingeordnet = new Set([person.name, ...angaben.betriebe.map((b) => b.akte), ...angaben.firmen.map((f) => f.akte)]);
   const texte: Uebersicht["klaeren"] = [];
-  const melde = (akte: string, text: string): void => { texte.push({ akte, text }); };
+  const melde = (akte: string | null, text: string): void => { texte.push({ akte, text }); };
+  const imJahr = (name: string) => akten.find((a) => a.name === name)?.jahre.find((j) => j.jahr === jahr);
+  const punkt = (name: string, schluessel: string) => imJahr(name)?.punkte.find((p) => p.schluessel === schluessel);
   for (const a of akten) {
     if (!eingeordnet.has(a.name)) melde(a.name, `Diese Akte steht nicht im Gesamtbild von ${person.name}. Die Fristen stehen unten, aber ohne Skill und ohne Hinweise.${a.art === "person" ? "" : ` Gehört sie dazu, trag sie unter „${a.art === "betrieb" ? "betriebe" : "firmen"}“ ein.`}`);
     // Bis zum laufenden Jahr meldet das schon die Übersicht.
     if (jahr > jahrVon(uebersicht.heute) && !a.jahre.some((j) => j.jahr === jahr)) melde(a.name, `Für ${jahr} steht nichts unter „jahre“. Alle Pflichten für dieses Jahr fehlen hier.`);
-    const andere = uebersicht.fristen.filter((f: Uebersichtsfrist) => f.akte === a.name && f.stand === "ueberfaellig" && ![null, jahr].includes(steuerjahr(f.kennung)));
-    if (andere.length > 0) melde(a.name, `Aus anderen Jahren ${andere.length === 1 ? "ist 1 Frist" : `sind ${andere.length} Fristen`} überfällig, z. B. ${andere[0]!.titel}, Frist ${tagAlsText(andere[0]!.faellig)}. Alle zeigt „pnpm steuern uebersicht“.`);
+    const andere = uebersicht.fristen.filter((f: Uebersichtsfrist) => {
+      const j = steuerjahr(f.kennung);
+      return f.akte === a.name && j !== null && j !== jahr && (f.stand === "ueberfaellig" || (f.stand === "offen" && j < jahr && !f.freiwillig));
+    });
+    if (andere.length > 0) melde(a.name, `Aus anderen Jahren ${andere.length === 1 ? "ist noch 1 Frist" : `sind noch ${andere.length} Fristen`} offen oder überfällig${andere.length === 1 ? "" : ", zuerst"}: ${andere[0]!.titel}, bis ${tagAlsText(andere[0]!.faellig)}. Alle zeigt „pnpm steuern uebersicht“.`);
+    if (a.art !== "person" && imJahr(a.name)?.meldungen?.lohnsteuer === "keine" && hatGezahlt(sammlung, a.name, "gehalt", jahr)) melde(a.name, `${jahr} floss Gehalt, unter „meldungen“ steht aber keine Lohnsteuer. Wer Lohn zahlt, meldet sie in der Regel an (§ 41a EStG). Trag bei „lohnsteuer“ ein, ob jeden Monat, jedes Quartal oder einmal im Jahr. Der Skill „lohn“ hilft.`);
   }
-  const wem = bild.firmen.filter((f) => !bild.beteiligungen.some((b) => b.an === f.akte));
-  for (const f of wem) melde(f.akte, "Wem gehört diese Firma? Unter „beteiligungen“ steht niemand. Hinweise zu Geschäften mit ihr können fehlen.");
-  const eigenes = person.jahre.find((j) => j.jahr === jahr);
-  if (bild.betriebe.length > 0 && eigenes && !eigenes.einkommensteuerPflicht) melde(person.name, `In der Akte steht, dass die Einkommensteuererklärung ${jahr} keine Pflicht ist. Mit einem Betrieb ist sie das meistens doch: neben Lohn schon, wenn die Einkünfte ohne Lohnsteuerabzug über ${alsText(w.wert("pflichtNebenLohnUeber"))} liegen (§ 46 Abs. 2 Nr. 1 EStG, § 56 EStDV). Bitte prüfen, die Frist wäre dann viel früher.`);
+  for (const f of bild.firmen.filter((x) => !bild.beteiligungen.some((b) => b.an === x.akte))) melde(f.akte, "Wem gehört diese Firma? Unter „beteiligungen“ steht niemand. Hinweise zu Geschäften mit ihr können fehlen.");
+  const neben = [...(bild.betriebe.length > 0 ? ["Gewinn aus einem Betrieb"] : []), ...bild.einkuenfte.filter((e) => e !== "lohn").map((e) => EINKUNFTSARTEN[e]), ...bild.anderes];
+  const erklaerung = punkt(person.name, "einkommensteuer")?.stand;
+  if (neben.length > 0 && imJahr(person.name)?.einkommensteuerPflicht === false && erklaerung !== "abgegeben" && erklaerung !== "bescheid-da") melde(person.name, `In der Akte steht, dass die Einkommensteuererklärung ${jahr} keine Pflicht ist. Du hast aber auch: ${neben.join("; ")}. Neben Lohn ist sie Pflicht, wenn solche Einkünfte ohne Steuerabzug zusammen über ${alsText(w.wert("pflichtNebenLohnUeber"))} liegen, ohne Lohn in der Regel über dem Grundfreibetrag (§ 46 Abs. 2 Nr. 1 EStG, § 56 EStDV). Bitte prüfen, die Frist wäre dann viel früher.`);
   for (const b of bild.betriebe.filter((x) => x.taetigkeit === "gewerbe")) {
-    const p = akten.find((a) => a.name === b.akte)?.jahre.find((j) => j.jahr === jahr)?.punkte.find((x) => x.schluessel === "gewerbesteuer");
+    const p = punkt(b.akte, "gewerbesteuer");
     if (p?.stand === "nicht-noetig" && /freiberuf|freier beruf/i.test(p.grund ?? "")) melde(b.akte, `Im Gesamtbild steht „gewerbe“, in der Akte ist die Gewerbesteuer aber nicht nötig mit dem Grund „${p.grund}“. Eines davon ist falsch.`);
   }
+  // Bei mehreren Betrieben verweist jeder auf die Umsatzsteuer eines anderen. Sonst fehlt sie still.
+  const ohne = bild.betriebe.map((b) => punkt(b.akte, "umsatzsteuer"));
+  if (ohne.length > 1 && ohne.every((p) => p?.stand === "nicht-noetig") && !ohne.every((p) => /kleinunternehm|steuerfrei/i.test(p?.grund ?? ""))) melde(person.name, `Bei allen Betrieben steht ${jahr} „umsatzsteuer“ auf „nicht-noetig“. Dann gibt es gar keine. Stimmt das nur für einige, trag sie beim ältesten Betrieb ein. Bist du mit allen zusammen Kleinunternehmer, schreib das überall als Grund.`);
   for (const [art, einkunft] of [["gehalt", "lohn"], ["zinsen", "kapital"], ["miete", "vermietung"]] as const) {
     if (!bild.einkuenfte.includes(einkunft) && person.zahlungen.some((z) => z.art === art && z.richtung === "von" && jahrVon(z.am) === jahr)) melde(person.name, `${jahr} kam ${ZAHLUNGSARTEN[art]} aus einer eigenen Akte, unter „einkuenfte“ fehlt „${einkunft}“.`);
   }
   for (const a of akten) for (const z of a.zahlungen) {
-    if (z.art !== "darlehen" || z.richtung !== "an" || bild.darlehen.some((d) => d.von === a.name && d.an === z.partner)) continue;
+    if (z.art !== "darlehen" || z.richtung !== "an" || angaben.darlehen.some((d) => d.von === a.name && d.an === z.partner)) continue;
     melde(a.name, `Am ${tagAlsText(z.am)} floss ein Darlehen an ${z.partner}. Im Gesamtbild fehlt es unter „darlehen“.`);
   }
+  for (const a of uebersicht.zahlungen.abweichungen) if ([a.gezahlt, a.bekommen].some((s) => s !== null && jahrVon(s.am) === jahr)) melde(null, abweichungText(a));
   return texte;
+}
+
+/** Offene Fragen zu den Pflichten, die nur das Gesamtbild kennt: Haken ohne Pflicht und der Tag einer Ausschüttung */
+function fragenZuPflichten(akten: readonly Akte[], pflichten: readonly Pflicht[], jahr: number): Uebersicht["klaeren"] {
+  const erledigt = (akte: string, kennung: string): boolean => pflichten.some((p) => p.akte === akte && p.lage === "erledigt" && p.kennungen.includes(kennung));
+  return [
+    ...akten.flatMap((a) => a.erledigt.flatMap(({ frist }) => {
+      const m = GESAMTBILD_KENNUNG.exec(frist);
+      return m === null || Number(m[1] ?? m[2]) !== jahr || erledigt(a.name, frist) ? [] : [{ akte: a.name, text: `Der Haken bei „${frist}“ zählt nicht. Es gibt dazu keine Pflicht in dieser Akte, oder der Tag liegt vor dem Ende des Jahres.` }];
+    })),
+    ...pflichten.filter((p) => p.lage === "unbekannt" && p.kennungen.some((k) => k.startsWith("kapitalertragsteuer-"))).map((p) => ({
+      akte: p.akte, text: `Nennt der Beschluss zur Ausschüttung den ${p.bis ? tagAlsText(p.bis) : "Zahltag"} als Tag der Auszahlung? Nennt er keinen Tag, war die Kapitalertragsteuer in der Regel schon am Tag nach dem Beschluss fällig (§ 44 Abs. 2 EStG).`,
+    })),
+  ];
 }
 
 const nummer = (art: Akteart, betriebe: number, fremdesAmt: boolean): string => art === "gesellschaft"
@@ -133,10 +177,10 @@ export function berechneGesamtbild(dateien: readonly Ordnerdatei[], heute: Tag, 
   if (mitBild.length > 1) throw new SteuernFehler(`„gesamtbild“ steht in mehreren Akten: ${mitBild.map((a) => `„${a.pfad}“`).join(", ")}. Es geht nur für eine Person. Leg für die andere einen eigenen Ordner mit ihren Akten an.`);
   pruefe(person, bild, akten, jahr);
 
-  const plan: Lageplan = { sammlung, jahr, bild, person, tauschImJahr: anteilstausche(sammlung).filter(({ e }) => jahrVon(e.uebergang) === jahr).map(({ e }) => e.holding) };
+  const plan: Lageplan = { sammlung, jahr, bild: bildImJahr(bild, akten, jahr), person, tauschImJahr: anteilstausche(sammlung).filter(({ e }) => jahrVon(e.uebergang) === jahr).map(({ e }) => e.holding) };
   const betriebe = bild.betriebe.flatMap((b) => akten.find((a) => a.name === b.akte) ?? []);
   const gruppe = (kopf: Akte, teile: readonly { akte: Akte; rolle: Rolle }[]): Steuerpflichtiger => ({
-    name: kopf.name, art: kopf.art, akten: teile.map((t) => t.akte.name), steuernummer: nummer(kopf.art, teile.length - 1, kopf === person && bild.betriebe.some((b) => !b.gleichesFinanzamt)),
+    name: kopf.name, art: kopf.art, akten: teile.map((t) => t.akte.name), steuernummer: nummer(kopf.art, teile.length - 1, kopf === person && plan.bild.betriebe.some((b) => !b.gleichesFinanzamt)),
     hinweise: teile.flatMap(({ akte }) => [
       ...(akte.seit !== null && jahrVon(akte.seit) > jahr ? [`${akte.name} begann erst am ${tagAlsText(akte.seit)}. Für ${jahr} gibt es nichts zu tun.`] : []),
       ...(akte.jahre.some((j) => j.jahr === jahr && j.steuerberatung) ? [`${akte.name}: Laut Akte macht eine Steuerberatung die Erklärungen.`] : []),
@@ -146,16 +190,17 @@ export function berechneGesamtbild(dateien: readonly Ordnerdatei[], heute: Tag, 
   const firmen = bild.firmen.flatMap((f) => { const akte = akten.find((a) => a.name === f.akte); return akte ? [gruppe(akte, [{ akte, rolle: f.art }])] : []; });
   const eingeordnet = new Set<Akte>([person, ...betriebe, ...akten.filter((a) => bild.firmen.some((f) => f.akte === a.name))]);
   const quellen = new Map([...Object.values(wissen.datei.quellen), ...uebersicht.quellen].map((q) => [q.url, q]));
+  const steuerpflichtige = [
+    gruppe(person, [{ akte: person, rolle: "person" }, ...betriebe.map((akte) => ({ akte, rolle: "betrieb" as const }))]),
+    ...firmen,
+    ...akten.filter((a) => !eingeordnet.has(a)).map((akte) => gruppe(akte, [{ akte, rolle: null }])),
+  ];
   return {
     art: "gesamtbild", heute, jahr, person: person.name,
-    klaeren: [...uebersicht.klaeren, ...luecken(person, bild, sammlung, jahr, wissen)],
+    klaeren: [...uebersicht.klaeren, ...luecken(plan, bild, wissen), ...fragenZuPflichten(akten, steuerpflichtige.flatMap((s) => s.pflichten), jahr)],
     schaetzungen: uebersicht.schaetzungen,
-    steuerpflichtige: [
-      gruppe(person, [{ akte: person, rolle: "person" }, ...betriebe.map((akte) => ({ akte, rolle: "betrieb" as const }))]),
-      ...firmen,
-      ...akten.filter((a) => !eingeordnet.has(a)).map((akte) => gruppe(akte, [{ akte, rolle: null }])),
-    ],
-    beteiligungen: bild.beteiligungen, darlehen: bild.darlehen, beruehrungen: beruehrungen(plan, wissen),
-    quellen: [...quellen.values()], nichtUnterstuetzt: [...GESAMTBILD_NICHT_UNTERSTUETZT, ...AKTE_NICHT_UNTERSTUETZT],
+    steuerpflichtige, ungeprueft: ungeprueft(plan),
+    beteiligungen: plan.bild.beteiligungen, darlehen: plan.bild.darlehen, beruehrungen: beruehrungen(plan, wissen),
+    quellen: [...quellen.values()], nichtUnterstuetzt: GESAMTBILD_NICHT_UNTERSTUETZT,
   };
 }

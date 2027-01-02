@@ -43,7 +43,7 @@ Das Gesamtbild gilt für **eine** Person. Hat ein Paar zusammen mehrere Firmen, 
 ## 2. Wie hängt es zusammen?
 
 - **Betriebe:** Führt das Finanzamt jeden als freien Beruf oder als Gewerbe? Das steht im Bescheid oder im Schreiben nach der Anmeldung. Ist für den Betrieb dasselbe Finanzamt zuständig wie für die Wohnung?
-- **Firmen:** Wer hält wie viel Prozent? Das steht in der Liste der Gesellschafter. Hält eine nur Anteile oder Geldanlagen, oder verkauft sie etwas?
+- **Firmen:** Wer hält wie viel Prozent? Das steht in der Liste der Gesellschafter. Hält eine nur Anteile oder Geldanlagen, oder verkauft sie etwas? Eine kleine Beteiligung, deren Steuern jemand anderes macht, lässt du weg. Gehört sie dem Menschen selbst, kommen Dividenden daraus unter `einkuenfte` als `kapital`.
 - **Darlehen:** Hat jemand einer Firma Geld geliehen oder umgekehrt? Mit Zinsen?
 - **Geld zwischen dir und den Firmen:** Rechnung, Gehalt, Miete, Ausschüttung? Das kommt unter `zahlungen`, in beide Akten.
 - **Anteile in die Holding eingebracht oder etwas geschenkt?** Gibt es dafür schon eine Datei, gehört sie in den Ordner der Person. Sonst helfen die Skills `anteilstausch` und `schenkung-erbschaft`.
@@ -52,7 +52,7 @@ Das Gesamtbild gilt für **eine** Person. Hat ein Paar zusammen mehrere Firmen, 
 
 Jede Person, jeder Betrieb und jede Gesellschaft hat eine eigene Akte. Fehlen sie, folge Schritt 1 bis 3 im Skill `fristen-uebersicht`. Lies dann den Abschnitt „Gesamtbild“ in `docs/aktendatei.md` und trag ihn in der Akte der Person ein. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 
-Bei mehreren Betrieben steht die Umsatzsteuer nur in einer Akte, denn es gibt nur eine für alles.
+Bei mehreren Betrieben steht die Umsatzsteuer nur in der Akte des Betriebs, der zuerst begann, denn es gibt nur eine für alles. Ist der Mensch Kleinunternehmer (er schreibt Rechnungen ohne Umsatzsteuer), steht sie in jeder Akte auf `nicht-noetig` mit diesem Grund. Die Grenzen dafür gelten für alle Umsätze zusammen.
 
 ## 4. Gesamtbild zeigen
 
@@ -65,10 +65,10 @@ pnpm steuern gesamtbild ~/Steuerunterlagen --jahr 2026
 1. **Zuerst „Bitte klären“.** Bis das gelöst ist, kann etwas fehlen oder falsch sein.
 2. Dann **Überfälliges**. Was es kostet und was jetzt zu tun ist, steht im Skill `zu-spaet`.
 3. Dann je Person und Firma die Liste: was, bis wann. Nicht alles auf einmal vorlesen, sondern mit dem nächsten Tag anfangen.
-4. **Was das Programm nicht kann**, sagst du genauso deutlich. Nenn dazu, wer helfen kann: Finanzamt oder Steuerberatung.
+4. **Was das Programm nicht kann** und was unter „Hier nicht geprüft“ steht, sagst du genauso deutlich. Nenn dazu, wer helfen kann: Finanzamt oder Steuerberatung.
 5. Die Hinweise, wo sich zwei Dinge berühren, einzeln und in einfachen Worten.
 6. Zutreffende Einträge aus „Nicht unterstützt“ weitergeben. Eine Summe aller Steuern gibt es noch nicht. Zähl auch nichts selbst zusammen.
 
 ## 6. Weitermachen
 
-Frag, womit es losgehen soll, und schlag das mit dem nächsten Tag vor. Folge dann dem Skill aus der Spalte „Skill“. Die EÜR der Betriebe kommt vor der Einkommensteuer, denn ihr Gewinn steht dort drin. Ist etwas abgegeben, trag es in der Akte ein und lass das Gesamtbild neu rechnen.
+Frag, womit es losgehen soll, und schlag das mit dem nächsten Tag vor. Folge dann dem Skill aus der Spalte „Skill“. Die EÜR der Betriebe kommt vor der Einkommensteuer, denn ihr Gewinn steht dort drin. Ist etwas abgegeben, trag es in der Akte ein, bei Zeilen ohne bekannten Stand mit der gezeigten Kennung unter `erledigt`, und lass das Gesamtbild neu rechnen.

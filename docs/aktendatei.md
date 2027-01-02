@@ -155,7 +155,10 @@ Kommen Job, Betrieb, Holding oder Firmen zusammen, trag in der Akte der Person e
 | `darlehen` | Darlehen zwischen der Person oder ihrem Betrieb und den Firmen, auch zwischen zwei Firmen. `zinsen`: Sind welche vereinbart? |
 
 - Alle Namen sind die aus den Akten. Fehlt eine Akte oder passt etwas nicht zusammen, bricht das Programm ab.
-- **Mehrere Betriebe, eine Umsatzsteuer:** Für die Umsatzsteuer sind alle Betriebe einer Person ein Unternehmen ([§ 2 Abs. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__2.html)). Trag sie nur in einer Akte ein. In den anderen steht `umsatzsteuer` auf `nicht-noetig`, und `voranmeldung` und `zusammenfassendeMeldung` auf `keine`.
+- **Kleine Beteiligung**, z. B. 5 % an einem Startup, und du machst die Steuern dieser Firma nicht: Lass sie weg. Gehört sie dir selbst, kommen Dividenden daraus unter `einkuenfte` als `kapital`.
+- **Mehrere Betriebe, eine Umsatzsteuer:** Für die Umsatzsteuer sind alle Betriebe einer Person ein Unternehmen ([§ 2 Abs. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__2.html)). Trag sie nur in der Akte des Betriebs ein, der zuerst begann. Sonst fehlen Voranmeldungen. In den anderen steht `umsatzsteuer` auf `nicht-noetig`, und `voranmeldung` und `zusammenfassendeMeldung` auf `keine`.
+- **Kleinunternehmer mit mehreren Betrieben:** Die Grenzen gelten für alle Umsätze zusammen ([§ 19 UStG](https://www.gesetze-im-internet.de/ustg_1980/__19.html)). Dann steht `umsatzsteuer` in jeder Akte auf `nicht-noetig` mit dem Grund `"Kleinunternehmer"`.
+- **Abhaken:** Kapitalertragsteuer, gesonderte Feststellung und die Feststellung der GbR kennt nur das Gesamtbild. Es zeigt ihre Kennung, z. B. `kapitalertragsteuer-2026-11-12`. Trag sie wie jede andere unter `erledigt` ein, in der Akte, die dabei steht.
 - Das Gesamtbild gilt für eine Person. Die Angaben gelten für das gefragte Jahr. Hat sich seitdem etwas geändert, passt die Liste für das andere Jahr nicht.
 - Eine Steuernummer fragt das Programm nicht ab. Es sagt, wer eine eigene hat.
 

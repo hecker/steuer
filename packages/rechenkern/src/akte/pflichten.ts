@@ -2,7 +2,7 @@
 import { jahresabgabefrist } from "../gemeinsam/erklaerungsfrist.ts";
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { umfang } from "../umfang.ts";
-import { type Akte, EINKUNFTSARTEN, type Einkunftsart, type Firmenart, type Gesamtbildangaben, PUNKTE, type Uebersichtsfrist, VORAUSZAHLUNGEN, type Vorauszahlungssteuer } from "./format.ts";
+import { type Akte, EINKUNFTSARTEN, type Einkunftsart, type Firmenart, type Gesamtbildangaben, PUNKTE, type Uebersichtsfrist, VORAUSZAHLUNGEN, type Vorauszahlungssteuer, type Zahlungsart } from "./format.ts";
 import type { Sammlung } from "./uebersicht.ts";
 
 /** unbekannt: In keiner Akte steht, ob es erledigt ist. */
@@ -31,12 +31,17 @@ export interface Pflicht {
   gehtNicht: string | null;
 }
 
+/** Hat diese Akte in dem Jahr so etwas an eine andere gezahlt? Es reicht, wenn es auf einer Seite steht. */
+export const hatGezahlt = ({ akten }: Sammlung, wer: string, art: Zahlungsart, jahr: number): boolean =>
+  akten.some((a) => a.zahlungen.some((z) => z.art === art && jahrVon(z.am) === jahr && (a.name === wer ? z.richtung === "an" : z.richtung === "von" && z.partner === wer)));
+
 /** Was eine Akte für die Einordnung bedeutet. null: Sie steht nicht im Gesamtbild. */
 export type Rolle = "person" | "betrieb" | Firmenart | null;
 
 export interface Lageplan {
   sammlung: Sammlung;
   jahr: number;
+  /** Nur was es in diesem Jahr schon gab */
   bild: Gesamtbildangaben;
   /** Die Akte mit dem Gesamtbild */
   person: Akte;
@@ -81,7 +86,7 @@ function abschlussGehtNicht({ sammlung, jahr, bild, tauschImJahr }: Lageplan, ak
     ...(bild.darlehen.some((d) => d.von === akte.name) ? ["sie hat Geld verliehen"] : []),
   ] : [
     ...(bild.beteiligungen.some((b) => b.an === akte.name && gesellschaft(b.von)) ? ["eine andere Gesellschaft hält Anteile an ihr"] : []),
-    ...(akte.jahre.some((j) => j.jahr === jahr && j.meldungen?.lohnsteuer !== "keine") ? ["sie meldet Lohnsteuer an, zahlt also Lohn"] : []),
+    ...(akte.jahre.some((j) => j.jahr === jahr && j.meldungen?.lohnsteuer !== "keine") || hatGezahlt(sammlung, akte.name, "gehalt", jahr) ? ["sie zahlt Lohn oder Gehalt"] : []),
     ...(tauschImJahr.includes(akte.name) ? [`${jahr} kamen Anteile durch einen Anteilstausch dazu`] : []),
     ...(bild.darlehen.some((d) => d.von === akte.name && !d.zinsen && !gesellschaft(d.an)) ? ["sie hat ihrem Gesellschafter zinslos Geld geliehen"] : []),
   ];
@@ -101,7 +106,7 @@ function werkzeug(plan: Lageplan, akte: Akte, rolle: Rolle, schluessel: string):
   if (schluessel === "zahlung-umsatzsteuer") return { skill: "umsatzsteuer-jahreserklaerung", befehl: null };
   if (rolle === null) return { skill: null, befehl: null, gehtNicht: "Diese Akte steht nicht im Gesamtbild. Ohne Einordnung nennt das Programm keinen Skill." };
   if (schluessel === "einkommensteuer") {
-    return { skill: "einkommensteuer", befehl: "est", dateien: ["einkommensteuer"], ...(bild.betriebe.length > 1 ? { gehtNicht: "Bei mehr als einem Betrieb bricht der Befehl „est“ ab. EÜR und Gewerbesteuer je Betrieb gehen." } : {}) };
+    return { skill: "einkommensteuer", befehl: "est", dateien: ["einkommensteuer"], ...(bild.betriebe.length > 1 ? { gehtNicht: "Bei mehr als einem Betrieb bricht der Befehl „est“ ab. Nur die EÜR geht je Betrieb." } : {}) };
   }
   if (schluessel === "euer") return { skill: "euer", befehl: "euer", dateien: ["buchungen"] };
   if (schluessel === "lohnsteuer") return { skill: "lohn", befehl: "lohnsteuer", dateien: ["lohnsteuer"] };
@@ -113,7 +118,7 @@ function werkzeug(plan: Lageplan, akte: Akte, rolle: Rolle, schluessel: string):
     if (rolle === "holding") return { skill: null, befehl: null, gehtNicht: "Aus der Holdingdatei rechnet das Programm nur die Voranmeldung. Hierfür gibt es noch keinen Skill." };
     return { skill, befehl, dateien: ["buchungen"], ...(mehrereBetriebe ? { gehtNicht: ZWEI_DATEIEN } : {}) };
   }
-  if (rolle === "betrieb") return { skill: "gewerbesteuer", befehl: "gewerbesteuer", dateien: ["buchungen", "gewerbesteuer"] };
+  if (rolle === "betrieb") return { skill: "gewerbesteuer", befehl: "gewerbesteuer", dateien: ["buchungen", "gewerbesteuer"], ...(mehrereBetriebe ? { gehtNicht: "Bei mehr als einem Betrieb bricht der Befehl „gewerbesteuer“ ab." } : {}) };
   if (rolle === "person") return { skill: null, befehl: null, gehtNicht: "Dafür gibt es noch keinen Skill." };
   const nein = abschlussGehtNicht(plan, akte, rolle);
   return { ...ABSCHLUSS[rolle], ...(nein ? { gehtNicht: nein } : {}) };
@@ -184,29 +189,57 @@ const EINKUNFT: Readonly<Record<Exclude<Einkunftsart, "gbr">, { anlage: string }
 
 const KEIN_STAND = "steht in keiner Akte";
 
+/** Eine Pflicht, die nur das Gesamtbild kennt. Erledigt ist sie, wenn ihre Kennung unter „erledigt“ steht, aber nicht vor `ab`. */
+function mitHaken(akte: Akte, kennung: string, ab: Tag | null, offen = KEIN_STAND): Pick<Pflicht, "lage" | "stand" | "kennungen"> {
+  const am = akte.erledigt.find((e) => e.frist === kennung && (ab === null || e.am >= ab))?.am;
+  return { kennungen: [kennung], ...(am === undefined ? { lage: "unbekannt", stand: offen } : { lage: "erledigt", stand: `erledigt (${tagAlsText(am)})` }) };
+}
+
 /** Was die Fristen der Akten nicht kennen: die Anlagen zur Einkommensteuer, gesonderte Feststellungen und die GbR. */
 function zurEinkommensteuer(plan: Lageplan, est: Pflicht | undefined): Pflicht[] {
-  const { person, jahr, bild } = plan;
-  const ohneErklaerung = est?.lage === "nicht-noetig";
+  const { person, jahr, bild, sammlung: { akten } } = plan;
   const wie: Omit<Kopf, "was"> = est ? { lage: est.lage, stand: "mit der Einkommensteuer", bis: est.bis, grundlage: est.grundlage, freiwillig: est.freiwillig } : { lage: "unbekannt", stand: KEIN_STAND, bis: null, grundlage: "§ 149 AO" };
-  // Ohne Angabe zur Steuerberatung gilt der frühere Tag.
-  const feststellung = { lage: "unbekannt", stand: KEIN_STAND, bis: jahresabgabefrist(jahr, false).bis } as const;
-  return [
-    ...(ohneErklaerung ? [] : [...bild.einkuenfte.flatMap((e) => (e === "gbr" ? [] : [pflicht(plan, person, EINKUNFT[e], { ...wie, was: `${EINKUNFT[e].anlage} ${jahr} (${EINKUNFTSARTEN[e]})` })])),
+  const danach = `${jahr + 1}-01-01`;
+  const anlagen = est?.lage === "nicht-noetig" ? [] : [
+    ...bild.einkuenfte.map((e) => e === "gbr"
+      ? pflicht(plan, person, { skill: "einkommensteuer", befehl: null }, { ...wie, was: `Anlage S, G oder V ${jahr} (dein Anteil an der GbR oder Gemeinschaft)` })
+      // Hat die Bank schon Steuer abgezogen, ist die Anlage KAP oft freiwillig (§ 32d Abs. 3 und 4 EStG).
+      : pflicht(plan, person, EINKUNFT[e], { ...wie, ...(e === "kapital" ? { stand: `${wie.stand}, Pflicht ohne Steuerabzug` } : {}), was: `${EINKUNFT[e].anlage} ${jahr} (${EINKUNFTSARTEN[e]})` })),
     ...bild.betriebe.map((b) => pflicht(plan, person, { skill: "einkommensteuer", befehl: null }, { ...wie, was: `Anlage ${b.taetigkeit === "gewerbe" ? "G" : "S"} ${jahr} (Gewinn von ${b.akte})` })),
-    ...bild.anderes.map((was) => pflicht(plan, person, { skill: null, befehl: null, gehtNicht: "Selbst beschrieben. Ob und wie das in die Steuererklärung gehört, weiß das Programm nicht, und einen Skill dafür kennt es nicht. Frag das Finanzamt oder eine Steuerberatung." }, { ...wie, was }))]),
-    ...bild.betriebe.filter((b) => !b.gleichesFinanzamt).map((b) => pflicht(plan, person, { skill: null, befehl: null, gehtNicht: "Für die gesonderte Feststellung eines Betriebs gibt es noch keinen Skill. Frag das Finanzamt, in dessen Bezirk der Betrieb liegt." }, {
-      ...feststellung, was: `Erklärung zur gesonderten Feststellung ${jahr} für ${b.akte}`, grundlage: "§ 180 Abs. 1 Satz 1 Nr. 2 Buchst. b, § 181 Abs. 2, § 149 Abs. 2 AO",
-    })),
+    ...bild.anderes.map((was) => pflicht(plan, person, { skill: null, befehl: null, gehtNicht: "Selbst beschrieben. Ob und wie das in die Steuererklärung gehört, weiß das Programm nicht, und einen Skill dafür kennt es nicht. Frag das Finanzamt oder eine Steuerberatung." }, { ...wie, was })),
+  ];
+  return [
+    ...anlagen,
+    ...bild.betriebe.filter((b) => !b.gleichesFinanzamt).flatMap((b) => akten.filter((a) => a.name === b.akte)).map((akte) => {
+      const beratung = akte.jahre.some((j) => j.jahr === jahr && j.steuerberatung);
+      return pflicht(plan, akte, { skill: null, befehl: null, gehtNicht: "Für die gesonderte Feststellung eines Betriebs gibt es noch keinen Skill. Frag das Finanzamt, in dessen Bezirk der Betrieb liegt." }, {
+        ...mitHaken(akte, `gesonderte-feststellung-${jahr}`, danach), bis: jahresabgabefrist(jahr, beratung).bis,
+        was: `Erklärung zur gesonderten Feststellung ${jahr}`, grundlage: `§ 180 Abs. 1 Satz 1 Nr. 2 Buchst. b, § 181 Abs. 2, § 149 Abs. ${beratung ? "3 Nr. 5" : "2"} AO`,
+      });
+    }),
+    // Ob die GbR eine Steuerberatung hat, steht nirgends. Dann gilt der frühere Tag.
     ...(bild.einkuenfte.includes("gbr") ? [pflicht(plan, person, { skill: "feststellung", befehl: "feststellung", dateien: ["feststellung"] }, {
-      ...feststellung, was: `Feststellungserklärung ${jahr} der GbR oder Gemeinschaft`, grundlage: "§ 180 Abs. 1 Satz 1 Nr. 2 Buchst. a, § 181 Abs. 2, § 149 Abs. 2 AO",
+      ...mitHaken(person, `gbr-feststellung-${jahr}`, danach, `${KEIN_STAND}, mit Steuerberatung später`), bis: jahresabgabefrist(jahr, false).bis,
+      was: `Feststellungserklärung ${jahr} der GbR oder Gemeinschaft`, grundlage: "§ 180 Abs. 1 Satz 1 Nr. 2 Buchst. a, § 181 Abs. 2, § 149 Abs. 2 und 3 AO",
     })] : []),
   ];
 }
 
-/** Zu jeder Ausschüttung gehört eine Anmeldung der Kapitalertragsteuer. Der Tag ist der auf dem Kontoauszug der Firma. */
-const ausschuettungen = (plan: Lageplan, akte: Akte): Pflicht[] => akte.art !== "gesellschaft" ? [] : akte.zahlungen.filter((z) => z.art === "ausschuettung" && z.richtung === "an" && jahrVon(z.am) === plan.jahr).map((z) =>
-  pflicht(plan, akte, { skill: "gewinnausschuettung", befehl: "ausschuettung", dateien: ["ausschuettung"] }, { was: `Kapitalertragsteuer zur Ausschüttung vom ${tagAlsText(z.am)} anmelden und zahlen`, lage: "unbekannt", stand: `${KEIN_STAND}, je nach Beschluss schon früher fällig`, bis: z.am, grundlage: "§ 44 Abs. 1 Satz 5, § 45a Abs. 1 EStG" }));
+/** Zu jeder Ausschüttung gehört eine Anmeldung der Kapitalertragsteuer. Der Tag ist der auf dem Kontoauszug der Firma, zwei am selben Tag sind eine Anmeldung. */
+const ausschuettungen = (plan: Lageplan, akte: Akte): Pflicht[] => akte.art !== "gesellschaft" ? [] :
+  [...new Set(akte.zahlungen.filter((z) => z.art === "ausschuettung" && z.richtung === "an" && jahrVon(z.am) === plan.jahr).map((z) => z.am))].map((am) =>
+    pflicht(plan, akte, { skill: "gewinnausschuettung", befehl: "ausschuettung", dateien: ["ausschuettung"] }, {
+      ...mitHaken(akte, `kapitalertragsteuer-${am}`, null), was: `Kapitalertragsteuer zur Ausschüttung vom ${tagAlsText(am)} anmelden und zahlen`, bis: am, grundlage: "§ 44 Abs. 1 Satz 5 und Abs. 2, § 45a Abs. 1 EStG",
+    }));
+
+/** Was es nach den Angaben geben kann, wofür aber keine Akte und damit keine Frist da ist */
+export interface Ungeprueft { was: string; skills: string[] }
+export const ungeprueft = ({ bild, jahr, sammlung: { akten } }: Lageplan): Ungeprueft[] => [
+  ...(bild.einkuenfte.includes("gbr") ? [{ was: "GbR oder Gemeinschaft: EÜR, Umsatzsteuer, Gewerbesteuer und Lohnsteuer. Sie hat hier keine Akte", skills: ["euer", "umsatzsteuer-voranmeldung", "umsatzsteuer-jahreserklaerung", "gewerbesteuer", "lohn"] }] : []),
+  ...(bild.einkuenfte.includes("vermietung") ? [{ was: `Vermietung: Umsatzsteuer, z. B. bei Ferienwohnungen oder Gewerberäumen${bild.betriebe.length > 0 ? ". Sie gehört in dieselbe Umsatzsteuer wie dein Betrieb" : ""}`, skills: ["ferienwohnung", "umsatzsteuer-voranmeldung"] }] : []),
+  ...bild.betriebe.filter((b) => akten.some((a) => a.name === b.akte && a.jahre.some((j) => j.jahr === jahr && j.punkte.some((p) => p.schluessel === "euer" && p.stand === "nicht-noetig"))))
+    .map((b) => ({ was: `${b.akte}: Bilanz und E-Bilanz, falls du sie statt einer EÜR machst`, skills: [] })),
+];
 
 const RANG: Readonly<Record<Lage, number>> = { ueberfaellig: 0, unbekannt: 1, offen: 1, erledigt: 2, verstrichen: 2, "nicht-noetig": 3 };
 

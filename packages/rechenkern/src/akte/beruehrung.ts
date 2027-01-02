@@ -62,21 +62,30 @@ const KSTH = "Körperschaftsteuer-Handbuch 2026";
 
 function gewinnNebenLohn({ bild, person, jahr }: Lageplan, w: Wissen): Beruehrung[] {
   if (!bild.einkuenfte.includes("lohn") || bild.betriebe.length === 0) return [];
-  const quartale = person.jahre.find((j) => j.jahr === jahr)?.vorauszahlungen.flatMap((v) => v.quartale) ?? [];
-  return [{
-    thema: "gewinn-neben-lohn", betrifft: [person.name, ...bild.betriebe.map((b) => b.akte)], skill: "vorauszahlungen", grundlage: "§ 2 Abs. 3, § 32a Abs. 1, § 37 Abs. 3 und 5 EStG, § 5 Abs. 5 SGB V",
-    text: [
-      "Gewinn neben dem Lohn: Beides zählt in der Einkommensteuer zusammen. Der Gewinn kommt auf den Lohn oben drauf, und je höher das Einkommen, desto höher der Steuersatz. Vom Gewinn behält niemand Steuer ein, leg dafür Geld zurück.",
-      `${quartale.length === 0 ? `Vorauszahlungen auf die Einkommensteuer stehen für ${jahr} nicht in der Akte. Das Finanzamt kann sie nach einem Bescheid festsetzen` : "Die Vorauszahlungen richten sich nach dem letzten Bescheid. Das Finanzamt kann sie an das laufende Jahr anpassen"}, ab ${alsText(w.wert("vorauszahlungMindestJahr"))} im Jahr und ${alsText(w.wert("vorauszahlungMindestTermin"))} je Termin.`,
-      "Krankenkasse: Ob du über den Job versichert bleibst, hängt davon ab, ob die Selbständigkeit dein Hauptberuf ist. Das entscheidet die Kasse, frag sie.",
-    ].join(" "),
-  }];
+  const festgesetzt = person.jahre.some((j) => j.jahr === jahr && j.vorauszahlungen.some((v) => v.quartale.length > 0));
+  const basis: Pick<Beruehrung, "thema" | "betrifft"> = { thema: "gewinn-neben-lohn", betrifft: [person.name, ...bild.betriebe.map((b) => b.akte)] };
+  return [
+    { ...basis, skill: null, grundlage: "§ 2 Abs. 3, § 32a Abs. 1 EStG", text: "Gewinn und Lohn zählen in der Einkommensteuer zusammen. Je mehr zusammenkommt, desto höher der Steuersatz. Vom Gewinn behält niemand Steuer ein, leg dafür Geld zurück." },
+    {
+      ...basis, skill: "vorauszahlungen", grundlage: "§ 37 Abs. 3 und 5 EStG",
+      text: festgesetzt ? "Vorauszahlungen richten sich nach dem letzten Bescheid. Hat sich dein Gewinn geändert, kann das Finanzamt sie anpassen."
+        : `Vorauszahlungen stehen für ${jahr} nicht in der Akte. Nach einem Bescheid kann das Finanzamt sie verlangen, ab ${alsText(w.wert("vorauszahlungMindestJahr"))} im Jahr und ${alsText(w.wert("vorauszahlungMindestTermin"))} je Termin.`,
+    },
+    { ...basis, skill: null, grundlage: "§ 5 Abs. 5 SGB V", text: "Krankenkasse: Ist die Selbständigkeit dein Hauptberuf, bist du nicht mehr über den Job pflichtversichert. Das entscheidet die Kasse, frag sie." },
+  ];
 }
 
-const eineUmsatzsteuer = ({ bild }: Lageplan): Beruehrung[] => bild.betriebe.length < 2 ? [] : [{
-  thema: "eine-umsatzsteuer", betrifft: bild.betriebe.map((b) => b.akte), skill: "umsatzsteuer-voranmeldung", grundlage: "§ 2 Abs. 1 Satz 2, § 18 Abs. 3, § 19 Abs. 1 UStG, § 2 Abs. 1 GewStG",
-  text: `${und(bild.betriebe.map((b) => b.akte))} sind für die Umsatzsteuer ein Unternehmen: eine Voranmeldung und eine Jahreserklärung für alles. Auch die Grenzen für Kleinunternehmer gelten für alle Umsätze zusammen. Die EÜR und bei einem Gewerbe die Gewerbesteuer macht jeder Betrieb für sich.`,
-}];
+const mitUmsatzsteuer = ({ sammlung: { akten }, jahr }: Lageplan, name: string): boolean => akten.some((a) => a.name === name && a.jahre.some((j) => j.jahr === jahr && j.punkte.some((p) => p.schluessel === "umsatzsteuer" && p.stand !== "nicht-noetig")));
+
+function eineUmsatzsteuer(plan: Lageplan): Beruehrung[] {
+  const namen = plan.bild.betriebe.map((b) => b.akte);
+  if (namen.length < 2) return [];
+  const klein = !namen.some((n) => mitUmsatzsteuer(plan, n));
+  return [{
+    thema: "eine-umsatzsteuer", betrifft: namen, skill: klein ? null : "umsatzsteuer-voranmeldung", grundlage: "§ 2 Abs. 1 Satz 2, § 19 Abs. 1 UStG, § 2 Abs. 1 GewStG",
+    text: `${und(namen)} sind für die Umsatzsteuer ein Unternehmen${klein ? "" : " mit einer Umsatzsteuer für alles"}. Auch die Grenzen für Kleinunternehmer gelten für alle Umsätze zusammen. Die EÜR und bei einem Gewerbe die Gewerbesteuer macht jeder Betrieb für sich.`,
+  }];
+}
 
 const VERGLEICH: readonly Zahlungsart[] = ["rechnung", "gehalt", "miete"];
 
@@ -108,24 +117,28 @@ function darlehen({ bild, person, sammlung }: Lageplan, w: Wissen): Beruehrung[]
       thema: "darlehen", betrifft: [d.von, d.an], grundlage, skill: zwischenFirmen ? null : "darlehen",
       text: `Darlehen von ${d.von} an ${d.an}${d.zinsen ? "" : " ohne Zinsen"}: ${text}${zwischenFirmen ? " Ein Darlehen zwischen zwei Firmen prüft der Befehl „darlehen“ nicht." : ""}`,
     }];
-    if (!d.zinsen && gesellschaft(d.an) && beteiligtAn(geber, bild).has(d.an)) return neu("Der Vorteil ohne Zinsen ist bei der Firma keine Einlage. Halte schriftlich fest, wann das Geld zurückkommt.", `H 8.9 KStH (${KSTH})`);
+    if (!d.zinsen && gesellschaft(d.an) && beteiligtAn(geber, bild).has(d.an)) return neu("Die gesparten Zinsen zählen bei der Firma nicht als Geld, das ihr Gesellschafter einzahlt. Halte schriftlich fest, wann das Geld zurückkommt.", `H 8.9 KStH (${KSTH})`);
     if (!d.zinsen && gesellschaft(d.von) && beteiligtAn(nehmer, bild).has(d.von)) return neu("Leiht eine Firma ihrem Gesellschafter Geld ohne oder fast ohne Zinsen, ist der Vorteil eine verdeckte Gewinnausschüttung.", `§ 8 Abs. 3 Satz 2 KStG, H 8.5 KStH (${KSTH})`);
     if (!d.zinsen && gesellschaft(d.von)) return neu("Steht hinter beiden derselbe Gesellschafter, kann der Vorteil ohne Zinsen eine verdeckte Gewinnausschüttung an ihn sein. Lass das prüfen.", `§ 8 Abs. 3 Satz 2 KStG, R 8.5 KStR, H 8.5 KStH (${KSTH})`);
     const direkt = bild.beteiligungen.filter((b) => b.von === geber && b.an === d.an).reduce((s, b) => s + b.anteil, 0);
     if (d.zinsen && geber === person.name && direkt >= w.wert("zinsenAbAnteil") * EIN_PROZENT) return neu(`Dir gehören mindestens ${w.wert("zinsenAbAnteil")} % der Firma. Die Zinsen zählen dann in der Regel mit deinem persönlichen Steuersatz und nicht mit dem festen Satz für Kapitalerträge.`, "§ 32d Abs. 2 Nr. 1 Buchst. b EStG");
+    // Der Anteil gehört einer Firma, in der die Person bestimmt. Ohne diese Mehrheit bleibt es beim festen Satz.
+    const ueber = bild.beteiligungen.find((b) => b.an === d.an && b.anteil >= w.wert("zinsenAbAnteil") * EIN_PROZENT && bestimmt(person.name, bild, w).has(b.von));
+    if (d.zinsen && geber === person.name && ueber) return neu(`Du bestimmst in ${ueber.von}, und ihr gehören mindestens ${w.wert("zinsenAbAnteil")} % von ${d.an}. Die Zinsen zählen dann in der Regel mit deinem persönlichen Steuersatz und nicht mit dem festen Satz für Kapitalerträge.`, "§ 32d Abs. 2 Nr. 1 Buchst. b Satz 2 EStG, BFH vom 20.10.2016, VIII R 27/15");
     return [];
   });
 }
 
-/** Gehört dem Unternehmer die Mehrheit einer Firma, kann die Umsatzsteuer beider eine sein. Dann stimmt die Liste der Meldungen nicht. */
-function organschaft({ bild, person, jahr, sammlung }: Lageplan, w: Wissen): Beruehrung[] {
-  const mitUmsatzsteuer = (name: string): boolean => sammlung.akten.some((a) => a.name === name && a.jahre.some((j) => j.jahr === jahr && j.punkte.some((p) => p.schluessel === "umsatzsteuer" && p.stand !== "nicht-noetig")));
-  const unternehmer = [...(bild.betriebe.some((b) => mitUmsatzsteuer(b.akte)) ? [person.name] : []), ...bild.firmen.map((f) => f.akte).filter(mitUmsatzsteuer)];
-  const paare = unternehmer.map((wer) => ({ wer, firmen: [...bestimmt(wer, bild, w)].filter(mitUmsatzsteuer) })).filter((x) => x.firmen.length > 0);
+/** Gehört dem Unternehmer die Mehrheit einer Firma, kann die Umsatzsteuer beider eine sein. Dann stimmt die Liste der Meldungen nicht. Auch ein Kleinunternehmer ist Unternehmer. */
+function organschaft(plan: Lageplan, w: Wissen): Beruehrung[] {
+  const { bild, person } = plan;
+  const mitUmsatz = bild.firmen.filter((f) => f.art === "laufend" || mitUmsatzsteuer(plan, f.akte)).map((f) => f.akte);
+  const unternehmer = [...(bild.betriebe.length > 0 ? [person.name] : []), ...mitUmsatz];
+  const paare = unternehmer.map((wer) => ({ wer, firmen: [...bestimmt(wer, bild, w)].filter((f) => mitUmsatz.includes(f)) })).filter((x) => x.firmen.length > 0);
   // Steckt eine Gruppe schon in einer größeren, reicht ein Hinweis.
   return paare.filter((p) => !paare.some((q) => q.firmen.includes(p.wer))).map(({ wer, firmen }) => ({
     thema: "organschaft", betrifft: [wer, ...firmen], skill: null, grundlage: "§ 2 Abs. 2 Nr. 2 UStG",
-    text: `${wer} hat eigene Umsätze und hält die Mehrheit an ${und(firmen)}. Arbeiten beide auch wirtschaftlich eng zusammen und führt dieselbe Person die Geschäfte, kann das für die Umsatzsteuer ein einziges Unternehmen sein (Organschaft). Dann gilt die Liste der Umsatzsteuer oben so nicht. Das Programm prüft das nicht, kläre es mit dem Finanzamt oder einer Steuerberatung.`,
+    text: `${wer} hat eigene Umsätze und hält direkt oder über andere Firmen die Mehrheit an ${und(firmen)}. Arbeiten beide auch wirtschaftlich eng zusammen und führt dieselbe Person die Geschäfte, kann das für die Umsatzsteuer ein einziges Unternehmen sein (Organschaft). Dann gilt die Liste der Umsatzsteuer oben so nicht. Das Programm prüft das nicht, kläre es mit dem Finanzamt oder einer Steuerberatung.`,
   }));
 }
 

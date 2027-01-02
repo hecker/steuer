@@ -5,7 +5,7 @@ import { type Quelle, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen
 import { istGruender } from "../umsatzsteuer/meldeangaben.ts";
 import { type Dateischaetzung, type Ordnerdatei, ausBeilage, beilagenart, bescheideOhneDatei, ohneSchaetzungen } from "./beilagen.ts";
 import { MIT_ZAHLUNG, schlageZahlungenVor, trageAbgabenEin } from "./abgaben.ts";
-import { AKTE_FORMAT, AKTE_NICHT_UNTERSTUETZT, type Akte, type Akteart, PUNKTE, PUNKT_STAENDE, type Punktstand, type Uebersichtsfrist } from "./format.ts";
+import { AKTE_FORMAT, AKTE_NICHT_UNTERSTUETZT, type Akte, type Akteart, GESAMTBILD_KENNUNG, PUNKTE, PUNKT_STAENDE, type Punktstand, type Uebersichtsfrist } from "./format.ts";
 import { fristenAusAkte } from "./fristen.ts";
 import { leseAkte } from "./lesen.ts";
 import { type Zahlungsabgleich, gleicheZahlungenAb } from "./zahlungen.ts";
@@ -121,13 +121,15 @@ function hakeBisDahinAb({ allesErledigtBis: bis }: Akte, fristen: readonly Ueber
 }
 
 /** Hakt ab, was unter „erledigt“ steht. Was dort nicht hingehört, kommt zurück, damit kein Haken still verloren geht. */
-function hakeAb(akte: Akte, fristen: Uebersichtsfrist[]): string[] {
+function hakeAb(akte: Akte, fristen: Uebersichtsfrist[], mitGesamtbild: boolean): string[] {
   const eigenerStand = new Set(akte.jahre.flatMap((j) => j.punkte.map((p) => `${p.schluessel}-${j.jahr}`)));
   return akte.erledigt.flatMap(({ frist: kennung, am }) => {
     if (eigenerStand.has(kennung)) return [`„${kennung}“ steht unter „erledigt“. Trag dafür den Stand unter „jahre“ ein.`];
     if (kennung.startsWith("nachweis-")) return [`„${kennung}“ steht unter „erledigt“. Trag den Eingang in die Anteilstauschdatei ein, sie prüft ihn.`];
     if (kennung.startsWith("eigene-")) return [`„${kennung}“ steht unter „erledigt“. Trag dafür „erledigtAm“ unter „weitere“ ein.`];
     if (MIT_ZAHLUNG.test(kennung)) return [`„${kennung}“ steht unter „erledigt“. Trag Abgabe und Zahlung getrennt unter „abgaben“ ein. Der Haken zählt nicht.`];
+    // Ob es diese Pflicht gibt, prüft das Gesamtbild.
+    if (mitGesamtbild && GESAMTBILD_KENNUNG.test(kennung)) return [];
     const treffer = fristen.filter((f) => f.kennung === kennung);
     const zuFrueh = treffer.find((f) => f.ab !== null && am < f.ab);
     if (zuFrueh?.ab) return [`„${kennung}“ ist am ${tagAlsText(am)} abgehakt, geht aber erst ab ${tagAlsText(zuFrueh.ab)}. Der Haken zählt deshalb nicht. Bitte prüfen.`];
@@ -171,7 +173,7 @@ export function sammleUebersicht(dateien: readonly Ordnerdatei[], heute: Tag, lu
     const doppelt = [...new Set(eigene.map((f) => f.kennung).filter((k, i, alle) => alle.indexOf(k) !== i))];
     hakeBisDahinAb(akte, eigene);
     const ausAbgaben = trageAbgabenEin(akte, eigene);
-    const ausHaken = hakeAb(akte, eigene);
+    const ausHaken = hakeAb(akte, eigene, akten.some((a) => a.gesamtbild !== null));
     const gebucht = schlageZahlungenVor(eigene, beitraege.flatMap((b) => b.zahlungen ?? []));
     vorschlaege.push(...gebucht.vorschlaege.map((text) => ({ akte: akte.name, text })));
     const texte = [

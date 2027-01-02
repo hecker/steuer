@@ -194,7 +194,7 @@ export const NUR_HINWEIS: Deckt = {
   vorjahr: ["PDF selbst", "Ein Konto, das", "Listen, die"],
   "vorjahr-vergleich": ["Summenprüfung", "Vorhersage", "Anlage KAP-INV für Fonds"],
   uebersicht: ["Jahre vor", "Was in keiner", "Sozialversicherung", "Kapitalertragsteuer bei", "Grundsteuer", "Gesonderte Feststellungen", "Meldungen von Kleinunternehmern", "Einspruch gegen", "Fristen, die nur", "Ob eine Abgabe", "Zahlungen zwischen", "Feiertage"],
-  gesamtbild: ["Die Summe aller", "Zwei Personen auf", "Entscheiden, ob", "Prüfen, ob", "Alles, was niemand", "Jahre vor", "Was in keiner", "Sozialversicherung", "Kapitalertragsteuer bei", "Grundsteuer", "Gesonderte Feststellungen", "Meldungen von Kleinunternehmern", "Einspruch gegen", "Fristen, die nur", "Ob eine Abgabe", "Zahlungen zwischen", "Feiertage"],
+  gesamtbild: ["Die Summe aller", "Zwei Personen auf", "Entscheiden, ob", "Prüfen, ob", "Alles, was niemand", "Jahre vor", "Was in keiner", "Sozialversicherung", "Grundsteuer", "Weitere Anlagen zur", "Einen neuen Betrieb", "Anlagen für das Ausland", "Meldungen von Kleinunternehmern", "Einspruch gegen", "Fristen, die nur", "Ob eine Abgabe", "Zahlungen zwischen", "Feiertage"],
   pruefung: ["Ob ", "Selbstanzeige", "Aufbewahrung von", "Berichtigung einer", "Was nach einer", "Ende der Mitwirkung", "Zuschlag zum", "Andere Gründe", "Feiertage", "Prüfung des Steuerordners", "Festgehaltene Stände", "Export:"],
   wegzug: ["Den Wert deiner", "Entscheiden,", "Steuern im neuen", "Kirchensteuer,", "Verkauf, Schenkung", "Zinsen, wenn", "Steuer auf deutsche", "Umzüge vor"],
   immobilienkauf: ["Höherer Wert", "Weitere Kosten beim", "Zinsen vor", "Energetische Sanierung", "Kirchensteuer,", "Steuer je Person", "Wertsteigerung", "Förderkredite"],

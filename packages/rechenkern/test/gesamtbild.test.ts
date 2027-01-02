@@ -46,6 +46,7 @@ function vollstaendig(g: Gesamtbild): void {
     assert.ok(p.bis !== null, `${p.was}: kein Tag`);
     assert.ok(p.skill === null ? p.gehtNicht !== null : skills.has(p.skill), `${p.was}: weder Skill noch Grund`);
   }
+  for (const u of g.ungeprueft) for (const s of u.skills) assert.ok(skills.has(s), u.was);
   for (const b of g.beruehrungen) assert.ok(b.skill === null || skills.has(b.skill), b.thema);
 }
 
@@ -75,8 +76,8 @@ test("Beispiel: Gehalt, freier Beruf, Holding und GmbH am 02.01.2027", () => {
   ]);
   assert.deepEqual(kurz(1), abschluss[0]);
   assert.deepEqual(kurz(2).filter((x) => !x[1]!.startsWith("Umsatzsteuer")), abschluss[1]);
-  assert.deepEqual(themen(g), ["gewinn-neben-lohn", "geschaefte-mit-eigener-firma", "darlehen", "organschaft"]);
-  assert.match(g.beruehrungen[0]!.text, /ab 400,00 € im Jahr und 100,00 € je Termin/);
+  assert.deepEqual(themen(g), ["gewinn-neben-lohn", "gewinn-neben-lohn", "gewinn-neben-lohn", "geschaefte-mit-eigener-firma", "darlehen", "organschaft"]);
+  assert.match(rechne([person({ einkuenfte: ["lohn"], betriebe: [frei] }), buero()]).beruehrungen[1]!.text, /ab 400,00 € im Jahr und 100,00 € je Termin/);
 });
 
 test("Dieselben Tage wie in der Übersicht, und keine Frist des Jahres geht verloren", () => {
@@ -149,18 +150,21 @@ test("Mehrheit: 50 % reichen nicht, mehr als 50 % auch über die Holding", () =>
 
 test("Darlehen: Richtung, Zinsen und die Grenze von 10 %", () => {
   const hinweis = (d: Objekt, anteil = "100"): string | undefined => rechne([person({ einkuenfte: ["kapital"], firmen, beteiligungen: kette(anteil, "60"), darlehen: [d] }), ...gesellschaften()]).beruehrungen.find((b) => b.thema === "darlehen")?.text;
-  assert.match(hinweis({ von: ICH, an: HOLDING, zinsen: false })!, /keine Einlage/);
+  assert.match(hinweis({ von: ICH, an: HOLDING, zinsen: false })!, /zählen bei der Firma nicht als Geld/);
   assert.match(hinweis({ von: HOLDING, an: ICH, zinsen: false })!, /verdeckte Gewinnausschüttung/);
   assert.match(hinweis({ von: GMBH, an: HOLDING, zinsen: false })!, /verdeckte Gewinnausschüttung.*zwischen zwei Firmen/);
   assert.match(hinweis({ von: ICH, an: HOLDING, zinsen: true }, "10")!, /mindestens 10 %.*persönlichen Steuersatz/);
   assert.equal(hinweis({ von: ICH, an: HOLDING, zinsen: true }, "9,99"), undefined);
+  // Darlehen an die Tochter der Holding: BFH VIII R 27/15 verlangt die Mehrheit in der Holding und mindestens 10 % der Holding an der Tochter.
+  const tochter = (holding: string, gmbh: string): boolean => /persönlichen Steuersatz/.test(rechne([person({ einkuenfte: ["kapital"], firmen, beteiligungen: kette(holding, gmbh), darlehen: [{ von: ICH, an: GMBH, zinsen: true }] }), ...gesellschaften()]).beruehrungen.find((b) => b.thema === "darlehen")?.text ?? "");
+  assert.deepEqual([tochter("50,01", "10"), tochter("50", "10"), tochter("50,01", "9,99")], [true, false, false]);
 });
 
 test("Was die Befehle nicht rechnen, steht bei der Firma", () => {
   const g = rechne([person({ firmen, beteiligungen: [{ von: GMBH, an: HOLDING, anteil: "100" }] }), akte("gesellschaft", HOLDING, { meldungen: { ...keine, lohnsteuer: "jahr" } }), akte("gesellschaft", GMBH)]);
   vollstaendig(g);
   const abschluss = (name: string) => g.steuerpflichtige.find((s) => s.name === name)!.pflichten.find((p) => p.was.startsWith("Jahresabschluss"))!;
-  assert.match(abschluss(HOLDING).gehtNicht ?? "", /„holding“ bricht.*andere Gesellschaft hält Anteile.*Lohnsteuer/);
+  assert.match(abschluss(HOLDING).gehtNicht ?? "", /„holding“ bricht.*andere Gesellschaft hält Anteile.*Lohn oder Gehalt/);
   assert.match(abschluss(GMBH).gehtNicht ?? "", /„gmbh“ bricht.*hält Anteile an einer anderen Firma/);
   assert.deepEqual(abschluss(GMBH).fehlt, []);
 });
@@ -215,4 +219,129 @@ test("Ohne Eintrag „gesamtbild“ bleibt die Übersicht, wie sie ist", () => {
   const { gesamtbild: _, ...ohne } = a;
   const u = (x: Objekt) => berechneUebersicht([{ pfad: "a/akte.json", text: JSON.stringify(x) }], HEUTE);
   assert.deepEqual(u(a), u(ohne));
+});
+
+const klaeren = (akten: Objekt[], jahr = 2026): string => rechne(akten, { jahr }).klaeren.map((k) => `${k.akte}: ${k.text}`).join("\n");
+const gehalt = (richtung: string, partner: string): Objekt => ({ am: "2026-06-30", richtung, partner, art: "gehalt", betrag: "2100,00" });
+
+test("Gehalt ohne Lohnsteuer: nachfragen, auch wenn es nur auf einer Seite steht", () => {
+  const akten = (name: string, lohnsteuer: string, beiDerFirma: boolean): Objekt[] => [
+    person({ einkuenfte: ["lohn"], firmen, beteiligungen: kette("100", "60") }, {}, { zahlungen: beiDerFirma ? [] : [gehalt("von", name)] }),
+    ...gesellschaften().map((a) => a["name"] === name ? { ...a, zahlungen: beiDerFirma ? [gehalt("an", ICH)] : [], jahre: [{ ...a["jahre"][0], meldungen: { ...keine, lohnsteuer } }] } : a),
+  ];
+  for (const name of [HOLDING, GMBH]) for (const seite of [true, false]) {
+    assert.match(klaeren(akten(name, "keine", seite)), new RegExp(`${name}: 2026 floss Gehalt.*§ 41a EStG`));
+    assert.doesNotMatch(klaeren(akten(name, "jahr", seite)), /floss Gehalt/);
+  }
+  const g = rechne(akten(HOLDING, "keine", true));
+  assert.match(alle(g).find((p) => p.akte === HOLDING && p.was.startsWith("Jahresabschluss"))!.gehtNicht ?? "", /„holding“ bricht.*Lohn oder Gehalt/);
+  // Steuerjahr 2026, jährliche Anmeldung: 10.01.2027 ist ein Sonntag.
+  assert.equal(eine(rechne(akten(GMBH, "jahr", true)), "Lohnsteuer").bis, "2027-01-11");
+});
+
+test("Was erst nach dem Jahr beginnt, löst nichts aus", () => {
+  const spaet = (seit: string): Gesamtbild => rechne([
+    person({ einkuenfte: ["lohn"], betriebe: [frei, { ...gewerbe, gleichesFinanzamt: false }] }), buero(),
+    seit > "2026-12-31" ? akte("betrieb", LADEN, { jahr: 2027 }, { seit }) : akte("betrieb", LADEN, ohneUst, { seit }),
+  ]);
+  const g = spaet("2027-01-01");
+  vollstaendig(g);
+  assert.match(g.steuerpflichtige[0]!.hinweise.join(), /Laden begann erst am 01\.01\.2027/);
+  assert.equal(alle(g).some((p) => p.akte === LADEN || /Anlage G|gesonderten/.test(p.was)), false);
+  assert.equal(eine(g, "Umsatzsteuererklärung").gehtNicht, null);
+  assert.equal(eine(g, "Einkommensteuererklärung").gehtNicht, null);
+  assert.equal(themen(g).includes("eine-umsatzsteuer"), false);
+  assert.ok(g.beruehrungen.every((b) => !b.betrifft.includes(LADEN)));
+  // Ein Tag früher zählt er.
+  const da = spaet("2026-12-31");
+  assert.ok(eine(da, "Anlage G") && eine(da, "Erklärung zur gesonderten"));
+  // Nur ein späterer Betrieb: kein Gewinn neben dem Lohn, keine Frage nach der Pflicht.
+  const nur = [person({ einkuenfte: ["lohn"], betriebe: [gewerbe] }, { einkommensteuerPflicht: false }), akte("betrieb", LADEN, { jahr: 2027 }, { seit: "2027-02-01" })];
+  assert.deepEqual(themen(rechne(nur)), []);
+  assert.doesNotMatch(klaeren(nur), /410,00/);
+});
+
+test("Die Umsatzsteuer steht beim ältesten Betrieb", () => {
+  const akten = (ust: string, seitBuero: string | null, seitLaden: string): Objekt[] => [
+    person({ betriebe: [frei, gewerbe] }),
+    buero(ust === BUERO ? {} : { meldungen: keine, stand: { umsatzsteuer: nicht("Steht bei Laden") } }, { seit: seitBuero }),
+    akte("betrieb", LADEN, ust === LADEN ? { meldungen: quartal } : ohneUst, { seit: seitLaden }),
+  ];
+  bricht(() => rechne(akten(LADEN, null, "2026-09-01")), /„Büro“ begann aber früher.*in der Akte von „Büro“/);
+  bricht(() => rechne(akten(LADEN, "2026-08-31", "2026-09-01")), /„Büro“ begann aber früher/);
+  assert.doesNotThrow(() => rechne(akten(LADEN, "2026-09-01", "2026-09-01")));
+  // Alle vier Quartale: Das letzte endet am Sonntag, 10.01.2027.
+  const g = rechne(akten(BUERO, null, "2026-09-01"));
+  assert.deepEqual([eine(g, "Umsatzsteuer-Voranmeldungen").kennungen.length, eine(g, "Umsatzsteuer-Voranmeldungen").lage], [4, "ueberfaellig"]);
+  // Verweist jeder auf den anderen, fehlt sie ganz.
+  const ohne = (grund: string): Objekt[] => [person({ betriebe: [frei, gewerbe] }), buero({ meldungen: keine, stand: { umsatzsteuer: nicht(grund) } }), akte("betrieb", LADEN, { stand: { umsatzsteuer: nicht(grund) } })];
+  assert.match(klaeren(ohne("Steht beim anderen")), /Dann gibt es gar keine/);
+  assert.doesNotMatch(klaeren(ohne("Kleinunternehmer")), /Dann gibt es gar keine/);
+  const klein = rechne(ohne("Kleinunternehmer")).beruehrungen[0]!;
+  assert.match(klein.text, /Grenzen für Kleinunternehmer gelten für alle Umsätze zusammen/);
+  assert.deepEqual([/einer Umsatzsteuer/.test(klein.text), klein.skill], [false, null]);
+});
+
+test("Mehrere Betriebe: Nur die EÜR geht je Betrieb", () => {
+  const g = rechne([person({ betriebe: [frei, gewerbe] }), buero(), akte("betrieb", LADEN, ohneUst)]);
+  const laden = (was: string): Pflicht => alle(g).find((p) => p.akte === LADEN && p.was.startsWith(was))!;
+  assert.match(laden("Gewerbesteuererklärung").gehtNicht ?? "", /„gewerbesteuer“ ab/);
+  assert.equal(laden("Einnahmen").gehtNicht, null);
+  assert.match(eine(g, "Einkommensteuererklärung").gehtNicht ?? "", /Nur die EÜR geht je Betrieb/);
+  const allein = rechne([person({ betriebe: [gewerbe] }), akte("betrieb", LADEN)]);
+  assert.equal(eine(allein, "Gewerbesteuererklärung").gehtNicht, null);
+});
+
+test("GbR, Vermietung und Bilanz: Was hier nicht geprüft ist, steht da", () => {
+  const g = rechne([person({ einkuenfte: ["gbr", "vermietung"], betriebe: [gewerbe] }), akte("betrieb", LADEN, { stand: { euer: nicht("Ich mache eine Bilanz") } })]);
+  vollstaendig(g);
+  assert.deepEqual([eine(g, "Anlage S, G oder V").bis, eine(g, "Anlage S, G oder V").skill], ["2027-08-02", "einkommensteuer"]);
+  assert.match(g.ungeprueft[0]!.was, /GbR.*EÜR, Umsatzsteuer, Gewerbesteuer und Lohnsteuer/);
+  assert.match(g.ungeprueft[1]!.was, /Vermietung: Umsatzsteuer/);
+  assert.match(g.ungeprueft[2]!.was, /Laden: Bilanz und E-Bilanz/);
+  assert.deepEqual(rechne([person({ einkuenfte: ["lohn", "rente", "kapital", "krypto"] })]).ungeprueft, []);
+});
+
+test("Gesonderte Feststellung mit Steuerberatung des Betriebs: 29.02.2028", () => {
+  const tag = (steuerberatung: boolean): string | null => eine(rechne([person({ betriebe: [{ ...frei, gleichesFinanzamt: false }] }), buero({ steuerberatung })]), "Erklärung zur gesonderten").bis;
+  assert.deepEqual([tag(true), tag(false)], ["2028-02-29", "2027-08-02"]);
+});
+
+test("Pflicht zur Steuererklärung: Nachfrage bei allen Einkünften neben dem Lohn", () => {
+  const frage = (bild: Objekt): boolean => /über 410,00 €/.test(klaeren([person({ einkuenfte: ["lohn"], ...bild }, { einkommensteuerPflicht: false })]));
+  for (const e of ["vermietung", "rente", "gbr", "kapital", "krypto"]) assert.equal(frage({ einkuenfte: ["lohn", e] }), true, e);
+  assert.equal(frage({ anderes: ["Lizenz aus einem alten Buch"] }), true);
+  assert.equal(frage({}), false);
+});
+
+test("Abhaken: Kapitalertragsteuer und Feststellungen", () => {
+  const akten = (firma: Objekt[], betrieb: Objekt[], ich: Objekt[]): Objekt[] => [
+    person({ einkuenfte: ["gbr"], betriebe: [{ ...frei, gleichesFinanzamt: false }], firmen: [firmen[1]!], beteiligungen: [{ von: ICH, an: GMBH, anteil: "100" }] }, {}, { erledigt: ich }),
+    buero({}, { erledigt: betrieb }), akte("gesellschaft", GMBH, {}, { erledigt: firma, zahlungen: [{ am: "2026-11-12", richtung: "an", partner: ICH, art: "ausschuettung", betrag: "736,25" }] }),
+  ];
+  const offen = akten([], [], []);
+  assert.match(klaeren(offen), /am Tag nach dem Beschluss fällig \(§ 44 Abs\. 2 EStG\)/);
+  assert.deepEqual(["Kapitalertragsteuer", "Erklärung zur gesonderten", "Feststellungserklärung"].map((w) => eine(rechne(offen), w).kennungen[0]), ["kapitalertragsteuer-2026-11-12", "gesonderte-feststellung-2026", "gbr-feststellung-2026"]);
+  const haken = (frist: string, am: string): Objekt[] => [{ frist, am }];
+  const spaeter = { heute: "2027-06-01" };
+  const fertig = akten(haken("kapitalertragsteuer-2026-11-12", "2026-11-12"), haken("gesonderte-feststellung-2026", "2027-05-03"), haken("gbr-feststellung-2026", "2027-05-03"));
+  const g = rechne(fertig, spaeter);
+  for (const w of ["Kapitalertragsteuer", "Erklärung zur gesonderten", "Feststellungserklärung"]) assert.equal(eine(g, w).lage, "erledigt", w);
+  assert.equal(g.klaeren.some((k) => /Haken|Tag nach dem Beschluss/.test(k.text)), false);
+  // Falscher Tag, falsche Akte und ein Haken vor dem Ende des Jahres zählen nicht.
+  assert.match(klaeren(akten(haken("kapitalertragsteuer-2026-11-13", "2026-11-13"), [], [])), /„kapitalertragsteuer-2026-11-13“ zählt nicht/);
+  assert.match(klaeren(akten([], [], haken("gesonderte-feststellung-2026", "2027-01-01"))), /zählt nicht/);
+  assert.match(klaeren(akten([], haken("gesonderte-feststellung-2026", "2026-12-31"), [])), /zählt nicht/);
+});
+
+test("Andere Jahre, kleine Beteiligung, Organschaft mit Kleinunternehmer", () => {
+  const ich = person({});
+  // Steuerjahr 2025 mit Steuerberatung: 28.02.2027 ist ein Sonntag.
+  const zwei = { ...ich, jahre: [{ ...ich["jahre"][0], jahr: 2025, steuerberatung: true }, ich["jahre"][0]] };
+  assert.match(klaeren([zwei]), /Aus anderen Jahren ist noch 1 Frist offen oder überfällig: .*2025.*bis 01\.03\.2027/);
+  bricht(() => rechne([person({ beteiligungen: [{ von: ICH, an: "Startup GmbH", anteil: "5" }] })]), /kleine Beteiligung.*„kapital“/);
+  const klein = buero({ meldungen: keine, stand: { umsatzsteuer: nicht("Kleinunternehmer") } });
+  const g = rechne([person({ betriebe: [frei], firmen, beteiligungen: kette("100", "60") }), klein, ...gesellschaften()]);
+  assert.match(g.beruehrungen.find((b) => b.thema === "organschaft")?.text ?? "", /direkt oder über andere Firmen die Mehrheit an Probe GmbH/);
+  assert.ok(!g.nichtUnterstuetzt.some((t) => /^(Gesonderte Feststellungen|Kapitalertragsteuer)/.test(t)));
 });
