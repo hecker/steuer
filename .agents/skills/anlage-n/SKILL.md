@@ -29,7 +29,7 @@ Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/a
 - **Lohnsteuerbescheinigung** von jedem Arbeitgeber. Übernimm Nr. 3 bis 6, 15, 17 und 18. Steht bei Nr. 9, 10 oder 32 etwas, passt das Werkzeug nicht.
 - **Pension oder Betriebsrente:** Steht bei Nr. 8 etwas, übernimm Nr. 8, 29, 30 und, wenn ausgefüllt, 31 in `versorgung`. Gibt es keinen Job daneben, frag nicht nach Arbeitsweg, Homeoffice und Arbeitsmitteln, sondern nur nach Kosten zur Pension und Gewerkschaft.
 - **Arbeitsweg:** An wie vielen Tagen warst du wirklich dort? Einfache Entfernung? Womit? Rechne Urlaub oder Krankheit nicht selbst heraus, lass dir die Tage nennen.
-- **Homeoffice:** An wie vielen Tagen überwiegend zu Hause und nicht im Betrieb? Gibt es im Betrieb einen Platz für dich? Nur wenn dauerhaft keiner da ist, gilt das zweite Feld.
+- **Homeoffice:** An wie vielen Tagen überwiegend zu Hause und nicht im Betrieb? Gibt es im Betrieb einen Platz für dich? Nur wenn dauerhaft keiner da ist, gilt das zweite Feld. Bei Selbständigkeit daneben: Zieht der Mensch dort auch Tage ab? Ihre Zahl kommt in `tageAndereTaetigkeit`, denn der Höchstbetrag gilt für alles zusammen und jeder Tag zählt nur einmal.
 - **Arbeitsmittel:** selbst bezahlt, wann, Preis mit Umsatzsteuer, über 800 € auch ohne, wie viel Prozent beruflich? Auch Käufe aus Vorjahren, die noch verteilt werden.
 - **Telefon und Internet:** nur mit Rechnungen und beruflichem Bedarf.
 - **Fortbildung, Berufsverband, Gewerkschaft, Bewerbungen.**

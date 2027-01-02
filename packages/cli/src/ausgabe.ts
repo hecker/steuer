@@ -225,6 +225,7 @@ export function euerText(e: Euer): string {
       "", `Auto „${f.text}“ (${f.zuordnung === "betrieb" ? "gehört zum Betrieb" : "privat"})`,
       ...f.rechenweg.map((z) => `- ${z}`),
     ]),
+    ...(e.arbeitszimmer === null ? [] : ["", "Häusliches Arbeitszimmer", ...e.arbeitszimmer.rechenweg.map((z) => `- ${z}`)]),
     ...liste("Hinweise:", e.hinweise),
     ...nichtUnterstuetzt(e.nichtUnterstuetzt),
     ...SCHLUSS,

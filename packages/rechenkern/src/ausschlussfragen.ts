@@ -13,6 +13,7 @@ import { ANLAGE_R_AUSSCHLUESSE } from "./anlage-r/format.ts";
 import { ANMELDUNG_AUSSCHLUESSE } from "./anmeldung/format.ts";
 import { TAUSCH_AUSSCHLUESSE } from "./anteilstausch/format.ts";
 import { AUFGABE_AUSSCHLUESSE } from "./aufgabe/format.ts";
+import { ARBEITSZIMMER_AUSSCHLUESSE, ARBEITSZIMMER_KOSTEN_AUSSCHLUESSE } from "./arbeitszimmer/format.ts";
 import { AUSKUNFT_AUSSCHLUESSE } from "./auskunft/format.ts";
 import { AUSLAND_AUSSCHLUESSE } from "./ausland/format.ts";
 import { AUSSCHUETTUNG_AUSSCHLUESSE } from "./ausschuettung/format.ts";
@@ -83,7 +84,7 @@ export const AUSSCHLUSSFRAGEN: Readonly<Record<string, readonly Fragentabelle[]>
   ausschuettungsdatei: [immer(AUSSCHUETTUNG_AUSSCHLUESSE)],
   auszahlungsvergleichsdatei: [immer(AUSZAHLUNG_AUSSCHLUESSE)],
   beteiligungsdatei: [immer(WECHSEL_AUSSCHLUESSE)],
-  buchungsdatei: [nur("Unter `trifftZu`, für die Umsatzsteuer-Jahreserklärung", JAHR_AUSSCHLUESSE), nur("Je Firmenwagen unter `ueberlassung`, im Abschnitt `ausschluss`", UEBERLASSUNG_AUSSCHLUESSE)],
+  buchungsdatei: [nur("Unter `trifftZu`, für die Umsatzsteuer-Jahreserklärung", JAHR_AUSSCHLUESSE), nur("Je Firmenwagen unter `ueberlassung`, im Abschnitt `ausschluss`", UEBERLASSUNG_AUSSCHLUESSE), nur("Unter `arbeitszimmer`, im Abschnitt `ausschluss`", ARBEITSZIMMER_AUSSCHLUESSE), nur("Dazu unter `arbeitszimmer` bei `kosten`", ARBEITSZIMMER_KOSTEN_AUSSCHLUESSE)],
   darlehensdatei: [immer(DARLEHENSVERTRAG_AUSSCHLUESSE)],
   einkommensteuerdatei: [immer(EST_AUSSCHLUESSE), nur("Im Abschnitt `parteispenden`, nur bei Zahlungen an Parteien oder Wählervereinigungen", PARTEISPENDEN_AUSSCHLUESSE), nur("Je Haus unter `denkmal`", EIGENHEIM_AUSSCHLUESSE)],
   erbfalldatei: [immer(ERBFALL_AUSSCHLUESSE)],

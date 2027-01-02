@@ -109,7 +109,7 @@ test("Grenzen der Zuordnung: 50 %, 10 % und die Folgen für das Betriebsvermöge
 test("Gemischte Nutzung: nicht unterstützte und unvollständige Angaben brechen ab", () => {
   const mit = (g: Felder, rest: Felder = {}, firma: Felder = IST) => () => leseBuchhaltung(datei(2026, firma, [laptop("2026-02-10", g, rest)]));
   bricht(mit({ gegenstand: "fahrzeug" }), /Fahrzeuge werden nicht unterstützt/);
-  bricht(mit({ gegenstand: "arbeitszimmer" }), /Arbeitszimmer und andere Räume/);
+  bricht(mit({ gegenstand: "arbeitszimmer" }), /Räume werden hier nicht unterstützt/);
   bricht(() => leseBuchhaltung(datei(2026, IST, [vertrag(50, { gemischteNutzung: { gegenstand: "fahrzeug", betrieblichProzent: 50 } })])), /Fahrzeuge werden nicht unterstützt/);
   bricht(mit({}), /„verteilungJahre“ fehlt/);
   bricht(mit({ verteilungJahre: 5 }, { abschreibung: "linear", nutzungsdauerJahre: 3 }), /muss 3 sein/);

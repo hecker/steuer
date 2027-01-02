@@ -1,11 +1,12 @@
 import { type Tag, jahrVon, monatVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, anteil as anteilVon, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeAbzugsgrenzen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { pruefeAbgang } from "./abgang.ts";
 import type { Anlage, Ausgabe, Buchhaltung, Buchung, Firma } from "./format.ts";
 import { alsKlaeren, pruefeMeldeangaben } from "../umsatzsteuer/meldeangaben.ts";
 import { wechselhinweise } from "../umsatzsteuer/wechsel.ts";
+import { pruefeArbeitszimmer } from "../arbeitszimmer/pruefung.ts";
 import { pruefeFahrzeuge } from "../fahrzeug/pruefung.ts";
 import { abziehbareVorsteuer, abzugProzent, pruefeGemischt } from "./gemischt.ts";
 import { kauftag, kleinBeimKauf, pruefeKaufstatus } from "./kaufstatus.ts";
@@ -15,6 +16,8 @@ import { pruefeVorauszahlungen } from "./vorauszahlung.ts";
 /** Kosten ohne abziehbare Vorsteuer. Nicht abziehbare Steuer auf der Rechnung gehört zu den Kosten (§ 9b EStG). */
 export function kosten(firma: Firma, b: Ausgabe | Anlage, jahr: number): Cent {
   if (b.zahlbetrag !== null) return b.zahlbetrag;
+  // Vom Arbeitszimmer zählt nur der Anteil nach Fläche und Tagen, auch beim Bruttobetrag.
+  if (b.art === "ausgabe" && b.arbeitszimmer && b.vorsteuerAnteil) return anteilVon(b.netto + b.steuer, b.vorsteuerAnteil.zaehler, b.vorsteuerAnteil.nenner) - abziehbareVorsteuer(firma, b);
   const gesamt = b.netto + b.steuer - abziehbareVorsteuer(firma, b);
   if (b.art === "anlage" || !b.gemischteNutzung) return gesamt;
   const anteil = abzugProzent(b, jahr);
@@ -60,6 +63,7 @@ function unterschiede(firma: Firma, teil: Ausgabe, r: Ausgabe): string[] {
     ...(teil.gemischteNutzung?.betrieblichProzent !== r.gemischteNutzung?.betrieblichProzent ? ["„gemischteNutzung“"] : []),
     ...((teil.privatauto ?? null) !== (r.privatauto ?? null) ? ["„privatauto“"] : []),
     ...((teil.privatauto || r.privatauto) && teil.fahrzeug !== r.fahrzeug ? ["„fahrzeug“"] : []),
+    ...(JSON.stringify(teil.arbeitszimmer ?? null) !== JSON.stringify(r.arbeitszimmer ?? null) ? ["„arbeitszimmer“"] : []),
     ...(teil.wiederkehrend?.gehoertZuJahr !== r.wiederkehrend?.gehoertZuJahr || teil.wiederkehrend?.faelligkeit !== r.wiederkehrend?.faelligkeit ? ["„wiederkehrend“"] : []),
   ];
 }
@@ -181,6 +185,7 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
   pruefeGeschenke({ jahr, firma, buchungen }, fehler);
   pruefeGemischt({ jahr, firma, buchungen }, fehler, hinweise);
   pruefeFahrzeuge(buchhaltung, fehler, hinweise);
+  pruefeArbeitszimmer(buchhaltung, fehler, hinweise);
 
   const melden = pruefeMeldeangaben(buchhaltung);
   fehler.push(...melden.fehler);

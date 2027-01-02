@@ -156,7 +156,12 @@
 - Kurz gemietetes Auto, das du auch privat fährst
 - Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
 - Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
-- Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)
+- Häusliches Arbeitszimmer, das sich mehrere Personen teilen, im Keller oder in mehreren Räumen zugleich: nur die Jahrespauschale, nicht die tatsächlichen Kosten
+- Häusliches Arbeitszimmer, die Miete: Wohngemeinschaft, Mietvertrag ohne dich oder noch mit anderen als deinem Partner, oder ihr seid nicht verheiratet und du trägst weniger als die Hälfte
+- Häusliches Arbeitszimmer in einem Haus oder einer Wohnung, die dir nicht allein gehört: Zinsen, Grundsteuer, Reparaturen und Abschreibung
+- Häusliches Arbeitszimmer im eigenen Haus, ab 2026: alle Kosten außer Strom, Heizung, Wasser und Reinigung
+- Häusliches Arbeitszimmer im eigenen Haus, das zum Betriebsvermögen gehört oder größer als 30 m² und mehr als 40.000 € wert ist
+- Häusliches Arbeitszimmer: Möbel, Lampen und andere Ausstattung des Zimmers über 800 € netto, Kosten vor dem Beginn der Tätigkeit, Aufteilung auf mehrere Tätigkeiten
 - Verpflegungspauschalen
 - Verkauf von Anlagegütern gegen Raten oder im Tausch, nachträglicher Preisnachlass, Rücklage nach Schaden oder Diebstahl (R 6.6 EStR), Verkauf unter Wert an Angehörige
 - Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war
@@ -995,8 +1000,8 @@
 - Arbeit im Ausland mit steuerfreiem Lohn, Grenzgänger oder Wohnsitz im Ausland.
 - Grad der Behinderung von mindestens 70, oder mindestens 50 mit Merkzeichen „G“. Statt der Entfernungspauschale sind dann die tatsächlichen Kosten möglich.
 - Zweite Wohnung am Arbeitsort (doppelte Haushaltsführung).
-- Häusliches Arbeitszimmer als Mittelpunkt der gesamten Arbeit, abgezogen mit den tatsächlichen Kosten oder der Jahrespauschale.
-- Die Homeoffice-Tagespauschale wird auch bei einer anderen Tätigkeit abgezogen, z. B. bei einer Selbständigkeit. Der Höchstbetrag gilt für alles zusammen.
+- Häusliches Arbeitszimmer als Mittelpunkt der gesamten Arbeit, bei der Anstellung abgezogen mit den tatsächlichen Kosten oder der Jahrespauschale.
+- Dieselben Kalendertage aus „homeoffice“ werden auch bei einer anderen Tätigkeit abgezogen, z. B. bei einer Selbständigkeit. Jeder Tag zählt nur einmal. Stehen dort andere Tage, trag hier false ein und ihre Zahl unter „homeoffice“ bei „tageAndereTaetigkeit“.
 - An manchen Tagen wurde nur der Hinweg oder nur der Rückweg gefahren. Dann zählt nur die halbe Pauschale.
 - An einem Tag mehrere erste Tätigkeitsstätten, ohne dazwischen nach Hause zu fahren.
 - Arbeitsweg mit Fähre oder Flugzeug oder kostenlos mit dem Sammeltransport des Arbeitgebers.

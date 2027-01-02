@@ -1,0 +1,22 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {"name": "Übersetzungen Beispiel (erfunden)", "rechtsform": "freiberufler", "umsatzsteuer": "ist", "voranmeldung": "quartal"},
+  "arbeitszimmer": {
+    "abzug": "kosten",
+    "raeume": [
+      {"id": "zimmer", "text": "Arbeitszimmer, seit April nur noch Büro", "von": "2026-04-01", "bis": null, "wohnen": "miete", "flaeche": "16,00", "wohnflaeche": "80,00", "allein": true}
+    ],
+    "auchAndereTaetigkeit": false,
+    "ausschluss": {"auchPrivat": false, "mittelpunktWoanders": false, "keinBuero": false, "zweitwohnung": false, "ersatz": false, "weitereNutzer": false, "nebenraum": false}
+  },
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Übersetzung eines Handbuchs", "steuerfall": "regel-19", "netto": "24000,00", "steuer": "4560,00", "rechnungsdatum": "2026-09-10", "leistungsdatum": "2026-09-10", "zahlungsdatum": "2026-09-24"},
+    {"id": "h01", "art": "homeoffice", "text": "Am Esstisch gearbeitet, Januar bis März", "tage": 50, "zeitraum": {"von": "2026-01-01", "bis": "2026-03-31"}},
+    {"id": "a01", "art": "ausgabe", "text": "Warmmiete April bis Juni", "kategorie": "arbeitszimmer", "arbeitszimmer": {"raum": "zimmer", "kosten": "miete", "zeitraum": {"von": "2026-04-01", "bis": "2026-06-30"}}, "steuerfall": "ohne-umsatzsteuer", "netto": "2700,00", "rechnungsdatum": "2026-06-01", "leistungsdatum": "2026-06-30", "zahlungsdatum": "2026-06-01"},
+    {"id": "a02", "art": "ausgabe", "text": "Warmmiete Juli bis September", "kategorie": "arbeitszimmer", "arbeitszimmer": {"raum": "zimmer", "kosten": "miete", "zeitraum": {"von": "2026-07-01", "bis": "2026-09-30"}}, "steuerfall": "ohne-umsatzsteuer", "netto": "2700,00", "rechnungsdatum": "2026-09-01", "leistungsdatum": "2026-09-30", "zahlungsdatum": "2026-09-01"},
+    {"id": "a03", "art": "ausgabe", "text": "Warmmiete Oktober bis Dezember", "kategorie": "arbeitszimmer", "arbeitszimmer": {"raum": "zimmer", "kosten": "miete", "zeitraum": {"von": "2026-10-01", "bis": "2026-12-31"}}, "steuerfall": "ohne-umsatzsteuer", "netto": "2700,00", "rechnungsdatum": "2026-12-01", "leistungsdatum": "2026-12-31", "zahlungsdatum": "2026-12-01"},
+    {"id": "a04", "art": "ausgabe", "text": "Strom für die Wohnung, ganzes Jahr", "kategorie": "arbeitszimmer", "arbeitszimmer": {"raum": "zimmer", "kosten": "energie", "zeitraum": {"von": "2026-01-01", "bis": "2026-12-31"}}, "steuerfall": "inland-19", "netto": "613,45", "steuer": "116,55", "rechnungsdatum": "2026-12-15", "leistungsdatum": "2026-12-31", "zahlungsdatum": "2026-12-20"},
+    {"id": "a05", "art": "ausgabe", "text": "Malerarbeiten nur im Arbeitszimmer", "kategorie": "arbeitszimmer", "arbeitszimmer": {"raum": "zimmer", "kosten": "renovierung"}, "steuerfall": "inland-19", "netto": "400,00", "steuer": "76,00", "rechnungsdatum": "2026-04-10", "leistungsdatum": "2026-04-10", "zahlungsdatum": "2026-04-17"}
+  ]
+}

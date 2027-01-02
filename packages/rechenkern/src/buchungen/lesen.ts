@@ -10,6 +10,9 @@ import {
 import { TEILBARE_KATEGORIEN } from "./gemischt.ts";
 import { ergaenzeStand } from "./kaufstatus.ts";
 import { leseJson } from "./json.ts";
+import { ergaenzeRaumanteil } from "../arbeitszimmer/anteil.ts";
+import type { Arbeitszimmer } from "../arbeitszimmer/format.ts";
+import { leseArbeitszimmer, leseRaumkosten, leseZeitspanne as leseTagesspanne } from "../arbeitszimmer/lesen.ts";
 import { type Fahrzeug, PRIVATKOSTEN } from "../fahrzeug/format.ts";
 import { leseFahrzeug } from "../fahrzeug/lesen.ts";
 import { ergaenzeVorsteuerAnteil } from "../fahrzeug/privatauto.ts";
@@ -549,7 +552,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
       const empfaenger = l.textOderNull("empfaenger");
       if (kategorie === "geschenke" && !empfaenger) l.melde("Bei Geschenken muss „empfaenger“ angegeben sein.");
       const negativerTeil = l.jaNein("negativerTeil", false);
-      return { ...basis, art, kategorie, empfaenger, negativerTeil, gemischteNutzung: leseGemischteKosten(l, kategorie), fahrzeug: l.textOderNull("fahrzeug"), privatauto: l.hat("privatauto") ? l.auswahl("privatauto", PRIVATKOSTEN) : null, ...leseEingang(l, negativerTeil) };
+      return { ...basis, art, kategorie, empfaenger, negativerTeil, gemischteNutzung: leseGemischteKosten(l, kategorie), fahrzeug: l.textOderNull("fahrzeug"), privatauto: l.hat("privatauto") ? l.auswahl("privatauto", PRIVATKOSTEN) : null, arbeitszimmer: leseRaumkosten(l, kategorie), ...leseEingang(l, negativerTeil) };
     }
     case "anlage": {
       const gruppe = l.auswahl("gruppe", ANLAGE_GRUPPEN);
@@ -582,7 +585,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
     case "privateinlage":
       return { ...basis, art, betrag: l.positiv("betrag"), zahlungsdatum: l.tag("zahlungsdatum") };
     case "homeoffice":
-      return { ...basis, art, tage: l.ganzeZahl("tage", 1, 366) };
+      return { ...basis, art, tage: l.ganzeZahl("tage", 1, 366), zeitraum: leseTagesspanne(l, "zeitraum") };
     case "kilometer":
       return { ...basis, art, kilometer: l.ganzeZahl("kilometer", 1, 200_000) };
   }
@@ -614,6 +617,7 @@ export function leseBuchhaltung(json: string): Gelesen {
   const zmRoh = kopf.roh("zusammenfassendeMeldung");
   const jahrRoh = kopf.roh("umsatzsteuerjahr");
   const fahrzeugeRoh = kopf.roh("fahrzeuge");
+  const zimmerRoh = kopf.roh("arbeitszimmer");
   kopf.unbekannteFelder();
   if (!istObjekt(firmaRoh)) fehler.push("Datei: Der Abschnitt „firma“ fehlt.");
   if (!Array.isArray(listeRoh)) fehler.push("Datei: Die Liste „buchungen“ fehlt.");
@@ -675,11 +679,14 @@ export function leseBuchhaltung(json: string): Gelesen {
     fahrzeuge.push(leseFahrzeug(l, id));
     l.unbekannteFelder();
   });
+  let arbeitszimmer: Arbeitszimmer | null = null;
+  if (istObjekt(zimmerRoh)) arbeitszimmer = leseArbeitszimmer(new Leser(zimmerRoh, "arbeitszimmer", fehler), ids);
+  else if (zimmerRoh !== undefined) fehler.push("Datei: Der Abschnitt „arbeitszimmer“ muss ein Objekt sein.");
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   const mitStand = ergaenzeStand(firma, buchungen, jahr, fehler);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 
-  const buchhaltung: Buchhaltung = { jahr, firma, buchungen: ergaenzeVorsteuerAnteil(mitStand, fahrzeuge, jahr), umsatzsteuerangaben, zusammenfassendeMeldung, umsatzsteuerjahr, fahrzeuge };
+  const buchhaltung: Buchhaltung = { jahr, firma, buchungen: ergaenzeRaumanteil(ergaenzeVorsteuerAnteil(mitStand, fahrzeuge, jahr), arbeitszimmer), umsatzsteuerangaben, zusammenfassendeMeldung, umsatzsteuerjahr, fahrzeuge, arbeitszimmer };
   const geprueft = pruefeZusammenhang(buchhaltung);
   return { buchhaltung, ...geprueft, hinweise: [...zerlegt, ...geprueft.hinweise] };
 }

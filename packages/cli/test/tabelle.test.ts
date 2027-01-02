@@ -43,6 +43,15 @@ test("euer: jede Zeile aus dem Ergebnis, als Excel und als CSV", () => {
   assert.deepEqual(csv.map((z) => Number(z.split(";").at(-1)?.replace(",", ""))), soll.map((z) => z[2]));
 });
 
+test("euer: Der Rechenweg zum Arbeitszimmer steht auf einem eigenen Blatt", () => {
+  const o = neu();
+  const args = ["euer", b("arbeitszimmer-2026.json")];
+  const e = JSON.parse(ok([...args, "--json"]));
+  ok([...args, "--tabelle", join(o, "e.xlsx")]);
+  assert.ok(e.arbeitszimmer.rechenweg.length > 1);
+  assert.deepEqual(blatt(liesXlsx(join(o, "e.xlsx")), "Arbeitszimmer").slice(4).map((z) => z[0]), ["Rechenweg", ...e.arbeitszimmer.rechenweg].slice(1));
+});
+
 test("ustva: Kennzahlen gleich, laufender Zeitraum und Schätzung stehen als vorläufig in der Datei", () => {
   const o = neu();
   const args = ["ustva", b("atelier-2026.json"), "--zeitraum", "2026-Q1"];

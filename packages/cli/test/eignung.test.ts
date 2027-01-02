@@ -92,7 +92,7 @@ test("Eignung: Eine Auskunft, für die es zu spät ist, geht nicht mit Vorsicht 
 test("Eignung: Das Arbeitszimmer in der EÜR sperrt auch den letzten Gewinn in „aufgabe“", () => {
   const b = (datei: string) => join(wurzel, "beispiel", datei);
   const themen = [{ thema: "euer", rechnung: { datei: b("fotostudio-2026.json") } }, { thema: "aufgabe", rechnung: { datei: b("fotostudio-2026.json"), angaben: b("aufgabe-2026.json") } }];
-  const antworten = Object.fromEntries(eignungsfragen(["euer", "aufgabe"]).map((f) => [f.id, f.punkte.filter((p) => p.text.startsWith("Arbeitszimmer mit echten Kosten")).map((p) => p.buchstabe)]));
+  const antworten = Object.fromEntries(eignungsfragen(["euer", "aufgabe"]).map((f) => [f.id, f.punkte.filter((p) => p.text.startsWith("Arbeitszimmer im Betrieb")).map((p) => p.buchstabe)]));
   writeFileSync(join(ordner, "aufgabe.json"), JSON.stringify({ format: "steuern-eignung/2", jahr: 2026, themen, antworten, anderes: [] }));
   const ergebnis = JSON.parse(cli("eignung", join(ordner, "aufgabe.json"), "--json").stdout) as { themen: { stufe: string; rechenweg: string | null }[] };
   assert.deepEqual(ergebnis.themen.map((t) => [t.stufe, t.rechenweg]), [["pruefen", null], ["pruefen", null]]);

@@ -400,7 +400,7 @@ test("Wer Zahlen aus einem anderen Thema rechnet, steht in BAUT_AUF", () => {
 });
 
 test("Aufgabe, Vorauszahlungen und Vergleich mit dem Vorjahr hängen an ihren Grundlagen", () => {
-  const ZIMMER = /^Arbeitszimmer mit echten Kosten/, ENDE = /^Betrieb im Lauf des Jahres beendet/;
+  const ZIMMER = /^Arbeitszimmer im Betrieb/, ENDE = /^Betrieb im Lauf des Jahres beendet/;
   for (const id of ["aufgabe", "vorauszahlungen", "vorjahr-vergleich"]) {
     assert.deepEqual(stufen(2026, ["euer", id], { ja: [ZIMMER] }), ["pruefen", "pruefen"], id);
     assert.ok(pruefe(2026, [id]).themen[0]!.auchKlaeren.some((t) => t.startsWith("EÜR")), id);

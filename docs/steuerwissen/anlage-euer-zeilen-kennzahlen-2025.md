@@ -59,6 +59,8 @@ Die Zeilennummern ändern sich von Jahr zu Jahr, die Kennzahlen meist nicht. Nim
 | 62 | 174 | Geschenke, abziehbar |
 | 63 | 165 | Bewirtung, nicht abziehbar |
 | 63 | 175 | Bewirtung, abziehbar |
+| 65 | 162 | Häusliches Arbeitszimmer, nicht abziehbar |
+| 65 | 172 | Häusliches Arbeitszimmer, abziehbar |
 | 66 | 163 | Tagespauschale für die Tätigkeit in der häuslichen Wohnung |
 | 67 | 168 | Sonstige beschränkt abziehbare Betriebsausgaben, nicht abziehbar (z. B. Gewerbesteuer, Geldbußen) |
 | 68 | 144 | Leasingkosten für Kraftfahrzeuge |

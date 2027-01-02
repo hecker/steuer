@@ -24,7 +24,7 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 
 - **UG und GmbH** brauchen eine Bilanz. Hier aufhören. Für kleine Holdings mit Beteiligungen gibt es `.agents/skills/jahresabschluss-holding/SKILL.md`.
 - **GbR:** Hier entsteht der gemeinsame Gewinn, mit `"rechtsform": "gbr"`. Aufgeteilt wird er danach mit `.agents/skills/feststellung/SKILL.md`. Homeoffice, Kilometer und eigene Kosten einzelner gehören dorthin. KG, OHG und andere Personengesellschaften sind nicht unterstützt.
-- Frag nach den häufigsten Ausschlüssen: **Eigenes Arbeitszimmer? Reisen mit Verpflegungspauschale? Fahrrad oder Lastwagen im Betrieb?** Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich. Die volle Liste zeigt `pnpm steuern umfang --thema euer`, sie steht auch am Ende jeder Ausgabe.
+- Frag nach den häufigsten Ausschlüssen: **Reisen mit Verpflegungspauschale? Fahrrad oder Lastwagen im Betrieb?** Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich. Die volle Liste zeigt `pnpm steuern umfang --thema euer`, sie steht auch am Ende jeder Ausgabe.
 
 Will jemand nur ausprobieren, nimm `beispiel/atelier-2025.json` und geh gleich zu Schritt 4.
 
@@ -63,7 +63,7 @@ Darauf achten und im Zweifel fragen:
   - **Geräte aus Vorjahren** brauchen den Anteil dieses Jahres. Ganz zugeordnete bleiben mit `ganz` in der Datei, bis die Verteilung endet, auch bei weniger als 10 %.
   - **Ausländische Software, auch privat genutzt:** Mit § 13b-Steuer bricht das Programm ab. Buch sie nicht, auch nicht nur mit dem betrieblichen Teil. Setz sie auf die offene Liste. Das Ergebnis ist dann vorläufig.
   - **Privates Gerät vom Geschäftskonto bezahlt?** Buch die `privatentnahme`, deren Betrag das Programm nennt.
-  - **Fahrrad und Arbeitszimmer** sind nicht unterstützt. Weich nicht auf `geraet`, `miete` oder `uebrige` aus.
+  - **Fahrräder** sind nicht unterstützt. Weich nicht auf `geraet` oder `uebrige` aus.
 - **Auto?** Frag immer, ob für die Arbeit Auto gefahren wird. Lies dann „Auto im Betrieb“ in `docs/buchungsdatei.md` und frag der Reihe nach:
   1. **Wem gehört es, seit wann, gekauft oder geleast?** War es vorher privat, ist das eine Einlage und nicht unterstützt.
   2. **Wie viele Kilometer im Jahr, wie viele davon rein privat, und woran sieht man das?** Wege zwischen Wohnung und Betrieb sind nicht privat. Nenn selbst keine Zahl. Über 50 % für den Betrieb gehört es zum Betrieb, unter 10 % bleibt es privat, dazwischen wählt der Mensch.
@@ -79,7 +79,13 @@ Darauf achten und im Zweifel fragen:
 - **Bewirtung** immer mit vollem Betrag buchen. Das Programm teilt 70/30. Fehlt der Bewirtungsbeleg, hilf beim Ausfüllen: <https://steuer.so/vorlagen/bewirtungsbeleg.md>.
 - **Beleg fehlt ganz?** Zuerst eine Kopie anfordern. Geht das nicht, hilf bei einem Eigenbeleg: <https://steuer.so/vorlagen/eigenbeleg.md>. Vorsteuer gibt es damit nicht.
 - **Private Zahlungen** vom Geschäftskonto (Einkommensteuer, Krankenkasse) sind `privatentnahme`.
-- **Homeoffice:** nur Tage, an denen überwiegend zu Hause gearbeitet wurde.
+- **Homeoffice und Arbeitszimmer?** Frag immer, ob zu Hause gearbeitet wird. Lies dann „Häusliches Arbeitszimmer“ in `docs/buchungsdatei.md` und frag der Reihe nach:
+  1. **Eigener Raum oder Platz in einem anderen Raum?** Schreibtisch im Schlafzimmer, Arbeitsecke oder Zimmer mit Gästebett sind kein Arbeitszimmer. Dann gibt es nur die Tagespauschale (`homeoffice`): Tage, an denen überwiegend zu Hause gearbeitet wurde. Frag auch: „Hast du für diese Arbeit dauerhaft keinen anderen Platz, z. B. als freie Musikerin oder freier Lehrer?“ Dann zählt jeder Tag, an dem auch zu Hause gearbeitet wurde.
+  2. **Ist das Zimmer der Mittelpunkt der ganzen Arbeit,** auch mit Anstellung, und seit wann? Lass beschreiben, was die Arbeit im Kern ausmacht und wo sie passiert. Entscheide das nicht selbst. Galt es nur einen Teil des Jahres, trag genau diese Zeit ein.
+  3. **Jahrespauschale oder echte Kosten?** Erkläre beide Wege ohne Empfehlung. Echte Kosten brauchen Belege, Flächen und getrennte Aufzeichnung.
+  4. **Miete oder Eigentum, allein oder mit anderen?** Im eigenen Haus sag dazu: Gehört das Zimmer zum Betriebsvermögen, ist ein Gewinn beim Verkauf zu versteuern. Ab 2026 ist dort die Jahrespauschale ungeklärt, sicher ist die Tagespauschale. In einer Mietwohnung zu zweit frag, wer im Vertrag steht, ob ihr verheiratet seid und ohne Ehe, ob die Person mindestens die Hälfte der Miete trägt (`mitmieter`, `mieteZurHaelfte`).
+  - **Auch angestellt?** Jeder Tag im Homeoffice zählt nur bei einer Tätigkeit, der Höchstbetrag gilt für alles zusammen. Die Tage aus der EÜR kommen in der Datei zur Anlage N in `tageAndereTaetigkeit`.
+  - Bricht das Programm ab, weich nicht auf `miete`, `grundstueck` oder `uebrige` aus.
 
 Zeig die neuen Buchungen als kurze Tabelle und lass sie bestätigen.
 
