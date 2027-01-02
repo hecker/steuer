@@ -89,6 +89,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `ferienwohnung-2025.json` | Ferienwohnung auf einem Portal, auch selbst genutzt, Anlage V |
 | `ferienwohnung-buchungen-2025.json` | Umsatzsteuer dieser Wohnung als Kleinunternehmer: Gebühr des Portals |
 | `ferienwohnung-buchungen-2026.json` | andere Ferienwohnung mit normaler Umsatzsteuer: 7 %, 19 % und Gebühr des Portals |
+| `betrieb-ferienwohnung-2026.json` | Grafikbüro und Ferienwohnung einer Person: eine Voranmeldung und eine Jahreserklärung für beides, EÜR nur für das Büro |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
@@ -361,6 +362,15 @@ Der [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerbere
 - **Steuer:** 150 × 19 % = 28,50 €, 1.445 × 7 % = 101,15 €, Gebühr des Portals 200 × 19 % = 38,00 €.
 - **Vorsteuer:** 38,00 € aus der Gebühr, 19,00 € aus der Endreinigung.
 - **Zu zahlen:** 167,65 − 57,00 = **110,65 €**, bis Montag, 12.10.2026.
+
+**Betrieb und Ferienwohnung 2026:**
+
+- **3. Quartal, Büro:** 3.000 × 19 % = 570,00 €, Vorsteuer 76,00 €, also 494,00 €.
+- **3. Quartal, Wohnung:** 28,50 + 66,15 + 38,00 − 38,00 − 19,00 = 75,65 €. Die Aufteilung des Gastpreises steht oben.
+- **Zu zahlen:** 494,00 + 75,65 = **569,65 €**, bis Montag, 12.10.2026.
+- **4. Quartal:** nur 9,50 € Vorsteuer der Wohnung, also 9,50 € Erstattung.
+- **Jahreserklärung:** 5.150 × 19 % + 945 × 7 % + 38,00 − 161,50 = **921,15 €**. Gemeldet sind 361,00 + 569,65 − 9,50 = 921,15 €, Rest 0 €.
+- **EÜR, nur das Büro:** 5.000 + 950 − 500 − 95 − 361 − 494 = **4.500,00 €** Gewinn.
 
 **Vermietetes Denkmal, Anlage V 2025:** 120.000 € Baukosten, 2023 fertig, 20.000 € Zuschuss im Jahr 2024.
 

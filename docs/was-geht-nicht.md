@@ -1310,6 +1310,7 @@
 - Einnahmen und Ausgaben nach der Aufgabe in späteren Jahren (§ 24 Nr. 2 EStG)
 - Ob es wirklich eine Aufgabe in einem Zug ist und ob etwas zur Aufgabe oder zum laufenden Geschäft gehört
 - Entnahme von Software mit Vorsteuer, Berichtigung der Vorsteuer (§ 15a UStG)
+- Betrieb mit einer privaten Ferienwohnung in derselben Buchungsdatei. In der Umsatzsteuer läuft die Vermietung weiter
 - Krankenkasse, Kammer, Berufsgenossenschaft, Förderungen, Verträge und Kündigungen
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>

@@ -20,7 +20,7 @@ export function zerlegeUebernachtung(l: Leser, roh: Record<string, unknown>, id:
   const extras = Array.isArray(liste) ? (liste as unknown[]) : [];
   if (!Array.isArray(liste)) l.melde(`„enthalten“ fehlt: Was ist im Preis neben der Übernachtung dabei? Möglich: ${UEBERNACHTUNG_EXTRAS.join(", ")}. Nichts davon: [].`);
   for (const e of extras) if (!(UEBERNACHTUNG_EXTRAS as readonly unknown[]).includes(e)) l.melde(`„enthalten“: „${String(e)}“ kennt das Programm nicht. Möglich: ${UEBERNACHTUNG_EXTRAS.join(", ")}. Frühstück und andere Mahlzeiten sprechen für ein Gewerbe und gehören nicht hierher.`);
-  if (firma.rechtsform !== "vermieter") l.melde("Die Art „uebernachtung“ gibt es nur mit „rechtsform“: \"vermieter\". Eine private Ferienwohnung gehört nicht in die Buchungsdatei eines Betriebs, sonst zählt sie dort zum Gewinn.");
+  if (firma.rechtsform !== "vermieter" && roh["bereich"] !== "vermietung") l.melde("Zur Art „uebernachtung“ fehlt „bereich“: \"vermietung\". Ohne das zählt deine private Ferienwohnung zum Gewinn des Betriebs.");
   if (firma.umsatzsteuer === "kleinunternehmer") l.melde("Die Art „uebernachtung“ gibt es nur bei normaler Umsatzsteuer. Kleinunternehmer nehmen „einnahme“ mit „steuerfall“: \"kleinunternehmer\".");
   if (l.fehler.length === vorher && brutto <= 0 && !l.jaNein("korrektur", false)) l.melde("„brutto“ muss größer als 0,00 sein.");
   let teil: Cent = 0;

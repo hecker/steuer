@@ -94,8 +94,8 @@ export function fewoHinweise(f: Ferienwohnung, ust: { gezahlt: boolean }): strin
     ...(f.selbstnutzung !== "keine" ? ["Kurze Aufenthalte für Reparaturen, Schlüsselübergabe oder Endreinigung sind keine eigene Nutzung (BMF-Schreiben vom 08.10.2004, Rn. 19)."] : []),
     ...(f.moebel.some((m) => m.nutzungsdauerJahre !== null) ? ["Möbel: Die Nutzungsdauer kommt von dir. Das Programm prüft sie nicht."] : []),
     f.umsatzsteuer === "kleinunternehmer"
-      ? `Kleinunternehmer: Auf die Gebühr eines Portals aus dem Ausland schuldest du trotzdem Umsatzsteuer und musst sie melden (§ 13b UStG). Das rechnet „ustva“ aus einer Buchungsdatei mit „rechtsform“: "vermieter".${ust.gezahlt ? "" : " In dieser Datei steht keine gezahlte Umsatzsteuer."}`
-      : "Umsatzsteuer: Voranmeldung und Jahreserklärung rechnen „ustva“ und „ust-jahr“ aus einer Buchungsdatei mit „rechtsform“: \"vermieter\". Beide Dateien müssen dieselben Einnahmen und Kosten enthalten. Das Programm vergleicht sie nicht.",
+      ? `Kleinunternehmer: Auf die Gebühr eines Portals aus dem Ausland schuldest du trotzdem Umsatzsteuer und musst sie melden (§ 13b UStG). Das rechnet „ustva“ aus einer Buchungsdatei mit „rechtsform“: "vermieter" oder aus der deines Betriebs.${ust.gezahlt ? "" : " In dieser Datei steht keine gezahlte Umsatzsteuer."}`
+      : "Umsatzsteuer: Voranmeldung und Jahreserklärung rechnen „ustva“ und „ust-jahr“ aus einer Buchungsdatei mit „rechtsform“: \"vermieter\" oder aus der deines Betriebs. Beide Dateien müssen dieselben Einnahmen und Kosten enthalten. Das Programm vergleicht sie nicht.",
   ];
 }
 

@@ -1,4 +1,5 @@
 import { BERICHTIGUNG_NACH_WECHSEL, type Buchhaltung, type Einnahme, type Firma, type GemeldeteVoranmeldung, JAHR_AUSSCHLUESSE, type Jahresausschluss, VORSCHRIFTEN, VORSCHRIFT_BEISPIELE } from "../buchungen/format.ts";
+import { type Bereichsteilung, hatVermietung, istVermietung, teile, teilungshinweis } from "../buchungen/bereich.ts";
 import { entnahmesteuer } from "../buchungen/abgang.ts";
 import { abziehbareVorsteuer, wertabgaben } from "../buchungen/gemischt.ts";
 import { berichtigungNachWechsel, frage, ohneAngabe } from "../buchungen/kaufstatus.ts";
@@ -122,6 +123,8 @@ export interface Umsatzsteuerjahreserklaerung {
   /** Woher der Rest kommt. Die drei Teile ergeben zusammen den Rest. null bei Festsetzung für das Jahr. */
   aufteilung: { rundungCent: Cent; abweichungenCent: Cent; ohneMeldungCent: Cent } | null;
   erklaerung: string[];
+  /** Nur wenn Betrieb und Vermietung in einer Datei stehen. `rest` null: nicht zu teilen, der Grund steht in den Hinweisen. */
+  bereiche?: { jahressteuer: Bereichsteilung; rest: Bereichsteilung | null };
   /** Hält die Abgabe auf. Dieselben Texte stehen auch unter `hinweise`. */
   offen: string[];
   hinweise: string[];
@@ -508,6 +511,7 @@ export function berechneJahreserklaerung(buchhaltung: Buchhaltung): Umsatzsteuer
   const { vergleich, aufteilung, erklaerung } = gleicheAb();
   const frist = erklaerungsfrist(jahr, ende, wissen);
   const zahlung = a?.eingang && restCent > 0 ? verschoben(monateSpaeter(a.eingang, wissen.wert("zahlungMonate"))) : null;
+  const bereiche = teileBereiche();
   sammleHinweise();
 
   const grund = restCent > 0 ? `Abschlusszahlung von ${alsText(restCent)}${zahlung ? `, fällig am ${tagAlsText(zahlung.faellig)}` : ", fällig einen Monat nach dem Eingang der Erklärung"} (§ 18 Abs. 4 UStG).`
@@ -516,8 +520,27 @@ export function berechneJahreserklaerung(buchhaltung: Buchhaltung): Umsatzsteuer
   return {
     ...kopf, abgabe: { noetig: true, grund }, frist, angaben, positionen, berechnung, jahressteuerCent,
     vorauszahlungssoll: { herkunft: festgesetzt === null ? "voranmeldungen" : "festsetzung", voranmeldungenCent: festgesetzt === null ? gemeldetCent : 0, sondervorauszahlungCent, summeCent: sollCent },
-    restCent, zahlung, vergleich, aufteilung, erklaerung, offen: ungeklaert, hinweise,
+    restCent, zahlung, vergleich, aufteilung, erklaerung, ...(bereiche ? { bereiche } : {}), offen: ungeklaert, hinweise,
   };
+
+  /** Der Rest der Vermietung ist ihre Jahressteuer ohne ihre Teile der Voranmeldungen, wie „ustva“ sie nennt. */
+  function teileBereiche(): Umsatzsteuerjahreserklaerung["bereiche"] {
+    if (!hatVermietung(buchhaltung)) return undefined;
+    const ids = new Set(buchhaltung.buchungen.filter(istVermietung).map((b) => b.id));
+    const eigene = vorgaenge.filter((v) => ids.has(v.id));
+    const r = rechneZeilen(buchhaltung, nachZeilen(buchhaltung, eigene).zeilen, wissen);
+    const vermietung = r.steuerUmsaetze + r.steuerErwerbe + r.steuer13b - r.vorsteuer;
+    const jahressteuer = teile(jahressteuerCent, vermietung);
+    hinweise.push(`Jahressteuer: Auf die Vermietung entfallen ${alsText(jahressteuer.vermietungCent)}, auf den Betrieb ${alsText(jahressteuer.betriebCent)}. Ein Betrag mit Minus ist ein Überschuss.`);
+    if (festgesetzt !== null || vergleich.some((p) => p.gemeldetCent !== null && p.abweichungCent !== 0)) {
+      hinweise.push(`Wie sich der Rest auf Betrieb und Vermietung verteilt, lässt sich nicht rechnen, weil ${festgesetzt !== null ? "das Finanzamt für das ganze Jahr festgesetzt hat" : "mindestens eine Voranmeldung nicht zu den Buchungen passt"}. Für „davonVermietung“ bei der Zahlung für ${jahr}-jahr frag das Finanzamt oder eine Steuerberatung.`);
+      return { jahressteuer, rest: null };
+    }
+    const schon = summe(zeitraeume.filter(({ v }) => v.betrag !== null).map(({ z }) => alsVoranmeldung(firma, z, eigene).vorauszahlungCent));
+    const rest = teile(restCent, vermietung - schon);
+    hinweise.push(teilungshinweis(rest, "Rest der Jahreserklärung"), "Das gilt, wenn bei den Zahlungen der Voranmeldungen der Teil der Vermietung aus „ustva“ steht und bei einer Sondervorauszahlung \"0,00\".");
+    return { jahressteuer, rest };
+  }
 
   /** Fehlt eine Voranmeldung, wäre das Soll zu niedrig. Nie als 0 zählen. */
   function fehlendeVoranmeldungen(): string[] {

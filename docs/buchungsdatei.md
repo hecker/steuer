@@ -37,7 +37,7 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | `name` | frei |
 | `steuernummer` | nur für die XML-Datei der Voranmeldung ([`ustva … --xml`](abgabe.md#4-dateien-zum-abgeben)): die 13-stellige Nummer aus „Mein ELSTER“, nur Ziffern, die fünfte ist 0. Sonst weglassen. |
 | `rechtsform` | `einzelunternehmen`, `freiberufler`, `gbr`, `ug`, `gmbh`. Bei einer GbR gehört nur hinein, was alle gemeinsam betrifft. Anteile, Homeoffice, Kilometer und eigene Kosten der Beteiligten stehen in der [Feststellungsdatei](feststellungsdatei.md). Für UG und GmbH geht nur die Umsatzsteuer. `vermieter` ist für die Umsatzsteuer einer privaten Ferienwohnung, siehe [unten](#ferienwohnung-vermieter-und-uebernachtung). |
-| `weitereTaetigkeit` | nur bei `vermieter`, dann Pflicht: `true`, wenn du noch anders selbständig bist oder noch etwas vermietest, das nicht in dieser Datei steht. Dann bricht das Programm ab: Für die Umsatzsteuer zählt alles zusammen |
+| `weitereTaetigkeit` | nur bei `vermieter`, dann Pflicht: `true`, wenn du noch anders selbständig bist oder noch etwas vermietest, das nicht in dieser Datei steht. Dann bricht das Programm ab: Für die Umsatzsteuer zählt alles zusammen. Mit eigenem Betrieb hilft [`bereich`](#betrieb-und-ferienwohnung-bereich) |
 | `umsatzsteuer` | `ist`: Steuer zählt, wenn der Kunde zahlt. `soll`: Steuer zählt, wenn du geleistet hast. `kleinunternehmer`: keine Umsatzsteuer auf deinen Rechnungen. `soll` ist der Normalfall. `ist` muss das Finanzamt genehmigt haben. |
 | `voranmeldung` | `monat`, `quartal` oder `befreit`. Kleinunternehmer tragen `quartal` ein. Weißt du es nicht, trag vorläufig `quartal` ein und ruf `pnpm steuern fristen` auf. |
 | `dauerfristverlaengerung` | `true`, wenn du einen Monat mehr Zeit beantragt hast. Sonst weglassen. |
@@ -605,7 +605,7 @@ Die Regeln stehen in [§ 4 Abs. 5 Satz 1 Nr. 6b und 6c EStG](https://www.gesetze
 
 | `art` | Felder |
 | --- | --- |
-| `umsatzsteuer` | Zahlung an das Finanzamt oder zurück: `richtung` (`gezahlt`, `erstattet`), `betrag`, `zahlungsdatum`, `fuer` (`2026-03`, `2026-Q1`, `2026-jahr`, `2026-sondervorauszahlung`), `lastschrift` (`true` bei Einzug durch das Finanzamt) |
+| `umsatzsteuer` | Zahlung an das Finanzamt oder zurück: `richtung` (`gezahlt`, `erstattet`), `betrag`, `zahlungsdatum`, `fuer` (`2026-03`, `2026-Q1`, `2026-jahr`, `2026-sondervorauszahlung`), `lastschrift` (`true` bei Einzug durch das Finanzamt). `davonVermietung` nur neben einer [Ferienwohnung](#betrieb-und-ferienwohnung-bereich) |
 | `privatentnahme`, `privateinlage` | `betrag`, `zahlungsdatum` |
 | `homeoffice` | `tage`: Zahl der Tage im Jahr. `zeitraum` (`von`, `bis`): nur neben einem [Arbeitszimmer](#häusliches-arbeitszimmer-arbeitszimmer) nötig |
 | `kilometer` | `kilometer`: betriebliche Fahrten mit dem privaten Auto im Jahr, ohne Wege zwischen Wohnung und Betrieb |
@@ -630,7 +630,23 @@ Zahlt der Gast ein Extra eigens, ist das eine `einnahme` mit `regel-19`. Behält
 
 **Noch eine fest vermietete Wohnung?** Bei normaler Umsatzsteuer kommt ihre Miete als `einnahme` mit `steuerfrei-ohne-vorsteuer` in dieselbe Datei, und `weitereTaetigkeit` bleibt `false`. Aus Kosten dafür gibt es keine Vorsteuer. Bei Kleinunternehmern geht das nicht.
 
-**Noch offen:** Ob kostenloses Internet immer eine eigene Leistung zu 19 % ist, hat der BFH am 21.05.2026 (V R 11/26) nicht entschieden. Es kann darauf ankommen, ob es nur Gästen offensteht. Das Programm folgt dem Anwendungserlass.
+### Betrieb und Ferienwohnung: `bereich`
+
+Hast du allein einen Betrieb und vermietest allein eine Ferienwohnung, ist das für die Umsatzsteuer ein Unternehmen ([§ 2 Abs. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__2.html), UStAE Abschnitt 2.7 Abs. 1). Es gibt eine Voranmeldung, eine Jahreserklärung und eine Grenze für Kleinunternehmer. Nimm die Buchungsdatei des Betriebs (`einzelunternehmen` oder `freiberufler`) und trag bei jeder Buchung der Wohnung `"bereich": "vermietung"` ein. Beispiel: [`betrieb-ferienwohnung-2026.json`](../beispiel/betrieb-ferienwohnung-2026.json).
+
+- **Erlaubt** bei `einnahme`, `uebernachtung`, `ausgabe` und `anlage`. Ohne das Feld gehört die Buchung zum Betrieb.
+- **`ustva`, `ust-jahr`, `zm` und `fristen`** rechnen alles zusammen. `gesamtumsatzVorjahr` meint auch beides.
+- **`euer`, `gewerbesteuer`, `est` und `vorauszahlungen`** nehmen daraus nur den Betrieb. Den Überschuss der Wohnung rechnet `anlage-v` aus der [Vermietungsdatei](vermietungsdatei.md#ferienwohnung).
+- **`davonVermietung`** ist bei jeder Zahlung `umsatzsteuer` Pflicht: der Teil, der zur Wohnung gehört. `ustva` und `ust-jahr` nennen ihn. Ginge das Geld für die Wohnung andersherum, hat er ein Minus. In der EÜR zählt nur der Rest, der Teil der Wohnung gehört in die Vermietungsdatei. Bei `sondervorauszahlung` trägst du `"0,00"` ein, sie bleibt samt ihrem Abzug beim Betrieb.
+- **Eine Rechnung für beides** sind zwei Buchungen mit demselben `beleg`.
+- **Nicht möglich** in der Vermietung: `gemischteNutzung`, `fahrzeug`, `privatauto` und `arbeitszimmer`. `aufgabe` bricht mit einer solchen Datei ab.
+- **Gehört die Wohnung mehreren**, auch als Ehepaar, und vermietet ihr sie zusammen? Dann ist die Gemeinschaft ein anderer Unternehmer mit eigener Datei und `vermieter`.
+
+**Noch offen:** Wie sich eine gemeinsame Zahlung auf EÜR und Anlage V verteilt, regelt keine amtliche Quelle, die wir gefunden haben. Das Programm rechnet den Teil der Wohnung aus ihren eigenen Umsätzen und ihrer Vorsteuer.
+
+### Offene Fragen zur Ferienwohnung
+
+**Internet:** Ob kostenloses Internet immer eine eigene Leistung zu 19 % ist, hat der BFH am 21.05.2026 (V R 11/26) nicht entschieden. Es kann darauf ankommen, ob es nur Gästen offensteht. Das Programm folgt dem Anwendungserlass.
 
 **Parkplatz:** Im selben Urteil sagt der BFH, dass Parkplätze, die auch allen anderen frei und kostenlos offenstehen, keine bezahlte Leistung sind (Leitsatz 1). Der Anwendungserlass nennt noch ein älteres Urteil (Abschnitt 12.16 Abs. 8).
 

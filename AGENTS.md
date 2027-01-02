@@ -147,6 +147,7 @@ pnpm steuern anlage-v beispiel/vermietungen-2025.json             # mehrere Obje
 pnpm steuern anlage-v beispiel/denkmal-vermietung-2025.json       # Denkmal mit Bescheinigung
 pnpm steuern anlage-v beispiel/ferienwohnung-2025.json            # Ferienwohnung, auch selbst genutzt
 pnpm steuern ustva beispiel/ferienwohnung-buchungen-2026.json --zeitraum 2026-Q3  # Umsatzsteuer der Ferienwohnung
+pnpm steuern ustva beispiel/betrieb-ferienwohnung-2026.json --zeitraum 2026-Q3  # Betrieb und Ferienwohnung zusammen
 pnpm steuern immobilienkauf beispiel/immobilienkauf-2027.json     # Kauf einer vermieteten Wohnung, auch --json
 pnpm steuern immobilienkauf beispiel/immobilienkauf-gemischt-2027.json  # Haus mit eigener und vermieteter Wohnung
 pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026         # auch --json
