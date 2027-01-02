@@ -8,7 +8,7 @@ pnpm steuern schenkung <datei> --json        # zur Weiterverarbeitung
 pnpm steuern schenkung <datei> --schreiben   # Vorlage für die Anzeige an das Finanzamt
 ```
 
-Auch eine geplante Schenkung lässt sich so durchrechnen: `am` darf dann in der Zukunft liegen.
+Auch eine geplante Schenkung lässt sich so durchrechnen: `am` darf dann in der Zukunft liegen. `abgabe` sagt bis zu diesem Tag Nein.
 
 ## Grundregeln
 

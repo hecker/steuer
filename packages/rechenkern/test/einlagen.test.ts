@@ -207,6 +207,16 @@ test("Holding: offene Einlagen im Folgejahr, Ausschüttung nur mit voller Deckun
 });
 const TEIL_2026 = { eingefordert: "12500,00", einzahlungen: [{ datum: "2026-03-16", betrag: "5000,00" }] };
 
+test("Einzahlung nach dem Gründungsjahr: Hinweis auf § 7 Abs. 8 ErbStG, außer bei nur einem Gesellschafter", () => {
+  const GANZ = { eingefordert: "12500,00", einzahlungen: [{ datum: "2026-05-04", betrag: "12500,00" }] };
+  const schenkung = /Zahlt jemand mehr als seinen Teil.*§ 7 Abs\. 8 ErbStG/;
+  const zwei = (h: Datei) => { h.ausschluss.mehrereGesellschafter = true; h.gesellschaft.gesellschafter = [{ name: "Ada Erfunden", anteil: "15000,00", art: "privat" }, { name: "Bo Erfunden", anteil: "10000,00", art: "privat" }]; };
+  assert.match(rechneHolding(holding(GANZ, "100000,00", zwei)).hinweise.join("\n"), schenkung);
+  assert.match(rechneHolding(holding(TEIL_2026, "92500,00", zwei)).hinweise.join("\n"), schenkung);
+  assert.doesNotMatch(rechneHolding(holding(NICHTS, "87500,00", zwei)).hinweise.join("\n"), schenkung);
+  assert.doesNotMatch(rechneHolding(holding(GANZ, "100000,00")).hinweise.join("\n"), schenkung);
+});
+
 test("Unternehmensregister: gezeichnetes Kapital und offener Teil stehen neben dem eingeforderten Kapital", () => {
   const null2 = { jahr: "0,00", vorjahr: "0,00" };
   const zeilen = (einlagen: Datei, bank: string, aendern: (d: Datei) => void = () => {}, abschluss: (h: Datei) => void = () => {}): string[] => {

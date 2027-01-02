@@ -170,6 +170,7 @@ function rechneVorab(f: Fonds, bestand: readonly Posten[], jahr: number): Fondsv
   const s = vorabJeAnteil(preise, faktor, basiszins);
   const cent = (menge: bigint): string => gerundetAlsText(menge, EINS, 2);
   const schritt = (wert: bigint, teiler = 1n): string => gerundetAlsText(wert, s.nenner * EINS * teiler, 4);
+  const zehntausendstel = (wert: string): bigint => BigInt(wert.replace(",", ""));
   const positiv = s.ergebnis > 0n ? s.ergebnis : 0n;
   const jePosten = verteileVorab(betrag, bestand, jahr - 1);
   const teile = new Map<number | null, Vorabteil>();
@@ -177,7 +178,10 @@ function rechneVorab(f: Fonds, bestand: readonly Posten[], jahr: number): Fondsv
     p.vorab += jePosten[i] ?? 0;
     const kaufmonat = jahrVon(p.datum) === jahr - 1 ? monatVon(p.datum) : null;
     const zwoelftel = zwoelftelVon(p.datum, jahr - 1);
-    const t = teile.get(kaufmonat) ?? { kaufmonat, stueck: 0, zwoelftel, kuerzung: schritt(positiv * BigInt(12 - zwoelftel), 12n), ergebnis: schritt(positiv * BigInt(zwoelftel), 12n), betragCent: 0 };
+    const kuerzung = schritt(positiv * BigInt(12 - zwoelftel), 12n);
+    // Der Vordruck zieht die Kürzung vom Zwischenergebnis ab. Beides einzeln gerundet ginge um 0,0001 € nicht auf.
+    const ergebnis = gerundetAlsText(zehntausendstel(schritt(positiv)) - zehntausendstel(kuerzung), 10_000n, 4);
+    const t = teile.get(kaufmonat) ?? { kaufmonat, stueck: 0, zwoelftel, kuerzung, ergebnis, betragCent: 0 };
     teile.set(kaufmonat, { ...t, stueck: t.stueck + p.stueck, betragCent: t.betragCent + (jePosten[i] ?? 0) });
   });
   return {

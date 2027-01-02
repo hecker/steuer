@@ -56,7 +56,7 @@ Fragen stehen in einer Datei im selben Ordner, deren Name mit `offene-punkte` be
 
 - `[ ]` ist offen, `[x]` ist erledigt.
 - Beginnt eine Frage mit einem Monat (`2026-10:`) oder Quartal (`2026-Q4:`), hält sie frühere Zeiträume nicht auf. Ohne so einen Anfang hält sie jede Abgabe auf. Für das ganze Jahr zählen alle Fragen.
-- Ein Jahr im Dateinamen gilt nur für dieses Jahr. Ein Thema im Namen, z. B. `offene-punkte-schenkung.md`, gilt nur dafür. Fragen, die deshalb nicht zählen, nennt der Befehl trotzdem.
+- Ein Jahr im Dateinamen gilt nur für dieses Jahr. Ein Thema im Namen, z. B. `offene-punkte-schenkung.md`, gilt nur dafür. `offene-punkte-geldanlage.md` zählt auch für eine Holding mit Depot. Fragen, die deshalb nicht zählen, nennt der Befehl trotzdem.
 - Gibt es keine solche Datei, sagt der Befehl das.
 
 ## 3. Prüfen

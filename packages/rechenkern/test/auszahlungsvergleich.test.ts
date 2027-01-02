@@ -294,6 +294,13 @@ test("Sozialabgaben: Abschlag für das zweite bis fünfte Kind, nur für die Per
   bricht(datei({ ...PFLICHTIG, person: { kinder: [{ freibetraege: "halb" }] } }), /Mit Kindergeld für ein eigenes Kind/);
 });
 
+test("Auszahlungsvergleich: ohne Zuschlag und ohne Kinder unter 25 kommt eine Rückfrage", () => {
+  const text = (v: object) => rechne({ ...PFLICHTIG, gehalt: { ...PFLICHTIG.gehalt, versicherung: { ...VERSICHERT, ...v } } }).hinweise.join("\n");
+  assert.match(text({ kinderlosZuschlag: false }), /alle deine Kinder 25 oder älter.*§ 55 Abs\. 3 SGB XI/);
+  assert.doesNotMatch(text({}), /alle deine Kinder 25/);
+  assert.doesNotMatch(text({ kinderlosZuschlag: false, kinderUnter25: 1 }), /alle deine Kinder 25/);
+});
+
 test("Auszahlungsvergleich: feste Reihenfolge und keine Empfehlung", () => {
   const arten = ["gehalt", "ausschuettung", "einlage", "darlehen-zurueck", "darlehen-an-mich", "holding", "mischung"];
   for (const person of [{}, { zuVersteuerndesEinkommen: "300000,00" }]) {

@@ -278,3 +278,16 @@ test("Immobilienverkauf: Eine offene Rechtsfrage ist ein Hinweis, ein nur geplan
   assert.ok(geplant.hinweise.some((h) => /nicht am amtlichen Vordruck/.test(h)));
   assert.ok(!geplant.offen.some((p) => /nicht am amtlichen Vordruck/.test(p.text)));
 });
+
+test("Schenkung: Eine nur geplante Schenkung hält auf, eine geschehene nicht", () => {
+  const am = (tag: string) => abgabe([geaendert("schenkung-2026.json", (d) => { d.am = tag; })], { heute: "2027-01-01" }).offen.map((p) => p.text).filter((t) => /geplant/.test(t));
+  assert.deepEqual(am("2027-01-02"), ["Die Schenkung ist erst geplant, für den 02.01.2027."]);
+  assert.deepEqual(am("2027-01-01"), []);
+  assert.deepEqual(am("2026-11-20"), []);
+});
+
+test("Offene Fragen zur Geldanlage halten eine Holding nur auf, wenn sie ein Depot hat", () => {
+  const fragen = [{ name: "offene-punkte-geldanlage.md", text: "- [ ] Welcher Kurs galt am 31.12.?" }];
+  const offen = (name: string) => abgabe([{ name, text: lies(name) }], { fragen }).offen.filter((p) => p.art === "frage").length;
+  assert.deepEqual([offen("holding-depot-2026.json"), offen("holding-2026.json")], [1, 0]);
+});
