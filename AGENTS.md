@@ -133,6 +133,7 @@ pnpm steuern gmbh beispiel/gmbh-gruendung-2026.json --angaben beispiel/gmbh-grue
 pnpm steuern gmbh beispiel/firmenwagen-2026.json --angaben beispiel/firmenwagen-abschluss-2026.json  # mit Firmenwagen
 pnpm steuern buecher beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json --stand 2026-09  # auch --json, --vorjahr, --zeige, --konto
 pnpm steuern datev beispiel/atelier-2026.json --kanzlei beispiel/datev-angaben-2026.json --zeitraum 2026-Q1  # Buchungen für die Kanzlei im DATEV-Format, auch gmbh und holding: docs/datev.md
+pnpm steuern datev-lesen beispiel/datev/kanzlei-2026-q1.csv --kanzlei beispiel/datev/zuordnung-2026.json --eigene beispiel/atelier-2026.json  # Buchungen der Kanzlei lesen und vergleichen: docs/datev-lesen.md
 pnpm steuern offenlegung beispiel/offenlegung-gmbh-2026.json --anlage beispiel/gmbh-2026.json --anlage beispiel/gmbh-abschluss-2026.json  # auch --json, --rtf, --protokoll
 pnpm steuern ausschuettung beispiel/ausschuettung-2026.json         # auch --json, --protokoll, --bescheinigung
 pnpm steuern bescheid beispiel/bescheid-2025.json                 # auch --json

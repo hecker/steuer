@@ -68,4 +68,4 @@ Nenn zuerst alles, was **nicht passt**, dann was **offen** ist, mit dem Grund au
 
 Zum Selbstansehen: `pnpm app ~/Steuerunterlagen/gmbh-2026`, dort „Bücher“. Ein Klick führt bis zum Beleg.
 
-Will eine Steuerkanzlei die Buchungen im DATEV-Format, folge `docs/datev.md`. Kontonummern und „automatik“ nennt nur die Kanzlei, schlag nichts vor. Gib die Liste der selbst geschuldeten Umsatzsteuer aus der Vorschau immer weiter.
+Will eine Steuerkanzlei die Buchungen im DATEV-Format, folge `docs/datev.md`. Kontonummern und „automatik“ nennt nur die Kanzlei, schlag nichts vor. Gib die Liste der selbst geschuldeten Umsatzsteuer aus der Vorschau immer weiter. Bekommt der Mensch Buchungen von der Kanzlei und will sie vergleichen oder übernehmen, folge `docs/datev-lesen.md`. Was Konten und Steuerschlüssel bedeuten, sagt nur die Kanzlei.

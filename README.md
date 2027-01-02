@@ -30,6 +30,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung | 2025, 2026, 2027 |
 | **Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende** | UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings | 2025, 2026, 2027 |
 | **Buchungen für die Kanzlei als Buchungsstapel im DATEV-Format** | Alle mit einer EÜR, GmbH, UG oder kleinen Holding, deren Steuerkanzlei die Kontonummern nennt. Der Import bei DATEV ist nicht ausprobiert | 2025, 2026, 2027 |
+| **Buchungsstapel der Kanzlei im DATEV-Format lesen und vergleichen** | Alle, die von einer Steuerkanzlei wechseln oder ihre Buchungen nachprüfen wollen: Summen je Konto, Vergleich mit Saldenliste und eigenen Büchern, Anfangswerte | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen** | Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
@@ -82,7 +83,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 - Eintragen in „Mein ELSTER“. Nur bei der Umsatzsteuer-Voranmeldung kann ein KI-Programm mit Browser die Werte eintragen, mit dem echten Formular ist das nicht ausprobiert. Anmelden, prüfen und absenden tust du
 
-Dazu kommen 1222 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 1230 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
@@ -247,7 +248,7 @@ Die Umsatzsteuer-Voranmeldung geht für jede GmbH und UG. Den Jahresabschluss mi
 
 Alle Bedingungen stehen in der [Liste](docs/was-geht-nicht.md).
 
-Woher eine Zahl kommt, zeigt bei beiden `pnpm steuern buecher`: Konto, Buchung und Beleg, auch mitten im Jahr. In der App geht das mit Klicks. Wie, steht in [`docs/buecher.md`](docs/buecher.md). Für eine Steuerkanzlei gibt `pnpm steuern datev` die Buchungen [im DATEV-Format](docs/datev.md) aus.
+Woher eine Zahl kommt, zeigt bei beiden `pnpm steuern buecher`: Konto, Buchung und Beleg, auch mitten im Jahr. In der App geht das mit Klicks. Wie, steht in [`docs/buecher.md`](docs/buecher.md). Für eine Steuerkanzlei gibt `pnpm steuern datev` die Buchungen [im DATEV-Format](docs/datev.md) aus. Kommen Buchungen von der Kanzlei, vergleicht [`pnpm steuern datev-lesen`](docs/datev-lesen.md) sie mit deinen.
 
 SAFEs und Wandlungen sind steuerlich nicht abschließend geklärt. Das Programm rechnet dort nur mit einer Annahme, die du selbst wählst. „Mein ELSTER“ nimmt keine E-Bilanz an, dafür brauchst du ein eigenes Programm. `--saldenliste` gibt die Konten dafür aus, `--ebilanz` eine fertige XBRL-Datei als Entwurf. Beides ist mit einem solchen Programm noch nicht ausprobiert.
 

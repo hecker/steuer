@@ -29,6 +29,7 @@ const AUFRUFE: readonly string[][] = [
   ["ustva", "beispiel/atelier-2026.json", "--zeitraum", "2026-Q1"],
   ["ustva", "beispiel/atelier-2026.json", "--zeitraum", "2026-Q1", "--xml", "--ohne-auszug", "Konto von Hand verglichen"],
   ["zm", "beispiel/eu-kunden-2026.json", "--zeitraum", "2026-Q1", "--json"],
+  ["datev-lesen", "beispiel/datev/kanzlei-2026-q1.csv", "--kanzlei", "beispiel/datev/zuordnung-2026.json", "--eigene", "beispiel/atelier-2026.json", "--json"],
   ["sondervorauszahlung", "beispiel/monatlich-2027.json", "--json"],
   ["holding", "beispiel/holding-2026.json", "--json"],
   ["holding", "beispiel/holding-2026.json", "--saldenliste", "--ohne-auszug", "Konto von Hand verglichen"],

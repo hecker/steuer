@@ -79,7 +79,8 @@ Im Feld „Belegfeld 1“ steht die Kennung der Buchung aus deiner Datei. So fin
 
 - Der Zeichensatz kennt nur westeuropäische Zeichen. Andere ersetzt das Programm. Lange Buchungstexte kürzt es auf 60 Zeichen und sagt, wie viele.
 - Keine eigenen Konten je Kunde oder Lieferant, keine offenen Posten, keine Kostenstellen, keine Bilder der Belege.
-- Dateien aus DATEV liest das Programm nicht.
+- Buchungen, die von der Kanzlei kommen, liest ein eigener Befehl: [Buchungen der Kanzlei lesen](datev-lesen.md).
+- Die Form der Dateien (Kopfzeile, Länge und Art der Felder) haben wir am 02.01.2027 für erfundene Beispiele mit dem Prüfprogramm von DATEV geprüft, ohne Meldung. Es sieht keine Konten, keine Steuer und keine Summen und ersetzt keinen Import.
 
 ## Quellen
 
@@ -87,5 +88,6 @@ Geprüft am 02.01.2027.
 
 - DATEV eG, öffentliche Beschreibung des DATEV-Formats: [Einstieg](https://developer.datev.de/de/file-formats/details/datev-format/getting-started), [Aufbau](https://developer.datev.de/de/file-formats/details/datev-format/format-description), [Kopfzeile](https://developer.datev.de/de/file-formats/details/datev-format/format-description/header), [Buchungsstapel](https://developer.datev.de/de/file-formats/details/datev-format/format-description/booking-batch), Formatversion 13.
 - Automatikkonten und Schlüssel 40: [Musterdaten von DATEV](https://developer.datev.de/assets/Musterdaten_DATEV_Format_0_7f9322b9cc.zip) und die Erläuterungen im [DATEV-Kontenrahmen SKR 03](https://www.datev.de/content/dam/markenassets/themen-und-produktgruppen/zielgruppen/mandant/unternehmer/branche/bau/11174%20SKR03%20BilrUg.pdf), gültig für 2026.
+- Prüfung der Form: [Prüfprogramm DATEV-Format](https://developer.datev.de/assets/Datev_Format_Pruefprogramm_2_2_3_0_76439824cb.zip), Version 2.2.3.0, ein Programm für Windows. Benutzt haben wir seine Prüfregeln unter Linux mit Mono, ohne seine Oberfläche.
 
 DATEV ist eine Marke der DATEV eG. Dieses Projekt gehört nicht zu DATEV und ist dort nicht geprüft.

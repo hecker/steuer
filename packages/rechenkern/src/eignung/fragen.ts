@@ -103,6 +103,7 @@ export const BAUT_AUF: Readonly<Record<string, readonly string[]>> = {
   offenlegung: ["holding", "gmbh"],
   buecher: ["holding", "gmbh"],
   datev: ["euer", "holding", "gmbh"],
+  "datev-lesen": ["euer", "holding", "gmbh"],
   ausschuettung: ["holding", "gmbh"],
   firmenverkauf: ["anteilstausch"],
   aufgabe: ["euer", "ustva"],

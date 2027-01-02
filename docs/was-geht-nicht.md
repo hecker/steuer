@@ -18,6 +18,7 @@
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung | 2025, 2026, 2027 |
 | **Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende** | UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings | 2025, 2026, 2027 |
 | **Buchungen für die Kanzlei als Buchungsstapel im DATEV-Format** | Alle mit einer EÜR, GmbH, UG oder kleinen Holding, deren Steuerkanzlei die Kontonummern nennt. Der Import bei DATEV ist nicht ausprobiert | 2025, 2026, 2027 |
+| **Buchungsstapel der Kanzlei im DATEV-Format lesen und vergleichen** | Alle, die von einer Steuerkanzlei wechseln oder ihre Buchungen nachprüfen wollen: Summen je Konto, Vergleich mit Saldenliste und eigenen Büchern, Anfangswerte | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen** | Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
@@ -473,7 +474,18 @@
 - Kontonummern der Kanzlei vorschlagen. Die Zuordnung kommt von der Kanzlei
 - Eigene Konten je Kunde oder Lieferant, offene Posten, Kostenstellen und Bilder der Belege
 - Bei der EÜR alles, was keine Zahlung ist, z. B. Abschreibungen, Pauschalen und private Nutzung. Das Programm nennt die Beträge, die Kanzlei bucht sie
-- Andere Arten des DATEV-Formats, z. B. Stammdaten, und das Einlesen von Dateien aus DATEV
+- Andere Arten des DATEV-Formats, z. B. Stammdaten. Einen Stapel der Kanzlei liest „datev-lesen“
+
+**Buchungsstapel der Kanzlei im DATEV-Format lesen und vergleichen**
+
+- Mit echten Dateien aus einer Kanzlei haben wir es nicht ausprobiert, nur mit den öffentlichen Musterdaten von DATEV und mit eigenen Dateien
+- Aus dem Stapel deine Buchungsdatei, Abschlussdatei oder Steuererklärung machen. Er sagt nicht, welcher Steuerfall es war, und enthält keine Belege
+- Was Konten und Steuerschlüssel der Kanzlei bedeuten. Das sagt die Kanzlei, das Programm prüft es nicht
+- Buchungen mit Skonto in derselben Zeile, Anzahlungen mit eigener Steuerfunktion, § 13b UStG und EU-Käufe über Schlüssel, Steuersätze anderer Länder, Schlüssel 49 und Beträge in fremder Währung ohne Eurobetrag. Sie werden einzeln genannt und zählen nicht mit
+- Wirtschaftsjahre, die nicht am 1. Januar beginnen, und Stapel nur für Steuerbilanz oder Handelsbilanz
+- Andere Arten des DATEV-Formats, z. B. Stammdaten von Kunden, wiederkehrende Buchungen und Zahlungsbedingungen
+- Offene Posten, Kostenstellen und Bilder der Belege
+- Anfangswerte für die EÜR. Anfangswerte für GmbH, UG und Holding kommen nur, wenn das ganze Jahr da ist und die Saldenliste der Kanzlei genau passt
 
 **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten**
 

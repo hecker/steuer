@@ -163,7 +163,7 @@ test("Eignung: Jede Beispieldatei läuft über „rechnung“", () => {
     ["pruefung", 2027, { datei: b("pruefung-2026.json") }],
     ["wegzug", 2026, { datei: b("wegzug-2026.json") }],
   ];
-  const ohne = ["abruf", "abgabe", "belege", "datev", "uebersicht"];
+  const ohne = ["abruf", "abgabe", "belege", "datev", "datev-lesen", "uebersicht"];
   assert.deepEqual([...faelle.map(([thema]) => thema), ...ohne, "eignung"].sort(), umfang().map((u) => u.id).sort());
   for (const thema of ohne) assert.match(einThema(thema, 2026, { datei: b("gmbh-2026.json") }).stderr, /„rechnung“ gibt es bei/, thema);
   for (const jahr of new Set(faelle.map((f) => f[1]))) {

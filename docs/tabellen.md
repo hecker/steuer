@@ -34,7 +34,7 @@ Hinweise, Schätzungen und nicht unterstützte Fälle stehen auf einem eigenen B
 
 Die Excel-Dateien folgen dem offenen Standard. Angesehen sind sie bisher nur mit der Vorschau von macOS, nicht mit Excel, Numbers oder LibreOffice. Zeigt dein Programm eine Warnung, [melde es](https://github.com/hecker/steuer/issues/new/choose) ohne echte Daten.
 
-Einen Buchungsstapel im DATEV-Format gibt es noch nicht.
+Für eine Steuerkanzlei gibt es den [Buchungsstapel im DATEV-Format](datev.md).
 
 ## Quellen
 

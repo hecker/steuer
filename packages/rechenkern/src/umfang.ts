@@ -32,6 +32,7 @@ import { EIGENHEIM_AUSSCHLUESSE } from "./denkmal/format.ts";
 import { AUSLAND_AUSSCHLUESSE } from "./ausland/format.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { DATEV_NICHT_UNTERSTUETZT } from "./datev/format.ts";
+import { DATEV_LESEN_NICHT_UNTERSTUETZT } from "./datev/lesung.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { VERKAUF_AUSSCHLUESSE, VERKAUF_AUSSCHLUESSE_HOLDING, VERKAUF_AUSSCHLUESSE_PRIVAT, VERKAUF_NICHT_UNTERSTUETZT } from "./firmenverkauf/format.ts";
@@ -197,6 +198,14 @@ export const umfang = (): readonly Umfang[] => [
     fuerWen: "Alle mit einer EÜR, GmbH, UG oder kleinen Holding, deren Steuerkanzlei die Kontonummern nennt. Der Import bei DATEV ist nicht ausprobiert",
     jahre: unterstuetzteJahre("datev"),
     nichtUnterstuetzt: DATEV_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
+    id: "datev-lesen",
+    titel: "Buchungsstapel der Kanzlei im DATEV-Format lesen und vergleichen",
+    fuerWen: "Alle, die von einer Steuerkanzlei wechseln oder ihre Buchungen nachprüfen wollen: Summen je Konto, Vergleich mit Saldenliste und eigenen Büchern, Anfangswerte",
+    jahre: unterstuetzteJahre("datev"),
+    nichtUnterstuetzt: DATEV_LESEN_NICHT_UNTERSTUETZT,
     ausschluesse: [],
   },
   {

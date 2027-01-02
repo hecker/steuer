@@ -279,6 +279,7 @@ ${auftrag(wurzel)}
 - [Abschlussdatei](${REPO}/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
 - [Bücher](${REPO}/docs/buecher.md): Journal, Konten, Belege und Zwischenstand einer GmbH, UG oder Holding
 - [DATEV-Format](${REPO}/docs/datev.md): Buchungen für die Steuerkanzlei als Buchungsstapel ausgeben
+- [Buchungen der Kanzlei lesen](${REPO}/docs/datev-lesen.md): Buchungsstapel der Steuerkanzlei summieren und mit den eigenen Büchern vergleichen
 - [Datei für die Anlage N](${REPO}/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten, auch für Pensionen und Betriebsrenten
 - [Datei für die Anlage R](${REPO}/docs/anlage-r-datei.md): Format der Eingabedatei für gesetzliche Rente, Versorgungswerk und Basisrente
 - [Datei für die Anlage AV](${REPO}/docs/anlage-av-datei.md): Format der Eingabedatei für Riester und Altersvorsorgedepot, mit Zulagen und Abzug bei der Steuer

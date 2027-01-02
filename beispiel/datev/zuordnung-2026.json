@@ -1,0 +1,38 @@
+{
+  "format": "datevzuordnung/1",
+  "jahr": 2026,
+  "beraternummer": 1001,
+  "mandantennummer": 1,
+  "sachkontenlaenge": 4,
+  "fuer": "euer",
+  "vortragskonten": [],
+  "sammelkonten": {"debitoren": "1400", "kreditoren": null},
+  "konten": {
+    "1200": {"name": "Bank", "steuer": "nie", "eigenes": ["geld"]},
+    "1400": {"name": "Forderungen", "steuer": "nie", "eigenes": []},
+    "1576": {"name": "Vorsteuer 19 %", "steuer": "nie", "eigenes": ["vorsteuer-19"]},
+    "1776": {"name": "Umsatzsteuer 19 %", "steuer": "nie", "eigenes": ["vereinnahmteUmsatzsteuer-19"]},
+    "3100": {"name": "Fremdleistungen", "steuer": "schluessel", "eigenes": ["fremdleistungen"]},
+    "4210": {"name": "Miete", "steuer": "schluessel", "eigenes": ["miete"]},
+    "4910": {"name": "Porto", "steuer": "schluessel", "eigenes": []},
+    "8400": {"name": "Erlöse 19 %", "steuer": "automatik", "satz": 19, "steuerkonto": "1776", "eigenes": ["einnahmenSteuerpflichtig-19"]}
+  },
+  "schluessel": {
+    "9": {"art": "steuer", "satz": 19, "steuerkonto": "1576", "generalumkehr": false}
+  },
+  "saldenliste": {
+    "bis": "2026-03-31",
+    "quelle": "Summen- und Saldenliste 03/2026, Seite 1",
+    "konten": {
+      "1200": {"saldo": "4224,22"},
+      "1400": {"saldo": "-119,00"},
+      "1576": {"saldo": "258,40"},
+      "1776": {"saldo": "-921,04"},
+      "3100": {"saldo": "610,00"},
+      "4210": {"saldo": "750,00"},
+      "4910": {"saldo": "45,00"},
+      "8400": {"saldo": "-4849,58"},
+      "8736": {"saldo": "2,00"}
+    }
+  }
+}
